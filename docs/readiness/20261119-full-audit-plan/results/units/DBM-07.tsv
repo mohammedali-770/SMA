@@ -1,0 +1,7 @@
+path	line	verdict	findings
+supabase/migrations/20260722100000_operations_health_center.sql	18	findings	F-DBM-07-005
+supabase/migrations/20260722100000_operations_health_center.sql	47	clean	
+supabase/migrations/20260722100000_operations_health_center.sql	49	clean	
+supabase/migrations/20260722100000_operations_health_center.sql	55	findings	F-DBM-07-001,F-DBM-07-002,F-DBM-07-003,F-DBM-07-004,F-DBM-07-006
+supabase/migrations/20260722100000_operations_health_center.sql	815	clean	
+supabase/migrations/20260722100000_operations_health_center.sql	816	clean	

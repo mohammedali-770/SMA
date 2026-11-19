@@ -1,0 +1,136 @@
+path	line	verdict	findings
+supabase/migrations/20260716180000_account_deletion_scheduler_job.sql	14	findings	F-DBM-05-005
+supabase/migrations/20260716180000_account_deletion_scheduler_job.sql	56	clean	
+supabase/migrations/20260716180000_account_deletion_scheduler_job.sql	59	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	76	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	84	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	85	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	87	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	97	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	115	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	118	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	120	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	123	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	124	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	125	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	131	findings	F-DBM-05-005
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	147	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	159	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	167	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	195	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	210	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	215	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	226	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	235	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	255	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	265	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	274	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	276	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	283	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	303	clean	
+supabase/migrations/20260720120000_lazywait_sync_scheduler.sql	304	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	58	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	60	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	61	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	89	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	90	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	91	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	92	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	93	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	94	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	106	findings	F-DBM-05-008
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	119	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	120	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	128	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	153	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	171	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	172	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	180	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	188	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	205	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	206	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	208	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	216	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	232	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	233	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	254	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	315	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	324	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	325	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	337	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	338	findings	F-DBM-05-004
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	358	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	392	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	413	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	419	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	420	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	427	findings	F-DBM-05-002
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	446	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	447	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	467	findings	F-DBM-05-003,F-DBM-05-007
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	498	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	509	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	515	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	533	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	547	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	552	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	563	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	576	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	581	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	590	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	614	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	622	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	637	findings	F-DBM-05-003
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	648	findings	F-DBM-05-003
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	653	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	667	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	668	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	695	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	723	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	724	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	730	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	731	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	772	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	785	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	786	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	792	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	794	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	795	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	805	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	807	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	808	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	815	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	817	findings	F-DBM-05-001
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	839	findings	F-DBM-05-001
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	869	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	870	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	875	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	895	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	938	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	943	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	949	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	950	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	969	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1013	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1021	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1022	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1024	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1040	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1050	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1051	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1053	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1065	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1073	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1074	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1081	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1082	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1120	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1121	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1126	clean	
+supabase/migrations/20260721120000_lazywait_confirmation_lifecycle.sql	1131	clean	
+supabase/migrations/20260721130000_lazywait_synced_ref_guard.sql	22	findings	F-DBM-05-006
+supabase/migrations/20260721130000_lazywait_synced_ref_guard.sql	44	findings	F-DBM-05-006
+supabase/migrations/20260721130000_lazywait_synced_ref_guard.sql	135	clean	
+supabase/migrations/20260721130000_lazywait_synced_ref_guard.sql	151	clean	
+supabase/migrations/20260721130000_lazywait_synced_ref_guard.sql	157	clean	
+supabase/migrations/20260721130000_lazywait_synced_ref_guard.sql	161	clean	

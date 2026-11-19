@@ -1,0 +1,11 @@
+# SCR-02 claims checked
+
+| Claim                                                                                                     | Where                                    | Result                                                                                       |
+| --------------------------------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Every action pinned to a commit SHA and every tool a workflow downloads pinned to an exact version       | CLAUDE.md §11; `check-workflow-pins.mjs:3-4` | True of the tree today; the check enforces only "no `latest`" (F-SCR-02-003)                |
+| Every Saudi mobile number in the tree is on the allowlist                                                 | `check-test-phone-numbers.mjs:7`         | No escape found today; several written forms are not detected (F-SCR-02-002)                 |
+| `docs:check` runs in CI                                                                                   | `docs-generate.mjs:699`                  | True: `docs.yml` runs all four members individually                                          |
+| Generated reference lists every environment variable the code reads                                       | `docs-generate.mjs:574`                  | False for build-config reads, including `SENTRY_AUTH_TOKEN` (F-SCR-02-010)                   |
+| A table showing "none declared" is not client-reachable or a genuine gap                                  | `docs-generate.mjs:402`                  | Two tables shown "none declared" have a policy (F-SCR-02-008)                                |
+| The parity fixture was built from the chain in `generatedFrom`                                            | `checkout-preview-parity.sh:117-118`     | `generatedFrom` names 155 migrations; the tree has 162; the answers are still current (F-SCR-02-012) |
+| `immutable` applies to `/app/assets/`, `/app/_expo/` and (out of scope) `/assets/`                         | `check-immutable-asset-names.mjs:7-23`   | True: `vercel.json:43-65`                                                                    |

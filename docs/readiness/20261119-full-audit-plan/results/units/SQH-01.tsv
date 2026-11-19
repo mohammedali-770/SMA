@@ -1,0 +1,87 @@
+path	line	verdict	findings
+.github/sql-ci/bootstrap.sql	32	clean	
+.github/sql-ci/bootstrap.sql	47	clean	
+.github/sql-ci/bootstrap.sql	117	findings	F-SQH-01-004
+.github/sql-ci/bootstrap.sql	118	findings	F-SQH-01-004
+.github/sql-ci/bootstrap.sql	119	clean	
+.github/sql-ci/bootstrap.sql	120	clean	
+.github/sql-ci/bootstrap.sql	121	clean	
+.github/sql-ci/bootstrap.sql	122	clean	
+.github/sql-ci/bootstrap.sql	127	clean	
+.github/sql-ci/bootstrap.sql	128	clean	
+.github/sql-ci/bootstrap.sql	129	clean	
+.github/sql-ci/bootstrap.sql	130	clean	
+.github/sql-ci/bootstrap.sql	131	clean	
+.github/sql-ci/bootstrap.sql	132	clean	
+.github/sql-ci/bootstrap.sql	134	clean	
+.github/sql-ci/bootstrap.sql	135	clean	
+.github/sql-ci/bootstrap.sql	143	clean	
+.github/sql-ci/bootstrap.sql	153	clean	
+.github/sql-ci/bootstrap.sql	179	clean	
+.github/sql-ci/bootstrap.sql	189	clean	
+.github/sql-ci/bootstrap.sql	202	findings	F-SQH-01-005
+.github/sql-ci/bootstrap.sql	213	clean	
+.github/sql-ci/bootstrap.sql	223	clean	
+.github/sql-ci/bootstrap.sql	224	clean	
+.github/sql-ci/bootstrap.sql	229	findings	F-SQH-01-005
+.github/sql-ci/bootstrap.sql	241	clean	
+.github/sql-ci/bootstrap.sql	255	clean	
+.github/sql-ci/bootstrap.sql	267	clean	
+.github/sql-ci/bootstrap.sql	282	findings	F-SQH-01-005
+.github/sql-ci/bootstrap.sql	289	clean	
+.github/sql-ci/bootstrap.sql	299	findings	F-SQH-01-005
+.github/sql-ci/bootstrap.sql	304	clean	
+.github/sql-ci/bootstrap.sql	308	findings	F-SQH-01-005
+.github/sql-ci/bootstrap.sql	313	clean	
+.github/sql-ci/bootstrap.sql	317	clean	
+.github/sql-ci/bootstrap.sql	318	clean	
+.github/sql-ci/bootstrap.sql	324	findings	F-SQH-01-005
+.github/sql-ci/bootstrap.sql	336	clean	
+.github/sql-ci/bootstrap.sql	349	clean	
+.github/sql-ci/bootstrap.sql	355	clean	
+.github/sql-ci/bootstrap.sql	366	clean	
+.github/sql-ci/bootstrap.sql	378	clean	
+.github/sql-ci/bootstrap.sql	393	clean	
+.github/sql-ci/bootstrap.sql	395	clean	
+.github/sql-ci/bootstrap.sql	396	clean	
+.github/sql-ci/bootstrap.sql	397	clean	
+.github/sql-ci/bootstrap.sql	408	clean	
+.github/sql-ci/bootstrap.sql	418	clean	
+.github/sql-ci/bootstrap.sql	441	clean	
+.github/sql-ci/bootstrap.sql	470	clean	
+.github/sql-ci/bootstrap.sql	484	findings	F-SQH-01-001
+.github/sql-ci/bootstrap.sql	497	findings	F-SQH-01-005
+.github/sql-ci/bootstrap.sql	508	clean	
+.github/sql-ci/bootstrap.sql	517	clean	
+.github/sql-ci/bootstrap.sql	527	clean	
+.github/sql-ci/existing-data.sh	60	clean	
+.github/sql-ci/existing-data.sh	66	clean	
+.github/sql-ci/existing-data.sh	68	clean	
+.github/sql-ci/existing-data.sh	69	clean	
+.github/sql-ci/existing-data.sh	70	clean	
+.github/sql-ci/existing-data.sh	105	clean	
+.github/sql-ci/existing-data.sh	111	clean	
+.github/sql-ci/existing-data.sh	237	clean	
+.github/sql-ci/existing-data.sh	250	clean	
+.github/sql-ci/existing-data.sql	30	clean	
+.github/sql-ci/existing-data.sql	38	clean	
+.github/sql-ci/existing-data.sql	50	clean	
+.github/sql-ci/existing-data.sql	52	clean	
+.github/sql-ci/existing-data.sql	73	clean	
+.github/sql-ci/existing-data.sql	148	clean	
+.github/sql-ci/harness.sql	14	clean	
+.github/sql-ci/harness.sql	31	findings	F-SQH-01-006
+.github/sql-ci/harness.sql	61	findings	F-SQH-01-006
+.github/sql-ci/run.sh	45	clean	
+.github/sql-ci/run.sh	47	clean	
+.github/sql-ci/run.sh	48	clean	
+.github/sql-ci/run.sh	49	clean	
+.github/sql-ci/run.sh	136	clean	
+supabase/seed.sql	7	clean	
+supabase/seed.sql	10	clean	
+supabase/seed.sql	17	clean	
+supabase/seed.sql	24	findings	F-SQH-01-002
+supabase/seed.sql	32	clean	
+supabase/seed.sql	36	clean	
+supabase/seed.sql	43	clean	
+supabase/seed.sql	62	clean	

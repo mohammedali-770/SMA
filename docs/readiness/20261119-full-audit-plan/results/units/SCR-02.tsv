@@ -1,0 +1,32 @@
+path	line	verdict	findings
+scripts/check-design-system-hygiene.mjs	59	clean	
+scripts/check-immutable-asset-names.mjs	30	clean	
+scripts/check-immutable-asset-names.mjs	37	clean	
+scripts/check-immutable-asset-names.mjs	51	clean	
+scripts/check-recorded-hashes.mjs	47	findings	F-SCR-02-004
+scripts/check-test-phone-numbers.mjs	63	clean	
+scripts/check-workflow-pins.mjs	48	clean	
+scripts/check-workflow-pins.mjs	52	findings	F-SCR-02-003
+scripts/check-workflow-pins.mjs	90	clean	
+scripts/checkout-preview-parity.sh	72	clean	
+scripts/checkout-preview-parity.sh	78	clean	
+scripts/docs-check-ownership.mjs	39	clean	
+scripts/docs-check-ownership.mjs	44	findings	F-SCR-02-005
+scripts/docs-check-ownership.mjs	67	clean	
+scripts/docs-check-ownership.mjs	96	clean	
+scripts/docs-check-ownership.mjs	114	clean	
+scripts/docs-generate.mjs	36	clean	
+scripts/docs-generate.mjs	37	clean	
+scripts/docs-generate.mjs	40	clean	
+scripts/docs-generate.mjs	51	clean	
+scripts/docs-generate.mjs	70	clean	
+scripts/docs-generate.mjs	81	clean	
+scripts/docs-generate.mjs	122	clean	
+scripts/docs-generate.mjs	133	clean	
+scripts/docs-generate.mjs	158	findings	F-SCR-02-009
+scripts/docs-generate.mjs	248	clean	
+scripts/docs-generate.mjs	341	findings	F-SCR-02-008
+scripts/docs-generate.mjs	426	clean	
+scripts/docs-generate.mjs	547	findings	F-SCR-02-010
+scripts/docs-generate.mjs	597	clean	
+scripts/docs-generate.mjs	675	clean	

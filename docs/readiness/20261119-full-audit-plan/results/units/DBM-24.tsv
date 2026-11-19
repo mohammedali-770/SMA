@@ -1,0 +1,49 @@
+path	line	verdict	findings
+supabase/migrations/20260910120000_loyalty_multipliers.sql	77	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	108	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	110	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	113	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	114	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	118	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	123	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	124	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	125	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	127	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	128	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	131	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	132	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	135	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	136	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	139	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	140	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	146	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	197	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	199	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	203	findings	F-DBM-24-001,F-DBM-24-006,F-DBM-24-007
+supabase/migrations/20260910120000_loyalty_multipliers.sql	600	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	668	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	683	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	693	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	703	findings	F-DBM-24-006
+supabase/migrations/20260910120000_loyalty_multipliers.sql	709	clean	
+supabase/migrations/20260910120000_loyalty_multipliers.sql	714	findings	F-DBM-24-006
+supabase/migrations/20260910120000_loyalty_multipliers.sql	722	findings	F-DBM-24-001,F-DBM-24-005,F-DBM-24-007
+supabase/migrations/20260910120000_loyalty_multipliers.sql	1053	findings	F-DBM-24-004
+supabase/migrations/20260911120000_otp_retention_sweep.sql	49	clean	
+supabase/migrations/20260911120000_otp_retention_sweep.sql	54	clean	
+supabase/migrations/20260911120000_otp_retention_sweep.sql	64	clean	
+supabase/migrations/20260911120000_otp_retention_sweep.sql	78	clean	
+supabase/migrations/20260911120000_otp_retention_sweep.sql	86	clean	
+supabase/migrations/20260911120000_otp_retention_sweep.sql	98	clean	
+supabase/migrations/20260911120000_otp_retention_sweep.sql	99	clean	
+supabase/migrations/20260911120000_otp_retention_sweep.sql	115	clean	
+supabase/migrations/20260912120000_export_my_data.sql	52	findings	F-DBM-24-002
+supabase/migrations/20260912120000_export_my_data.sql	188	clean	
+supabase/migrations/20260912120000_export_my_data.sql	189	clean	
+supabase/migrations/20260912120000_export_my_data.sql	198	findings	F-DBM-24-004
+supabase/migrations/20260913120000_alert_recovery_email_pairing.sql	69	findings	F-DBM-24-003
+supabase/migrations/20260913120000_alert_recovery_email_pairing.sql	162	clean	
+supabase/migrations/20260913120000_alert_recovery_email_pairing.sql	204	clean	
+supabase/migrations/20260913120000_alert_recovery_email_pairing.sql	227	clean	
+supabase/migrations/20260913120000_alert_recovery_email_pairing.sql	229	clean	
+supabase/migrations/20260913120000_alert_recovery_email_pairing.sql	233	findings	F-DBM-24-004

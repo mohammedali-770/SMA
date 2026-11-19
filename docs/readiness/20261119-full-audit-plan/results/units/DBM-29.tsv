@@ -1,0 +1,11 @@
+path	line	verdict	findings
+supabase/migrations/20260925120000_health_card_variant_coverage.sql	92	clean	
+supabase/migrations/20260925120000_health_card_variant_coverage.sql	113	clean	
+supabase/migrations/20260925120000_health_card_variant_coverage.sql	1208	clean	
+supabase/migrations/20260925120000_health_card_variant_coverage.sql	1210	clean	
+supabase/migrations/20260925120000_health_card_variant_coverage.sql	1224	clean	
+supabase/migrations/20260925120000_health_card_variant_coverage.sql	1585	clean	
+supabase/migrations/20260925120000_health_card_variant_coverage.sql	1587	clean	
+supabase/migrations/20260925120000_health_card_variant_coverage.sql	1608	findings	F-DBM-29-002
+supabase/migrations/20260926120000_variant_closing_flag.sql	49	clean	
+supabase/migrations/20260926120000_variant_closing_flag.sql	57	findings	F-DBM-29-003

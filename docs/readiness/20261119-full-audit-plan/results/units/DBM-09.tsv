@@ -1,0 +1,16 @@
+path	line	verdict	findings
+supabase/migrations/20260723120000_activate_operations_alerts_digest_cron.sql	50	clean	
+supabase/migrations/20260723120000_activate_operations_alerts_digest_cron.sql	51	clean	
+supabase/migrations/20260723120000_activate_operations_alerts_digest_cron.sql	60	clean	
+supabase/migrations/20260723120000_activate_operations_alerts_digest_cron.sql	63	findings	F-DBM-09-003
+supabase/migrations/20260723120000_activate_operations_alerts_digest_cron.sql	164	clean	
+supabase/migrations/20260723120000_activate_operations_alerts_digest_cron.sql	173	clean	
+supabase/migrations/20260723120000_activate_operations_alerts_digest_cron.sql	176	clean	
+supabase/migrations/20260723120000_activate_operations_alerts_digest_cron.sql	179	clean	
+supabase/migrations/20260723120000_activate_operations_alerts_digest_cron.sql	204	clean	
+supabase/migrations/20260723140000_operations_automation_cron_health.sql	59	findings	F-DBM-09-001,F-DBM-09-002,F-DBM-09-005
+supabase/migrations/20260723140000_operations_automation_cron_health.sql	865	clean	
+supabase/migrations/20260723140000_operations_automation_cron_health.sql	867	clean	
+supabase/migrations/20260723140000_operations_automation_cron_health.sql	881	clean	
+supabase/migrations/20260723140000_operations_automation_cron_health.sql	1162	clean	
+supabase/migrations/20260723140000_operations_automation_cron_health.sql	1164	clean	

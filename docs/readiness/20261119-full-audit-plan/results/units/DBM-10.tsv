@@ -1,0 +1,132 @@
+path	line	verdict	findings
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	77	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	78	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	79	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	80	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	81	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	82	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	84	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	86	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	87	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	93	findings	F-DBM-10-003
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	96	findings	F-DBM-10-003
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	97	findings	F-DBM-10-003
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	101	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	104	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	105	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	117	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	139	findings	F-DBM-10-002
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	143	findings	F-DBM-10-002
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	146	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	150	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	151	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	157	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	158	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	159	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	160	findings	F-DBM-10-011
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	162	findings	F-DBM-10-011
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	175	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	195	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	196	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	232	findings	F-DBM-10-004
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	308	findings	F-DBM-10-004
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	309	findings	F-DBM-10-004
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	316	findings	F-DBM-10-013
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	356	findings	F-DBM-10-013
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	357	findings	F-DBM-10-013
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	373	findings	F-DBM-10-001
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	402	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	417	findings	F-DBM-10-001
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	431	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	445	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	446	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	462	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	487	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	488	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	494	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	510	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	511	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	519	findings	F-DBM-10-002
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	542	findings	F-DBM-10-002
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	564	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	565	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	573	findings	F-DBM-10-002,F-DBM-10-009
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	598	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	599	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	620	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	669	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	675	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	682	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	683	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	687	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	706	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	723	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	735	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	736	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	741	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	742	findings	F-DBM-10-011
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	773	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	774	clean	
+supabase/migrations/20260724120000_order_confirmation_state_machine.sql	778	clean	
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	56	findings	F-DBM-10-010
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	65	clean	
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	66	clean	
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	79	findings	F-DBM-10-010
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	101	clean	
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	102	clean	
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	107	findings	F-DBM-10-009
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	117	clean	
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	118	clean	
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	126	clean	
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	128	clean	
+supabase/migrations/20260724130000_loyalty_reason_no_order_number.sql	130	clean	
+supabase/migrations/20260724170000_require_address_description.sql	35	findings	F-DBM-10-005,F-DBM-10-009
+supabase/migrations/20260724170000_require_address_description.sql	51	findings	F-DBM-10-009
+supabase/migrations/20260724170000_require_address_description.sql	82	clean	
+supabase/migrations/20260724170000_require_address_description.sql	84	clean	
+supabase/migrations/20260724180000_tap_reference_order_opaque.sql	60	findings	F-DBM-10-006
+supabase/migrations/20260724180000_tap_reference_order_opaque.sql	103	clean	
+supabase/migrations/20260724180000_tap_reference_order_opaque.sql	122	clean	
+supabase/migrations/20260724180000_tap_reference_order_opaque.sql	147	clean	
+supabase/migrations/20260724180000_tap_reference_order_opaque.sql	148	clean	
+supabase/migrations/20260724190000_loyalty_reason_history_safe.sql	39	findings	F-DBM-10-009
+supabase/migrations/20260724190000_loyalty_reason_history_safe.sql	60	clean	
+supabase/migrations/20260724190000_loyalty_reason_history_safe.sql	61	clean	
+supabase/migrations/20260724190000_loyalty_reason_history_safe.sql	74	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	53	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	57	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	59	findings	F-DBM-10-003
+supabase/migrations/20260724200000_order_read_contracts.sql	86	findings	F-DBM-10-007
+supabase/migrations/20260724200000_order_read_contracts.sql	100	findings	F-DBM-10-007
+supabase/migrations/20260724200000_order_read_contracts.sql	101	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	106	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	107	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	111	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	112	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	132	findings	F-DBM-10-008
+supabase/migrations/20260724200000_order_read_contracts.sql	172	findings	F-DBM-10-008
+supabase/migrations/20260724200000_order_read_contracts.sql	173	findings	F-DBM-10-008
+supabase/migrations/20260724200000_order_read_contracts.sql	179	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	234	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	235	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	242	findings	F-DBM-10-012
+supabase/migrations/20260724200000_order_read_contracts.sql	255	findings	F-DBM-10-012
+supabase/migrations/20260724200000_order_read_contracts.sql	261	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	262	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	279	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	283	findings	F-DBM-10-003
+supabase/migrations/20260724200000_order_read_contracts.sql	336	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	339	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	352	findings	F-DBM-10-009
+supabase/migrations/20260724200000_order_read_contracts.sql	359	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	362	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	367	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	368	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	370	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	371	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	377	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	385	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	393	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	399	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	400	clean	
+supabase/migrations/20260724200000_order_read_contracts.sql	409	clean	

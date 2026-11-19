@@ -1,0 +1,69 @@
+path	line	verdict	findings
+supabase/migrations/20260914120000_platform_rollup_suppression.sql	104	findings	F-DBM-25-006
+supabase/migrations/20260914120000_platform_rollup_suppression.sql	195	clean	
+supabase/migrations/20260914120000_platform_rollup_suppression.sql	197	clean	
+supabase/migrations/20260914120000_platform_rollup_suppression.sql	207	clean	
+supabase/migrations/20260914120000_platform_rollup_suppression.sql	295	clean	
+supabase/migrations/20260914120000_platform_rollup_suppression.sql	297	clean	
+supabase/migrations/20260914120000_platform_rollup_suppression.sql	301	clean	
+supabase/migrations/20260915120000_digest_external_delivery_line.sql	40	clean	
+supabase/migrations/20260915120000_digest_external_delivery_line.sql	319	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	41	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	71	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	75	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	78	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	85	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	86	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	87	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	89	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	90	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	108	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	110	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	117	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	173	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	182	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	204	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	233	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	251	findings	F-DBM-25-001
+supabase/migrations/20260916120000_branch_delivery_requests.sql	305	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	317	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	333	findings	F-DBM-25-001
+supabase/migrations/20260916120000_branch_delivery_requests.sql	351	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	352	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	353	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	355	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	356	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	357	clean	
+supabase/migrations/20260916120000_branch_delivery_requests.sql	370	findings	F-DBM-25-003
+supabase/migrations/20260917120000_branch_reference_entries.sql	47	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	73	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	79	findings	F-DBM-25-002
+supabase/migrations/20260917120000_branch_reference_entries.sql	90	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	91	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	96	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	97	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	98	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	100	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	101	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	111	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	112	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	113	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	118	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	119	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	128	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	170	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	182	findings	F-DBM-25-005
+supabase/migrations/20260917120000_branch_reference_entries.sql	244	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	250	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	260	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	266	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	278	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	299	findings	F-DBM-25-002
+supabase/migrations/20260917120000_branch_reference_entries.sql	304	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	313	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	314	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	315	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	317	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	318	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	319	clean	
+supabase/migrations/20260917120000_branch_reference_entries.sql	327	findings	F-DBM-25-003

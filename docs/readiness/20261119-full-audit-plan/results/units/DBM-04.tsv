@@ -1,0 +1,163 @@
+path	line	verdict	findings
+supabase/migrations/20260712160000_checkout_sessions.sql	28	findings	F-DBM-04-001
+supabase/migrations/20260712160000_checkout_sessions.sql	56	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	57	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	59	findings	F-DBM-04-008
+supabase/migrations/20260712160000_checkout_sessions.sql	63	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	64	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	68	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	69	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	70	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	73	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	74	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	83	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	84	findings	F-DBM-04-001
+supabase/migrations/20260712160000_checkout_sessions.sql	86	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	87	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	89	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	93	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	103	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	290	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	291	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	298	findings	F-DBM-04-002
+supabase/migrations/20260712160000_checkout_sessions.sql	323	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	350	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	357	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	368	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	379	findings	F-DBM-04-002
+supabase/migrations/20260712160000_checkout_sessions.sql	384	findings	F-DBM-04-002
+supabase/migrations/20260712160000_checkout_sessions.sql	387	findings	F-DBM-04-002
+supabase/migrations/20260712160000_checkout_sessions.sql	390	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	399	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	400	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	406	findings	F-DBM-04-008
+supabase/migrations/20260712160000_checkout_sessions.sql	452	findings	F-DBM-04-008
+supabase/migrations/20260712160000_checkout_sessions.sql	472	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	481	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	482	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	489	findings	F-DBM-04-009
+supabase/migrations/20260712160000_checkout_sessions.sql	521	findings	F-DBM-04-009
+supabase/migrations/20260712160000_checkout_sessions.sql	531	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	544	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	566	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	567	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	576	findings	F-DBM-04-005,F-DBM-04-008,F-DBM-04-012
+supabase/migrations/20260712160000_checkout_sessions.sql	625	findings	F-DBM-04-008
+supabase/migrations/20260712160000_checkout_sessions.sql	634	findings	F-DBM-04-005
+supabase/migrations/20260712160000_checkout_sessions.sql	642	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	649	clean	
+supabase/migrations/20260712160000_checkout_sessions.sql	650	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	25	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	27	findings	F-DBM-04-002
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	53	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	83	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	90	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	98	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	106	findings	F-DBM-04-002
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	111	findings	F-DBM-04-002
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	114	findings	F-DBM-04-002
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	117	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	126	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	127	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	130	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	160	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	182	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	200	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	209	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	210	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	213	findings	F-DBM-04-009
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	248	findings	F-DBM-04-009
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	274	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	287	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	309	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	310	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	313	findings	F-DBM-04-003,F-DBM-04-005
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	362	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	376	findings	F-DBM-04-005
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	384	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	391	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	392	clean	
+supabase/migrations/20260712170000_checkout_sessions_hardening.sql	395	clean	
+supabase/migrations/20260714070000_support_contact.sql	12	clean	
+supabase/migrations/20260714090000_push_notifications.sql	17	findings	F-DBM-04-012
+supabase/migrations/20260714090000_push_notifications.sql	30	clean	
+supabase/migrations/20260714090000_push_notifications.sql	31	clean	
+supabase/migrations/20260714090000_push_notifications.sql	33	clean	
+supabase/migrations/20260714090000_push_notifications.sql	34	clean	
+supabase/migrations/20260714090000_push_notifications.sql	38	clean	
+supabase/migrations/20260714090000_push_notifications.sql	49	clean	
+supabase/migrations/20260714090000_push_notifications.sql	50	clean	
+supabase/migrations/20260714090000_push_notifications.sql	55	clean	
+supabase/migrations/20260714090000_push_notifications.sql	56	clean	
+supabase/migrations/20260714090000_push_notifications.sql	59	clean	
+supabase/migrations/20260714090000_push_notifications.sql	60	clean	
+supabase/migrations/20260714090000_push_notifications.sql	65	clean	
+supabase/migrations/20260714090000_push_notifications.sql	90	clean	
+supabase/migrations/20260714090000_push_notifications.sql	91	clean	
+supabase/migrations/20260714090000_push_notifications.sql	98	clean	
+supabase/migrations/20260714090000_push_notifications.sql	102	clean	
+supabase/migrations/20260714090000_push_notifications.sql	106	clean	
+supabase/migrations/20260714090000_push_notifications.sql	107	clean	
+supabase/migrations/20260714090000_push_notifications.sql	123	findings	F-DBM-04-006
+supabase/migrations/20260714090000_push_notifications.sql	155	findings	F-DBM-04-006
+supabase/migrations/20260714090000_push_notifications.sql	172	findings	F-DBM-04-007
+supabase/migrations/20260714090000_push_notifications.sql	184	findings	F-DBM-04-007
+supabase/migrations/20260714090000_push_notifications.sql	190	clean	
+supabase/migrations/20260714090000_push_notifications.sql	191	clean	
+supabase/migrations/20260714090000_push_notifications.sql	192	clean	
+supabase/migrations/20260714090000_push_notifications.sql	193	clean	
+supabase/migrations/20260714090000_push_notifications.sql	209	clean	
+supabase/migrations/20260714090000_push_notifications.sql	226	clean	
+supabase/migrations/20260714130000_trigger_function_execute_hardening.sql	38	clean	
+supabase/migrations/20260714130000_trigger_function_execute_hardening.sql	41	clean	
+supabase/migrations/20260714130000_trigger_function_execute_hardening.sql	44	clean	
+supabase/migrations/20260715120000_account_deletion.sql	32	clean	
+supabase/migrations/20260715120000_account_deletion.sql	33	clean	
+supabase/migrations/20260715120000_account_deletion.sql	40	clean	
+supabase/migrations/20260715120000_account_deletion.sql	78	clean	
+supabase/migrations/20260715120000_account_deletion.sql	86	clean	
+supabase/migrations/20260715120000_account_deletion.sql	89	clean	
+supabase/migrations/20260715120000_account_deletion.sql	90	clean	
+supabase/migrations/20260715120000_account_deletion.sql	95	clean	
+supabase/migrations/20260715120000_account_deletion.sql	96	clean	
+supabase/migrations/20260715120000_account_deletion.sql	97	clean	
+supabase/migrations/20260715120000_account_deletion.sql	103	clean	
+supabase/migrations/20260715120000_account_deletion.sql	104	clean	
+supabase/migrations/20260715120000_account_deletion.sql	109	clean	
+supabase/migrations/20260715120000_account_deletion.sql	110	clean	
+supabase/migrations/20260715120000_account_deletion.sql	124	clean	
+supabase/migrations/20260715120000_account_deletion.sql	151	clean	
+supabase/migrations/20260715120000_account_deletion.sql	174	clean	
+supabase/migrations/20260715120000_account_deletion.sql	175	clean	
+supabase/migrations/20260715120000_account_deletion.sql	181	findings	F-DBM-04-010
+supabase/migrations/20260715120000_account_deletion.sql	211	findings	F-DBM-04-010
+supabase/migrations/20260715120000_account_deletion.sql	221	clean	
+supabase/migrations/20260715120000_account_deletion.sql	222	clean	
+supabase/migrations/20260715120000_account_deletion.sql	228	findings	F-DBM-04-001,F-DBM-04-003
+supabase/migrations/20260715120000_account_deletion.sql	250	clean	
+supabase/migrations/20260715120000_account_deletion.sql	264	clean	
+supabase/migrations/20260715120000_account_deletion.sql	267	clean	
+supabase/migrations/20260715120000_account_deletion.sql	270	findings	F-DBM-04-001,F-DBM-04-003
+supabase/migrations/20260715120000_account_deletion.sql	273	clean	
+supabase/migrations/20260715120000_account_deletion.sql	278	clean	
+supabase/migrations/20260715120000_account_deletion.sql	280	clean	
+supabase/migrations/20260715120000_account_deletion.sql	295	clean	
+supabase/migrations/20260715120000_account_deletion.sql	296	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	29	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	41	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	42	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	46	findings	F-DBM-04-004
+supabase/migrations/20260715130000_account_deletion_lock.sql	66	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	68	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	69	findings	F-DBM-04-004
+supabase/migrations/20260715130000_account_deletion_lock.sql	73	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	74	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	78	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	79	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	83	clean	
+supabase/migrations/20260715130000_account_deletion_lock.sql	84	clean	
+supabase/migrations/20260716160000_account_deletion_scheduler_auth.sql	9	findings	F-DBM-04-011
+supabase/migrations/20260716160000_account_deletion_scheduler_auth.sql	32	clean	
+supabase/migrations/20260716160000_account_deletion_scheduler_auth.sql	35	clean	
+supabase/migrations/20260716170000_account_deletion_scheduler_runtime.sql	10	clean	
+supabase/migrations/20260716170000_account_deletion_scheduler_runtime.sql	11	clean	

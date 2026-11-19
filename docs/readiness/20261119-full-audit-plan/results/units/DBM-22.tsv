@@ -1,0 +1,65 @@
+path	line	verdict	findings
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	97	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	101	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	106	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	113	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	125	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	148	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	157	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	159	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	165	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	167	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	169	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	178	findings	F-DBM-22-005
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	183	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	210	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	248	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	268	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	290	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	295	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	306	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	313	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	327	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	338	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	358	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	379	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	397	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	416	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	433	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	442	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	569	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	599	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	621	findings	F-DBM-22-002
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	682	findings	F-DBM-22-002
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	700	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	720	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	738	findings	F-DBM-22-002
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	751	findings	F-DBM-22-002
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	766	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	767	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	768	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	769	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	770	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	771	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	772	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	773	clean	
+supabase/migrations/20260903120000_operations_alert_email_dispatch.sql	776	clean	
+supabase/migrations/20260903130000_operations_alert_dispatch_scheduler.sql	67	findings	F-DBM-22-004
+supabase/migrations/20260903130000_operations_alert_dispatch_scheduler.sql	142	clean	
+supabase/migrations/20260903130000_operations_alert_dispatch_scheduler.sql	145	findings	F-DBM-22-001
+supabase/migrations/20260903130000_operations_alert_dispatch_scheduler.sql	224	clean	
+supabase/migrations/20260903130000_operations_alert_dispatch_scheduler.sql	225	clean	
+supabase/migrations/20260903130000_operations_alert_dispatch_scheduler.sql	226	clean	
+supabase/migrations/20260903130000_operations_alert_dispatch_scheduler.sql	227	clean	
+supabase/migrations/20260903130000_operations_alert_dispatch_scheduler.sql	240	clean	
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	57	clean	
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	64	findings	F-DBM-22-009
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	400	clean	
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	468	clean	
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	483	clean	
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	493	clean	
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	503	clean	
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	509	clean	
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	514	findings	F-DBM-22-009
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	523	findings	F-DBM-22-003,F-DBM-22-006
+supabase/migrations/20260907120000_loyalty_pickup_only.sql	793	findings	F-DBM-22-008

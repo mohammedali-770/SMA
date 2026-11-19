@@ -1,0 +1,12 @@
+path	line	verdict	findings
+supabase/migrations/20260924120000_place_order_variant_availability.sql	59	findings	F-DBM-28-004
+supabase/migrations/20260924120000_place_order_variant_availability.sql	101	findings	F-DBM-28-003,F-DBM-28-005
+supabase/migrations/20260924120000_place_order_variant_availability.sql	524	findings	F-DBM-28-003
+supabase/migrations/20260924120000_place_order_variant_availability.sql	592	clean	
+supabase/migrations/20260924120000_place_order_variant_availability.sql	607	clean	
+supabase/migrations/20260924120000_place_order_variant_availability.sql	617	clean	
+supabase/migrations/20260924120000_place_order_variant_availability.sql	627	clean	
+supabase/migrations/20260924120000_place_order_variant_availability.sql	637	clean	
+supabase/migrations/20260924120000_place_order_variant_availability.sql	644	clean	
+supabase/migrations/20260924120000_place_order_variant_availability.sql	655	findings	F-DBM-28-001,F-DBM-28-002,F-DBM-28-005
+supabase/migrations/20260924120000_place_order_variant_availability.sql	1015	findings	F-DBM-28-004,F-DBM-28-005

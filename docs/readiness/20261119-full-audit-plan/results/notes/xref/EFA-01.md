@@ -1,0 +1,9 @@
+# Cross-references from EFA-01
+
+- `account-delete-process/index.ts:109-118` feeds `classifyBlockers`; the online-pending count at `:112-113` has no `orders.status` filter (F-EFA-01-001, gap PG-23 in `docs/readiness/20261113-card-payments-gaps.md:159`). The package that owns `account-delete-process` should cite this finding rather than open a duplicate.
+- `account-delete-request/index.ts:18` uses `authOwnedFactors` and `passwordReauthUserMatches`; `:152` kicks `account-delete-process` with `serviceCallHeaders`. `account-delete-scheduler/handler.ts:10,47` uses `secretKey`, `serviceCallHeaders`, `withoutOpaqueBearer`.
+- `auth-send-sms-whatsapp/index.ts:40` reads the body with `req.text()` before `verifyStandardWebhook` at `:59`; the secret comes from `SEND_SMS_HOOK_SECRET` or `secret_config.send_sms_hook_secret` (`:53-54`). No size cap (F-EFA-01-003).
+- `isServiceCall` receivers: `account-delete-process`, `admin-push-dispatch`, `operations-alert-dispatch`, `push-dispatch` (as `isServiceRoleCall`). Service-call senders: `account-delete-request`, `account-delete-scheduler`, `lazywait-sync` (to `push-dispatch`). `order-intake` and `_shared/paymentSync.ts` call `lazywait-sync` with the publishable key plus `x-sync-secret`.
+- `decideAdminAuthorization` callers: `staff-accounts`, `email-test-config`, `whatsapp-test-config`, `payment-test-config` (`index.ts:72`), `push-dispatch`, `admin-push-dispatch`, `operations-alert-dispatch`. `lazywait-catalog/index.ts:37-39` gates on `is_admin()` inline and no test pins it (F-EFA-01-007).
+- The SQL harness replaces `public.jwt_has_aal2()` with `select true` (`.github/sql-ci/harness.sql:61`), so no SQL suite run on the chain exercises the AAL2 half of `is_admin()`. SQH-01 and X01 should note it; this package restored the real body in a disposable clone to measure it.
+- Tests in this package import `./apiKeys.ts` with the `.ts` suffix and the others without; both resolve under Vitest 4.1.12.

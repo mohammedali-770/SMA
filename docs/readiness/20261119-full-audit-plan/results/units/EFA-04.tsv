@@ -1,0 +1,9 @@
+path	line	verdict	findings
+supabase/functions/staff-accounts/index.ts	59	clean	
+supabase/functions/staff-accounts/index.ts	61	findings	F-EFA-04-004,F-EFA-04-005,F-EFA-04-006,F-EFA-04-007,F-EFA-04-012
+supabase/functions/whatsapp-send-otp/index.ts	13	findings	F-EFA-04-009
+supabase/functions/whatsapp-send-otp/index.ts	18	findings	F-EFA-04-003,F-EFA-04-004,F-EFA-04-009
+supabase/functions/whatsapp-test-config/index.ts	11	clean	
+supabase/functions/whatsapp-test-config/index.ts	13	findings	F-EFA-04-004,F-EFA-04-010,F-EFA-04-011
+supabase/functions/whatsapp-verify-otp/index.ts	12	findings	F-EFA-04-001,F-EFA-04-002,F-EFA-04-003,F-EFA-04-004
+supabase/functions/whatsapp-webhook/index.ts	12	findings	F-EFA-04-008

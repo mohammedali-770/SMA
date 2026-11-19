@@ -1,0 +1,9 @@
+# Cross-references from EFA-03
+
+- `whatsapp-verify-otp/index.ts:40-55` uses the same read, compare, increment, consume pattern as `account-delete-request/index.ts:35-47`. F-DBM-03-001 (database side, verify-otp caller) and F-EFA-03-001 (deletion caller) are one root cause; a fix to the RPCs needs both callers changed. X01 should treat them together.
+- `auth-send-sms-whatsapp` delivers to `normalizeSaudiPhoneE164(payload.phone)` and never checks the payload phone is canonical, so `auth.users.phone` can hold `5…` or `96605…` forms (F-EFA-03-002). Any SQL that matches customers by `auth.users.phone` or `profiles.phone_number` without `normalize_ksa_e164` will see these as different people; `claim_comp_membership` does normalise.
+- `_shared/whatsappSend.ts` is bundled into `auth-send-sms-whatsapp`, `whatsapp-send-otp`, `account-delete-request`, `whatsapp-test-config` and `whatsapp-verify-otp` (verified by grep of importers); `normalizePhoneE164` is used by `account-delete-request:90` and `whatsapp-test-config:44`.
+- `resolvePepper` can write `integration_settings.secret_config` on the login path when no pepper is configured (F-EFA-03-003). X07 should read whether `WHATSAPP_OTP_HMAC_SECRET` is set (name only).
+- `otp_begin_send` does not release the shared budget when delivery fails (`20260831130000_otp_login_rate_limit.sql`, comment in the body); the login hook does release. Deletion and phone-verification sends therefore spend budget on Meta outages.
+- `staff-accounts/audit.ts` records only password resets and deletions (`record_admin_action` allow-list `20261007120000_audit_trail.sql:259`); EFA-04 should confirm that staff creation and role changes are captured by the table triggers instead.
+- `account-delete-scheduler/handler_test.ts` was not executed in this package (no `deno`); CI runs it at `.github/workflows/production-gates.yml:121`.

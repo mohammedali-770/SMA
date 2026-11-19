@@ -1,0 +1,67 @@
+path	line	verdict	findings
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	70	clean	
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	110	findings	F-DBM-27-001,F-DBM-27-004
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	136	findings	F-DBM-27-001
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	170	clean	
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	182	clean	
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	190	clean	
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	198	findings	F-DBM-27-001
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	207	clean	
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	212	findings	F-DBM-27-001
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	215	findings	F-DBM-27-005
+supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql	235	clean	
+supabase/migrations/20260922120000_orders_comp_columns_customer_grant.sql	59	clean	
+supabase/migrations/20260922120000_orders_comp_columns_customer_grant.sql	63	findings	F-DBM-27-007
+supabase/migrations/20260923120000_branch_variant_availability.sql	51	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	66	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	69	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	76	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	98	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	99	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	104	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	105	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	111	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	112	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	113	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	117	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	118	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	126	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	135	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	136	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	139	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	144	findings	F-DBM-27-006
+supabase/migrations/20260923120000_branch_variant_availability.sql	166	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	167	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	171	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	204	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	224	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	225	findings	F-DBM-27-006
+supabase/migrations/20260923120000_branch_variant_availability.sql	233	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	248	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	249	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	253	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	254	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	255	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	262	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	312	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	330	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	348	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	358	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	359	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	360	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	361	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	367	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	376	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	394	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	397	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	411	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	424	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	435	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	448	findings	F-DBM-27-006
+supabase/migrations/20260923120000_branch_variant_availability.sql	459	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	469	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	478	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	493	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	505	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	506	clean	
+supabase/migrations/20260923120000_branch_variant_availability.sql	513	findings	F-DBM-27-002,F-DBM-27-003

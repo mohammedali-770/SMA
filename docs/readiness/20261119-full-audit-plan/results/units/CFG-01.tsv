@@ -1,0 +1,25 @@
+path	line	verdict	findings
+package.json	10	findings	F-CFG-01-004
+package.json	11	clean	
+package.json	12	clean	
+package.json	13	clean	
+package.json	14	findings	F-CFG-01-001
+package.json	15	findings	F-CFG-01-002
+package.json	16	clean	
+package.json	17	clean	
+package.json	18	clean	
+package.json	19	clean	
+package.json	20	clean	
+package.json	21	clean	
+package.json	22	clean	
+package.json	23	clean	
+package.json	24	clean	
+package.json	25	clean	
+package.json	26	clean	
+package.json	27	clean	
+package.json	28	clean	
+package.json	29	clean	
+package.json	30	clean	
+package.json	31	clean	
+package.json	32	clean	
+vite.config.ts	33	findings	F-CFG-01-008

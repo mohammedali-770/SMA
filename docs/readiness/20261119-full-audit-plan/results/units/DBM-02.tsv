@@ -1,0 +1,150 @@
+path	line	verdict	findings
+supabase/migrations/20260707121400_order_idempotency.sql	12	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	14	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	19	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	20	findings	F-DBM-02-001
+supabase/migrations/20260707121400_order_idempotency.sql	193	findings	F-DBM-02-001
+supabase/migrations/20260707121400_order_idempotency.sql	228	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	241	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	247	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	253	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	260	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	266	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	271	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	280	clean	
+supabase/migrations/20260707121400_order_idempotency.sql	282	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	21	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	22	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	23	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	26	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	27	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	28	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	29	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	32	findings	F-DBM-02-008
+supabase/migrations/20260708130000_lazywait_integration.sql	33	findings	F-DBM-02-008
+supabase/migrations/20260708130000_lazywait_integration.sql	38	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	39	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	40	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	41	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	42	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	43	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	44	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	45	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	50	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	55	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	62	findings	F-DBM-02-004
+supabase/migrations/20260708130000_lazywait_integration.sql	68	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	86	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	87	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	93	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	102	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	110	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	123	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	124	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	132	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	149	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	174	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	178	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	179	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	186	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	198	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	215	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	216	clean	
+supabase/migrations/20260708130000_lazywait_integration.sql	221	clean	
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	26	clean	
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	39	findings	F-DBM-02-005
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	60	clean	
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	71	clean	
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	79	findings	F-DBM-02-005
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	95	clean	
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	117	clean	
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	118	clean	
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	126	clean	
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	138	clean	
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	156	clean	
+supabase/migrations/20260708140000_lazywait_stale_reap.sql	157	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	28	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	31	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	48	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	52	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	59	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	65	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	86	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	109	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	111	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	113	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	122	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	124	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	135	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	136	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	142	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	157	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	159	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	161	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	164	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	166	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	172	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	173	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	180	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	255	clean	
+supabase/migrations/20260708150000_lazywait_catalog_mapping.sql	256	clean	
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	20	findings	F-DBM-02-001
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	193	findings	F-DBM-02-001
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	228	clean	
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	241	clean	
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	247	clean	
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	257	clean	
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	268	clean	
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	274	clean	
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	279	clean	
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	288	clean	
+supabase/migrations/20260708160000_sec_coupon_usage_race.sql	290	clean	
+supabase/migrations/20260709120000_sec_trigger_search_path.sql	19	clean	
+supabase/migrations/20260709120000_sec_trigger_search_path.sql	29	findings	F-DBM-02-001
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	20	findings	F-DBM-02-003
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	49	clean	
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	60	clean	
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	79	clean	
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	95	clean	
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	111	clean	
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	127	clean	
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	133	clean	
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	142	findings	F-DBM-02-003
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	148	findings	F-DBM-02-003
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	162	clean	
+supabase/migrations/20260709130000_import_lazywait_catalog.sql	163	clean	
+supabase/migrations/20260709140000_payment_methods.sql	25	clean	
+supabase/migrations/20260709140000_payment_methods.sql	26	clean	
+supabase/migrations/20260709140000_payment_methods.sql	27	clean	
+supabase/migrations/20260709140000_payment_methods.sql	29	clean	
+supabase/migrations/20260709140000_payment_methods.sql	30	clean	
+supabase/migrations/20260709140000_payment_methods.sql	31	findings	F-DBM-02-007
+supabase/migrations/20260709140000_payment_methods.sql	33	clean	
+supabase/migrations/20260709140000_payment_methods.sql	38	clean	
+supabase/migrations/20260709140000_payment_methods.sql	40	clean	
+supabase/migrations/20260709140000_payment_methods.sql	41	clean	
+supabase/migrations/20260709140000_payment_methods.sql	44	clean	
+supabase/migrations/20260709140000_payment_methods.sql	45	clean	
+supabase/migrations/20260709140000_payment_methods.sql	50	clean	
+supabase/migrations/20260709140000_payment_methods.sql	70	clean	
+supabase/migrations/20260709140000_payment_methods.sql	83	clean	
+supabase/migrations/20260709140000_payment_methods.sql	84	clean	
+supabase/migrations/20260709140000_payment_methods.sql	91	clean	
+supabase/migrations/20260709140000_payment_methods.sql	93	findings	F-DBM-02-001,F-DBM-02-009
+supabase/migrations/20260709140000_payment_methods.sql	288	findings	F-DBM-02-001,F-DBM-02-009
+supabase/migrations/20260709140000_payment_methods.sql	320	clean	
+supabase/migrations/20260709140000_payment_methods.sql	333	clean	
+supabase/migrations/20260709140000_payment_methods.sql	339	clean	
+supabase/migrations/20260709140000_payment_methods.sql	345	clean	
+supabase/migrations/20260709140000_payment_methods.sql	355	findings	F-DBM-02-009
+supabase/migrations/20260709140000_payment_methods.sql	361	clean	
+supabase/migrations/20260709140000_payment_methods.sql	366	findings	F-DBM-02-009
+supabase/migrations/20260709140000_payment_methods.sql	375	clean	
+supabase/migrations/20260709140000_payment_methods.sql	377	clean	
+supabase/migrations/20260709140000_payment_methods.sql	383	findings	F-DBM-02-002
+supabase/migrations/20260709140000_payment_methods.sql	411	findings	F-DBM-02-002
+supabase/migrations/20260709140000_payment_methods.sql	416	clean	
+supabase/migrations/20260709140000_payment_methods.sql	421	clean	
+supabase/migrations/20260709140000_payment_methods.sql	437	clean	
+supabase/migrations/20260709140000_payment_methods.sql	438	clean	
+supabase/migrations/20260709140000_payment_methods.sql	441	findings	F-DBM-02-006

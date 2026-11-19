@@ -1,0 +1,84 @@
+path	line	verdict	findings
+supabase/migrations/20260728120000_discounts_campaigns.sql	29	findings	F-DBM-11-008
+supabase/migrations/20260728120000_discounts_campaigns.sql	76	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	79	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	81	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	84	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	85	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	93	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	105	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	107	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	111	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	117	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	119	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	120	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	121	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	125	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	126	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	136	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	137	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	142	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	143	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	147	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	148	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	153	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	154	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	161	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	163	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	166	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	168	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	169	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	191	findings	F-DBM-11-002
+supabase/migrations/20260728120000_discounts_campaigns.sql	322	clean	
+supabase/migrations/20260728120000_discounts_campaigns.sql	324	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	106	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	112	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	113	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	115	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	125	findings	F-DBM-11-006
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	151	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	162	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	177	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	179	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	186	findings	F-DBM-11-006,F-DBM-11-007
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	264	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	266	clean	
+supabase/migrations/20260729090000_payment_refund_scheduler.sql	283	clean	
+supabase/migrations/20260729091000_caller_can_read_order_anon_revoke.sql	43	clean	
+supabase/migrations/20260729091000_caller_can_read_order_anon_revoke.sql	48	clean	
+supabase/migrations/20260801120000_address_single_default.sql	51	clean	
+supabase/migrations/20260801120000_address_single_default.sql	60	findings	F-DBM-11-009
+supabase/migrations/20260801120000_address_single_default.sql	79	clean	
+supabase/migrations/20260801120000_address_single_default.sql	92	clean	
+supabase/migrations/20260801120000_address_single_default.sql	94	clean	
+supabase/migrations/20260801120000_address_single_default.sql	102	clean	
+supabase/migrations/20260801120100_checkout_session_address_fk_set_null.sql	100	clean	
+supabase/migrations/20260801120100_checkout_session_address_fk_set_null.sql	159	clean	
+supabase/migrations/20260801120100_checkout_session_address_fk_set_null.sql	166	clean	
+supabase/migrations/20260801120100_checkout_session_address_fk_set_null.sql	208	clean	
+supabase/migrations/20260801120100_checkout_session_address_fk_set_null.sql	230	findings	F-DBM-11-005
+supabase/migrations/20260801120100_checkout_session_address_fk_set_null.sql	275	clean	
+supabase/migrations/20260801120100_checkout_session_address_fk_set_null.sql	277	findings	F-DBM-11-005
+supabase/migrations/20260801120100_checkout_session_address_fk_set_null.sql	285	clean	
+supabase/migrations/20260802120000_address_description_trim_all_whitespace.sql	51	findings	F-DBM-11-001
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	70	findings	F-DBM-11-003
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	108	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	109	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	114	findings	F-DBM-11-010
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	143	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	155	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	158	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	161	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	164	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	171	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	175	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	196	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	197	clean	
+supabase/migrations/20260806120000_erasure_phone_normalization.sql	210	clean	
+supabase/migrations/20260806130000_admin_ranged_orders_and_stats.sql	61	clean	
+supabase/migrations/20260806130000_admin_ranged_orders_and_stats.sql	151	clean	
+supabase/migrations/20260806130000_admin_ranged_orders_and_stats.sql	152	clean	
+supabase/migrations/20260806130000_admin_ranged_orders_and_stats.sql	173	findings	F-DBM-11-004
+supabase/migrations/20260806130000_admin_ranged_orders_and_stats.sql	215	clean	
+supabase/migrations/20260806130000_admin_ranged_orders_and_stats.sql	216	clean	
+supabase/migrations/20260806130000_admin_ranged_orders_and_stats.sql	247	clean	

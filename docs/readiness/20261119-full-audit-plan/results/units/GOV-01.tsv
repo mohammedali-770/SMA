@@ -1,0 +1,35 @@
+path	line	verdict	findings
+.claude/hooks/protect-default-branch.sh	55	clean	
+.claude/hooks/protect-default-branch.sh	60	clean	
+.claude/hooks/protect-default-branch.sh	62	clean	
+.claude/hooks/protect-default-branch.sh	219	clean	
+.claude/hooks/protect-default-branch.sh	258	clean	
+.claude/hooks/protect-default-branch.sh	259	clean	
+.claude/hooks/protect-default-branch.sh	275	findings	F-GOV-01-003,F-GOV-01-004
+.claude/hooks/protect-default-branch.sh	314	findings	F-GOV-01-003
+.claude/hooks/protect-default-branch.sh	340	findings	F-GOV-01-004
+.claude/hooks/protect-default-branch.sh	387	clean	
+.claude/hooks/protect-default-branch.sh	411	clean	
+.claude/hooks/protect-default-branch.sh	423	findings	F-GOV-01-001,F-GOV-01-002,F-GOV-01-004
+.claude/hooks/protect-default-branch.sh	602	findings	F-GOV-01-001
+.claude/hooks/protect-default-branch.sh	857	clean	
+.claude/hooks/protect-default-branch.sh	877	findings	F-GOV-01-006
+.claude/hooks/protect-default-branch.sh	902	findings	F-GOV-01-006
+.claude/hooks/protect-default-branch.sh	949	findings	F-GOV-01-006
+.claude/hooks/protect-default-branch.sh	1022	clean	
+.claude/hooks/protect-default-branch.test.sh	33	clean	
+.claude/hooks/protect-default-branch.test.sh	50	findings	F-GOV-01-007
+.claude/hooks/protect-default-branch.test.sh	66	clean	
+.claude/hooks/protect-default-branch.test.sh	81	clean	
+.claude/hooks/protect-default-branch.test.sh	95	clean	
+.claude/hooks/test-protect-default-branch.sh	39	clean	
+.claude/hooks/test-protect-default-branch.sh	51	clean	
+.claude/hooks/test-protect-default-branch.sh	87	clean	
+.claude/hooks/test-protect-default-branch.sh	130	clean	
+.claude/hooks/test-protect-default-branch.sh	157	clean	
+.claude/hooks/test-protect-default-branch.sh	176	clean	
+.claude/hooks/test-protect-default-branch.sh	181	clean	
+.claude/hooks/test-protect-default-branch.sh	191	clean	
+.claude/hooks/test-protect-default-branch.sh	201	clean	
+.claude/hooks/test-protect-default-branch.sh	215	clean	
+.claude/hooks/test-protect-default-branch.sh	231	clean	

@@ -1,0 +1,74 @@
+path	line	verdict	findings
+supabase/migrations/20260721150000_lazywait_sync_health_summary.sql	81	findings	F-DBM-06-004
+supabase/migrations/20260721150000_lazywait_sync_health_summary.sql	281	clean	
+supabase/migrations/20260721150000_lazywait_sync_health_summary.sql	282	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	54	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	73	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	74	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	81	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	95	findings	F-DBM-06-005
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	102	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	103	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	106	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	121	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	128	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	137	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	151	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	152	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	153	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	154	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	160	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	189	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	191	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	193	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	195	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	197	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	198	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	204	findings	F-DBM-06-006
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	217	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	219	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	221	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	222	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	233	findings	F-DBM-06-001,F-DBM-06-003,F-DBM-06-007,F-DBM-06-008
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	256	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	261	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	352	findings	F-DBM-06-008
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	371	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	386	findings	F-DBM-06-007
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	406	findings	F-DBM-06-003
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	422	findings	F-DBM-06-007
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	448	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	467	findings	F-DBM-06-008
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	485	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	500	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	515	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	532	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	562	findings	F-DBM-06-001
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	579	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	591	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	611	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	632	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	645	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	660	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	672	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	673	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	702	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	805	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	806	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	813	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	821	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	822	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	825	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	863	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	864	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	867	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	893	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	894	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	897	findings	F-DBM-06-001
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	905	findings	F-DBM-06-001
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	917	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	918	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	921	findings	F-DBM-06-002
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	935	findings	F-DBM-06-002
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	948	clean	
+supabase/migrations/20260721170000_order_integrity_watchdog.sql	949	clean	

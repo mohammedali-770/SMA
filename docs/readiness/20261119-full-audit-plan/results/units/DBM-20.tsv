@@ -1,0 +1,106 @@
+path	line	verdict	findings
+supabase/migrations/20260826110000_checkout_zero_total_idempotency.sql	44	findings	F-DBM-20-001,F-DBM-20-010
+supabase/migrations/20260826110000_checkout_zero_total_idempotency.sql	74	clean	
+supabase/migrations/20260826110000_checkout_zero_total_idempotency.sql	109	findings	F-DBM-20-001
+supabase/migrations/20260826110000_checkout_zero_total_idempotency.sql	172	findings	F-DBM-20-010
+supabase/migrations/20260826110000_checkout_zero_total_idempotency.sql	176	findings	F-DBM-20-001
+supabase/migrations/20260827090000_admin_search_phone_normalization.sql	41	findings	F-DBM-20-006
+supabase/migrations/20260827090000_admin_search_phone_normalization.sql	116	clean	
+supabase/migrations/20260827090000_admin_search_phone_normalization.sql	118	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	58	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	65	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	70	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	77	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	83	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	87	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	88	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	92	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	94	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	98	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	101	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	107	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	118	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	134	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	137	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	147	findings	F-DBM-20-007
+supabase/migrations/20260827100000_comp_members_by_phone.sql	172	findings	F-DBM-20-007
+supabase/migrations/20260827100000_comp_members_by_phone.sql	181	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	189	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	196	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	216	findings	F-DBM-20-007
+supabase/migrations/20260827100000_comp_members_by_phone.sql	223	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	254	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	261	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	277	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	279	findings	F-DBM-20-007
+supabase/migrations/20260827100000_comp_members_by_phone.sql	381	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	387	findings	F-DBM-20-007
+supabase/migrations/20260827100000_comp_members_by_phone.sql	397	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	413	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	414	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	419	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	421	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	451	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	452	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	454	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	456	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	485	clean	
+supabase/migrations/20260827100000_comp_members_by_phone.sql	486	clean	
+supabase/migrations/20260827110000_comp_erasure.sql	26	findings	F-DBM-20-002
+supabase/migrations/20260827110000_comp_erasure.sql	61	clean	
+supabase/migrations/20260827110000_comp_erasure.sql	73	clean	
+supabase/migrations/20260827110000_comp_erasure.sql	76	clean	
+supabase/migrations/20260827110000_comp_erasure.sql	79	clean	
+supabase/migrations/20260827110000_comp_erasure.sql	82	clean	
+supabase/migrations/20260827110000_comp_erasure.sql	88	clean	
+supabase/migrations/20260827110000_comp_erasure.sql	95	findings	F-DBM-20-002
+supabase/migrations/20260827110000_comp_erasure.sql	99	findings	F-DBM-20-002
+supabase/migrations/20260827110000_comp_erasure.sql	104	findings	F-DBM-20-002
+supabase/migrations/20260827110000_comp_erasure.sql	110	findings	F-DBM-20-002
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	48	clean	
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	105	clean	
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	107	findings	F-DBM-20-009
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	136	clean	
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	138	clean	
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	142	findings	F-DBM-20-005
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	179	findings	F-DBM-20-005
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	207	findings	F-DBM-20-005
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	235	clean	
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	240	clean	
+supabase/migrations/20260827120000_lazywait_delivery_sync.sql	245	findings	F-DBM-20-005
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	36	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	59	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	64	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	155	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	174	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	189	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	209	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	225	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	251	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	270	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	288	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	303	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	318	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	335	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	365	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	382	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	394	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	414	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	435	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	448	clean	
+supabase/migrations/20260827130000_watchdog_delivery_coverage.sql	463	clean	
+supabase/migrations/20260827140000_product_images_bucket.sql	28	clean	
+supabase/migrations/20260827140000_product_images_bucket.sql	47	clean	
+supabase/migrations/20260827140000_product_images_bucket.sql	48	clean	
+supabase/migrations/20260827140000_product_images_bucket.sql	52	clean	
+supabase/migrations/20260827140000_product_images_bucket.sql	53	clean	
+supabase/migrations/20260827140000_product_images_bucket.sql	58	findings	F-DBM-20-004
+supabase/migrations/20260827140000_product_images_bucket.sql	59	findings	F-DBM-20-004
+supabase/migrations/20260827150000_menu_display_order.sql	46	clean	
+supabase/migrations/20260827150000_menu_display_order.sql	71	clean	
+supabase/migrations/20260827150000_menu_display_order.sql	79	clean	
+supabase/migrations/20260827150000_menu_display_order.sql	80	clean	
+supabase/migrations/20260827150000_menu_display_order.sql	91	findings	F-DBM-20-003
+supabase/migrations/20260827150000_menu_display_order.sql	157	findings	F-DBM-20-003
+supabase/migrations/20260827150000_menu_display_order.sql	166	clean	
+supabase/migrations/20260827150000_menu_display_order.sql	167	clean	

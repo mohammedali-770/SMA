@@ -1,0 +1,16 @@
+path	line	verdict	findings
+supabase/migrations/20261001120000_prune_operational_run_history.sql	72	clean	
+supabase/migrations/20261001120000_prune_operational_run_history.sql	77	clean	
+supabase/migrations/20261001120000_prune_operational_run_history.sql	130	clean	
+supabase/migrations/20261001120000_prune_operational_run_history.sql	165	clean	
+supabase/migrations/20261001120000_prune_operational_run_history.sql	192	clean	
+supabase/migrations/20261001120000_prune_operational_run_history.sql	207	clean	
+supabase/migrations/20261001120000_prune_operational_run_history.sql	208	clean	
+supabase/migrations/20261001120000_prune_operational_run_history.sql	87	findings	F-DBM-31-003
+supabase/migrations/20261001120000_prune_operational_run_history.sql	222	findings	F-DBM-31-002
+supabase/migrations/20261002120000_staff_actor_fk_set_null.sql	39	clean	
+supabase/migrations/20261002120000_staff_actor_fk_set_null.sql	42	clean	
+supabase/migrations/20261002120000_staff_actor_fk_set_null.sql	47	clean	
+supabase/migrations/20261002120000_staff_actor_fk_set_null.sql	52	clean	
+supabase/migrations/20261002120000_staff_actor_fk_set_null.sql	57	findings	F-DBM-31-001
+supabase/migrations/20261002120000_staff_actor_fk_set_null.sql	64	findings	F-DBM-31-002

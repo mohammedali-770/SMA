@@ -1,0 +1,21 @@
+path	line	verdict	findings
+scripts/format-check.mjs	84	clean	
+scripts/format-check.mjs	89	clean	
+scripts/format-check.mjs	102	clean	
+scripts/format-check.mjs	118	clean	
+scripts/format-check.mjs	122	findings	F-SCR-03-001,F-SCR-03-008
+scripts/format-check.mjs	137	clean	
+scripts/generate-vapid-keys.mjs	24	clean	
+scripts/lib/png.mjs	20	findings	F-SCR-03-006
+scripts/lib/png.mjs	115	clean	
+scripts/lib/png.mjs	127	clean	
+scripts/lib/png.mjs	137	clean	
+scripts/lib/png.mjs	160	clean	
+scripts/sync-design-system.mjs	34	clean	
+scripts/sync-design-system.mjs	48	clean	
+scripts/web-budget.mjs	43	clean	
+scripts/web-budget.mjs	60	clean	
+scripts/web-budget.mjs	67	clean	
+scripts/web-budget.mjs	73	clean	
+scripts/web-budget.mjs	85	clean	
+scripts/web-budget.mjs	98	clean	

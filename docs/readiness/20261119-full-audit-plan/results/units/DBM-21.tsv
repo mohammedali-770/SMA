@@ -1,0 +1,48 @@
+path	line	verdict	findings
+supabase/migrations/20260828090000_customer_order_state_inflight.sql	55	findings	F-DBM-21-001
+supabase/migrations/20260828090000_customer_order_state_inflight.sql	141	clean	
+supabase/migrations/20260828090000_customer_order_state_inflight.sql	142	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	50	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	73	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	78	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	169	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	188	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	203	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	223	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	239	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	265	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	284	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	302	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	317	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	332	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	349	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	389	findings	F-DBM-21-004
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	413	findings	F-DBM-21-004
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	444	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	461	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	473	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	493	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	514	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	527	clean	
+supabase/migrations/20260831120000_watchdog_cash_order_coverage.sql	542	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	73	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	82	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	85	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	88	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	98	findings	F-DBM-21-003,F-DBM-21-005
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	120	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	142	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	149	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	150	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	155	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	160	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	163	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	164	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	173	findings	F-DBM-21-002,F-DBM-21-005
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	191	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	216	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	219	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	230	clean	
+supabase/migrations/20260831130000_otp_login_rate_limit.sql	231	clean	
+supabase/migrations/20260902120000_orders_index_cleanup.sql	88	clean	
+supabase/migrations/20260902120000_orders_index_cleanup.sql	90	clean	

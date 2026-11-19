@@ -1,0 +1,233 @@
+path	line	verdict	findings
+supabase/migrations/20260707120000_extensions_enums_helpers.sql	6	clean	
+supabase/migrations/20260707120000_extensions_enums_helpers.sql	9	clean	
+supabase/migrations/20260707120000_extensions_enums_helpers.sql	12	clean	
+supabase/migrations/20260707120000_extensions_enums_helpers.sql	15	clean	
+supabase/migrations/20260707120000_extensions_enums_helpers.sql	19	clean	
+supabase/migrations/20260707120000_extensions_enums_helpers.sql	23	clean	
+supabase/migrations/20260707120000_extensions_enums_helpers.sql	27	clean	
+supabase/migrations/20260707120000_extensions_enums_helpers.sql	30	clean	
+supabase/migrations/20260707120000_extensions_enums_helpers.sql	35	clean	
+supabase/migrations/20260707120100_profiles.sql	5	clean	
+supabase/migrations/20260707120100_profiles.sql	18	clean	
+supabase/migrations/20260707120100_profiles.sql	19	clean	
+supabase/migrations/20260707120100_profiles.sql	27	clean	
+supabase/migrations/20260707120100_profiles.sql	34	clean	
+supabase/migrations/20260707120100_profiles.sql	42	clean	
+supabase/migrations/20260707120100_profiles.sql	52	clean	
+supabase/migrations/20260707120100_profiles.sql	57	clean	
+supabase/migrations/20260707120100_profiles.sql	68	clean	
+supabase/migrations/20260707120100_profiles.sql	69	clean	
+supabase/migrations/20260707120100_profiles.sql	78	clean	
+supabase/migrations/20260707120100_profiles.sql	80	clean	
+supabase/migrations/20260707120100_profiles.sql	81	clean	
+supabase/migrations/20260707120100_profiles.sql	82	clean	
+supabase/migrations/20260707120100_profiles.sql	84	clean	
+supabase/migrations/20260707120100_profiles.sql	85	clean	
+supabase/migrations/20260707120100_profiles.sql	89	clean	
+supabase/migrations/20260707120100_profiles.sql	90	clean	
+supabase/migrations/20260707120200_catalog.sql	8	clean	
+supabase/migrations/20260707120200_catalog.sql	25	clean	
+supabase/migrations/20260707120200_catalog.sql	36	clean	
+supabase/migrations/20260707120200_catalog.sql	51	clean	
+supabase/migrations/20260707120200_catalog.sql	54	clean	
+supabase/migrations/20260707120200_catalog.sql	65	clean	
+supabase/migrations/20260707120200_catalog.sql	76	clean	
+supabase/migrations/20260707120200_catalog.sql	79	clean	
+supabase/migrations/20260707120200_catalog.sql	85	clean	
+supabase/migrations/20260707120200_catalog.sql	90	clean	
+supabase/migrations/20260707120200_catalog.sql	97	clean	
+supabase/migrations/20260707120200_catalog.sql	100	clean	
+supabase/migrations/20260707120200_catalog.sql	113	clean	
+supabase/migrations/20260707120200_catalog.sql	131	clean	
+supabase/migrations/20260707120200_catalog.sql	132	clean	
+supabase/migrations/20260707120200_catalog.sql	135	clean	
+supabase/migrations/20260707120200_catalog.sql	136	clean	
+supabase/migrations/20260707120200_catalog.sql	139	clean	
+supabase/migrations/20260707120200_catalog.sql	140	clean	
+supabase/migrations/20260707120200_catalog.sql	143	clean	
+supabase/migrations/20260707120200_catalog.sql	144	clean	
+supabase/migrations/20260707120200_catalog.sql	148	clean	
+supabase/migrations/20260707120200_catalog.sql	149	clean	
+supabase/migrations/20260707120200_catalog.sql	152	clean	
+supabase/migrations/20260707120200_catalog.sql	153	clean	
+supabase/migrations/20260707120200_catalog.sql	156	clean	
+supabase/migrations/20260707120200_catalog.sql	157	clean	
+supabase/migrations/20260707120300_addresses.sql	5	clean	
+supabase/migrations/20260707120300_addresses.sql	21	clean	
+supabase/migrations/20260707120300_addresses.sql	23	clean	
+supabase/migrations/20260707120300_addresses.sql	24	clean	
+supabase/migrations/20260707120300_addresses.sql	28	clean	
+supabase/migrations/20260707120300_addresses.sql	30	clean	
+supabase/migrations/20260707120300_addresses.sql	31	clean	
+supabase/migrations/20260707120300_addresses.sql	34	clean	
+supabase/migrations/20260707120300_addresses.sql	35	clean	
+supabase/migrations/20260707120300_addresses.sql	42	clean	
+supabase/migrations/20260707120300_addresses.sql	43	clean	
+supabase/migrations/20260707120400_coupons.sql	7	clean	
+supabase/migrations/20260707120400_coupons.sql	24	clean	
+supabase/migrations/20260707120400_coupons.sql	25	clean	
+supabase/migrations/20260707120400_coupons.sql	29	clean	
+supabase/migrations/20260707120400_coupons.sql	31	clean	
+supabase/migrations/20260707120400_coupons.sql	32	clean	
+supabase/migrations/20260707120400_coupons.sql	35	clean	
+supabase/migrations/20260707120400_coupons.sql	36	clean	
+supabase/migrations/20260707120400_coupons.sql	46	findings	F-DBM-01-011,F-DBM-01-012
+supabase/migrations/20260707120400_coupons.sql	106	clean	
+supabase/migrations/20260707120400_coupons.sql	107	findings	F-DBM-01-012
+supabase/migrations/20260707120500_orders.sql	10	clean	
+supabase/migrations/20260707120500_orders.sql	12	clean	
+supabase/migrations/20260707120500_orders.sql	42	clean	
+supabase/migrations/20260707120500_orders.sql	43	clean	
+supabase/migrations/20260707120500_orders.sql	44	clean	
+supabase/migrations/20260707120500_orders.sql	45	clean	
+supabase/migrations/20260707120500_orders.sql	47	clean	
+supabase/migrations/20260707120500_orders.sql	58	clean	
+supabase/migrations/20260707120500_orders.sql	60	clean	
+supabase/migrations/20260707120500_orders.sql	69	clean	
+supabase/migrations/20260707120500_orders.sql	73	findings	F-DBM-01-007
+supabase/migrations/20260707120500_orders.sql	86	clean	
+supabase/migrations/20260707120500_orders.sql	87	clean	
+supabase/migrations/20260707120500_orders.sql	91	clean	
+supabase/migrations/20260707120500_orders.sql	92	clean	
+supabase/migrations/20260707120500_orders.sql	97	clean	
+supabase/migrations/20260707120500_orders.sql	98	clean	
+supabase/migrations/20260707120500_orders.sql	99	clean	
+supabase/migrations/20260707120500_orders.sql	101	clean	
+supabase/migrations/20260707120500_orders.sql	102	clean	
+supabase/migrations/20260707120500_orders.sql	103	clean	
+supabase/migrations/20260707120500_orders.sql	107	clean	
+supabase/migrations/20260707120500_orders.sql	108	findings	F-DBM-01-009
+supabase/migrations/20260707120500_orders.sql	109	clean	
+supabase/migrations/20260707120500_orders.sql	110	clean	
+supabase/migrations/20260707120500_orders.sql	112	clean	
+supabase/migrations/20260707120500_orders.sql	113	clean	
+supabase/migrations/20260707120500_orders.sql	119	clean	
+supabase/migrations/20260707120500_orders.sql	120	findings	F-DBM-01-009
+supabase/migrations/20260707120500_orders.sql	125	clean	
+supabase/migrations/20260707120500_orders.sql	126	clean	
+supabase/migrations/20260707120500_orders.sql	134	clean	
+supabase/migrations/20260707120500_orders.sql	135	clean	
+supabase/migrations/20260707120600_app_settings.sql	8	clean	
+supabase/migrations/20260707120600_app_settings.sql	24	clean	
+supabase/migrations/20260707120600_app_settings.sql	25	clean	
+supabase/migrations/20260707120600_app_settings.sql	30	clean	
+supabase/migrations/20260707120600_app_settings.sql	32	clean	
+supabase/migrations/20260707120600_app_settings.sql	34	clean	
+supabase/migrations/20260707120600_app_settings.sql	35	clean	
+supabase/migrations/20260707120600_app_settings.sql	36	clean	
+supabase/migrations/20260707120600_app_settings.sql	38	clean	
+supabase/migrations/20260707120600_app_settings.sql	39	clean	
+supabase/migrations/20260707120600_app_settings.sql	42	clean	
+supabase/migrations/20260707120600_app_settings.sql	43	clean	
+supabase/migrations/20260707120700_place_order.sql	15	findings	F-DBM-01-003,F-DBM-01-006
+supabase/migrations/20260707120700_place_order.sql	140	clean	
+supabase/migrations/20260707120700_place_order.sql	163	clean	
+supabase/migrations/20260707120700_place_order.sql	176	findings	F-DBM-01-006
+supabase/migrations/20260707120700_place_order.sql	182	findings	F-DBM-01-006
+supabase/migrations/20260707120700_place_order.sql	189	findings	F-DBM-01-003
+supabase/migrations/20260707120700_place_order.sql	197	clean	
+supabase/migrations/20260707120700_place_order.sql	199	clean	
+supabase/migrations/20260707120800_loyalty.sql	19	clean	
+supabase/migrations/20260707120800_loyalty.sql	21	findings	F-DBM-01-003,F-DBM-01-004,F-DBM-01-005,F-DBM-01-006
+supabase/migrations/20260707120800_loyalty.sql	183	clean	
+supabase/migrations/20260707120800_loyalty.sql	206	clean	
+supabase/migrations/20260707120800_loyalty.sql	219	findings	F-DBM-01-006
+supabase/migrations/20260707120800_loyalty.sql	225	findings	F-DBM-01-006
+supabase/migrations/20260707120800_loyalty.sql	232	findings	F-DBM-01-003
+supabase/migrations/20260707120800_loyalty.sql	239	findings	F-DBM-01-004,F-DBM-01-005
+supabase/migrations/20260707120800_loyalty.sql	247	clean	
+supabase/migrations/20260707120800_loyalty.sql	249	clean	
+supabase/migrations/20260707120800_loyalty.sql	256	clean	
+supabase/migrations/20260707120800_loyalty.sql	268	clean	
+supabase/migrations/20260707120800_loyalty.sql	278	clean	
+supabase/migrations/20260707120800_loyalty.sql	279	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	16	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	17	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	18	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	21	findings	F-DBM-01-010
+supabase/migrations/20260707120900_loyalty_audit.sql	35	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	36	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	37	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	42	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	45	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	46	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	48	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	50	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	51	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	58	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	59	findings	F-DBM-01-003,F-DBM-01-005,F-DBM-01-006
+supabase/migrations/20260707120900_loyalty_audit.sql	219	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	246	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	259	findings	F-DBM-01-006
+supabase/migrations/20260707120900_loyalty_audit.sql	265	findings	F-DBM-01-006
+supabase/migrations/20260707120900_loyalty_audit.sql	271	findings	F-DBM-01-003
+supabase/migrations/20260707120900_loyalty_audit.sql	281	findings	F-DBM-01-005
+supabase/migrations/20260707120900_loyalty_audit.sql	287	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	292	findings	F-DBM-01-005
+supabase/migrations/20260707120900_loyalty_audit.sql	301	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	303	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	307	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	308	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	310	findings	F-DBM-01-013
+supabase/migrations/20260707120900_loyalty_audit.sql	329	findings	F-DBM-01-013
+supabase/migrations/20260707120900_loyalty_audit.sql	334	findings	F-DBM-01-013
+supabase/migrations/20260707120900_loyalty_audit.sql	341	clean	
+supabase/migrations/20260707120900_loyalty_audit.sql	342	clean	
+supabase/migrations/20260707121000_integration_settings.sql	17	findings	F-DBM-01-014
+supabase/migrations/20260707121000_integration_settings.sql	30	clean	
+supabase/migrations/20260707121000_integration_settings.sql	31	clean	
+supabase/migrations/20260707121000_integration_settings.sql	37	clean	
+supabase/migrations/20260707121000_integration_settings.sql	38	clean	
+supabase/migrations/20260707121000_integration_settings.sql	41	clean	
+supabase/migrations/20260707121000_integration_settings.sql	54	clean	
+supabase/migrations/20260707121000_integration_settings.sql	55	clean	
+supabase/migrations/20260707121000_integration_settings.sql	86	clean	
+supabase/migrations/20260707121000_integration_settings.sql	87	clean	
+supabase/migrations/20260707121000_integration_settings.sql	119	clean	
+supabase/migrations/20260707121000_integration_settings.sql	141	clean	
+supabase/migrations/20260707121000_integration_settings.sql	142	clean	
+supabase/migrations/20260707121000_integration_settings.sql	143	clean	
+supabase/migrations/20260707121000_integration_settings.sql	144	clean	
+supabase/migrations/20260707121100_realtime_orders.sql	11	clean	
+supabase/migrations/20260707121200_perf_indexes.sql	16	clean	
+supabase/migrations/20260707121200_perf_indexes.sql	18	clean	
+supabase/migrations/20260707121200_perf_indexes.sql	20	clean	
+supabase/migrations/20260707121200_perf_indexes.sql	25	clean	
+supabase/migrations/20260707121200_perf_indexes.sql	26	clean	
+supabase/migrations/20260707121200_perf_indexes.sql	27	clean	
+supabase/migrations/20260707121200_perf_indexes.sql	31	clean	
+supabase/migrations/20260707121200_perf_indexes.sql	35	clean	
+supabase/migrations/20260707121200_perf_indexes.sql	42	clean	
+supabase/migrations/20260707121200_perf_indexes.sql	43	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	13	findings	F-DBM-01-010
+supabase/migrations/20260707121300_payments_and_sync.sql	26	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	27	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	29	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	32	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	33	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	37	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	38	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	41	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	42	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	43	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	47	findings	F-DBM-01-010
+supabase/migrations/20260707121300_payments_and_sync.sql	58	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	59	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	60	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	62	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	63	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	64	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	65	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	66	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	75	findings	F-DBM-01-001,F-DBM-01-002
+supabase/migrations/20260707121300_payments_and_sync.sql	105	findings	F-DBM-01-001
+supabase/migrations/20260707121300_payments_and_sync.sql	110	findings	F-DBM-01-002
+supabase/migrations/20260707121300_payments_and_sync.sql	115	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	123	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	124	clean	
+supabase/migrations/20260707121300_payments_and_sync.sql	130	findings	F-DBM-01-008
+supabase/migrations/20260707121300_payments_and_sync.sql	147	findings	F-DBM-01-008
+supabase/migrations/20260707121300_payments_and_sync.sql	154	findings	F-DBM-01-008
+supabase/migrations/20260707121300_payments_and_sync.sql	158	findings	F-DBM-01-008
+supabase/migrations/20260707121300_payments_and_sync.sql	159	findings	F-DBM-01-008

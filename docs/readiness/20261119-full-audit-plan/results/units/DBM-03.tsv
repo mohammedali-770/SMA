@@ -1,0 +1,181 @@
+path	line	verdict	findings
+supabase/migrations/20260710120000_delivery_zones.sql	16	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	22	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	23	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	24	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	26	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	30	findings	F-DBM-03-003
+supabase/migrations/20260710120000_delivery_zones.sql	49	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	50	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	52	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	55	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	56	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	61	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	62	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	63	findings	F-DBM-03-003
+supabase/migrations/20260710120000_delivery_zones.sql	65	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	66	findings	F-DBM-03-003
+supabase/migrations/20260710120000_delivery_zones.sql	77	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	96	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	97	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	103	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	145	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	150	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	159	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	160	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	164	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	175	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	180	clean	
+supabase/migrations/20260710120000_delivery_zones.sql	181	clean	
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	27	findings	F-DBM-03-009
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	246	clean	
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	278	clean	
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	291	clean	
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	297	clean	
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	303	clean	
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	313	findings	F-DBM-03-009
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	319	clean	
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	324	findings	F-DBM-03-009
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	333	clean	
+supabase/migrations/20260710120100_place_order_delivery_zone.sql	335	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	12	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	13	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	19	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	38	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	40	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	42	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	43	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	48	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	49	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	52	findings	F-DBM-03-007
+supabase/migrations/20260710140000_whatsapp_otp.sql	64	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	65	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	67	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	68	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	69	findings	F-DBM-03-007
+supabase/migrations/20260710140000_whatsapp_otp.sql	70	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	71	findings	F-DBM-03-007
+supabase/migrations/20260710140000_whatsapp_otp.sql	75	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	76	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	81	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	111	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	131	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	132	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	135	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	156	findings	F-DBM-03-002
+supabase/migrations/20260710140000_whatsapp_otp.sql	188	findings	F-DBM-03-002
+supabase/migrations/20260710140000_whatsapp_otp.sql	198	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	199	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	202	findings	F-DBM-03-001
+supabase/migrations/20260710140000_whatsapp_otp.sql	216	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	217	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	220	findings	F-DBM-03-001
+supabase/migrations/20260710140000_whatsapp_otp.sql	223	findings	F-DBM-03-001
+supabase/migrations/20260710140000_whatsapp_otp.sql	227	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	228	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	231	findings	F-DBM-03-001
+supabase/migrations/20260710140000_whatsapp_otp.sql	235	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	243	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	244	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	247	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	250	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	257	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	258	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	261	findings	F-DBM-03-007
+supabase/migrations/20260710140000_whatsapp_otp.sql	268	findings	F-DBM-03-007
+supabase/migrations/20260710140000_whatsapp_otp.sql	275	clean	
+supabase/migrations/20260710140000_whatsapp_otp.sql	276	clean	
+supabase/migrations/20260710150000_whatsapp_login.sql	22	clean	
+supabase/migrations/20260710150000_whatsapp_login.sql	27	clean	
+supabase/migrations/20260710150000_whatsapp_login.sql	46	clean	
+supabase/migrations/20260710150000_whatsapp_login.sql	51	clean	
+supabase/migrations/20260710150000_whatsapp_login.sql	60	clean	
+supabase/migrations/20260710150000_whatsapp_login.sql	61	clean	
+supabase/migrations/20260710150000_whatsapp_login.sql	72	clean	
+supabase/migrations/20260710150100_whatsapp_login_status_rpc.sql	10	clean	
+supabase/migrations/20260710150100_whatsapp_login_status_rpc.sql	30	clean	
+supabase/migrations/20260710150100_whatsapp_login_status_rpc.sql	31	clean	
+supabase/migrations/20260710160000_fix_whatsapp_login_review.sql	20	clean	
+supabase/migrations/20260710160000_fix_whatsapp_login_review.sql	50	clean	
+supabase/migrations/20260710160000_fix_whatsapp_login_review.sql	75	clean	
+supabase/migrations/20260710160000_fix_whatsapp_login_review.sql	76	clean	
+supabase/migrations/20260710160000_fix_whatsapp_login_review.sql	89	clean	
+supabase/migrations/20260710160000_fix_whatsapp_login_review.sql	108	clean	
+supabase/migrations/20260710160000_fix_whatsapp_login_review.sql	109	clean	
+supabase/migrations/20260710170000_email_integration.sql	10	clean	
+supabase/migrations/20260710170000_email_integration.sql	11	clean	
+supabase/migrations/20260710170000_email_integration.sql	16	clean	
+supabase/migrations/20260710170000_email_integration.sql	46	clean	
+supabase/migrations/20260710170000_email_integration.sql	70	clean	
+supabase/migrations/20260710170000_email_integration.sql	71	clean	
+supabase/migrations/20260710170000_email_integration.sql	74	clean	
+supabase/migrations/20260710180000_lazywait_sync_one.sql	12	clean	
+supabase/migrations/20260710180000_lazywait_sync_one.sql	20	clean	
+supabase/migrations/20260710180000_lazywait_sync_one.sql	32	clean	
+supabase/migrations/20260710180000_lazywait_sync_one.sql	33	clean	
+supabase/migrations/20260712120000_tap_payments.sql	19	clean	
+supabase/migrations/20260712120000_tap_payments.sql	21	clean	
+supabase/migrations/20260712120000_tap_payments.sql	22	clean	
+supabase/migrations/20260712120000_tap_payments.sql	23	clean	
+supabase/migrations/20260712120000_tap_payments.sql	24	clean	
+supabase/migrations/20260712120000_tap_payments.sql	25	clean	
+supabase/migrations/20260712120000_tap_payments.sql	26	clean	
+supabase/migrations/20260712120000_tap_payments.sql	27	clean	
+supabase/migrations/20260712120000_tap_payments.sql	28	clean	
+supabase/migrations/20260712120000_tap_payments.sql	29	clean	
+supabase/migrations/20260712120000_tap_payments.sql	30	clean	
+supabase/migrations/20260712120000_tap_payments.sql	32	clean	
+supabase/migrations/20260712120000_tap_payments.sql	33	clean	
+supabase/migrations/20260712120000_tap_payments.sql	40	clean	
+supabase/migrations/20260712120000_tap_payments.sql	44	clean	
+supabase/migrations/20260712120000_tap_payments.sql	50	clean	
+supabase/migrations/20260712120000_tap_payments.sql	61	clean	
+supabase/migrations/20260712120000_tap_payments.sql	62	clean	
+supabase/migrations/20260712120000_tap_payments.sql	71	findings	F-DBM-03-008
+supabase/migrations/20260712120000_tap_payments.sql	110	findings	F-DBM-03-008
+supabase/migrations/20260712120000_tap_payments.sql	123	clean	
+supabase/migrations/20260712120000_tap_payments.sql	147	clean	
+supabase/migrations/20260712120000_tap_payments.sql	148	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	17	findings	F-DBM-03-004
+supabase/migrations/20260712130000_homepage_banners.sql	38	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	41	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	42	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	46	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	48	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	49	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	50	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	53	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	54	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	63	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	64	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	69	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	70	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	74	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	75	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	80	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	81	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	89	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	104	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	105	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	109	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	110	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	115	clean	
+supabase/migrations/20260712130000_homepage_banners.sql	116	findings	F-DBM-03-005
+supabase/migrations/20260712140000_legal_documents.sql	18	findings	F-DBM-03-004
+supabase/migrations/20260712140000_legal_documents.sql	37	clean	
+supabase/migrations/20260712140000_legal_documents.sql	38	clean	
+supabase/migrations/20260712140000_legal_documents.sql	42	clean	
+supabase/migrations/20260712140000_legal_documents.sql	44	clean	
+supabase/migrations/20260712140000_legal_documents.sql	45	clean	
+supabase/migrations/20260712140000_legal_documents.sql	46	clean	
+supabase/migrations/20260712140000_legal_documents.sql	48	clean	
+supabase/migrations/20260712140000_legal_documents.sql	49	clean	
+supabase/migrations/20260712140000_legal_documents.sql	53	clean	
+supabase/migrations/20260712140000_legal_documents.sql	54	clean	
+supabase/migrations/20260712140000_legal_documents.sql	58	clean	
+supabase/migrations/20260712140000_legal_documents.sql	59	clean	
+supabase/migrations/20260712140000_legal_documents.sql	62	clean	
+supabase/migrations/20260712140000_legal_documents.sql	63	clean	
+supabase/migrations/20260712140000_legal_documents.sql	66	clean	
+supabase/migrations/20260712140000_legal_documents.sql	67	clean	
+supabase/migrations/20260712140000_legal_documents.sql	74	findings	F-DBM-03-006

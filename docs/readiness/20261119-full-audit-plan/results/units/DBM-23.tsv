@@ -1,0 +1,35 @@
+path	line	verdict	findings
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	79	clean	
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	87	findings	F-DBM-23-002,F-DBM-23-005
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	459	clean	
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	527	clean	
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	542	clean	
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	552	clean	
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	562	findings	F-DBM-23-005
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	568	clean	
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	573	findings	F-DBM-23-005
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	581	findings	F-DBM-23-001,F-DBM-23-002
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	899	findings	F-DBM-23-001
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	935	clean	
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	937	clean	
+supabase/migrations/20260908120000_loyalty_item_exclusion.sql	944	findings	F-DBM-23-003
+supabase/migrations/20260909120000_loyalty_expiry.sql	77	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	79	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	84	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	86	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	88	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	90	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	96	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	99	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	102	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	118	findings	F-DBM-23-006
+supabase/migrations/20260909120000_loyalty_expiry.sql	182	findings	F-DBM-23-004,F-DBM-23-006
+supabase/migrations/20260909120000_loyalty_expiry.sql	214	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	215	findings	F-DBM-23-004
+supabase/migrations/20260909120000_loyalty_expiry.sql	220	findings	F-DBM-23-004,F-DBM-23-007
+supabase/migrations/20260909120000_loyalty_expiry.sql	253	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	276	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	280	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	287	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	299	clean	
+supabase/migrations/20260909120000_loyalty_expiry.sql	314	findings	F-DBM-23-006

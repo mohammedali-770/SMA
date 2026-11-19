@@ -1,0 +1,25 @@
+path	line	verdict	findings
+scripts/audit-gate.mjs	41	clean	
+scripts/audit-gate.mjs	46	clean	
+scripts/audit-gate.mjs	51	clean	
+scripts/audit-gate.mjs	75	findings	F-SCR-01-003
+scripts/audit-gate.mjs	340	clean	
+scripts/audit-gate.mjs	352	clean	
+scripts/audit-gate.mjs	369	findings	F-SCR-01-007
+scripts/audit-gate.mjs	383	clean	
+scripts/audit-gate.mjs	389	clean	
+scripts/branch-audit.sh	72	clean	
+scripts/branch-audit.sh	117	clean	
+scripts/build-logo-mark.mjs	71	clean	
+scripts/build-logo-mark.mjs	152	clean	
+scripts/build-logo-mark.mjs	196	clean	
+scripts/build-logo-mark.mjs	242	clean	
+scripts/build-play-feature-graphic.mjs	85	clean	
+scripts/build-play-icon.mjs	50	clean	
+scripts/build-play-screenshots.mjs	74	clean	
+scripts/bundle-forbidden-libs.mjs	75	clean	
+scripts/bundle-forbidden-libs.mjs	145	clean	
+scripts/bundle-forbidden-libs.mjs	150	clean	
+scripts/bundle-forbidden-libs.mjs	155	clean	
+scripts/bundle-forbidden-libs.mjs	164	clean	
+scripts/bundle-forbidden-libs.mjs	178	clean	

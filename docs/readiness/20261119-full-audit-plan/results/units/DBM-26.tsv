@@ -1,0 +1,61 @@
+path	line	verdict	findings
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	58	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	60	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	70	findings	F-DBM-26-001
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	467	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	535	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	550	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	560	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	570	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	580	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	587	findings	F-DBM-26-001
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	601	findings	F-DBM-26-001,F-DBM-26-003
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	688	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	695	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	710	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	714	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	728	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	781	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	785	findings	F-DBM-26-001
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	794	clean	
+supabase/migrations/20260918120000_loyalty_earn_on_settlement.sql	806	findings	F-DBM-26-002
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	27	findings	F-DBM-26-005,F-DBM-26-007
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	62	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	77	findings	F-DBM-26-005,F-DBM-26-007
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	82	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	85	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	88	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	91	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	97	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	104	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	108	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	113	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	119	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	162	findings	F-DBM-26-004,F-DBM-26-007
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	176	findings	F-DBM-26-004
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	195	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	196	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	197	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	198	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	199	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	200	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	201	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	202	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	203	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	204	findings	F-DBM-26-006
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	205	findings	F-DBM-26-006
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	215	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	216	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	238	findings	F-DBM-26-007
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	265	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	266	clean	
+supabase/migrations/20260919120000_security_audit_db_hardening.sql	277	findings	F-DBM-26-007
+supabase/migrations/20260920120000_promo_disclosure_hardening.sql	55	clean	
+supabase/migrations/20260920120000_promo_disclosure_hardening.sql	118	clean	
+supabase/migrations/20260920120000_promo_disclosure_hardening.sql	119	clean	
+supabase/migrations/20260920120000_promo_disclosure_hardening.sql	121	findings	F-DBM-26-008
+supabase/migrations/20260920120000_promo_disclosure_hardening.sql	251	clean	
+supabase/migrations/20260920120000_promo_disclosure_hardening.sql	253	clean	
+supabase/migrations/20260920120000_promo_disclosure_hardening.sql	273	clean	
+supabase/migrations/20260920120000_promo_disclosure_hardening.sql	325	clean	
+supabase/migrations/20260920120000_promo_disclosure_hardening.sql	327	clean	
