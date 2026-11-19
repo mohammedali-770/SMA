@@ -1,0 +1,59 @@
+path	line	verdict	findings
+supabase/migrations/20261016120000_refund_retry_backoff.sql	122	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	220	findings	F-DBM-38-008
+supabase/migrations/20261016120000_refund_retry_backoff.sql	229	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	242	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	243	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	262	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	264	findings	F-DBM-38-009
+supabase/migrations/20261016120000_refund_retry_backoff.sql	331	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	337	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	344	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	345	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	356	findings	F-DBM-38-003
+supabase/migrations/20261016120000_refund_retry_backoff.sql	401	findings	F-DBM-38-003
+supabase/migrations/20261016120000_refund_retry_backoff.sql	423	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	435	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	436	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	449	findings	F-DBM-38-001,F-DBM-38-002,F-DBM-38-004
+supabase/migrations/20261016120000_refund_retry_backoff.sql	472	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	477	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	568	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	587	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	602	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	622	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	638	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	664	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	683	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	701	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	716	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	731	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	748	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	788	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	812	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	846	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	878	findings	F-DBM-38-002
+supabase/migrations/20261016120000_refund_retry_backoff.sql	901	findings	F-DBM-38-002
+supabase/migrations/20261016120000_refund_retry_backoff.sql	930	findings	F-DBM-38-002
+supabase/migrations/20261016120000_refund_retry_backoff.sql	982	findings	F-DBM-38-001
+supabase/migrations/20261016120000_refund_retry_backoff.sql	1018	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	1041	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	1053	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	1073	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	1095	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	1112	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	1125	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	1140	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	1163	findings	F-DBM-38-001,F-DBM-38-005,F-DBM-38-006,F-DBM-38-007,F-DBM-38-010
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2314	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2316	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2329	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2508	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2534	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2537	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2551	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2576	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2594	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2598	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2653	clean	
+supabase/migrations/20261016120000_refund_retry_backoff.sql	2659	clean	

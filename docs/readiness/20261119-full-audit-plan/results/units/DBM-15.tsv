@@ -1,0 +1,4 @@
+path	line	verdict	findings
+supabase/migrations/20260820150000_sweeper_operations_health.sql	53	findings	F-DBM-15-001,F-DBM-15-002,F-DBM-15-003,F-DBM-15-004,F-DBM-15-007
+supabase/migrations/20260820150000_sweeper_operations_health.sql	990	clean	
+supabase/migrations/20260820150000_sweeper_operations_health.sql	992	clean	

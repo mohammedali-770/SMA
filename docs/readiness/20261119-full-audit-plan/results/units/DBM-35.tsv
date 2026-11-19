@@ -1,0 +1,33 @@
+path	line	verdict	findings
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	112	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	178	findings	F-DBM-35-006
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	195	findings	F-DBM-35-006
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	211	findings	F-DBM-35-006
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	219	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	233	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	239	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	240	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	250	findings	F-DBM-35-002,F-DBM-35-004
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	258	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	275	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	276	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	280	findings	F-DBM-35-002,F-DBM-35-004
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	288	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	304	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	305	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	315	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	336	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	345	findings	F-DBM-35-003,F-DBM-35-005
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	491	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	494	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	506	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	555	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	569	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	592	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	593	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	601	findings	F-DBM-35-001
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	630	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	635	findings	F-DBM-35-001
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	656	findings	F-DBM-35-001
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	683	clean	
+supabase/migrations/20261012120000_cancelled_orders_guard.sql	706	clean	

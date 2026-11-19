@@ -1,0 +1,30 @@
+path	line	verdict	findings
+supabase/migrations/20261014120000_export_my_data_payments.sql	214	findings	F-DBM-37-002,F-DBM-37-003
+supabase/migrations/20261014120000_export_my_data_payments.sql	566	clean	
+supabase/migrations/20261014120000_export_my_data_payments.sql	567	clean	
+supabase/migrations/20261014120000_export_my_data_payments.sql	585	clean	
+supabase/migrations/20261014120000_export_my_data_payments.sql	736	clean	
+supabase/migrations/20261014120000_export_my_data_payments.sql	742	clean	
+supabase/migrations/20261014120000_export_my_data_payments.sql	744	clean	
+supabase/migrations/20261014120000_export_my_data_payments.sql	763	clean	
+supabase/migrations/20261014120000_export_my_data_payments.sql	772	clean	
+supabase/migrations/20261014120000_export_my_data_payments.sql	791	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	110	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	172	findings	F-DBM-37-001
+supabase/migrations/20261015120000_cancelled_order_followups.sql	212	findings	F-DBM-37-001
+supabase/migrations/20261015120000_cancelled_order_followups.sql	220	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	232	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	241	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	242	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	253	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	295	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	307	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	308	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	316	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	341	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	346	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	355	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	360	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	365	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	366	clean	
+supabase/migrations/20261015120000_cancelled_order_followups.sql	367	clean	

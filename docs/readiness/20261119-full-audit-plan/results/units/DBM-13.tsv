@@ -1,0 +1,208 @@
+path	line	verdict	findings
+supabase/migrations/20260810113500_stranded_order_alert_and_index.sql	20	clean	
+supabase/migrations/20260810113500_stranded_order_alert_and_index.sql	30	clean	
+supabase/migrations/20260810113500_stranded_order_alert_and_index.sql	33	clean	
+supabase/migrations/20260810113500_stranded_order_alert_and_index.sql	39	clean	
+supabase/migrations/20260810113500_stranded_order_alert_and_index.sql	41	clean	
+supabase/migrations/20260810113500_stranded_order_alert_and_index.sql	44	findings	F-DBM-13-007
+supabase/migrations/20260810113500_stranded_order_alert_and_index.sql	129	clean	
+supabase/migrations/20260810113500_stranded_order_alert_and_index.sql	131	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	14	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	24	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	27	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	28	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	29	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	31	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	33	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	38	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	92	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	114	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	128	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	144	clean	
+supabase/migrations/20260810120000_account_deletion_manual_review_resolution.sql	146	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	18	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	20	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	28	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	31	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	35	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	39	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	42	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	45	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	48	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	51	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	59	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	62	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	65	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	68	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	71	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	74	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	77	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	80	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	83	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	86	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	89	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	92	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	95	clean	
+supabase/migrations/20260810130000_security_performance_hardening.sql	98	clean	
+supabase/migrations/20260810132000_order_modifier_contract.sql	24	findings	F-DBM-13-001
+supabase/migrations/20260810132000_order_modifier_contract.sql	119	clean	
+supabase/migrations/20260810132000_order_modifier_contract.sql	121	clean	
+supabase/migrations/20260810132000_order_modifier_contract.sql	123	clean	
+supabase/migrations/20260810132000_order_modifier_contract.sql	149	clean	
+supabase/migrations/20260810132000_order_modifier_contract.sql	151	clean	
+supabase/migrations/20260810132000_order_modifier_contract.sql	153	clean	
+supabase/migrations/20260810132000_order_modifier_contract.sql	159	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	10	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	25	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	27	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	30	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	31	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	32	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	34	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	35	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	40	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	104	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	109	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	121	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	123	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	126	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	149	clean	
+supabase/migrations/20260810140000_staff_role_administration.sql	150	clean	
+supabase/migrations/20260810141000_staff_access_directory.sql	9	findings	F-DBM-13-008
+supabase/migrations/20260810141000_staff_access_directory.sql	47	clean	
+supabase/migrations/20260810141000_staff_access_directory.sql	49	clean	
+supabase/migrations/20260810141000_staff_access_directory.sql	52	clean	
+supabase/migrations/20260810141000_staff_access_directory.sql	95	clean	
+supabase/migrations/20260810141000_staff_access_directory.sql	97	clean	
+supabase/migrations/20260810142000_staff_mfa_aal2.sql	14	clean	
+supabase/migrations/20260810142000_staff_mfa_aal2.sql	23	clean	
+supabase/migrations/20260810142000_staff_mfa_aal2.sql	33	clean	
+supabase/migrations/20260810142000_staff_mfa_aal2.sql	35	clean	
+supabase/migrations/20260810142000_staff_mfa_aal2.sql	38	findings	F-DBM-13-006
+supabase/migrations/20260810142000_staff_mfa_aal2.sql	52	findings	F-DBM-13-006
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	20	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	21	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	22	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	23	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	26	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	31	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	32	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	33	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	34	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	37	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	42	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	43	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	44	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	45	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	48	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	53	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	54	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	55	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	56	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	59	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	64	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	65	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	66	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	67	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	70	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	76	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	77	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	81	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	82	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	89	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	90	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	91	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	92	clean	
+supabase/migrations/20260810143000_remove_anon_role_helper_rpcs.sql	93	clean	
+supabase/migrations/20260812114500_revoke_refund_trigger_rpc_execute.sql	9	clean	
+supabase/migrations/20260812114500_revoke_refund_trigger_rpc_execute.sql	13	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	10	findings	F-DBM-13-002
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	18	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	34	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	35	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	37	findings	F-DBM-13-002
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	45	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	60	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	61	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	68	findings	F-DBM-13-010
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	87	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	88	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	89	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	95	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	104	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	132	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	133	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	136	findings	F-DBM-13-002
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	157	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	165	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	179	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	184	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	185	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	191	findings	F-DBM-13-010
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	207	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	208	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	214	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	226	findings	F-DBM-13-010
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	244	clean	
+supabase/migrations/20260813143000_manual_only_pos_resend.sql	245	clean	
+supabase/migrations/20260819120000_order_note_length_limit.sql	85	clean	
+supabase/migrations/20260819120000_order_note_length_limit.sql	103	clean	
+supabase/migrations/20260819120000_order_note_length_limit.sql	108	clean	
+supabase/migrations/20260819120000_order_note_length_limit.sql	123	clean	
+supabase/migrations/20260819120000_order_note_length_limit.sql	125	clean	
+supabase/migrations/20260819120000_order_note_length_limit.sql	161	clean	
+supabase/migrations/20260819120000_order_note_length_limit.sql	163	clean	
+supabase/migrations/20260819120000_order_note_length_limit.sql	165	clean	
+supabase/migrations/20260819120000_order_note_length_limit.sql	170	clean	
+supabase/migrations/20260819120000_order_note_length_limit.sql	172	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	38	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	46	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	49	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	51	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	55	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	56	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	57	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	63	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	64	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	74	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	86	findings	F-DBM-13-004
+supabase/migrations/20260820100500_ops_branch_scoping.sql	106	findings	F-DBM-13-004
+supabase/migrations/20260820100500_ops_branch_scoping.sql	118	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	130	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	131	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	132	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	133	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	135	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	136	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	137	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	138	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	152	findings	F-DBM-13-005
+supabase/migrations/20260820100500_ops_branch_scoping.sql	184	findings	F-DBM-13-005
+supabase/migrations/20260820100500_ops_branch_scoping.sql	194	findings	F-DBM-13-005
+supabase/migrations/20260820100500_ops_branch_scoping.sql	208	findings	F-DBM-13-005
+supabase/migrations/20260820100500_ops_branch_scoping.sql	212	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	213	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	214	clean	
+supabase/migrations/20260820100500_ops_branch_scoping.sql	215	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	45	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	51	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	54	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	59	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	66	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	78	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	99	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	101	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	104	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	105	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	106	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	112	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	113	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	133	findings	F-DBM-13-011
+supabase/migrations/20260820110000_branch_availability_snooze.sql	155	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	156	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	168	findings	F-DBM-13-003
+supabase/migrations/20260820110000_branch_availability_snooze.sql	207	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	231	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	232	findings	F-DBM-13-003
+supabase/migrations/20260820110000_branch_availability_snooze.sql	236	clean	
+supabase/migrations/20260820110000_branch_availability_snooze.sql	237	clean	

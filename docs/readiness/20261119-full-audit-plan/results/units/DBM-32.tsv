@@ -1,0 +1,35 @@
+path	line	verdict	findings
+supabase/migrations/20261003120000_moyasar_only_payments.sql	144	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	225	findings	F-DBM-32-001
+supabase/migrations/20261003120000_moyasar_only_payments.sql	267	findings	F-DBM-32-004
+supabase/migrations/20261003120000_moyasar_only_payments.sql	295	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	308	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	330	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	331	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	346	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	394	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	408	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	432	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	433	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	449	findings	F-DBM-32-002
+supabase/migrations/20261003120000_moyasar_only_payments.sql	527	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	529	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	541	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	564	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	580	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	581	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	589	findings	F-DBM-32-003,F-DBM-32-005
+supabase/migrations/20261003120000_moyasar_only_payments.sql	1710	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	1712	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	1723	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	1799	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	1801	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	1820	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	2149	findings	F-DBM-32-008
+supabase/migrations/20261003120000_moyasar_only_payments.sql	2170	findings	F-DBM-32-006,F-DBM-32-009
+supabase/migrations/20261003120000_moyasar_only_payments.sql	2206	findings	F-DBM-32-006
+supabase/migrations/20261003120000_moyasar_only_payments.sql	2211	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	2216	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	2232	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	2233	clean	
+supabase/migrations/20261003120000_moyasar_only_payments.sql	2241	findings	F-DBM-32-007

@@ -1,0 +1,189 @@
+path	line	verdict	findings
+supabase/migrations/20260820110500_branch_availability_rpcs.sql	32	findings	F-DBM-14-001
+supabase/migrations/20260820110500_branch_availability_rpcs.sql	86	findings	F-DBM-14-001
+supabase/migrations/20260820110500_branch_availability_rpcs.sql	106	findings	F-DBM-14-001,F-DBM-14-007
+supabase/migrations/20260820110500_branch_availability_rpcs.sql	126	findings	F-DBM-14-001
+supabase/migrations/20260820110500_branch_availability_rpcs.sql	140	clean	
+supabase/migrations/20260820110500_branch_availability_rpcs.sql	142	clean	
+supabase/migrations/20260820110500_branch_availability_rpcs.sql	143	clean	
+supabase/migrations/20260820110500_branch_availability_rpcs.sql	145	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	35	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	43	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	54	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	65	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	67	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	68	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	74	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	87	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	92	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	107	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	116	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	124	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	135	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	136	clean	
+supabase/migrations/20260820111000_branch_availability_sweeper.sql	153	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	42	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	52	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	61	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	73	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	84	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	99	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	120	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	129	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	130	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	131	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	133	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	134	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	135	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	137	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	138	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	139	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	141	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	142	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	146	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	147	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	151	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	152	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	156	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	157	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	161	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	162	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	171	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	191	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	192	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	198	findings	F-DBM-14-005
+supabase/migrations/20260820120000_branch_delivery_control.sql	238	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	258	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	259	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	264	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	277	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	278	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	282	findings	F-DBM-14-005
+supabase/migrations/20260820120000_branch_delivery_control.sql	317	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	336	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	337	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	341	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	342	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	343	clean	
+supabase/migrations/20260820120000_branch_delivery_control.sql	344	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	20	findings	F-DBM-14-001,F-DBM-14-008
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	66	findings	F-DBM-14-001
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	77	findings	F-DBM-14-001,F-DBM-14-007,F-DBM-14-008
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	93	findings	F-DBM-14-001
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	102	findings	F-DBM-14-001,F-DBM-14-004,F-DBM-14-008
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	144	findings	F-DBM-14-001
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	154	findings	F-DBM-14-001,F-DBM-14-007,F-DBM-14-008
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	168	findings	F-DBM-14-001
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	178	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	221	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	236	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	263	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	270	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	289	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	302	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	316	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	320	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	321	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	322	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	323	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	324	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	325	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	326	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	327	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	329	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	330	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	331	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	332	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	333	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	334	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	335	clean	
+supabase/migrations/20260820120500_branch_delivery_rpcs.sql	336	clean	
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	25	clean	
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	29	findings	F-DBM-14-006
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	44	clean	
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	49	clean	
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	64	clean	
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	78	clean	
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	89	clean	
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	98	clean	
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	108	clean	
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	119	clean	
+supabase/migrations/20260820121000_sweeper_delivery_resume.sql	120	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	20	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	27	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	29	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	30	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	31	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	35	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	36	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	51	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	59	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	64	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	68	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	72	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	87	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	88	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	92	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	107	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	108	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	112	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	127	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	128	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	132	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	133	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	134	clean	
+supabase/migrations/20260820130000_ops_change_events.sql	142	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	22	findings	F-DBM-14-003
+supabase/migrations/20260820140000_branch_modifier_availability.sql	37	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	40	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	47	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	48	findings	F-DBM-14-003
+supabase/migrations/20260820140000_branch_modifier_availability.sql	52	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	53	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	59	findings	F-DBM-14-003
+supabase/migrations/20260820140000_branch_modifier_availability.sql	60	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	61	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	65	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	66	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	71	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	93	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	94	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	98	findings	F-DBM-14-005
+supabase/migrations/20260820140000_branch_modifier_availability.sql	131	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	151	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	152	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	157	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	172	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	173	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	177	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	178	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	179	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	184	findings	F-DBM-14-001,F-DBM-14-004
+supabase/migrations/20260820140000_branch_modifier_availability.sql	229	findings	F-DBM-14-001
+supabase/migrations/20260820140000_branch_modifier_availability.sql	244	findings	F-DBM-14-001,F-DBM-14-007
+supabase/migrations/20260820140000_branch_modifier_availability.sql	262	findings	F-DBM-14-001
+supabase/migrations/20260820140000_branch_modifier_availability.sql	272	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	273	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	274	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	275	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	281	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	284	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	299	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	302	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	314	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	325	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	336	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	346	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	355	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	365	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	376	clean	
+supabase/migrations/20260820140000_branch_modifier_availability.sql	377	clean	
+supabase/migrations/20260820140500_place_order_modifier_availability.sql	42	clean	
+supabase/migrations/20260820140500_place_order_modifier_availability.sql	279	clean	
+supabase/migrations/20260820140500_place_order_modifier_availability.sql	311	clean	
+supabase/migrations/20260820140500_place_order_modifier_availability.sql	324	clean	
+supabase/migrations/20260820140500_place_order_modifier_availability.sql	330	clean	
+supabase/migrations/20260820140500_place_order_modifier_availability.sql	336	clean	
+supabase/migrations/20260820140500_place_order_modifier_availability.sql	346	clean	
+supabase/migrations/20260820140500_place_order_modifier_availability.sql	352	clean	
+supabase/migrations/20260820140500_place_order_modifier_availability.sql	357	clean	

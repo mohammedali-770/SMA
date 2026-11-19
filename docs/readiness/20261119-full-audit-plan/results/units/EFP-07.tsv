@@ -1,0 +1,37 @@
+path	line	verdict	findings
+supabase/functions/payment-initiate/index.ts	41	findings	F-EFP-07-005,F-EFP-07-006
+supabase/functions/payment-initiate/index.ts	119	clean	
+supabase/functions/payment-initiate/index.ts	128	findings	F-EFP-07-001,F-EFP-07-002
+supabase/functions/payment-initiate/index.ts	327	clean	
+supabase/functions/payment-initiate/index.ts	361	clean	
+supabase/functions/payment-initiate/index.ts	378	clean	
+supabase/functions/payment-initiate/index.ts	394	clean	
+supabase/functions/payment-initiate/index.ts	412	clean	
+supabase/functions/payment-initiate/index.ts	418	findings	F-EFP-07-001
+supabase/functions/payment-initiate/index.ts	489	findings	F-EFP-07-001,F-EFP-07-005,F-EFP-07-006
+supabase/functions/payment-refund/index.ts	50	findings	F-EFP-07-004
+supabase/functions/payment-return/index.ts	35	clean	
+supabase/functions/payment-return/returnLink.test.ts	7	clean	
+supabase/functions/payment-return/returnLink.test.ts	8	clean	
+supabase/functions/payment-return/returnLink.test.ts	19	clean	
+supabase/functions/payment-return/returnLink.test.ts	20	clean	
+supabase/functions/payment-return/returnLink.test.ts	23	clean	
+supabase/functions/payment-return/returnLink.test.ts	26	clean	
+supabase/functions/payment-return/returnLink.test.ts	29	clean	
+supabase/functions/payment-return/returnLink.test.ts	39	clean	
+supabase/functions/payment-return/returnLink.test.ts	46	clean	
+supabase/functions/payment-return/returnLink.test.ts	51	clean	
+supabase/functions/payment-return/returnLink.test.ts	54	clean	
+supabase/functions/payment-return/returnLink.test.ts	62	clean	
+supabase/functions/payment-return/returnLink.test.ts	70	clean	
+supabase/functions/payment-return/returnLink.test.ts	71	clean	
+supabase/functions/payment-return/returnLink.test.ts	74	clean	
+supabase/functions/payment-return/returnLink.ts	10	clean	
+supabase/functions/payment-return/returnLink.ts	22	clean	
+supabase/functions/payment-return/returnLink.ts	34	clean	
+supabase/functions/payment-return/returnLink.ts	43	clean	
+supabase/functions/payment-test-config/index.ts	53	clean	
+supabase/functions/payment-test-config/index.ts	101	clean	
+supabase/functions/payment-test-config/index.ts	109	clean	
+supabase/functions/payment-test-config/index.ts	124	clean	
+supabase/functions/payment-test-config/index.ts	135	findings	F-EFP-07-003

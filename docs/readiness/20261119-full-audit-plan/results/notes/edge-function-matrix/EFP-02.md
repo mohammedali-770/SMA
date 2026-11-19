@@ -1,0 +1,11 @@
+# Edge Function matrix rows from EFP-02
+
+EFP-02 owns no function entry point and no shared module: its only file is
+`supabase/functions/_shared/moyasar.test.ts`, the unit suite for
+`_shared/moyasar.ts`. The row for `moyasar.ts` belongs to EFP-03. What this
+suite proves about that module's §5.4 columns is recorded here so EFP-03 can
+cite it; "not tested" means no case in this suite exercises it.
+
+| Module (tested here) | `verify_jwt` | Caller authentication | Role and AAL | Signature or shared secret, constant-time | Client per query | Tables and RPCs | Outbound hosts, SSRF | Secrets read | Input validation and size | Idempotency | Timeouts | Retry | Logged | Error bodies | CORS | Rate limit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `_shared/moyasar.ts` via `moyasar.test.ts` | n/a (library) | webhook `secret_token` in body: `verifyWebhookSecretToken` refuses wrong, blank, missing and unconfigured (`:507-525`); `matchesAnyWebhookSecret` over the three Moyasar slots only, not other gateways' keys (`:594-614`) | n/a | bearer token, no HMAC; `timingSafeEqual` correctness tested (`:92-99`), constant time not testable (M17) | none (pure) | none; `NOT_A_DUPLICATE_FILTER` string pinned (`:852-854`) | `customerCheckoutUrl` allowlist: https on `moyasar.com` or a subdomain, http upgraded, look-alikes, credentials, ports, other schemes refused (`:254-292`) | resolution of `moyasar_{test,live}_secret_key` and webhook slots from `secret_config`; Tap-shaped names ignored (`:917-940`); live and test never cross (`:137-148`) | amounts in minor units, float-safe, junk to 0 (`:17-76`); invoice minimum 100 minor units (`:304-320`); expiry clamped 5-60 min and never past the attempt (`:176-180`, `:294-348`); webhook verification row bounded to 64 and 16 chars (`:630-637`); error text clamped to 200 (`:705-709`) | binding on stored `invoice_id`, amount, currency, mode (`:752-812`); preferred payment over a duplicate (`:836-843`); `isGenuineConfirmation` (`:855-862`) | n/a | n/a | sanitiser drops BIN, token, name, payer IP, gateway id (`:640-689`); verification code kept out of `request` (`:616-628`) | message keys limited to ones in app strings, both languages (`:466-505`) | n/a | n/a |

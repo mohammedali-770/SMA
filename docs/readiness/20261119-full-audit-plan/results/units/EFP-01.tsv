@@ -1,0 +1,41 @@
+path	line	verdict	findings
+supabase/functions/_shared/__fixtures__/handlerFakes.ts	23	clean	
+supabase/functions/_shared/__fixtures__/handlerFakes.ts	24	clean	
+supabase/functions/_shared/__fixtures__/handlerFakes.ts	25	clean	
+supabase/functions/_shared/__fixtures__/handlerFakes.ts	26	clean	
+supabase/functions/_shared/__fixtures__/handlerFakes.ts	40	findings	F-EFP-01-005
+supabase/functions/_shared/__fixtures__/handlerFakes.ts	117	findings	F-EFP-01-005
+supabase/functions/_shared/__fixtures__/handlerFakes.ts	124	findings	F-EFP-01-002
+supabase/functions/_shared/__fixtures__/handlerFakes.ts	150	clean	
+supabase/functions/_shared/__fixtures__/handlerFakes.ts	156	clean	
+supabase/functions/_shared/__fixtures__/handlerFakes.ts	163	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	29	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	31	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	36	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	51	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	57	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	61	findings	F-EFP-01-003
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	65	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	74	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	77	findings	F-EFP-01-005
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	216	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	226	findings	F-EFP-01-001,F-EFP-01-002,F-EFP-01-003
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	546	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	552	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	569	findings	F-EFP-01-003
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	609	findings	F-EFP-01-001
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	806	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	815	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	827	findings	F-EFP-01-004
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	924	clean	
+supabase/functions/_shared/__fixtures__/paymentFakes.ts	925	clean	
+supabase/functions/_shared/__fixtures__/paymentRuntime.ts	18	clean	
+supabase/functions/_shared/__fixtures__/paymentRuntime.ts	19	clean	
+supabase/functions/_shared/__fixtures__/paymentRuntime.ts	42	clean	
+supabase/functions/_shared/__fixtures__/paymentRuntime.ts	51	clean	
+supabase/functions/_shared/__fixtures__/paymentRuntime.ts	56	clean	
+supabase/functions/_shared/__fixtures__/paymentRuntime.ts	60	clean	
+supabase/functions/_shared/__fixtures__/paymentRuntime.ts	74	clean	
+supabase/functions/_shared/__fixtures__/paymentRuntime.ts	81	findings	F-EFP-01-002
+supabase/functions/_shared/__fixtures__/paymentRuntime.ts	94	clean	
+supabase/functions/_shared/__fixtures__/paymentRuntime.ts	105	findings	F-EFP-01-001

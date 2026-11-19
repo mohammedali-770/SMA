@@ -1,0 +1,29 @@
+path	line	verdict	findings
+supabase/migrations/20260807150000_order_flow_health_card.sql	78	findings	F-DBM-12-006
+supabase/migrations/20260807150000_order_flow_health_card.sql	108	clean	
+supabase/migrations/20260807150000_order_flow_health_card.sql	110	clean	
+supabase/migrations/20260807150000_order_flow_health_card.sql	119	findings	F-DBM-12-001,F-DBM-12-004
+supabase/migrations/20260807150000_order_flow_health_card.sql	1047	clean	
+supabase/migrations/20260807150000_order_flow_health_card.sql	1049	clean	
+supabase/migrations/20260807170000_order_flow_alert_condition.sql	68	findings	F-DBM-12-005
+supabase/migrations/20260807170000_order_flow_alert_condition.sql	385	clean	
+supabase/migrations/20260807170000_order_flow_alert_condition.sql	387	clean	
+supabase/migrations/20260807170000_order_flow_alert_condition.sql	413	clean	
+supabase/migrations/20260807170000_order_flow_alert_condition.sql	487	clean	
+supabase/migrations/20260807170000_order_flow_alert_condition.sql	489	clean	
+supabase/migrations/20260810100000_order_status_cancellation_integrity.sql	17	findings	F-DBM-12-003
+supabase/migrations/20260810100000_order_status_cancellation_integrity.sql	98	clean	
+supabase/migrations/20260810100000_order_status_cancellation_integrity.sql	105	clean	
+supabase/migrations/20260810100000_order_status_cancellation_integrity.sql	120	clean	
+supabase/migrations/20260810100000_order_status_cancellation_integrity.sql	124	clean	
+supabase/migrations/20260810100000_order_status_cancellation_integrity.sql	138	clean	
+supabase/migrations/20260810100000_order_status_cancellation_integrity.sql	144	clean	
+supabase/migrations/20260810100000_order_status_cancellation_integrity.sql	150	clean	
+supabase/migrations/20260810100000_order_status_cancellation_integrity.sql	152	clean	
+supabase/migrations/20260810100500_coupon_code_identity_guard.sql	16	clean	
+supabase/migrations/20260810100500_coupon_code_identity_guard.sql	49	clean	
+supabase/migrations/20260810100500_coupon_code_identity_guard.sql	51	clean	
+supabase/migrations/20260810100500_coupon_code_identity_guard.sql	52	clean	
+supabase/migrations/20260810113000_order_integrity_stranded_orders_health.sql	17	findings	F-DBM-12-002
+supabase/migrations/20260810113000_order_integrity_stranded_orders_health.sql	168	clean	
+supabase/migrations/20260810113000_order_integrity_stranded_orders_health.sql	170	clean	

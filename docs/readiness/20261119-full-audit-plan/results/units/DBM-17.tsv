@@ -1,0 +1,107 @@
+path	line	verdict	findings
+supabase/migrations/20260821170000_order_item_notes.sql	50	findings	F-DBM-17-015
+supabase/migrations/20260821170000_order_item_notes.sql	80	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	81	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	93	findings	F-DBM-17-011
+supabase/migrations/20260821170000_order_item_notes.sql	108	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	110	findings	F-DBM-17-001,F-DBM-17-011
+supabase/migrations/20260821170000_order_item_notes.sql	126	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	128	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	129	findings	F-DBM-17-001
+supabase/migrations/20260821170000_order_item_notes.sql	136	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	373	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	405	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	419	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	425	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	431	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	441	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	447	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	452	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	464	findings	F-DBM-17-001
+supabase/migrations/20260821170000_order_item_notes.sql	655	findings	F-DBM-17-001
+supabase/migrations/20260821170000_order_item_notes.sql	681	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	711	findings	F-DBM-17-001
+supabase/migrations/20260821170000_order_item_notes.sql	719	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	727	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	735	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	740	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	743	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	746	clean	
+supabase/migrations/20260821170000_order_item_notes.sql	772	findings	F-DBM-17-011
+supabase/migrations/20260822090000_branch_availability_retention.sql	71	findings	F-DBM-17-012
+supabase/migrations/20260822090000_branch_availability_retention.sql	77	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	94	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	97	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	111	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	124	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	135	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	146	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	156	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	165	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	179	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	191	clean	
+supabase/migrations/20260822090000_branch_availability_retention.sql	192	clean	
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	70	clean	
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	81	clean	
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	94	findings	F-DBM-17-009,F-DBM-17-010
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	141	clean	
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	155	clean	
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	179	clean	
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	180	clean	
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	186	findings	F-DBM-17-008,F-DBM-17-010
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	225	findings	F-DBM-17-008
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	235	clean	
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	248	clean	
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	270	clean	
+supabase/migrations/20260824100000_moyasar_payment_provider.sql	271	clean	
+supabase/migrations/20260824120000_product_variants.sql	49	clean	
+supabase/migrations/20260824120000_product_variants.sql	66	findings	F-DBM-17-006
+supabase/migrations/20260824120000_product_variants.sql	83	clean	
+supabase/migrations/20260824120000_product_variants.sql	89	findings	F-DBM-17-004
+supabase/migrations/20260824120000_product_variants.sql	93	clean	
+supabase/migrations/20260824120000_product_variants.sql	94	clean	
+supabase/migrations/20260824120000_product_variants.sql	100	findings	F-DBM-17-006
+supabase/migrations/20260824120000_product_variants.sql	101	findings	F-DBM-17-006
+supabase/migrations/20260824120000_product_variants.sql	102	findings	F-DBM-17-006
+supabase/migrations/20260824120000_product_variants.sql	104	clean	
+supabase/migrations/20260824120000_product_variants.sql	105	clean	
+supabase/migrations/20260824120000_product_variants.sql	109	clean	
+supabase/migrations/20260824120000_product_variants.sql	110	findings	F-DBM-17-007
+supabase/migrations/20260824120000_product_variants.sql	126	clean	
+supabase/migrations/20260824120000_product_variants.sql	131	clean	
+supabase/migrations/20260824120000_product_variants.sql	141	clean	
+supabase/migrations/20260824120000_product_variants.sql	151	findings	F-DBM-17-005
+supabase/migrations/20260824120000_product_variants.sql	174	clean	
+supabase/migrations/20260824120000_product_variants.sql	176	clean	
+supabase/migrations/20260824120000_product_variants.sql	178	findings	F-DBM-17-005
+supabase/migrations/20260824120000_product_variants.sql	187	clean	
+supabase/migrations/20260824120000_product_variants.sql	192	clean	
+supabase/migrations/20260824120000_product_variants.sql	194	clean	
+supabase/migrations/20260824120000_product_variants.sql	205	clean	
+supabase/migrations/20260824120000_product_variants.sql	206	clean	
+supabase/migrations/20260824120000_product_variants.sql	208	clean	
+supabase/migrations/20260824120000_product_variants.sql	223	clean	
+supabase/migrations/20260824120000_product_variants.sql	225	clean	
+supabase/migrations/20260824120000_product_variants.sql	227	clean	
+supabase/migrations/20260824120000_product_variants.sql	230	clean	
+supabase/migrations/20260824120000_product_variants.sql	233	clean	
+supabase/migrations/20260824120000_product_variants.sql	235	clean	
+supabase/migrations/20260824120000_product_variants.sql	241	clean	
+supabase/migrations/20260824120000_product_variants.sql	242	clean	
+supabase/migrations/20260824120000_product_variants.sql	272	findings	F-DBM-17-002,F-DBM-17-003,F-DBM-17-004,F-DBM-17-005
+supabase/migrations/20260824120000_product_variants.sql	329	clean	
+supabase/migrations/20260824120000_product_variants.sql	340	clean	
+supabase/migrations/20260824120000_product_variants.sql	365	clean	
+supabase/migrations/20260824120000_product_variants.sql	387	findings	F-DBM-17-005
+supabase/migrations/20260824120000_product_variants.sql	403	clean	
+supabase/migrations/20260824120000_product_variants.sql	451	findings	F-DBM-17-002
+supabase/migrations/20260824120000_product_variants.sql	464	findings	F-DBM-17-002
+supabase/migrations/20260824120000_product_variants.sql	488	findings	F-DBM-17-002
+supabase/migrations/20260824120000_product_variants.sql	504	clean	
+supabase/migrations/20260824120000_product_variants.sql	510	clean	
+supabase/migrations/20260824120000_product_variants.sql	519	findings	F-DBM-17-003,F-DBM-17-004
+supabase/migrations/20260824120000_product_variants.sql	529	clean	
+supabase/migrations/20260824120000_product_variants.sql	548	findings	F-DBM-17-002
+supabase/migrations/20260824120000_product_variants.sql	556	clean	
+supabase/migrations/20260824120000_product_variants.sql	571	clean	
+supabase/migrations/20260824120000_product_variants.sql	572	clean	

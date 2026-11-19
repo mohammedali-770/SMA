@@ -1,0 +1,39 @@
+path	line	verdict	findings
+supabase/migrations/20260824130000_place_order_variants.sql	42	findings	F-DBM-18-003,F-DBM-18-004
+supabase/migrations/20260824130000_place_order_variants.sql	305	findings	F-DBM-18-003
+supabase/migrations/20260824130000_place_order_variants.sql	346	findings	F-DBM-18-004
+supabase/migrations/20260824130000_place_order_variants.sql	363	clean	
+supabase/migrations/20260824130000_place_order_variants.sql	369	findings	F-DBM-18-004
+supabase/migrations/20260824130000_place_order_variants.sql	375	clean	
+supabase/migrations/20260824130000_place_order_variants.sql	385	clean	
+supabase/migrations/20260824130000_place_order_variants.sql	391	clean	
+supabase/migrations/20260824130000_place_order_variants.sql	396	clean	
+supabase/migrations/20260824130000_place_order_variants.sql	408	findings	F-DBM-18-002
+supabase/migrations/20260824130000_place_order_variants.sql	625	findings	F-DBM-18-001
+supabase/migrations/20260824130000_place_order_variants.sql	651	clean	
+supabase/migrations/20260824130000_place_order_variants.sql	681	clean	
+supabase/migrations/20260824130000_place_order_variants.sql	693	clean	
+supabase/migrations/20260824130000_place_order_variants.sql	701	clean	
+supabase/migrations/20260824130000_place_order_variants.sql	709	findings	F-DBM-18-001
+supabase/migrations/20260824130000_place_order_variants.sql	714	findings	F-DBM-18-001
+supabase/migrations/20260824130000_place_order_variants.sql	717	findings	F-DBM-18-001
+supabase/migrations/20260824130000_place_order_variants.sql	720	clean	
+supabase/migrations/20260824130000_place_order_variants.sql	735	clean	
+supabase/migrations/20260826050000_place_order_variant_fallback.sql	26	findings	F-DBM-18-003,F-DBM-18-004
+supabase/migrations/20260826050000_place_order_variant_fallback.sql	306	findings	F-DBM-18-003
+supabase/migrations/20260826050000_place_order_variant_fallback.sql	357	findings	F-DBM-18-004
+supabase/migrations/20260826050000_place_order_variant_fallback.sql	374	clean	
+supabase/migrations/20260826050000_place_order_variant_fallback.sql	380	findings	F-DBM-18-004
+supabase/migrations/20260826050000_place_order_variant_fallback.sql	386	clean	
+supabase/migrations/20260826050000_place_order_variant_fallback.sql	396	clean	
+supabase/migrations/20260826050000_place_order_variant_fallback.sql	402	clean	
+supabase/migrations/20260826050000_place_order_variant_fallback.sql	407	clean	
+supabase/migrations/20260826060000_compute_order_snapshot_variant_fallback.sql	50	findings	F-DBM-18-002
+supabase/migrations/20260826070000_place_order_single_tier_resolution.sql	62	findings	F-DBM-18-003
+supabase/migrations/20260826070000_place_order_single_tier_resolution.sql	368	findings	F-DBM-18-003
+supabase/migrations/20260826070000_place_order_single_tier_resolution.sql	421	clean	
+supabase/migrations/20260826070000_place_order_single_tier_resolution.sql	436	clean	
+supabase/migrations/20260826070000_place_order_single_tier_resolution.sql	446	clean	
+supabase/migrations/20260826070000_place_order_single_tier_resolution.sql	456	clean	
+supabase/migrations/20260826070000_place_order_single_tier_resolution.sql	462	clean	
+supabase/migrations/20260826070000_place_order_single_tier_resolution.sql	467	clean	

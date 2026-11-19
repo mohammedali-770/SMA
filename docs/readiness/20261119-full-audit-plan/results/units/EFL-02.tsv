@@ -1,0 +1,56 @@
+path	line	verdict	findings
+supabase/functions/_shared/lazywait.ts	17	clean	
+supabase/functions/_shared/lazywait.ts	43	findings	F-EFL-02-002,F-EFL-02-007
+supabase/functions/_shared/lazywait.ts	44	findings	F-EFL-02-007
+supabase/functions/_shared/lazywait.ts	45	clean	
+supabase/functions/_shared/lazywait.ts	56	clean	
+supabase/functions/_shared/lazywait.ts	57	findings	F-EFL-02-007
+supabase/functions/_shared/lazywait.ts	64	clean	
+supabase/functions/_shared/lazywait.ts	74	findings	F-EFL-02-009
+supabase/functions/_shared/lazywait.ts	93	clean	
+supabase/functions/_shared/lazywait.ts	117	clean	
+supabase/functions/_shared/lazywait.ts	124	clean	
+supabase/functions/_shared/lazywait.ts	127	clean	
+supabase/functions/_shared/lazywait.ts	136	clean	
+supabase/functions/_shared/lazywait.ts	141	clean	
+supabase/functions/_shared/lazywait.ts	176	findings	F-EFL-02-004,F-EFL-02-006
+supabase/functions/_shared/lazywait.ts	228	findings	F-EFL-02-003
+supabase/functions/_shared/lazywait.ts	252	findings	F-EFL-02-007
+supabase/functions/_shared/lazywait.ts	259	findings	F-EFL-02-007
+supabase/functions/_shared/lazywait.ts	290	clean	
+supabase/functions/_shared/lazywait.ts	291	clean	
+supabase/functions/_shared/lazywait.ts	294	clean	
+supabase/functions/_shared/lazywait.ts	299	clean	
+supabase/functions/_shared/lazywait.ts	307	findings	F-EFL-02-005
+supabase/functions/_shared/lazywait.ts	317	findings	F-EFL-02-005
+supabase/functions/_shared/lazywait.ts	363	clean	
+supabase/functions/_shared/lazywait.ts	414	findings	F-EFL-02-010
+supabase/functions/_shared/lazywait.ts	423	clean	
+supabase/functions/_shared/lazywait.ts	445	findings	F-EFL-02-001
+supabase/functions/_shared/lazywait.ts	518	clean	
+supabase/functions/_shared/lazywait.ts	532	clean	
+supabase/functions/_shared/lazywait.ts	538	clean	
+supabase/functions/_shared/lazywait.ts	547	clean	
+supabase/functions/_shared/lazywait.ts	561	clean	
+supabase/functions/_shared/lazywait.ts	569	clean	
+supabase/functions/_shared/lazywait.ts	604	clean	
+supabase/functions/_shared/lazywait.ts	611	clean	
+supabase/functions/_shared/lazywait.ts	623	clean	
+supabase/functions/_shared/lazywait.ts	628	clean	
+supabase/functions/_shared/lazywait.ts	651	clean	
+supabase/functions/_shared/lazywait.ts	679	clean	
+supabase/functions/_shared/lazywait.ts	713	findings	F-EFL-02-010
+supabase/functions/_shared/lazywait.ts	784	clean	
+supabase/functions/_shared/lazywait.ts	801	clean	
+supabase/functions/_shared/lazywait.ts	816	findings	F-EFL-02-010
+supabase/functions/_shared/lazywait.ts	885	findings	F-EFL-02-001
+supabase/functions/_shared/lazywait.ts	1023	clean	
+supabase/functions/_shared/lazywait.ts	1034	clean	
+supabase/functions/_shared/lazywait.ts	1041	clean	
+supabase/functions/_shared/lazywait.ts	1049	findings	F-EFL-02-008
+supabase/functions/_shared/lazywait.ts	1062	clean	
+supabase/functions/_shared/lazywait.ts	1080	findings	F-EFL-02-007
+supabase/functions/_shared/lazywait.ts	1091	findings	F-EFL-02-008
+supabase/functions/_shared/lazywait.ts	1105	findings	F-EFL-02-007
+supabase/functions/_shared/lazywait.ts	1128	clean	
+supabase/functions/_shared/lazywait.ts	1140	findings	F-EFL-02-004

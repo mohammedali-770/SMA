@@ -1,0 +1,76 @@
+path	line	verdict	findings
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	78	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	82	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	86	findings	F-DBM-19-002,F-DBM-19-003
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	144	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	151	findings	F-DBM-19-002
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	187	findings	F-DBM-19-002
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	194	findings	F-DBM-19-002
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	208	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	218	findings	F-DBM-19-002
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	247	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	275	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	295	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	355	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	366	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	391	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	413	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	429	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	477	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	490	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	514	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	530	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	536	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	545	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	555	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	574	clean	
+supabase/migrations/20260826080000_import_lazywait_addon_groups.sql	582	clean	
+supabase/migrations/20260826090000_comp_members.sql	34	findings	F-DBM-19-006
+supabase/migrations/20260826090000_comp_members.sql	44	findings	F-DBM-19-006
+supabase/migrations/20260826090000_comp_members.sql	47	clean	
+supabase/migrations/20260826090000_comp_members.sql	48	clean	
+supabase/migrations/20260826090000_comp_members.sql	52	clean	
+supabase/migrations/20260826090000_comp_members.sql	53	clean	
+supabase/migrations/20260826090000_comp_members.sql	67	clean	
+supabase/migrations/20260826090000_comp_members.sql	72	clean	
+supabase/migrations/20260826090000_comp_members.sql	73	clean	
+supabase/migrations/20260826090000_comp_members.sql	91	clean	
+supabase/migrations/20260826090000_comp_members.sql	103	clean	
+supabase/migrations/20260826090000_comp_members.sql	105	clean	
+supabase/migrations/20260826090000_comp_members.sql	108	clean	
+supabase/migrations/20260826090000_comp_members.sql	109	clean	
+supabase/migrations/20260826090000_comp_members.sql	110	clean	
+supabase/migrations/20260826090000_comp_members.sql	112	clean	
+supabase/migrations/20260826090000_comp_members.sql	113	clean	
+supabase/migrations/20260826090000_comp_members.sql	125	findings	F-DBM-19-001
+supabase/migrations/20260826090000_comp_members.sql	127	findings	F-DBM-19-001
+supabase/migrations/20260826090000_comp_members.sql	131	clean	
+supabase/migrations/20260826090000_comp_members.sql	140	findings	F-DBM-19-006,F-DBM-19-007
+supabase/migrations/20260826090000_comp_members.sql	187	findings	F-DBM-19-006
+supabase/migrations/20260826090000_comp_members.sql	195	clean	
+supabase/migrations/20260826090000_comp_members.sql	205	clean	
+supabase/migrations/20260826090000_comp_members.sql	206	clean	
+supabase/migrations/20260826090000_comp_members.sql	211	clean	
+supabase/migrations/20260826090000_comp_members.sql	237	clean	
+supabase/migrations/20260826090000_comp_members.sql	238	clean	
+supabase/migrations/20260826090000_comp_members.sql	240	clean	
+supabase/migrations/20260826090000_comp_members.sql	268	clean	
+supabase/migrations/20260826090000_comp_members.sql	269	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	55	findings	F-DBM-19-004,F-DBM-19-005
+supabase/migrations/20260826100000_comp_order_totals.sql	384	findings	F-DBM-19-004
+supabase/migrations/20260826100000_comp_order_totals.sql	452	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	467	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	477	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	487	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	493	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	498	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	507	findings	F-DBM-19-004,F-DBM-19-005,F-DBM-19-006
+supabase/migrations/20260826100000_comp_order_totals.sql	770	findings	F-DBM-19-004
+supabase/migrations/20260826100000_comp_order_totals.sql	796	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	830	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	842	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	850	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	858	findings	F-DBM-19-004
+supabase/migrations/20260826100000_comp_order_totals.sql	863	clean	
+supabase/migrations/20260826100000_comp_order_totals.sql	866	findings	F-DBM-19-004
+supabase/migrations/20260826100000_comp_order_totals.sql	869	clean	

@@ -1,0 +1,18 @@
+# Claims checked: DBM-37
+
+| Claim                                                                                          | Where                              | Result                                                                                       |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| New body is the old one with one insertion; every existing key byte-identical                  | `20261014120000…:14-17`            | true: body diff against `20260912120000` is `124a125,340` only                               |
+| Pre-image `0edc9f733aa5`, 4 973 chars                                                          | `20261014120000…:9`                | true, recomputed from `20260912120000`                                                       |
+| Grants restated as before; service_role keeps EXECUTE                                          | `20261014120000…:28-31`            | true on the template ACL                                                                     |
+| A payment record is returned only when every link is the caller's                              | `20261014120000…:33-38`            | true; mutant removing lines 527-528 is killed by `export_my_data_test.sql` FAIL 8            |
+| `raw` fields read are ones `sanitizeMoyasarPayment` keeps                                      | `20261014120000…:76-83`            | true (`moyasar.ts:783-809`)                                                                  |
+| Reason's only writer always writes `pos_delivery_failed_after_customer_retries`                | `20261014120000…:153-159`          | true when written, false after `20261018120000` (F-DBM-37-003)                               |
+| "Everything Spicy Meal holds about you"                                                        | `20261014120000…:235`              | overstated: `comp_members` not exported (F-DBM-37-002)                                       |
+| SIZE measurements (about 132 card orders per share)                                            | `20261014120000…:171-186`          | unknown, not re-measured; the 256 KB limit and compact JSON are true (`dataExport.ts:43,58`) |
+| No money-path change                                                                           | both files                         | true, hashes asserted and confirmed on template                                              |
+| Pre-images `c67adf40dece` (1 235, comment-stripped) and `b8b8e3b9583c`; `45d8e8a0d08a` (1 869) | `20261015120000…:74-81`            | true, recomputed from `20260721120000` and `20260827120000`                                  |
+| Parked shape is blocked / order_cancelled / order_cancelled_before_send / next_attempt null    | `20261015120000…:28-32`            | incomplete: also `sync_status = 'failed'` (F-DBM-37-001)                                     |
+| Worker treats the new answer as not ready and writes nothing                                   | `20261015120000…:44-49`            | true in source (`lazywait-sync/index.ts:488-499`); not executed                              |
+| Explicit order numbers, so no SM- number is drawn                                              | `20261015120000…:88-89`            | true (`set_order_number` skips a supplied number); `order_change_events` ids are still drawn |
+| Recorded sha256 `3eb020d2837a`, `133245864b0a`; file md5 `e02c4d2a2bf4`                        | `docs/MIGRATIONS.md` rows 118, 120 | true, recomputed                                                                             |

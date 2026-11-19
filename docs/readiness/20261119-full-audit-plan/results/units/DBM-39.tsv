@@ -1,0 +1,43 @@
+path	line	verdict	findings
+supabase/migrations/20261017120000_advisor_fixes.sql	74	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	164	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	194	findings	F-DBM-39-004
+supabase/migrations/20261017120000_advisor_fixes.sql	201	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	202	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	203	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	204	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	205	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	206	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	207	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	208	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	209	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	210	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	211	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	212	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	213	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	214	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	215	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	216	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	217	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	218	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	219	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	220	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	221	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	227	clean	
+supabase/migrations/20261017120000_advisor_fixes.sql	382	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	124	findings	F-DBM-39-003
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	193	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	224	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	235	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	256	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	271	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	272	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	281	findings	F-DBM-39-002
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	306	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	310	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	323	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	342	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	351	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	354	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	395	clean	
+supabase/migrations/20261018120000_refund_cancelled_paid_orders.sql	397	clean	

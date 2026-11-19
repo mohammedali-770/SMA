@@ -1,0 +1,15 @@
+path	line	verdict	findings
+supabase/functions/payment-verify/index.ts	33	findings	F-EFP-08-002,F-EFP-08-003
+supabase/functions/payment-verify/index.ts	93	clean	
+supabase/functions/payment-verify/index.ts	95	clean	
+supabase/functions/payment-verify/index.ts	100	clean	
+supabase/functions/payment-verify/index.ts	102	findings	F-EFP-08-003
+supabase/functions/payment-verify/index.ts	174	findings	F-EFP-08-002
+supabase/functions/payment-verify/index.ts	252	clean	
+supabase/functions/payment-verify/index.ts	313	clean	
+supabase/functions/payment-verify/index.ts	323	clean	
+supabase/functions/payment-verify/index.ts	335	clean	
+supabase/functions/payment-verify/index.ts	357	clean	
+supabase/functions/payment-webhook/index.ts	32	findings	F-EFP-08-004
+supabase/functions/payment-webhook/index.ts	68	clean	
+supabase/functions/payment-webhook/index.ts	100	findings	F-EFP-08-001,F-EFP-08-004,F-EFP-08-005

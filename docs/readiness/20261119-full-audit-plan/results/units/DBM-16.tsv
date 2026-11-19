@@ -1,0 +1,10 @@
+path	line	verdict	findings
+supabase/migrations/20260820160000_branch_availability_health_card.sql	111	findings	F-DBM-16-002,F-DBM-16-003,F-DBM-16-004,F-DBM-16-005
+supabase/migrations/20260820160000_branch_availability_health_card.sql	1183	clean	
+supabase/migrations/20260820160000_branch_availability_health_card.sql	1185	clean	
+supabase/migrations/20260820160000_branch_availability_health_card.sql	1199	findings	F-DBM-16-002,F-DBM-16-006
+supabase/migrations/20260820160000_branch_availability_health_card.sql	1559	clean	
+supabase/migrations/20260820160000_branch_availability_health_card.sql	1561	clean	
+supabase/migrations/20260820160000_branch_availability_health_card.sql	1577	clean	
+supabase/migrations/20260820160000_branch_availability_health_card.sql	1653	clean	
+supabase/migrations/20260820160000_branch_availability_health_card.sql	1655	clean	

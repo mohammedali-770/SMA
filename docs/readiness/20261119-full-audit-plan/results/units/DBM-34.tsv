@@ -1,0 +1,79 @@
+path	line	verdict	findings
+supabase/migrations/20261007120000_audit_trail.sql	131	findings	F-DBM-34-002
+supabase/migrations/20261007120000_audit_trail.sql	142	clean	
+supabase/migrations/20261007120000_audit_trail.sql	148	clean	
+supabase/migrations/20261007120000_audit_trail.sql	150	clean	
+supabase/migrations/20261007120000_audit_trail.sql	151	clean	
+supabase/migrations/20261007120000_audit_trail.sql	153	clean	
+supabase/migrations/20261007120000_audit_trail.sql	154	clean	
+supabase/migrations/20261007120000_audit_trail.sql	158	clean	
+supabase/migrations/20261007120000_audit_trail.sql	172	clean	
+supabase/migrations/20261007120000_audit_trail.sql	181	clean	
+supabase/migrations/20261007120000_audit_trail.sql	183	clean	
+supabase/migrations/20261007120000_audit_trail.sql	184	clean	
+supabase/migrations/20261007120000_audit_trail.sql	195	clean	
+supabase/migrations/20261007120000_audit_trail.sql	196	clean	
+supabase/migrations/20261007120000_audit_trail.sql	208	findings	F-DBM-34-002
+supabase/migrations/20261007120000_audit_trail.sql	220	clean	
+supabase/migrations/20261007120000_audit_trail.sql	222	clean	
+supabase/migrations/20261007120000_audit_trail.sql	228	clean	
+supabase/migrations/20261007120000_audit_trail.sql	230	clean	
+supabase/migrations/20261007120000_audit_trail.sql	231	clean	
+supabase/migrations/20261007120000_audit_trail.sql	233	clean	
+supabase/migrations/20261007120000_audit_trail.sql	234	clean	
+supabase/migrations/20261007120000_audit_trail.sql	239	findings	F-DBM-34-003
+supabase/migrations/20261007120000_audit_trail.sql	278	clean	
+supabase/migrations/20261007120000_audit_trail.sql	287	clean	
+supabase/migrations/20261007120000_audit_trail.sql	289	clean	
+supabase/migrations/20261007120000_audit_trail.sql	295	findings	F-DBM-34-001
+supabase/migrations/20261007120000_audit_trail.sql	342	clean	
+supabase/migrations/20261007120000_audit_trail.sql	351	clean	
+supabase/migrations/20261007120000_audit_trail.sql	353	clean	
+supabase/migrations/20261007120000_audit_trail.sql	354	findings	F-DBM-34-001
+supabase/migrations/20261007120000_audit_trail.sql	359	clean	
+supabase/migrations/20261007120000_audit_trail.sql	360	findings	F-DBM-34-001
+supabase/migrations/20261007120000_audit_trail.sql	365	clean	
+supabase/migrations/20261007120000_audit_trail.sql	366	findings	F-DBM-34-001
+supabase/migrations/20261007120000_audit_trail.sql	372	clean	
+supabase/migrations/20261007120000_audit_trail.sql	373	findings	F-DBM-34-001
+supabase/migrations/20261007120000_audit_trail.sql	378	clean	
+supabase/migrations/20261007120000_audit_trail.sql	379	findings	F-DBM-34-001
+supabase/migrations/20261007120000_audit_trail.sql	395	findings	F-DBM-34-002
+supabase/migrations/20261007120000_audit_trail.sql	405	clean	
+supabase/migrations/20261007120000_audit_trail.sql	407	clean	
+supabase/migrations/20261007120000_audit_trail.sql	408	clean	
+supabase/migrations/20261007120000_audit_trail.sql	411	clean	
+supabase/migrations/20261007120000_audit_trail.sql	412	clean	
+supabase/migrations/20261007120000_audit_trail.sql	416	clean	
+supabase/migrations/20261007120000_audit_trail.sql	417	clean	
+supabase/migrations/20261007120000_audit_trail.sql	420	clean	
+supabase/migrations/20261007120000_audit_trail.sql	421	clean	
+supabase/migrations/20261007120000_audit_trail.sql	430	clean	
+supabase/migrations/20261007120000_audit_trail.sql	647	clean	
+supabase/migrations/20261007120000_audit_trail.sql	667	clean	
+supabase/migrations/20261007120000_audit_trail.sql	670	clean	
+supabase/migrations/20261007120000_audit_trail.sql	671	clean	
+supabase/migrations/20261007120000_audit_trail.sql	672	clean	
+supabase/migrations/20261007120000_audit_trail.sql	677	clean	
+supabase/migrations/20261007120000_audit_trail.sql	693	clean	
+supabase/migrations/20261007120000_audit_trail.sql	695	clean	
+supabase/migrations/20261007120000_audit_trail.sql	696	clean	
+supabase/migrations/20261007120000_audit_trail.sql	697	clean	
+supabase/migrations/20261007120000_audit_trail.sql	698	clean	
+supabase/migrations/20261007120000_audit_trail.sql	738	clean	
+supabase/migrations/20261007120000_audit_trail.sql	744	clean	
+supabase/migrations/20261008120000_admin_loyalty_stats.sql	49	clean	
+supabase/migrations/20261008120000_admin_loyalty_stats.sql	72	clean	
+supabase/migrations/20261008120000_admin_loyalty_stats.sql	73	clean	
+supabase/migrations/20261008120000_admin_loyalty_stats.sql	80	clean	
+supabase/migrations/20261009120000_admin_lazywait_sync_monitor.sql	42	clean	
+supabase/migrations/20261009120000_admin_lazywait_sync_monitor.sql	74	clean	
+supabase/migrations/20261009120000_admin_lazywait_sync_monitor.sql	75	clean	
+supabase/migrations/20261009120000_admin_lazywait_sync_monitor.sql	82	findings	F-DBM-34-004
+supabase/migrations/20261010120000_customer_push_device_counts.sql	49	clean	
+supabase/migrations/20261010120000_customer_push_device_counts.sql	72	clean	
+supabase/migrations/20261010120000_customer_push_device_counts.sql	73	clean	
+supabase/migrations/20261010120000_customer_push_device_counts.sql	80	clean	
+supabase/migrations/20261011120000_drop_push_devices_admin_select.sql	33	clean	
+supabase/migrations/20261011120000_drop_push_devices_admin_select.sql	43	clean	
+supabase/migrations/20261011120000_drop_push_devices_admin_select.sql	47	clean	

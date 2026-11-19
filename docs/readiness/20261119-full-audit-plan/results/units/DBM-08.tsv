@@ -1,0 +1,129 @@
+path	line	verdict	findings
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	40	findings	F-DBM-08-007
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	796	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	798	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	808	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	824	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	825	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	841	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	867	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	868	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	872	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	875	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	876	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	880	findings	F-DBM-08-009
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	893	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	896	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	897	findings	F-DBM-08-009
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	902	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	924	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	926	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	928	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	930	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	933	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	934	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	938	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	939	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	942	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	954	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	956	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	959	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	960	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	963	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	986	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	989	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	990	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	995	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1028	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1030	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1033	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1034	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1038	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1039	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1048	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1078	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1080	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1083	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1096	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1098	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1100	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1113	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1115	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1128	findings	F-DBM-08-003
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1404	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1406	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1413	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1485	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1487	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1494	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1515	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1534	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1536	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1544	findings	F-DBM-08-001,F-DBM-08-002
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1576	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1581	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1592	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1599	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1625	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1654	findings	F-DBM-08-002
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1667	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1675	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1684	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1694	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1703	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1711	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1724	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1731	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1754	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1764	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1778	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1785	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1803	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1820	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1829	findings	F-DBM-08-001
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1837	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1839	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1849	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1882	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1884	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	1889	findings	F-DBM-08-004
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2143	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2145	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2152	findings	F-DBM-08-005,F-DBM-08-001,F-DBM-08-008
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2174	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2179	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2190	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2197	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2211	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2222	findings	F-DBM-08-005
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2242	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2263	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2280	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2297	findings	F-DBM-08-001
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2305	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2307	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2315	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2355	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2356	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2367	findings	F-DBM-08-010
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2376	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2378	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2382	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2443	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2444	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2450	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2501	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2503	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2507	findings	F-DBM-08-006
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2551	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2552	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2555	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2586	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2587	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2590	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2632	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2633	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2639	findings	F-DBM-08-005,F-DBM-08-008
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2748	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2767	clean	
+supabase/migrations/20260723090000_smart_operations_alerts_digest.sql	2768	clean	

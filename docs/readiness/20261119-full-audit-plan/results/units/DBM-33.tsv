@@ -1,0 +1,49 @@
+path	line	verdict	findings
+supabase/migrations/20261004120000_drop_tap_payment_rpcs.sql	49	clean	
+supabase/migrations/20261004120000_drop_tap_payment_rpcs.sql	92	clean	
+supabase/migrations/20261004120000_drop_tap_payment_rpcs.sql	93	clean	
+supabase/migrations/20261004120000_drop_tap_payment_rpcs.sql	96	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	84	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	131	findings	F-DBM-33-005
+supabase/migrations/20261005120000_server_input_bounds.sql	149	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	150	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	157	findings	F-DBM-33-005
+supabase/migrations/20261005120000_server_input_bounds.sql	171	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	172	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	174	findings	F-DBM-33-005
+supabase/migrations/20261005120000_server_input_bounds.sql	217	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	219	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	220	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	231	findings	F-DBM-33-006
+supabase/migrations/20261005120000_server_input_bounds.sql	246	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	274	findings	F-DBM-33-002
+supabase/migrations/20261005120000_server_input_bounds.sql	310	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	312	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	313	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	326	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	365	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	366	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	374	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	375	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	390	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	394	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	396	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	399	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	401	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	423	findings	F-DBM-33-001,F-DBM-33-006
+supabase/migrations/20261005120000_server_input_bounds.sql	549	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	552	clean	
+supabase/migrations/20261005120000_server_input_bounds.sql	563	findings	F-DBM-33-004
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	103	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	197	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	226	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	229	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	232	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	240	findings	F-DBM-33-006
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	315	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	335	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	508	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	544	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	551	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	552	clean	
+supabase/migrations/20261006120000_rls_initplan_live_board_order_year.sql	565	clean	

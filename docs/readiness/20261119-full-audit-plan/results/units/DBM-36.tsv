@@ -1,0 +1,59 @@
+path	line	verdict	findings
+supabase/migrations/20261013120000_payment_refund_visibility.sql	104	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	191	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	193	findings	F-DBM-36-004
+supabase/migrations/20261013120000_payment_refund_visibility.sql	253	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	259	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	266	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	267	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	276	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	290	findings	F-DBM-36-002
+supabase/migrations/20261013120000_payment_refund_visibility.sql	313	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	318	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	409	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	428	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	443	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	463	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	479	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	505	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	524	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	542	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	557	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	572	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	589	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	629	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	653	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	687	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	719	findings	F-DBM-36-001
+supabase/migrations/20261013120000_payment_refund_visibility.sql	742	findings	F-DBM-36-001
+supabase/migrations/20261013120000_payment_refund_visibility.sql	771	findings	F-DBM-36-001
+supabase/migrations/20261013120000_payment_refund_visibility.sql	826	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	843	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	855	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	875	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	896	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	909	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	924	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	984	findings	F-DBM-36-001,F-DBM-36-003,F-DBM-36-005
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2132	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2134	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2171	findings	F-DBM-36-006,F-DBM-36-007
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2289	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2290	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2295	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2309	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2310	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2322	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2524	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2554	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2555	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2563	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2570	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2605	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2608	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2612	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2617	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2623	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2632	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2639	clean	
+supabase/migrations/20261013120000_payment_refund_visibility.sql	2641	clean	

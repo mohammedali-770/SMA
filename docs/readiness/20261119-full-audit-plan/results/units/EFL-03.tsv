@@ -1,0 +1,171 @@
+path	line	verdict	findings
+supabase/functions/_shared/lazywaitApi.test.ts	44	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	45	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	51	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	61	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	67	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	78	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	88	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	102	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	103	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	124	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	130	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	144	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	156	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	173	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	174	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	184	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	201	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	231	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	244	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	259	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	265	findings	F-EFL-03-004
+supabase/functions/_shared/lazywaitApi.test.ts	277	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	278	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	311	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	328	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	341	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	356	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	357	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	364	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	370	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	371	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	390	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	391	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	403	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	419	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	420	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	429	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	435	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	436	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	442	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	446	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	450	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	461	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	462	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	468	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	492	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	496	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	504	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	516	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	525	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	534	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	543	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	548	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	559	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	567	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	579	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	588	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	600	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	616	findings	F-EFL-03-009
+supabase/functions/_shared/lazywaitApi.test.ts	634	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	635	findings	F-EFL-03-009
+supabase/functions/_shared/lazywaitApi.test.ts	671	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	676	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	686	clean	
+supabase/functions/_shared/lazywaitApi.test.ts	695	findings	F-EFL-03-009
+supabase/functions/_shared/lazywaitApi.test.ts	700	clean	
+supabase/functions/_shared/lazywaitApi.ts	73	clean	
+supabase/functions/_shared/lazywaitApi.ts	76	clean	
+supabase/functions/_shared/lazywaitApi.ts	81	clean	
+supabase/functions/_shared/lazywaitApi.ts	86	clean	
+supabase/functions/_shared/lazywaitApi.ts	92	clean	
+supabase/functions/_shared/lazywaitApi.ts	98	clean	
+supabase/functions/_shared/lazywaitApi.ts	102	clean	
+supabase/functions/_shared/lazywaitApi.ts	105	clean	
+supabase/functions/_shared/lazywaitApi.ts	125	findings	F-EFL-03-006
+supabase/functions/_shared/lazywaitApi.ts	137	findings	F-EFL-03-006
+supabase/functions/_shared/lazywaitApi.ts	154	clean	
+supabase/functions/_shared/lazywaitApi.ts	167	clean	
+supabase/functions/_shared/lazywaitApi.ts	177	clean	
+supabase/functions/_shared/lazywaitApi.ts	179	clean	
+supabase/functions/_shared/lazywaitApi.ts	192	clean	
+supabase/functions/_shared/lazywaitApi.ts	201	clean	
+supabase/functions/_shared/lazywaitApi.ts	206	clean	
+supabase/functions/_shared/lazywaitApi.ts	216	clean	
+supabase/functions/_shared/lazywaitApi.ts	221	findings	F-EFL-03-008
+supabase/functions/_shared/lazywaitApi.ts	238	clean	
+supabase/functions/_shared/lazywaitApi.ts	242	clean	
+supabase/functions/_shared/lazywaitApi.ts	250	clean	
+supabase/functions/_shared/lazywaitApi.ts	257	clean	
+supabase/functions/_shared/lazywaitApi.ts	272	clean	
+supabase/functions/_shared/lazywaitApi.ts	282	findings	F-EFL-03-008
+supabase/functions/_shared/lazywaitApi.ts	306	clean	
+supabase/functions/_shared/lazywaitApi.ts	307	clean	
+supabase/functions/_shared/lazywaitApi.ts	313	clean	
+supabase/functions/_shared/lazywaitApi.ts	314	clean	
+supabase/functions/_shared/lazywaitApi.ts	346	clean	
+supabase/functions/_shared/lazywaitApi.ts	365	findings	F-EFL-03-004
+supabase/functions/_shared/lazywaitApi.ts	444	findings	F-EFL-03-004,F-EFL-03-005
+supabase/functions/_shared/lazywaitApi.ts	492	clean	
+supabase/functions/_shared/lazywaitApi.ts	496	clean	
+supabase/functions/_shared/lazywaitApi.ts	503	clean	
+supabase/functions/_shared/lazywaitApi.ts	514	clean	
+supabase/functions/_shared/lazywaitApi.ts	527	findings	F-EFL-03-007
+supabase/functions/_shared/lazywaitApi.ts	550	clean	
+supabase/functions/_shared/lazywaitApi.ts	551	clean	
+supabase/functions/_shared/lazywaitApi.ts	556	clean	
+supabase/functions/_shared/lazywaitApi.ts	561	clean	
+supabase/functions/_shared/lazywaitApi.ts	574	clean	
+supabase/functions/_shared/lazywaitApi.ts	580	clean	
+supabase/functions/_shared/lazywaitApi.ts	589	clean	
+supabase/functions/_shared/lazywaitApi.ts	590	clean	
+supabase/functions/_shared/lazywaitApi.ts	601	clean	
+supabase/functions/_shared/lazywaitApi.ts	609	clean	
+supabase/functions/_shared/lazywaitApi.ts	621	findings	F-EFL-03-003
+supabase/functions/_shared/lazywaitApi.ts	631	findings	F-EFL-03-003
+supabase/functions/_shared/lazywaitApi.ts	646	clean	
+supabase/functions/_shared/lazywaitApi.ts	652	clean	
+supabase/functions/_shared/lazywaitApi.ts	662	clean	
+supabase/functions/_shared/lazywaitApi.ts	663	clean	
+supabase/functions/_shared/lazywaitApi.ts	671	clean	
+supabase/functions/_shared/lazywaitApi.ts	672	clean	
+supabase/functions/_shared/lazywaitApi.ts	681	clean	
+supabase/functions/_shared/lazywaitApi.ts	691	findings	F-EFL-03-010
+supabase/functions/_shared/lazywaitApi.ts	712	clean	
+supabase/functions/_shared/lazywaitApi.ts	716	clean	
+supabase/functions/_shared/lazywaitApi.ts	720	clean	
+supabase/functions/_shared/lazywaitApi.ts	721	clean	
+supabase/functions/_shared/lazywaitApi.ts	725	clean	
+supabase/functions/_shared/lazywaitApi.ts	726	clean	
+supabase/functions/_shared/lazywaitApi.ts	733	clean	
+supabase/functions/_shared/lazywaitApi.ts	736	clean	
+supabase/functions/_shared/lazywaitApi.ts	743	clean	
+supabase/functions/_shared/lazywaitApi.ts	753	clean	
+supabase/functions/_shared/lazywaitApi.ts	757	clean	
+supabase/functions/_shared/lazywaitApi.ts	761	clean	
+supabase/functions/_shared/lazywaitApi.ts	762	clean	
+supabase/functions/_shared/lazywaitApi.ts	766	clean	
+supabase/functions/_shared/lazywaitApi.ts	767	clean	
+supabase/functions/_shared/lazywaitApi.ts	774	clean	
+supabase/functions/_shared/lazywaitApi.ts	777	clean	
+supabase/functions/_shared/lazywaitApi.ts	785	clean	
+supabase/functions/_shared/lazywaitApi.ts	795	clean	
+supabase/functions/_shared/lazywaitApi.ts	808	clean	
+supabase/functions/_shared/lazywaitApi.ts	809	findings	F-EFL-03-007
+supabase/functions/_shared/lazywaitApi.ts	817	clean	
+supabase/functions/_shared/lazywaitApi.ts	828	clean	
+supabase/functions/_shared/lazywaitApi.ts	842	clean	
+supabase/functions/_shared/lazywaitApi.ts	843	findings	F-EFL-03-007
+supabase/functions/_shared/lazywaitApi.ts	850	clean	
+supabase/functions/_shared/lazywaitApi.ts	857	clean	
+supabase/functions/_shared/lazywaitApi.ts	859	clean	
+supabase/functions/_shared/lazywaitApi.ts	877	findings	F-EFL-03-002
+supabase/functions/_shared/lazywaitApi.ts	957	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	24	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	34	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	42	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	45	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	50	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	56	findings	F-EFL-03-001
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	61	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	71	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	74	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	81	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	88	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	99	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	107	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	110	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	118	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	125	clean	
+supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts	130	clean	
