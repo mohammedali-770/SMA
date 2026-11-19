@@ -1,0 +1,47 @@
+path	line	verdict	findings
+supabase/functions/operations-alert-dispatch/index.ts	87	clean	
+supabase/functions/operations-alert-dispatch/index.ts	111	clean	
+supabase/functions/operations-alert-dispatch/index.ts	120	findings	F-EFN-03-001,F-EFN-03-002,F-EFN-03-009,F-EFN-03-012
+supabase/functions/push-dispatch/broadcastLog.test.ts	16	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	27	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	28	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	40	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	50	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	55	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	56	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	62	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	71	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	79	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	85	clean	
+supabase/functions/push-dispatch/broadcastLog.test.ts	94	clean	
+supabase/functions/push-dispatch/broadcastLog.ts	30	clean	
+supabase/functions/push-dispatch/broadcastLog.ts	37	clean	
+supabase/functions/push-dispatch/broadcastLog.ts	44	clean	
+supabase/functions/push-dispatch/broadcastLog.ts	49	clean	
+supabase/functions/push-dispatch/broadcastLog.ts	55	clean	
+supabase/functions/push-dispatch/broadcastLog.ts	58	clean	
+supabase/functions/push-dispatch/broadcastLog.ts	60	clean	
+supabase/functions/push-dispatch/broadcastLog.ts	64	clean	
+supabase/functions/push-dispatch/broadcastLog.ts	82	clean	
+supabase/functions/push-dispatch/broadcastLog.ts	92	clean	
+supabase/functions/push-dispatch/expoHeaders.test.ts	10	clean	
+supabase/functions/push-dispatch/expoHeaders.test.ts	11	clean	
+supabase/functions/push-dispatch/expoHeaders.test.ts	20	clean	
+supabase/functions/push-dispatch/expoHeaders.test.ts	28	clean	
+supabase/functions/push-dispatch/expoHeaders.test.ts	32	clean	
+supabase/functions/push-dispatch/expoHeaders.test.ts	41	clean	
+supabase/functions/push-dispatch/expoHeaders.test.ts	49	clean	
+supabase/functions/push-dispatch/expoHeaders.test.ts	50	clean	
+supabase/functions/push-dispatch/expoHeaders.test.ts	58	clean	
+supabase/functions/push-dispatch/expoHeaders.test.ts	62	findings	F-EFN-03-007
+supabase/functions/push-dispatch/expoHeaders.ts	24	clean	
+supabase/functions/push-dispatch/expoHeaders.ts	29	clean	
+supabase/functions/push-dispatch/index.ts	66	clean	
+supabase/functions/push-dispatch/index.ts	79	clean	
+supabase/functions/push-dispatch/index.ts	153	clean	
+supabase/functions/push-dispatch/index.ts	191	clean	
+supabase/functions/push-dispatch/index.ts	197	clean	
+supabase/functions/push-dispatch/index.ts	200	clean	
+supabase/functions/push-dispatch/index.ts	259	clean	
+supabase/functions/push-dispatch/index.ts	292	clean	
+supabase/functions/push-dispatch/index.ts	321	findings	F-EFN-03-003,F-EFN-03-004,F-EFN-03-005,F-EFN-03-006,F-EFN-03-010,F-EFN-03-011

@@ -13,7 +13,7 @@ here.
   `dropped_after_400` even when the second POST also fails for an unrelated
   reason. `lazywaitOrderPayments.test.ts:182-190` pins that wording, so the log
   reads as if the payment line caused a refusal it may not have caused.
-- **DBM (importer), `20260826080000_import_lazywait_addon_groups.sql:352-353`,
+- **DBM (importer), `…_import_lazywait_addon_groups.sql:352-353`,
   `:407-408`.** The raw-payload boolean fallback casts unparsed vendor values
   and can abort the import (F-EFL-04-001). The fix probably belongs there.
 - **EFA-02, `webhookReliabilityWiring.test.ts:97`.** The test is named "logs

@@ -1,0 +1,8 @@
+path	line	verdict	findings
+supabase/functions/lazywait-catalog/index.ts	29	findings	F-EFL-05-006
+supabase/functions/lazywait-catalog/index.ts	125	clean	
+supabase/functions/lazywait-sync/index.ts	29	findings	F-EFL-05-001,F-EFL-05-002,F-EFL-05-003,F-EFL-05-004,F-EFL-05-007,F-EFL-05-010
+supabase/functions/lazywait-sync/index.ts	784	clean	
+supabase/functions/lazywait-sync/index.ts	825	clean	
+supabase/functions/lazywait-webhook/index.ts	41	findings	F-EFL-05-005,F-EFL-05-008,F-EFL-05-009
+supabase/functions/order-intake/index.ts	187	findings	F-EFL-05-003,F-EFL-05-008

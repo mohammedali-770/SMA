@@ -9,9 +9,9 @@ other packages (EFL-03, EFL-05, EFP-06, EFA-02, DBM) and were not audited here:
 `lazywait-sync/index.ts`, `lazywait-webhook/index.ts`,
 `lazywait-catalog/index.ts`, `order-intake/index.ts`, `whatsapp-webhook/index.ts`,
 `_shared/posPaidFlag.ts`, `_shared/__fixtures__/lazywait/*.json`,
-`20260707121300_payments_and_sync.sql`,
-`20261015120000_cancelled_order_followups.sql`,
-`20260826080000_import_lazywait_addon_groups.sql` (the last definition of
+`…_payments_and_sync.sql`,
+`…_cancelled_order_followups.sql`,
+`…_import_lazywait_addon_groups.sql` (the last definition of
 `import_lazywait_catalog`), `docs/integrations/Lazywait_API_Reference.md`.
 
 Executed, local only:
@@ -42,7 +42,7 @@ Lens §5.4 POS items this package can answer:
   (F-EFL-04-005).
 - The cancelled-order gate: the worker sends nothing and writes nothing for
   `order_cancelled`. The gate parks the row and writes the log in the same
-  statement (`20261015120000_cancelled_order_followups.sql`, function body
+  statement (`…_cancelled_order_followups.sql`, function body
   lines 40-51). Confirmed by `lazywaitCancelledGate.test.ts:140-170`, with a
   control at `:174-184`.
 
@@ -50,8 +50,8 @@ Lens §5.4 POS items this package can answer:
 
 - Severity: low
 - Aspect: correctness, inputs, failure
-- Where: `supabase/functions/_shared/lazywaitCatalog.ts:128-141` (`pickBool`), `:294-297` (`extractCatalogRecord`); `supabase/migrations/20260826080000_import_lazywait_addon_groups.sql:352-353` and `:407-408` (`import_lazywait_catalog`)
-- Effective: yes (the normalizer is what `lazywait-catalog` runs, and `20260826080000` holds the last definition of the importer)
+- Where: `supabase/functions/_shared/lazywaitCatalog.ts:128-141` (`pickBool`), `:294-297` (`extractCatalogRecord`); `supabase/migrations/…_import_lazywait_addon_groups.sql:352-353` and `:407-408` (`import_lazywait_catalog`)
+- Effective: yes (the normalizer is what `lazywait-catalog` runs, and `…_import_lazywait_addon_groups.sql` holds the last definition of the importer)
 - What is wrong: `pickBool` recognises only booleans, the numbers 0 and 1, and the strings true, yes, 1, false, no and 0. Anything else it stores as null, which its comment calls "not stated". The importer does not treat null that way. It falls back to the raw payload and casts it: `coalesce(v_row.active, (v_row.raw->>'active')::boolean, true)`. Postgres boolean input is a different set. `on`, `off`, `y` and `t` cast cleanly, so the parser and the importer disagree on what they mean. A number like 2, or a string like `inactive`, raises `invalid input syntax for type boolean` and aborts the whole import, every entity type, in one transaction.
 - Evidence: `lazywaitCatalog.ts:294-295`: "Absent means "not stated", not "hidden" — the importer treats null as visible/active". Clone `audit_efl_04_1`, in a rolled-back transaction with `is_admin()` stubbed true. A category row with `active = null` and `raw = {"active": 2}` gave `ERROR: invalid input syntax for type boolean: "2"` / `CONTEXT: PL/pgSQL function import_lazywait_catalog() line 53 at assignment`. The same row with `raw = {"active": "off"}` imported with `is_active = f`, although the normalizer had stored null ("not stated").
 - How to reproduce or confirm: clone `sma_chain_template`; `begin;` replace `public.is_admin()` with `select true`; insert into `lazywait_catalog_items (entity_type, lazywait_id, name_en, active, show_online, raw)` the values `('category','X','X',null,null,'{"active": 2}')`; `select public.import_lazywait_catalog();`; `rollback;`.
@@ -80,8 +80,8 @@ Lens §5.4 POS items this package can answer:
 - Aspect: truth of comments, tests
 - Where: `supabase/functions/_shared/lazywaitCancelledGate.test.ts:16-17`; `supabase/functions/_shared/lazywaitGateLogWiring.test.ts:11-13`, `:20-21`
 - Effective: yes (test headers)
-- What is wrong: `lazywait-sync` acts on four gate answers: `already_synced`, `ref_present_unverified`, `deadline_expired` and `ready_to_send` (`lazywait-sync/index.ts:426`, `:450`, `:471`, `:488`). Every other answer goes to the not-ready branch. The gate can return seven values. The second test also says no `integration_sync_logs` row exists for a not-ready refusal. Since `20261015120000`, one not-ready answer, `order_cancelled`, comes from a gate that has already inserted that row itself.
-- Evidence: `lazywaitCancelledGate.test.ts:16-17`: "The worker acts on five gate answers and treats any other as "not ready"". `lazywaitGateLogWiring.test.ts:12-13`: "a status other than the five the worker handles (`invalid_state`, `not_found`)". `:20-21`: "Neither calls `record_lazywait_sync`, so no `integration_sync_logs` row exists for the attempt". Gate body in `20261015120000_cancelled_order_followups.sql`: returns `not_found`, `already_synced`, `ref_present_unverified`, `invalid_state`, `ready_to_send`, `order_cancelled` and `deadline_expired`. It inserts into `integration_sync_logs` before returning `order_cancelled`.
+- What is wrong: `lazywait-sync` acts on four gate answers: `already_synced`, `ref_present_unverified`, `deadline_expired` and `ready_to_send` (`lazywait-sync/index.ts:426`, `:450`, `:471`, `:488`). Every other answer goes to the not-ready branch. The gate can return seven values. The second test also says no `integration_sync_logs` row exists for a not-ready refusal. Since `…_cancelled_order_followups.sql`, one not-ready answer, `order_cancelled`, comes from a gate that has already inserted that row itself.
+- Evidence: `lazywaitCancelledGate.test.ts:16-17`: "The worker acts on five gate answers and treats any other as "not ready"". `lazywaitGateLogWiring.test.ts:12-13`: "a status other than the five the worker handles (`invalid_state`, `not_found`)". `:20-21`: "Neither calls `record_lazywait_sync`, so no `integration_sync_logs` row exists for the attempt". Gate body in `…_cancelled_order_followups.sql`: returns `not_found`, `already_synced`, `ref_present_unverified`, `invalid_state`, `ready_to_send`, `order_cancelled` and `deadline_expired`. It inserts into `integration_sync_logs` before returning `order_cancelled`.
 - How to reproduce or confirm: `grep -n "gateStatus ===\|gateStatus !==" supabase/functions/lazywait-sync/index.ts`.
 - Impact: a responder or reviewer gets a wrong model of the gate. The assertions themselves are correct and fail on their mutants.
 - Confidence: confirmed.
