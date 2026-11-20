@@ -1,0 +1,105 @@
+path	line	verdict	findings
+apps/mobile/src/features/onboarding/firstRun.ts	22	clean	
+apps/mobile/src/features/onboarding/firstRun.ts	34	clean	
+apps/mobile/src/features/onboarding/firstRun.ts	44	clean	
+apps/mobile/src/features/onboarding/firstRun.ts	67	clean	
+apps/mobile/src/features/onboarding/firstRun.ts	69	clean	
+apps/mobile/src/features/onboarding/firstRun.ts	102	clean	
+apps/mobile/src/features/onboarding/firstRun.ts	118	clean	
+apps/mobile/src/features/onboarding/firstRun.ts	135	clean	
+apps/mobile/src/features/onboarding/firstRunStore.ts	18	clean	
+apps/mobile/src/features/onboarding/firstRunStore.ts	30	clean	
+apps/mobile/src/features/onboarding/firstRunStore.ts	34	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	24	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	26	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	40	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	47	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	52	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	53	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	60	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	65	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	66	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	72	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	82	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	90	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	103	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	112	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	113	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	119	clean	
+apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts	130	clean	
+apps/mobile/src/features/onboarding/storeReview.ts	13	clean	
+apps/mobile/src/features/onboarding/useFirstRunPermissions.ts	44	clean	
+apps/mobile/src/features/onboarding/useFirstRunPermissions.ts	56	findings	F-MAU-03-007,F-MAU-03-008
+apps/mobile/src/features/onboarding/useNotificationOnboarding.ts	28	clean	
+apps/mobile/src/features/onboarding/useNotificationOnboarding.ts	30	clean	
+apps/mobile/src/features/onboarding/useNotificationOnboarding.ts	40	findings	F-MAU-03-007,F-MAU-03-008
+apps/mobile/src/features/otp/OtpCodeInput.tsx	45	clean	
+apps/mobile/src/features/otp/OtpCodeInput.tsx	56	clean	
+apps/mobile/src/features/otp/OtpCodeInput.tsx	154	clean	
+apps/mobile/src/features/otp/OtpPasteAssist.tsx	30	clean	
+apps/mobile/src/features/otp/OtpPasteAssist.tsx	39	findings	F-MAU-03-004
+apps/mobile/src/features/otp/OtpResendTimer.tsx	22	clean	
+apps/mobile/src/features/otp/OtpResendTimer.tsx	29	clean	
+apps/mobile/src/features/otp/OtpResendTimer.tsx	34	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	14	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	15	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	20	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	25	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	26	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	30	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	33	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	39	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	40	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	44	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	58	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	59	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	63	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	67	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	72	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	76	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	81	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	85	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	90	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	93	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	96	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	100	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	104	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	109	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	112	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	119	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	124	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	129	clean	
+apps/mobile/src/features/otp/otpAutofill.test.ts	134	clean	
+apps/mobile/src/features/otp/otpAutofill.ts	19	clean	
+apps/mobile/src/features/otp/otpAutofill.ts	22	clean	
+apps/mobile/src/features/otp/otpAutofill.ts	32	findings	F-MAU-03-004
+apps/mobile/src/features/otp/otpAutofill.ts	45	clean	
+apps/mobile/src/features/otp/otpAutofill.ts	51	findings	F-MAU-03-005
+apps/mobile/src/features/otp/otpAutofill.ts	55	clean	
+apps/mobile/src/features/otp/otpAutofill.ts	60	clean	
+apps/mobile/src/features/otp/otpAutofill.ts	65	clean	
+apps/mobile/src/features/otp/otpAutofill.ts	70	clean	
+apps/mobile/src/features/otp/otpAutofill.ts	79	findings	F-MAU-03-003
+apps/mobile/src/features/otp/otpAutofill.ts	94	findings	F-MAU-03-003
+apps/mobile/src/features/otp/otpInput.test.ts	5	clean	
+apps/mobile/src/features/otp/otpInput.test.ts	6	clean	
+apps/mobile/src/features/otp/otpInput.test.ts	10	findings	F-MAU-03-005
+apps/mobile/src/features/otp/otpInput.test.ts	14	clean	
+apps/mobile/src/features/otp/otpInput.test.ts	20	clean	
+apps/mobile/src/features/otp/otpInput.test.ts	21	clean	
+apps/mobile/src/features/otp/otpInput.test.ts	25	clean	
+apps/mobile/src/features/otp/otpInput.test.ts	31	clean	
+apps/mobile/src/features/otp/otpInput.test.ts	32	clean	
+apps/mobile/src/features/otp/otpInput.ts	12	findings	F-MAU-03-005
+apps/mobile/src/features/otp/otpInput.ts	15	clean	
+apps/mobile/src/features/otp/otpInput.ts	20	clean	
+apps/mobile/src/features/otp/useOtpAutofill.ts	24	clean	
+apps/mobile/src/features/otp/useOtpAutofill.ts	33	findings	F-MAU-03-003
+apps/mobile/src/features/otp/useOtpCooldown.ts	12	clean	
+apps/mobile/src/features/profile/AccountSettingsScreen.tsx	22	clean	
+apps/mobile/src/features/profile/AddressEditScreen.tsx	55	findings	F-MAU-03-002,F-MAU-03-005
+apps/mobile/src/features/profile/AddressEditScreen.tsx	109	findings	F-MAU-03-001
+apps/mobile/src/features/profile/AddressListScreen.tsx	36	findings	F-MAU-03-005
+apps/mobile/src/features/profile/EditableName.tsx	3	findings	F-MAU-03-006
+apps/mobile/src/features/profile/EditableName.tsx	4	findings	F-MAU-03-006
+apps/mobile/src/features/profile/EditableName.tsx	5	findings	F-MAU-03-006

@@ -1,0 +1,122 @@
+path	line	verdict	findings
+supabase/tests/loyalty_reason_no_order_number_test.sql	27	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	35	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	56	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	65	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	68	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	73	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	84	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	94	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	113	findings	F-DBT-13-003
+supabase/tests/loyalty_reason_no_order_number_test.sql	128	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	129	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	134	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	137	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	138	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	143	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	222	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	229	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	230	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	235	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	254	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	267	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	302	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	343	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	354	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	355	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	358	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	359	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	361	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	370	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	386	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	398	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	412	findings	F-DBT-13-001
+supabase/tests/loyalty_reason_no_order_number_test.sql	423	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	424	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	429	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	432	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	438	clean	
+supabase/tests/loyalty_reason_no_order_number_test.sql	471	findings	F-DBT-13-002
+supabase/tests/manual_only_pos_resend_test.sql	3	clean	
+supabase/tests/manual_only_pos_resend_test.sql	7	clean	
+supabase/tests/manual_only_pos_resend_test.sql	11	clean	
+supabase/tests/manual_only_pos_resend_test.sql	21	findings	F-DBT-13-004
+supabase/tests/manual_only_pos_resend_test.sql	24	clean	
+supabase/tests/manual_only_pos_resend_test.sql	26	clean	
+supabase/tests/manual_only_pos_resend_test.sql	37	findings	F-DBT-13-004
+supabase/tests/manual_only_pos_resend_test.sql	41	clean	
+supabase/tests/manual_only_pos_resend_test.sql	44	clean	
+supabase/tests/menu_display_order_test.sql	43	clean	
+supabase/tests/menu_display_order_test.sql	45	clean	
+supabase/tests/menu_display_order_test.sql	52	clean	
+supabase/tests/menu_display_order_test.sql	57	clean	
+supabase/tests/menu_display_order_test.sql	64	clean	
+supabase/tests/menu_display_order_test.sql	85	clean	
+supabase/tests/menu_display_order_test.sql	93	clean	
+supabase/tests/menu_display_order_test.sql	104	findings	F-DBT-13-008
+supabase/tests/menu_display_order_test.sql	128	clean	
+supabase/tests/menu_display_order_test.sql	148	clean	
+supabase/tests/menu_display_order_test.sql	160	clean	
+supabase/tests/menu_display_order_test.sql	174	clean	
+supabase/tests/menu_display_order_test.sql	188	findings	F-DBT-13-008
+supabase/tests/menu_display_order_test.sql	202	clean	
+supabase/tests/menu_display_order_test.sql	215	clean	
+supabase/tests/menu_display_order_test.sql	238	clean	
+supabase/tests/menu_display_order_test.sql	249	findings	F-DBT-13-008
+supabase/tests/menu_display_order_test.sql	267	findings	F-DBT-13-005
+supabase/tests/menu_display_order_test.sql	278	clean	
+supabase/tests/menu_display_order_test.sql	298	clean	
+supabase/tests/menu_display_order_test.sql	313	findings	F-DBT-13-008
+supabase/tests/menu_display_order_test.sql	327	clean	
+supabase/tests/menu_display_order_test.sql	338	clean	
+supabase/tests/menu_display_order_test.sql	354	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	29	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	35	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	40	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	44	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	55	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	99	findings	F-DBT-13-006
+supabase/tests/moyasar_begin_attempt_test.sql	132	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	139	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	165	findings	F-DBT-13-006
+supabase/tests/moyasar_begin_attempt_test.sql	172	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	207	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	215	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	237	findings	F-DBT-13-008
+supabase/tests/moyasar_begin_attempt_test.sql	246	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	253	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	262	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	289	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	325	findings	F-DBT-13-006
+supabase/tests/moyasar_begin_attempt_test.sql	336	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	341	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	344	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	377	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	400	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	428	findings	F-DBT-13-007,F-DBT-13-008
+supabase/tests/moyasar_begin_attempt_test.sql	439	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	444	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	446	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	449	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	453	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	475	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	482	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	494	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	513	findings	F-DBT-13-008
+supabase/tests/moyasar_begin_attempt_test.sql	523	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	528	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	533	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	551	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	572	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	575	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	588	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	591	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	605	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	613	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	631	findings	F-DBT-13-008
+supabase/tests/moyasar_begin_attempt_test.sql	641	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	646	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	655	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	675	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	679	clean	
+supabase/tests/moyasar_begin_attempt_test.sql	697	clean	

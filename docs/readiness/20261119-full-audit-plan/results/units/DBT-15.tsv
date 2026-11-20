@@ -1,0 +1,77 @@
+path	line	verdict	findings
+supabase/tests/operations_alerts_digest_test.sql	21	clean	
+supabase/tests/operations_alerts_digest_test.sql	28	clean	
+supabase/tests/operations_alerts_digest_test.sql	29	clean	
+supabase/tests/operations_alerts_digest_test.sql	32	clean	
+supabase/tests/operations_alerts_digest_test.sql	34	clean	
+supabase/tests/operations_alerts_digest_test.sql	38	clean	
+supabase/tests/operations_alerts_digest_test.sql	40	clean	
+supabase/tests/operations_alerts_digest_test.sql	44	clean	
+supabase/tests/operations_alerts_digest_test.sql	49	clean	
+supabase/tests/operations_alerts_digest_test.sql	66	findings	F-DBT-15-005
+supabase/tests/operations_alerts_digest_test.sql	157	clean	
+supabase/tests/operations_alerts_digest_test.sql	209	clean	
+supabase/tests/operations_alerts_digest_test.sql	218	clean	
+supabase/tests/operations_alerts_digest_test.sql	252	clean	
+supabase/tests/operations_alerts_digest_test.sql	277	clean	
+supabase/tests/operations_alerts_digest_test.sql	344	clean	
+supabase/tests/operations_alerts_digest_test.sql	356	clean	
+supabase/tests/operations_alerts_digest_test.sql	371	clean	
+supabase/tests/operations_alerts_digest_test.sql	372	clean	
+supabase/tests/operations_alerts_digest_test.sql	373	clean	
+supabase/tests/operations_alerts_digest_test.sql	374	clean	
+supabase/tests/operations_alerts_digest_test.sql	407	clean	
+supabase/tests/operations_alerts_digest_test.sql	411	clean	
+supabase/tests/operations_alerts_digest_test.sql	413	clean	
+supabase/tests/operations_alerts_digest_test.sql	416	clean	
+supabase/tests/operations_alerts_digest_test.sql	468	clean	
+supabase/tests/operations_alerts_digest_test.sql	497	clean	
+supabase/tests/operations_alerts_digest_test.sql	527	clean	
+supabase/tests/operations_alerts_digest_test.sql	561	clean	
+supabase/tests/operations_alerts_digest_test.sql	583	clean	
+supabase/tests/operations_alerts_digest_test.sql	596	clean	
+supabase/tests/operations_alerts_digest_test.sql	617	clean	
+supabase/tests/operations_alerts_digest_test.sql	621	clean	
+supabase/tests/operations_alerts_digest_test.sql	641	clean	
+supabase/tests/operations_alerts_digest_test.sql	644	clean	
+supabase/tests/operations_alerts_digest_test.sql	699	clean	
+supabase/tests/operations_alerts_digest_test.sql	740	findings	F-DBT-15-001
+supabase/tests/operations_alerts_digest_test.sql	870	findings	F-DBT-15-004
+supabase/tests/operations_alerts_digest_test.sql	889	findings	F-DBT-15-004
+supabase/tests/operations_alerts_digest_test.sql	896	findings	F-DBT-15-004
+supabase/tests/operations_alerts_digest_test.sql	904	clean	
+supabase/tests/operations_alerts_digest_test.sql	913	clean	
+supabase/tests/operations_alerts_digest_test.sql	917	clean	
+supabase/tests/operations_alerts_digest_test.sql	926	findings	F-DBT-15-002
+supabase/tests/operations_alerts_digest_test.sql	965	clean	
+supabase/tests/operations_alerts_digest_test.sql	966	clean	
+supabase/tests/operations_alerts_digest_test.sql	1001	clean	
+supabase/tests/operations_automation_cron_health_test.sql	21	clean	
+supabase/tests/operations_automation_cron_health_test.sql	22	clean	
+supabase/tests/operations_automation_cron_health_test.sql	23	clean	
+supabase/tests/operations_automation_cron_health_test.sql	26	clean	
+supabase/tests/operations_automation_cron_health_test.sql	27	clean	
+supabase/tests/operations_automation_cron_health_test.sql	31	clean	
+supabase/tests/operations_automation_cron_health_test.sql	32	clean	
+supabase/tests/operations_automation_cron_health_test.sql	44	clean	
+supabase/tests/operations_automation_cron_health_test.sql	54	clean	
+supabase/tests/operations_automation_cron_health_test.sql	59	clean	
+supabase/tests/operations_automation_cron_health_test.sql	64	clean	
+supabase/tests/operations_automation_cron_health_test.sql	69	clean	
+supabase/tests/operations_automation_cron_health_test.sql	72	clean	
+supabase/tests/operations_automation_cron_health_test.sql	77	clean	
+supabase/tests/operations_automation_cron_health_test.sql	85	findings	F-DBT-15-006
+supabase/tests/operations_automation_cron_health_test.sql	147	clean	
+supabase/tests/operations_automation_cron_health_test.sql	200	findings	F-DBT-15-003
+supabase/tests/operations_automation_cron_health_test.sql	258	clean	
+supabase/tests/operations_automation_cron_health_test.sql	286	clean	
+supabase/tests/operations_automation_cron_health_test.sql	319	findings	F-DBT-15-003
+supabase/tests/operations_automation_cron_health_test.sql	380	clean	
+supabase/tests/operations_automation_cron_health_test.sql	420	clean	
+supabase/tests/operations_automation_cron_health_test.sql	426	clean	
+supabase/tests/operations_automation_cron_health_test.sql	438	clean	
+supabase/tests/operations_digest_external_delivery_line_test.sql	19	clean	
+supabase/tests/operations_digest_external_delivery_line_test.sql	35	clean	
+supabase/tests/operations_digest_external_delivery_line_test.sql	81	clean	
+supabase/tests/operations_digest_external_delivery_line_test.sql	87	clean	
+supabase/tests/operations_digest_external_delivery_line_test.sql	91	clean	

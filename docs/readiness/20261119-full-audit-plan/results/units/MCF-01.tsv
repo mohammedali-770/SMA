@@ -1,0 +1,38 @@
+path	line	verdict	findings
+apps/mobile/app.config.js	42	clean	
+apps/mobile/app.config.js	44	clean	
+apps/mobile/package.json	7	clean	
+apps/mobile/package.json	8	clean	
+apps/mobile/package.json	9	clean	
+apps/mobile/package.json	10	clean	
+apps/mobile/package.json	11	clean	
+apps/mobile/package.json	12	findings	F-MCF-01-011
+apps/mobile/package.json	13	clean	
+apps/mobile/plugins/withAndroidRtlLock.js	50	findings	F-MCF-01-001
+apps/mobile/plugins/withAndroidRtlLock.js	84	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	30	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	61	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	62	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	69	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	81	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	88	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	94	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	101	findings	F-MCF-01-001
+apps/mobile/plugins/withAndroidRtlLock.test.ts	115	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	116	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	122	clean	
+apps/mobile/plugins/withAndroidRtlLock.test.ts	128	clean	
+apps/mobile/scripts/export-web.js	53	clean	
+apps/mobile/scripts/export-web.js	73	clean	
+apps/mobile/scripts/webExportSourceMaps.js	53	clean	
+apps/mobile/scripts/webExportSourceMaps.js	59	clean	
+apps/mobile/scripts/webExportSourceMaps.js	75	clean	
+apps/mobile/scripts/webExportSourceMaps.js	101	clean	
+apps/mobile/scripts/webExportSourceMaps.js	112	clean	
+apps/mobile/scripts/webExportSourceMaps.js	113	clean	
+apps/mobile/scripts/webExportSourceMaps.js	120	clean	
+apps/mobile/scripts/webExportSourceMaps.js	124	clean	
+apps/mobile/scripts/webExportSourceMaps.js	132	clean	
+apps/mobile/scripts/webExportSourceMaps.js	139	clean	
+apps/mobile/scripts/webExportSourceMaps.js	153	clean	
+apps/mobile/scripts/webExportSourceMaps.js	171	clean	

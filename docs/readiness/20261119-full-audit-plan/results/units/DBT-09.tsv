@@ -1,0 +1,97 @@
+path	line	verdict	findings
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	23	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	29	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	32	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	42	findings	F-DBT-09-002
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	45	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	50	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	54	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	61	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	65	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	82	findings	F-DBT-09-002
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	86	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	114	findings	F-DBT-09-002,F-DBT-09-005
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	123	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	124	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	125	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	128	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	185	findings	F-DBT-09-003
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	201	clean	
+supabase/tests/lazywait_confirmation_lifecycle_test.sql	210	clean	
+supabase/tests/lazywait_delivery_sync_test.sql	18	clean	
+supabase/tests/lazywait_delivery_sync_test.sql	19	clean	
+supabase/tests/lazywait_delivery_sync_test.sql	26	findings	F-DBT-09-006
+supabase/tests/lazywait_delivery_sync_test.sql	29	clean	
+supabase/tests/lazywait_delivery_sync_test.sql	53	findings	F-DBT-09-006
+supabase/tests/lazywait_delivery_sync_test.sql	56	clean	
+supabase/tests/lazywait_delivery_sync_test.sql	74	findings	F-DBT-09-006
+supabase/tests/lazywait_delivery_sync_test.sql	77	clean	
+supabase/tests/lazywait_delivery_sync_test.sql	97	findings	F-DBT-09-006
+supabase/tests/lazywait_delivery_sync_test.sql	100	clean	
+supabase/tests/lazywait_delivery_sync_test.sql	116	clean	
+supabase/tests/lazywait_delivery_sync_test.sql	135	findings	F-DBT-09-006
+supabase/tests/lazywait_delivery_sync_test.sql	138	clean	
+supabase/tests/lazywait_delivery_sync_test.sql	168	findings	F-DBT-09-006
+supabase/tests/lazywait_delivery_sync_test.sql	171	clean	
+supabase/tests/lazywait_delivery_sync_test.sql	191	findings	F-DBT-09-002
+supabase/tests/lazywait_delivery_sync_test.sql	206	clean	
+supabase/tests/lazywait_fencing_test.sql	25	clean	
+supabase/tests/lazywait_fencing_test.sql	30	findings	F-DBT-09-002,F-DBT-09-005,F-DBT-09-007
+supabase/tests/lazywait_fencing_test.sql	36	clean	
+supabase/tests/lazywait_fencing_test.sql	86	findings	F-DBT-09-005
+supabase/tests/lazywait_fencing_test.sql	90	clean	
+supabase/tests/lazywait_fencing_test.sql	94	clean	
+supabase/tests/lazywait_fencing_test.sql	122	findings	F-DBT-09-004
+supabase/tests/lazywait_fencing_test.sql	128	clean	
+supabase/tests/lazywait_fencing_test.sql	132	clean	
+supabase/tests/lazywait_fencing_test.sql	158	clean	
+supabase/tests/lazywait_fencing_test.sql	163	clean	
+supabase/tests/lazywait_fencing_test.sql	179	clean	
+supabase/tests/lazywait_fencing_test.sql	187	clean	
+supabase/tests/lazywait_fencing_test.sql	193	clean	
+supabase/tests/lazywait_fencing_test.sql	201	clean	
+supabase/tests/lazywait_fencing_test.sql	225	findings	F-DBT-09-002,F-DBT-09-004,F-DBT-09-005
+supabase/tests/lazywait_fencing_test.sql	235	clean	
+supabase/tests/lazywait_fencing_test.sql	246	clean	
+supabase/tests/lazywait_fencing_test.sql	248	clean	
+supabase/tests/lazywait_fencing_test.sql	255	clean	
+supabase/tests/lazywait_fencing_test.sql	263	clean	
+supabase/tests/lazywait_fencing_test.sql	265	clean	
+supabase/tests/lazywait_fencing_test.sql	270	clean	
+supabase/tests/lazywait_fencing_test.sql	272	clean	
+supabase/tests/lazywait_fencing_test.sql	277	clean	
+supabase/tests/lazywait_fencing_test.sql	279	clean	
+supabase/tests/lazywait_fencing_test.sql	284	clean	
+supabase/tests/lazywait_fencing_test.sql	321	findings	F-DBT-09-005
+supabase/tests/lazywait_fencing_test.sql	344	clean	
+supabase/tests/lazywait_fencing_test.sql	351	clean	
+supabase/tests/lazywait_fencing_test.sql	360	clean	
+supabase/tests/lazywait_fencing_test.sql	369	clean	
+supabase/tests/lazywait_fencing_test.sql	373	clean	
+supabase/tests/lazywait_fencing_test.sql	378	clean	
+supabase/tests/lazywait_fencing_test.sql	394	clean	
+supabase/tests/lazywait_fencing_test.sql	420	clean	
+supabase/tests/lazywait_fencing_test.sql	430	clean	
+supabase/tests/lazywait_mapping_test.sql	16	findings	F-DBT-09-001,F-DBT-09-002,F-DBT-09-005
+supabase/tests/lazywait_mapping_test.sql	31	clean	
+supabase/tests/lazywait_mapping_test.sql	32	clean	
+supabase/tests/lazywait_mapping_test.sql	34	clean	
+supabase/tests/lazywait_mapping_test.sql	35	clean	
+supabase/tests/lazywait_mapping_test.sql	37	clean	
+supabase/tests/lazywait_mapping_test.sql	38	clean	
+supabase/tests/lazywait_mapping_test.sql	39	clean	
+supabase/tests/lazywait_mapping_test.sql	43	clean	
+supabase/tests/lazywait_mapping_test.sql	48	clean	
+supabase/tests/lazywait_mapping_test.sql	112	findings	F-DBT-09-001
+supabase/tests/lazywait_presend_concurrency_test.sql	7	findings	F-DBT-09-006
+supabase/tests/lazywait_presend_concurrency_test.sql	30	findings	F-DBT-09-006
+supabase/tests/lazywait_presend_concurrency_test.sql	38	clean	
+supabase/tests/lazywait_presend_concurrency_test.sql	39	clean	
+supabase/tests/lazywait_presend_concurrency_test.sql	40	clean	
+supabase/tests/lazywait_presend_concurrency_test.sql	44	clean	
+supabase/tests/lazywait_presend_concurrency_test.sql	48	findings	F-DBT-09-006
+supabase/tests/lazywait_presend_concurrency_test.sql	104	clean	
+supabase/tests/lazywait_presend_concurrency_test.sql	106	clean	
+supabase/tests/lazywait_presend_concurrency_test.sql	110	findings	F-DBT-09-006
+supabase/tests/lazywait_presend_concurrency_test.sql	155	findings	F-DBT-09-006
+supabase/tests/lazywait_presend_concurrency_test.sql	156	findings	F-DBT-09-006

@@ -1,0 +1,87 @@
+path	line	verdict	findings
+supabase/tests/cancelled_order_followups_test.sql	46	clean	
+supabase/tests/cancelled_order_followups_test.sql	50	clean	
+supabase/tests/cancelled_order_followups_test.sql	52	clean	
+supabase/tests/cancelled_order_followups_test.sql	55	clean	
+supabase/tests/cancelled_order_followups_test.sql	61	clean	
+supabase/tests/cancelled_order_followups_test.sql	68	clean	
+supabase/tests/cancelled_order_followups_test.sql	81	clean	
+supabase/tests/cancelled_order_followups_test.sql	93	clean	
+supabase/tests/cancelled_order_followups_test.sql	106	clean	
+supabase/tests/cancelled_order_followups_test.sql	117	clean	
+supabase/tests/cancelled_order_followups_test.sql	159	clean	
+supabase/tests/cancelled_order_followups_test.sql	184	clean	
+supabase/tests/cancelled_order_followups_test.sql	215	clean	
+supabase/tests/cancelled_order_followups_test.sql	260	findings	F-DBT-05-004
+supabase/tests/cancelled_order_followups_test.sql	271	clean	
+supabase/tests/cancelled_order_followups_test.sql	272	clean	
+supabase/tests/cancelled_order_followups_test.sql	274	clean	
+supabase/tests/cancelled_order_followups_test.sql	313	clean	
+supabase/tests/cancelled_order_followups_test.sql	357	clean	
+supabase/tests/cancelled_order_followups_test.sql	383	clean	
+supabase/tests/cancelled_order_followups_test.sql	411	findings	F-DBT-05-001
+supabase/tests/cancelled_order_followups_test.sql	418	clean	
+supabase/tests/cancelled_order_followups_test.sql	424	clean	
+supabase/tests/cancelled_order_followups_test.sql	425	clean	
+supabase/tests/cancelled_order_followups_test.sql	439	clean	
+supabase/tests/cancelled_order_followups_test.sql	460	clean	
+supabase/tests/cancelled_orders_guard_test.sql	61	clean	
+supabase/tests/cancelled_orders_guard_test.sql	68	clean	
+supabase/tests/cancelled_orders_guard_test.sql	88	clean	
+supabase/tests/cancelled_orders_guard_test.sql	115	clean	
+supabase/tests/cancelled_orders_guard_test.sql	120	clean	
+supabase/tests/cancelled_orders_guard_test.sql	122	clean	
+supabase/tests/cancelled_orders_guard_test.sql	129	clean	
+supabase/tests/cancelled_orders_guard_test.sql	143	clean	
+supabase/tests/cancelled_orders_guard_test.sql	156	clean	
+supabase/tests/cancelled_orders_guard_test.sql	163	clean	
+supabase/tests/cancelled_orders_guard_test.sql	164	clean	
+supabase/tests/cancelled_orders_guard_test.sql	165	clean	
+supabase/tests/cancelled_orders_guard_test.sql	168	clean	
+supabase/tests/cancelled_orders_guard_test.sql	170	clean	
+supabase/tests/cancelled_orders_guard_test.sql	172	clean	
+supabase/tests/cancelled_orders_guard_test.sql	179	clean	
+supabase/tests/cancelled_orders_guard_test.sql	230	clean	
+supabase/tests/cancelled_orders_guard_test.sql	258	clean	
+supabase/tests/cancelled_orders_guard_test.sql	280	clean	
+supabase/tests/cancelled_orders_guard_test.sql	300	clean	
+supabase/tests/cancelled_orders_guard_test.sql	333	findings	F-DBT-05-005
+supabase/tests/cancelled_orders_guard_test.sql	368	clean	
+supabase/tests/cancelled_orders_guard_test.sql	380	clean	
+supabase/tests/cancelled_orders_guard_test.sql	384	clean	
+supabase/tests/cancelled_orders_guard_test.sql	388	clean	
+supabase/tests/cancelled_orders_guard_test.sql	404	clean	
+supabase/tests/cancelled_orders_guard_test.sql	422	clean	
+supabase/tests/cancelled_orders_guard_test.sql	434	clean	
+supabase/tests/cancelled_orders_guard_test.sql	461	clean	
+supabase/tests/cancelled_orders_guard_test.sql	466	clean	
+supabase/tests/cancelled_orders_guard_test.sql	468	clean	
+supabase/tests/cancelled_orders_guard_test.sql	481	clean	
+supabase/tests/cancelled_orders_guard_test.sql	505	clean	
+supabase/tests/cancelled_orders_guard_test.sql	514	clean	
+supabase/tests/cancelled_orders_guard_test.sql	544	clean	
+supabase/tests/cancelled_orders_guard_test.sql	569	clean	
+supabase/tests/cancelled_orders_guard_test.sql	592	findings	F-DBT-05-002
+supabase/tests/cancelled_orders_guard_test.sql	601	clean	
+supabase/tests/cancelled_orders_guard_test.sql	602	clean	
+supabase/tests/cancelled_orders_guard_test.sql	604	clean	
+supabase/tests/cancelled_orders_guard_test.sql	633	clean	
+supabase/tests/cancelled_orders_guard_test.sql	639	findings	F-DBT-05-002
+supabase/tests/cancelled_orders_guard_test.sql	651	clean	
+supabase/tests/cancelled_orders_guard_test.sql	698	clean	
+supabase/tests/checkout_preview_parity_test.sql	46	clean	
+supabase/tests/checkout_preview_parity_test.sql	50	clean	
+supabase/tests/checkout_preview_parity_test.sql	56	clean	
+supabase/tests/checkout_preview_parity_test.sql	62	clean	
+supabase/tests/checkout_preview_parity_test.sql	71	clean	
+supabase/tests/checkout_preview_parity_test.sql	87	clean	
+supabase/tests/checkout_preview_parity_test.sql	93	clean	
+supabase/tests/checkout_preview_parity_test.sql	101	clean	
+supabase/tests/checkout_preview_parity_test.sql	128	clean	
+supabase/tests/checkout_preview_parity_test.sql	190	findings	F-DBT-05-003
+supabase/tests/checkout_preview_parity_test.sql	217	clean	
+supabase/tests/checkout_preview_parity_test.sql	227	clean	
+supabase/tests/checkout_preview_parity_test.sql	244	clean	
+supabase/tests/checkout_preview_parity_test.sql	266	clean	
+supabase/tests/checkout_preview_parity_test.sql	285	clean	
+supabase/tests/checkout_preview_parity_test.sql	365	clean	

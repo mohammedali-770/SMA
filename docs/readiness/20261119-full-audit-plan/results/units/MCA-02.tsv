@@ -1,0 +1,102 @@
+path	line	verdict	findings
+apps/mobile/src/features/cart/suggestionState.test.ts	26	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	30	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	34	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	35	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	41	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	46	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	52	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	59	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	69	findings	F-MCA-02-010
+apps/mobile/src/features/cart/suggestionState.test.ts	79	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	85	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	96	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	97	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	109	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	119	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	133	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	140	findings	F-MCA-02-010
+apps/mobile/src/features/cart/suggestionState.test.ts	153	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	163	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	164	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	173	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	185	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	194	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	204	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	213	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	222	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	228	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	229	findings	F-MCA-02-010
+apps/mobile/src/features/cart/suggestionState.test.ts	246	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	258	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	275	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	276	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	284	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	292	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	299	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	305	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	310	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	316	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	322	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	339	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	352	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	362	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	371	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	372	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	377	clean	
+apps/mobile/src/features/cart/suggestionState.test.ts	383	clean	
+apps/mobile/src/features/cart/suggestionState.ts	34	clean	
+apps/mobile/src/features/cart/suggestionState.ts	41	clean	
+apps/mobile/src/features/cart/suggestionState.ts	61	clean	
+apps/mobile/src/features/cart/suggestionState.ts	73	clean	
+apps/mobile/src/features/cart/suggestionState.ts	78	clean	
+apps/mobile/src/features/cart/suggestionState.ts	80	clean	
+apps/mobile/src/features/cart/suggestionState.ts	82	clean	
+apps/mobile/src/features/cart/suggestionState.ts	83	clean	
+apps/mobile/src/features/cart/suggestionState.ts	84	clean	
+apps/mobile/src/features/cart/suggestionState.ts	86	clean	
+apps/mobile/src/features/cart/suggestionState.ts	87	clean	
+apps/mobile/src/features/cart/suggestionState.ts	88	clean	
+apps/mobile/src/features/cart/suggestionState.ts	89	clean	
+apps/mobile/src/features/cart/suggestionState.ts	91	clean	
+apps/mobile/src/features/cart/suggestionState.ts	93	clean	
+apps/mobile/src/features/cart/suggestionState.ts	100	clean	
+apps/mobile/src/features/cart/suggestionState.ts	106	clean	
+apps/mobile/src/features/cart/suggestionState.ts	117	clean	
+apps/mobile/src/features/cart/suggestionState.ts	131	clean	
+apps/mobile/src/features/cart/suggestionState.ts	149	clean	
+apps/mobile/src/features/cart/suggestionState.ts	172	clean	
+apps/mobile/src/features/cart/suggestionState.ts	179	clean	
+apps/mobile/src/features/cart/suggestionState.ts	195	clean	
+apps/mobile/src/features/cart/suggestionState.ts	216	clean	
+apps/mobile/src/features/cart/suggestionState.ts	230	findings	F-MCA-02-011
+apps/mobile/src/features/cart/suggestionState.ts	280	clean	
+apps/mobile/src/features/cart/suggestionState.ts	305	clean	
+apps/mobile/src/features/cart/suggestionState.ts	311	clean	
+apps/mobile/src/features/cart/suggestionState.ts	316	clean	
+apps/mobile/src/features/cart/suggestionState.ts	370	clean	
+apps/mobile/src/features/cart/suggestionState.ts	374	clean	
+apps/mobile/src/features/cart/suggestionState.ts	390	clean	
+apps/mobile/src/features/cart/suggestionStore.ts	35	clean	
+apps/mobile/src/features/cart/suggestionStore.ts	45	findings	F-MCA-02-007
+apps/mobile/src/features/cart/suggestionStore.ts	61	clean	
+apps/mobile/src/features/cart/suggestionStore.ts	71	findings	F-MCA-02-009
+apps/mobile/src/features/cart/suggestionStore.ts	90	findings	F-MCA-02-007,F-MCA-02-009
+apps/mobile/src/features/cart/suggestionStore.ts	116	clean	
+apps/mobile/src/features/cart/suggestionStore.ts	129	clean	
+apps/mobile/src/features/cart/suggestionStore.ts	153	clean	
+apps/mobile/src/features/cart/useCartSuggestions.ts	34	findings	F-MCA-02-008
+apps/mobile/src/features/menu/BannerCarousel.tsx	57	findings	F-MCA-02-003
+apps/mobile/src/features/menu/BannerCarousel.tsx	70	findings	F-MCA-02-001,F-MCA-02-002,F-MCA-02-004,F-MCA-02-005
+apps/mobile/src/features/menu/BannerCarousel.tsx	164	findings	F-MCA-02-002,F-MCA-02-004
+apps/mobile/src/features/menu/HomeMenuScreen.tsx	63	findings	F-MCA-02-003
+apps/mobile/src/features/menu/HomeMenuScreen.tsx	534	clean	
+apps/mobile/src/features/menu/HomeMenuScreen.tsx	537	clean	
+apps/mobile/src/features/menu/HomeMenuScreen.tsx	588	clean	
+apps/mobile/src/features/menu/bannerFetchOwnership.test.ts	38	clean	
+apps/mobile/src/features/menu/bannerFetchOwnership.test.ts	45	findings	F-MCA-02-006
+apps/mobile/src/features/menu/bannerFetchOwnership.test.ts	46	findings	F-MCA-02-006
+apps/mobile/src/features/menu/bannerFetchOwnership.test.ts	55	clean	
+apps/mobile/src/features/menu/bannerFetchOwnership.test.ts	62	findings	F-MCA-02-006
+apps/mobile/src/features/menu/bannerFetchOwnership.test.ts	72	clean	
+apps/mobile/src/features/menu/bannerFetchOwnership.test.ts	78	clean	

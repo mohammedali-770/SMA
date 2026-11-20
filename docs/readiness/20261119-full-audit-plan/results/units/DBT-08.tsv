@@ -1,0 +1,74 @@
+path	line	verdict	findings
+supabase/tests/export_my_data_test.sql	54	clean	
+supabase/tests/export_my_data_test.sql	57	clean	
+supabase/tests/export_my_data_test.sql	61	clean	
+supabase/tests/export_my_data_test.sql	66	clean	
+supabase/tests/export_my_data_test.sql	71	clean	
+supabase/tests/export_my_data_test.sql	76	clean	
+supabase/tests/export_my_data_test.sql	85	clean	
+supabase/tests/export_my_data_test.sql	88	clean	
+supabase/tests/export_my_data_test.sql	98	clean	
+supabase/tests/export_my_data_test.sql	104	clean	
+supabase/tests/export_my_data_test.sql	113	findings	F-DBT-08-001,F-DBT-08-002
+supabase/tests/export_my_data_test.sql	220	clean	
+supabase/tests/export_my_data_test.sql	239	clean	
+supabase/tests/export_my_data_test.sql	258	clean	
+supabase/tests/export_my_data_test.sql	288	findings	F-DBT-08-003
+supabase/tests/export_my_data_test.sql	298	clean	
+supabase/tests/export_my_data_test.sql	304	clean	
+supabase/tests/export_my_data_test.sql	314	clean	
+supabase/tests/export_my_data_test.sql	324	clean	
+supabase/tests/export_my_data_test.sql	337	clean	
+supabase/tests/export_my_data_test.sql	402	clean	
+supabase/tests/export_my_data_test.sql	429	clean	
+supabase/tests/export_my_data_test.sql	457	clean	
+supabase/tests/export_my_data_test.sql	474	clean	
+supabase/tests/export_my_data_test.sql	486	clean	
+supabase/tests/export_my_data_test.sql	497	clean	
+supabase/tests/export_my_data_test.sql	505	clean	
+supabase/tests/export_my_data_test.sql	513	clean	
+supabase/tests/export_my_data_test.sql	527	clean	
+supabase/tests/export_my_data_test.sql	528	clean	
+supabase/tests/export_my_data_test.sql	538	clean	
+supabase/tests/export_my_data_test.sql	548	clean	
+supabase/tests/export_my_data_test.sql	555	clean	
+supabase/tests/export_my_data_test.sql	586	clean	
+supabase/tests/export_my_data_test.sql	856	clean	
+supabase/tests/export_my_data_test.sql	899	findings	F-DBT-08-001
+supabase/tests/health_card_variant_coverage_test.sql	33	clean	
+supabase/tests/health_card_variant_coverage_test.sql	38	clean	
+supabase/tests/health_card_variant_coverage_test.sql	42	clean	
+supabase/tests/health_card_variant_coverage_test.sql	45	clean	
+supabase/tests/health_card_variant_coverage_test.sql	48	findings	F-DBT-08-004
+supabase/tests/health_card_variant_coverage_test.sql	53	clean	
+supabase/tests/health_card_variant_coverage_test.sql	54	clean	
+supabase/tests/health_card_variant_coverage_test.sql	55	clean	
+supabase/tests/health_card_variant_coverage_test.sql	56	clean	
+supabase/tests/health_card_variant_coverage_test.sql	57	clean	
+supabase/tests/health_card_variant_coverage_test.sql	58	clean	
+supabase/tests/health_card_variant_coverage_test.sql	59	clean	
+supabase/tests/health_card_variant_coverage_test.sql	62	clean	
+supabase/tests/health_card_variant_coverage_test.sql	63	clean	
+supabase/tests/health_card_variant_coverage_test.sql	76	clean	
+supabase/tests/health_card_variant_coverage_test.sql	106	clean	
+supabase/tests/health_card_variant_coverage_test.sql	156	findings	F-DBT-08-004
+supabase/tests/health_card_variant_coverage_test.sql	200	clean	
+supabase/tests/health_card_variant_coverage_test.sql	204	clean	
+supabase/tests/health_card_variant_coverage_test.sql	208	clean	
+supabase/tests/health_card_variant_coverage_test.sql	231	clean	
+supabase/tests/health_card_variant_coverage_test.sql	234	clean	
+supabase/tests/health_card_variant_coverage_test.sql	253	clean	
+supabase/tests/health_card_variant_coverage_test.sql	274	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	25	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	27	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	39	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	48	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	52	findings	F-DBT-08-005,F-DBT-08-006
+supabase/tests/lazywait_addon_group_import_test.sql	158	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	162	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	183	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	199	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	219	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	224	clean	
+supabase/tests/lazywait_addon_group_import_test.sql	258	findings	F-DBT-08-008
+supabase/tests/lazywait_addon_group_import_test.sql	266	clean	

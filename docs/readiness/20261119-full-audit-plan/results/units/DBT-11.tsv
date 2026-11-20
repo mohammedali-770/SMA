@@ -1,0 +1,94 @@
+path	line	verdict	findings
+supabase/tests/lazywait_variant_import_test.sql	27	findings	F-DBT-11-003,F-DBT-11-006,F-DBT-11-008
+supabase/tests/lazywait_variant_import_test.sql	37	clean	
+supabase/tests/lazywait_variant_import_test.sql	38	clean	
+supabase/tests/lazywait_variant_import_test.sql	44	clean	
+supabase/tests/lazywait_variant_import_test.sql	50	clean	
+supabase/tests/lazywait_variant_import_test.sql	59	clean	
+supabase/tests/lazywait_variant_import_test.sql	173	findings	F-DBT-11-008
+supabase/tests/lazywait_variant_import_test.sql	182	clean	
+supabase/tests/lazywait_variant_import_test.sql	186	clean	
+supabase/tests/lazywait_variant_import_test.sql	220	findings	F-DBT-11-003,F-DBT-11-004
+supabase/tests/lazywait_variant_import_test.sql	227	clean	
+supabase/tests/lazywait_variant_import_test.sql	228	clean	
+supabase/tests/lazywait_variant_import_test.sql	231	clean	
+supabase/tests/lazywait_variant_import_test.sql	234	clean	
+supabase/tests/lazywait_variant_import_test.sql	240	clean	
+supabase/tests/lazywait_variant_import_test.sql	277	findings	F-DBT-11-004
+supabase/tests/loyalty_earn_on_settlement_test.sql	38	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	42	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	51	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	68	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	74	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	94	findings	F-DBT-11-001
+supabase/tests/loyalty_earn_on_settlement_test.sql	146	findings	F-DBT-11-001,F-DBT-11-007
+supabase/tests/loyalty_earn_on_settlement_test.sql	166	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	174	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	179	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	208	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	216	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	251	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	255	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	280	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	288	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	311	clean	
+supabase/tests/loyalty_earn_on_settlement_test.sql	337	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	43	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	49	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	58	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	76	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	99	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	127	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	170	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	193	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	223	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	253	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	261	clean	
+supabase/tests/loyalty_earn_snapshot_path_test.sql	300	findings	F-DBT-11-007
+supabase/tests/loyalty_expiry_test.sql	29	clean	
+supabase/tests/loyalty_expiry_test.sql	31	clean	
+supabase/tests/loyalty_expiry_test.sql	41	clean	
+supabase/tests/loyalty_expiry_test.sql	44	clean	
+supabase/tests/loyalty_expiry_test.sql	46	clean	
+supabase/tests/loyalty_expiry_test.sql	50	clean	
+supabase/tests/loyalty_expiry_test.sql	65	clean	
+supabase/tests/loyalty_expiry_test.sql	96	clean	
+supabase/tests/loyalty_expiry_test.sql	100	clean	
+supabase/tests/loyalty_expiry_test.sql	130	clean	
+supabase/tests/loyalty_expiry_test.sql	133	clean	
+supabase/tests/loyalty_expiry_test.sql	137	clean	
+supabase/tests/loyalty_expiry_test.sql	159	findings	F-DBT-11-002
+supabase/tests/loyalty_expiry_test.sql	162	clean	
+supabase/tests/loyalty_expiry_test.sql	163	clean	
+supabase/tests/loyalty_expiry_test.sql	166	clean	
+supabase/tests/loyalty_expiry_test.sql	200	findings	F-DBT-11-002
+supabase/tests/loyalty_expiry_test.sql	203	clean	
+supabase/tests/loyalty_expiry_test.sql	209	clean	
+supabase/tests/loyalty_expiry_test.sql	216	clean	
+supabase/tests/loyalty_expiry_test.sql	245	findings	F-DBT-11-002
+supabase/tests/loyalty_expiry_test.sql	256	clean	
+supabase/tests/loyalty_expiry_test.sql	258	clean	
+supabase/tests/loyalty_expiry_test.sql	268	clean	
+supabase/tests/loyalty_expiry_test.sql	269	clean	
+supabase/tests/loyalty_expiry_test.sql	270	clean	
+supabase/tests/loyalty_expiry_test.sql	290	clean	
+supabase/tests/loyalty_expiry_test.sql	291	clean	
+supabase/tests/loyalty_expiry_test.sql	292	clean	
+supabase/tests/loyalty_expiry_test.sql	300	clean	
+supabase/tests/loyalty_expiry_test.sql	313	clean	
+supabase/tests/loyalty_expiry_test.sql	314	clean	
+supabase/tests/loyalty_expiry_test.sql	315	clean	
+supabase/tests/loyalty_expiry_test.sql	365	findings	F-DBT-11-002
+supabase/tests/loyalty_expiry_test.sql	373	clean	
+supabase/tests/loyalty_expiry_test.sql	393	clean	
+supabase/tests/loyalty_expiry_test.sql	400	clean	
+supabase/tests/loyalty_expiry_test.sql	401	clean	
+supabase/tests/loyalty_expiry_test.sql	402	clean	
+supabase/tests/loyalty_expiry_test.sql	417	clean	
+supabase/tests/loyalty_expiry_test.sql	429	clean	
+supabase/tests/loyalty_expiry_test.sql	449	findings	F-DBT-11-008
+supabase/tests/loyalty_expiry_test.sql	488	clean	
+supabase/tests/loyalty_expiry_test.sql	493	clean	
+supabase/tests/loyalty_expiry_test.sql	496	clean	
+supabase/tests/loyalty_expiry_test.sql	505	clean	
+supabase/tests/loyalty_expiry_test.sql	515	clean	

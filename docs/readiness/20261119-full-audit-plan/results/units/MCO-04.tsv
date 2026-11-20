@@ -1,0 +1,58 @@
+path	line	verdict	findings
+apps/mobile/src/features/checkout/view/LoyaltyChannelNote.tsx	24	findings	F-MCO-04-003
+apps/mobile/src/features/checkout/view/LoyaltyToggle.tsx	19	findings	F-MCO-04-003
+apps/mobile/src/features/checkout/view/OrderTypeRow.tsx	19	clean	
+apps/mobile/src/features/checkout/view/PaymentMethodPicker.tsx	32	clean	
+apps/mobile/src/features/checkout/view/PaymentMethodPicker.tsx	70	findings	F-MCO-04-002
+apps/mobile/src/features/checkout/view/PaymentStatusDialog.tsx	43	findings	F-MCO-04-003
+apps/mobile/src/features/checkout/view/PaymentStatusDialog.tsx	45	clean	
+apps/mobile/src/features/checkout/view/PaymentStatusDialog.tsx	70	findings	F-MCO-04-001
+apps/mobile/src/features/checkout/view/PaymentStatusDialog.tsx	153	clean	
+apps/mobile/src/features/checkout/view/PaymentStatusDialog.tsx	161	findings	F-MCO-04-001
+apps/mobile/src/features/checkout/view/SavedAddressList.tsx	15	clean	
+apps/mobile/src/features/checkout/view/Section.tsx	16	clean	
+apps/mobile/src/features/checkout/view/TotalsCard.tsx	37	clean	
+apps/mobile/src/features/checkout/view/TotalsCard.tsx	103	clean	
+apps/mobile/src/features/checkout/view/TotalsCard.tsx	123	clean	
+apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx	54	clean	
+apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx	82	clean	
+apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx	86	findings	F-MCO-04-001
+apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx	87	clean	
+apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx	101	clean	
+apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx	106	clean	
+apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx	112	findings	F-MCO-04-001
+apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx	117	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	17	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	18	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	21	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	25	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	29	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	35	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	36	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	40	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	47	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	52	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	56	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	63	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	66	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	75	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	82	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	83	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	89	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	92	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	98	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	104	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	109	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	114	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	115	clean	
+apps/mobile/src/features/checkout/webviewPolicy.test.ts	118	clean	
+apps/mobile/src/features/checkout/webviewPolicy.ts	41	clean	
+apps/mobile/src/features/checkout/webviewPolicy.ts	43	clean	
+apps/mobile/src/features/checkout/webviewPolicy.ts	50	findings	F-MCO-04-005
+apps/mobile/src/features/checkout/webviewPolicy.ts	59	clean	
+apps/mobile/src/features/checkout/webviewPolicy.ts	109	clean	
+apps/mobile/src/features/checkout/webviewPolicy.ts	123	clean	
+apps/mobile/src/features/checkout/webviewPolicy.ts	130	clean	
+apps/mobile/src/features/checkout/webviewPolicy.ts	135	clean	
+apps/mobile/src/features/checkout/webviewPolicy.ts	140	findings	F-MCO-04-005
+apps/mobile/src/features/checkout/webviewPolicy.ts	158	clean	

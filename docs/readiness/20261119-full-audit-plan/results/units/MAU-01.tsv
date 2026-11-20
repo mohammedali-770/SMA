@@ -1,0 +1,132 @@
+path	line	verdict	findings
+apps/mobile/src/features/account/DeleteAccountScreen.tsx	42	clean	
+apps/mobile/src/features/account/DeleteAccountScreen.tsx	50	findings	F-MAU-01-001,F-MAU-01-002,F-MAU-01-003,F-MAU-01-004,F-MAU-01-007,F-MAU-01-008
+apps/mobile/src/features/account/DeleteAccountScreen.tsx	373	findings	F-MAU-01-006
+apps/mobile/src/features/account/accountDeletion.test.ts	16	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	17	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	22	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	31	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	32	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	41	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	51	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	54	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	57	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	60	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	65	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	71	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	72	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	77	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	85	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	86	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	90	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	93	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	96	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	106	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	107	findings	F-MAU-01-003
+apps/mobile/src/features/account/accountDeletion.test.ts	112	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	119	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	132	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	139	clean	
+apps/mobile/src/features/account/accountDeletion.test.ts	146	clean	
+apps/mobile/src/features/account/accountDeletion.ts	11	clean	
+apps/mobile/src/features/account/accountDeletion.ts	12	clean	
+apps/mobile/src/features/account/accountDeletion.ts	14	clean	
+apps/mobile/src/features/account/accountDeletion.ts	25	findings	F-MAU-01-007
+apps/mobile/src/features/account/accountDeletion.ts	34	findings	F-MAU-01-007
+apps/mobile/src/features/account/accountDeletion.ts	42	clean	
+apps/mobile/src/features/account/accountDeletion.ts	65	findings	F-MAU-01-003
+apps/mobile/src/features/account/accountDeletion.ts	78	findings	F-MAU-01-001
+apps/mobile/src/features/account/accountDeletion.ts	80	findings	F-MAU-01-001
+apps/mobile/src/features/account/accountDeletion.ts	84	clean	
+apps/mobile/src/features/account/accountDeletion.ts	87	clean	
+apps/mobile/src/features/account/accountDeletion.ts	95	clean	
+apps/mobile/src/features/account/accountDeletion.ts	102	clean	
+apps/mobile/src/features/account/accountDeletion.ts	111	clean	
+apps/mobile/src/features/auth/LoginScreen.tsx	27	clean	
+apps/mobile/src/features/auth/PhoneOtpLogin.tsx	41	clean	
+apps/mobile/src/features/auth/PhoneOtpLogin.tsx	48	findings	F-MAU-01-004,F-MAU-01-008
+apps/mobile/src/features/auth/SignInPrompt.tsx	25	clean	
+apps/mobile/src/features/auth/SignInPrompt.tsx	31	clean	
+apps/mobile/src/features/auth/SignInPrompt.tsx	51	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	17	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	19	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	24	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	25	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	30	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	36	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	41	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	42	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	54	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	61	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	62	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	68	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	73	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	82	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	90	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	91	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	96	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	103	clean	
+apps/mobile/src/features/auth/guestBrowsingWiring.test.ts	109	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	9	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	13	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	14	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	17	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	20	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	26	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	27	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	30	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	33	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	42	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	43	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	48	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	53	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	58	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	62	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	75	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	81	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	86	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	93	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	100	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	109	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	117	clean	
+apps/mobile/src/features/auth/loginAvailability.test.ts	121	clean	
+apps/mobile/src/features/auth/loginAvailability.ts	24	clean	
+apps/mobile/src/features/auth/loginAvailability.ts	27	clean	
+apps/mobile/src/features/auth/loginAvailability.ts	36	clean	
+apps/mobile/src/features/auth/loginAvailability.ts	49	clean	
+apps/mobile/src/features/auth/loginAvailability.ts	60	clean	
+apps/mobile/src/features/auth/loginAvailability.ts	65	findings	F-MAU-01-007
+apps/mobile/src/features/auth/loginAvailability.ts	73	clean	
+apps/mobile/src/features/auth/loginAvailability.ts	85	clean	
+apps/mobile/src/features/auth/ordersTabGate.test.tsx	23	clean	
+apps/mobile/src/features/auth/ordersTabGate.test.tsx	49	clean	
+apps/mobile/src/features/auth/ordersTabGate.test.tsx	54	clean	
+apps/mobile/src/features/auth/ordersTabGate.test.tsx	55	clean	
+apps/mobile/src/features/auth/ordersTabGate.test.tsx	62	clean	
+apps/mobile/src/features/auth/ordersTabGate.test.tsx	68	clean	
+apps/mobile/src/features/auth/ordersTabGate.test.tsx	75	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	14	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	15	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	30	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	39	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	45	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	46	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	74	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	81	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	82	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	90	clean	
+apps/mobile/src/features/auth/returnPath.test.ts	94	clean	
+apps/mobile/src/features/auth/returnPath.ts	27	clean	
+apps/mobile/src/features/auth/returnPath.ts	54	clean	
+apps/mobile/src/features/auth/returnPath.ts	89	clean	
+apps/mobile/src/features/auth/signInA11yWiring.test.ts	16	clean	
+apps/mobile/src/features/auth/signInA11yWiring.test.ts	17	clean	
+apps/mobile/src/features/auth/signInA11yWiring.test.ts	19	clean	
+apps/mobile/src/features/auth/signInA11yWiring.test.ts	22	clean	
+apps/mobile/src/features/auth/signInA11yWiring.test.ts	31	clean	
+apps/mobile/src/features/auth/signInA11yWiring.test.ts	38	clean	
+apps/mobile/src/features/auth/signInA11yWiring.test.ts	41	clean	
+apps/mobile/src/features/auth/signInA11yWiring.test.ts	49	clean	
+apps/mobile/src/features/legal/LegalDocScreen.tsx	23	clean	
+apps/mobile/src/features/legal/LegalDocScreen.tsx	29	clean	
+apps/mobile/src/features/legal/LegalListScreen.tsx	22	findings	F-MAU-01-005

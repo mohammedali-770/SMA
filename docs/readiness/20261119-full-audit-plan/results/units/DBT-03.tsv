@@ -1,0 +1,126 @@
+path	line	verdict	findings
+supabase/tests/alert_recovery_email_pairing_test.sql	32	findings	F-DBT-03-001
+supabase/tests/alert_recovery_email_pairing_test.sql	41	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	49	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	54	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	58	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	62	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	68	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	74	findings	F-DBT-03-001,F-DBT-03-006
+supabase/tests/alert_recovery_email_pairing_test.sql	167	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	177	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	182	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	192	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	196	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	206	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	232	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	240	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	254	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	258	findings	F-DBT-03-001
+supabase/tests/alert_recovery_email_pairing_test.sql	271	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	275	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	288	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	305	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	307	clean	
+supabase/tests/alert_recovery_email_pairing_test.sql	311	clean	
+supabase/tests/anon_role_helper_exposure_test.sql	6	clean	
+supabase/tests/anon_role_helper_exposure_test.sql	15	findings	F-DBT-03-002
+supabase/tests/anon_role_helper_exposure_test.sql	34	findings	F-DBT-03-002
+supabase/tests/anon_role_helper_exposure_test.sql	63	findings	F-DBT-03-002
+supabase/tests/anon_role_helper_exposure_test.sql	79	clean	
+supabase/tests/anon_role_helper_exposure_test.sql	91	clean	
+supabase/tests/audit_trail_test.sql	46	clean	
+supabase/tests/audit_trail_test.sql	51	clean	
+supabase/tests/audit_trail_test.sql	59	clean	
+supabase/tests/audit_trail_test.sql	66	clean	
+supabase/tests/audit_trail_test.sql	73	clean	
+supabase/tests/audit_trail_test.sql	76	clean	
+supabase/tests/audit_trail_test.sql	81	clean	
+supabase/tests/audit_trail_test.sql	86	clean	
+supabase/tests/audit_trail_test.sql	91	clean	
+supabase/tests/audit_trail_test.sql	100	clean	
+supabase/tests/audit_trail_test.sql	107	clean	
+supabase/tests/audit_trail_test.sql	124	clean	
+supabase/tests/audit_trail_test.sql	156	clean	
+supabase/tests/audit_trail_test.sql	175	clean	
+supabase/tests/audit_trail_test.sql	179	clean	
+supabase/tests/audit_trail_test.sql	201	clean	
+supabase/tests/audit_trail_test.sql	208	clean	
+supabase/tests/audit_trail_test.sql	210	clean	
+supabase/tests/audit_trail_test.sql	212	clean	
+supabase/tests/audit_trail_test.sql	224	clean	
+supabase/tests/audit_trail_test.sql	310	findings	F-DBT-03-003
+supabase/tests/audit_trail_test.sql	314	findings	F-DBT-03-003
+supabase/tests/audit_trail_test.sql	353	findings	F-DBT-03-003
+supabase/tests/audit_trail_test.sql	356	clean	
+supabase/tests/audit_trail_test.sql	359	clean	
+supabase/tests/audit_trail_test.sql	362	findings	F-DBT-03-003
+supabase/tests/audit_trail_test.sql	391	findings	F-DBT-03-003
+supabase/tests/audit_trail_test.sql	398	findings	F-DBT-03-003
+supabase/tests/audit_trail_test.sql	411	findings	F-DBT-03-003
+supabase/tests/audit_trail_test.sql	444	clean	
+supabase/tests/audit_trail_test.sql	509	clean	
+supabase/tests/audit_trail_test.sql	515	clean	
+supabase/tests/audit_trail_test.sql	524	clean	
+supabase/tests/audit_trail_test.sql	553	findings	F-DBT-03-004
+supabase/tests/branch_availability_health_card_test.sql	25	clean	
+supabase/tests/branch_availability_health_card_test.sql	29	clean	
+supabase/tests/branch_availability_health_card_test.sql	32	clean	
+supabase/tests/branch_availability_health_card_test.sql	35	clean	
+supabase/tests/branch_availability_health_card_test.sql	38	clean	
+supabase/tests/branch_availability_health_card_test.sql	42	clean	
+supabase/tests/branch_availability_health_card_test.sql	47	clean	
+supabase/tests/branch_availability_health_card_test.sql	54	clean	
+supabase/tests/branch_availability_health_card_test.sql	55	clean	
+supabase/tests/branch_availability_health_card_test.sql	56	clean	
+supabase/tests/branch_availability_health_card_test.sql	57	clean	
+supabase/tests/branch_availability_health_card_test.sql	62	clean	
+supabase/tests/branch_availability_health_card_test.sql	63	clean	
+supabase/tests/branch_availability_health_card_test.sql	64	clean	
+supabase/tests/branch_availability_health_card_test.sql	65	clean	
+supabase/tests/branch_availability_health_card_test.sql	66	clean	
+supabase/tests/branch_availability_health_card_test.sql	67	clean	
+supabase/tests/branch_availability_health_card_test.sql	70	clean	
+supabase/tests/branch_availability_health_card_test.sql	71	clean	
+supabase/tests/branch_availability_health_card_test.sql	82	findings	F-DBT-03-006
+supabase/tests/branch_availability_health_card_test.sql	97	clean	
+supabase/tests/branch_availability_health_card_test.sql	112	findings	F-DBT-03-006
+supabase/tests/branch_availability_health_card_test.sql	117	clean	
+supabase/tests/branch_availability_health_card_test.sql	171	findings	F-DBT-03-006
+supabase/tests/branch_availability_health_card_test.sql	177	clean	
+supabase/tests/branch_availability_health_card_test.sql	200	clean	
+supabase/tests/branch_availability_health_card_test.sql	212	findings	F-DBT-03-006
+supabase/tests/branch_availability_health_card_test.sql	216	clean	
+supabase/tests/branch_availability_health_card_test.sql	220	clean	
+supabase/tests/branch_availability_health_card_test.sql	246	findings	F-DBT-03-005
+supabase/tests/branch_availability_health_card_test.sql	250	clean	
+supabase/tests/branch_availability_health_card_test.sql	254	clean	
+supabase/tests/branch_availability_health_card_test.sql	258	clean	
+supabase/tests/branch_availability_health_card_test.sql	272	clean	
+supabase/tests/branch_availability_health_card_test.sql	285	findings	F-DBT-03-005
+supabase/tests/branch_availability_health_card_test.sql	290	clean	
+supabase/tests/branch_availability_health_card_test.sql	317	findings	F-DBT-03-005
+supabase/tests/branch_availability_health_card_test.sql	322	clean	
+supabase/tests/branch_availability_health_card_test.sql	351	clean	
+supabase/tests/branch_availability_health_card_test.sql	383	clean	
+supabase/tests/branch_availability_health_card_test.sql	388	clean	
+supabase/tests/branch_availability_health_card_test.sql	391	clean	
+supabase/tests/branch_availability_health_card_test.sql	411	clean	
+supabase/tests/branch_availability_retention_test.sql	32	clean	
+supabase/tests/branch_availability_retention_test.sql	38	clean	
+supabase/tests/branch_availability_retention_test.sql	59	clean	
+supabase/tests/branch_availability_retention_test.sql	65	clean	
+supabase/tests/branch_availability_retention_test.sql	69	clean	
+supabase/tests/branch_availability_retention_test.sql	89	clean	
+supabase/tests/branch_availability_retention_test.sql	94	clean	
+supabase/tests/branch_availability_retention_test.sql	97	clean	
+supabase/tests/branch_availability_retention_test.sql	120	findings	F-DBT-03-007
+supabase/tests/branch_availability_retention_test.sql	125	clean	
+supabase/tests/branch_availability_retention_test.sql	141	clean	
+supabase/tests/branch_availability_retention_test.sql	149	findings	F-DBT-03-007
+supabase/tests/branch_availability_retention_test.sql	173	clean	
+supabase/tests/branch_availability_retention_test.sql	179	clean	
+supabase/tests/branch_availability_retention_test.sql	184	clean	
+supabase/tests/branch_availability_retention_test.sql	190	clean	
+supabase/tests/branch_availability_retention_test.sql	195	clean	
+supabase/tests/branch_availability_retention_test.sql	211	clean	

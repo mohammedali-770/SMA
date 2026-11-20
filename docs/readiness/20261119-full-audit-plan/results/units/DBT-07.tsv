@@ -1,0 +1,68 @@
+path	line	verdict	findings
+supabase/tests/db_advisor_hardening_test.sql	43	clean	
+supabase/tests/db_advisor_hardening_test.sql	59	clean	
+supabase/tests/db_advisor_hardening_test.sql	63	clean	
+supabase/tests/db_advisor_hardening_test.sql	64	clean	
+supabase/tests/db_advisor_hardening_test.sql	68	clean	
+supabase/tests/db_advisor_hardening_test.sql	70	clean	
+supabase/tests/db_advisor_hardening_test.sql	77	clean	
+supabase/tests/db_advisor_hardening_test.sql	78	clean	
+supabase/tests/db_advisor_hardening_test.sql	79	clean	
+supabase/tests/db_advisor_hardening_test.sql	81	clean	
+supabase/tests/db_advisor_hardening_test.sql	87	clean	
+supabase/tests/db_advisor_hardening_test.sql	103	clean	
+supabase/tests/db_advisor_hardening_test.sql	128	clean	
+supabase/tests/db_advisor_hardening_test.sql	141	clean	
+supabase/tests/db_advisor_hardening_test.sql	159	clean	
+supabase/tests/db_advisor_hardening_test.sql	170	clean	
+supabase/tests/db_advisor_hardening_test.sql	192	findings	F-DBT-07-006
+supabase/tests/db_advisor_hardening_test.sql	198	clean	
+supabase/tests/db_advisor_hardening_test.sql	201	clean	
+supabase/tests/db_advisor_hardening_test.sql	206	clean	
+supabase/tests/db_advisor_hardening_test.sql	222	findings	F-DBT-07-004
+supabase/tests/db_advisor_hardening_test.sql	239	findings	F-DBT-07-005
+supabase/tests/db_advisor_hardening_test.sql	263	clean	
+supabase/tests/discounts_campaigns_test.sql	30	clean	
+supabase/tests/discounts_campaigns_test.sql	37	clean	
+supabase/tests/discounts_campaigns_test.sql	44	clean	
+supabase/tests/discounts_campaigns_test.sql	50	clean	
+supabase/tests/discounts_campaigns_test.sql	82	clean	
+supabase/tests/discounts_campaigns_test.sql	89	clean	
+supabase/tests/discounts_campaigns_test.sql	103	clean	
+supabase/tests/discounts_campaigns_test.sql	144	clean	
+supabase/tests/discounts_campaigns_test.sql	165	clean	
+supabase/tests/discounts_campaigns_test.sql	181	clean	
+supabase/tests/discounts_campaigns_test.sql	190	clean	
+supabase/tests/discounts_campaigns_test.sql	203	clean	
+supabase/tests/discounts_campaigns_test.sql	223	findings	F-DBT-07-001,F-DBT-07-002
+supabase/tests/discounts_campaigns_test.sql	280	findings	F-DBT-07-001
+supabase/tests/discounts_campaigns_test.sql	310	clean	
+supabase/tests/discounts_campaigns_test.sql	317	clean	
+supabase/tests/discounts_campaigns_test.sql	333	findings	F-DBT-07-001
+supabase/tests/discounts_campaigns_test.sql	343	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	19	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	24	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	37	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	47	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	65	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	82	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	84	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	86	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	88	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	89	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	95	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	106	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	121	clean	
+supabase/tests/drop_push_devices_admin_select_test.sql	138	findings	F-DBT-07-007
+supabase/tests/drop_tap_payment_rpcs_test.sql	18	clean	
+supabase/tests/drop_tap_payment_rpcs_test.sql	49	findings	F-DBT-07-008
+supabase/tests/erasure_phone_normalization_test.sql	27	findings	F-DBT-07-009
+supabase/tests/erasure_phone_normalization_test.sql	68	clean	
+supabase/tests/erasure_phone_normalization_test.sql	69	clean	
+supabase/tests/erasure_phone_normalization_test.sql	71	clean	
+supabase/tests/erasure_phone_normalization_test.sql	73	clean	
+supabase/tests/erasure_phone_normalization_test.sql	104	clean	
+supabase/tests/erasure_phone_normalization_test.sql	105	clean	
+supabase/tests/erasure_phone_normalization_test.sql	107	clean	
+supabase/tests/erasure_phone_normalization_test.sql	109	clean	
+supabase/tests/erasure_phone_normalization_test.sql	120	clean	

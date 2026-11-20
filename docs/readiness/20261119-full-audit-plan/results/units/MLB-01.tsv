@@ -1,0 +1,176 @@
+path	line	verdict	findings
+apps/mobile/src/lib/catalogSelect.test.ts	31	clean	
+apps/mobile/src/lib/catalogSelect.test.ts	43	clean	
+apps/mobile/src/lib/catalogSelect.test.ts	95	clean	
+apps/mobile/src/lib/catalogSelect.test.ts	98	clean	
+apps/mobile/src/lib/catalogSelect.test.ts	111	clean	
+apps/mobile/src/lib/catalogSelect.test.ts	119	clean	
+apps/mobile/src/lib/catalogSelect.test.ts	126	clean	
+apps/mobile/src/lib/catalogSelect.test.ts	132	clean	
+apps/mobile/src/lib/catalogSelect.ts	45	clean	
+apps/mobile/src/lib/catalogSelect.ts	63	clean	
+apps/mobile/src/lib/catalogSelect.ts	71	clean	
+apps/mobile/src/lib/catalogSelect.ts	85	clean	
+apps/mobile/src/lib/catalogSelect.ts	96	clean	
+apps/mobile/src/lib/catalogSelect.ts	105	clean	
+apps/mobile/src/lib/catalogSelect.ts	115	clean	
+apps/mobile/src/lib/catalogSelect.ts	154	clean	
+apps/mobile/src/lib/catalogSelect.ts	159	clean	
+apps/mobile/src/lib/catalogSelect.ts	161	clean	
+apps/mobile/src/lib/catalogSelect.ts	162	clean	
+apps/mobile/src/lib/catalogSelect.ts	164	clean	
+apps/mobile/src/lib/catalogSelect.ts	166	clean	
+apps/mobile/src/lib/catalogSelect.ts	167	clean	
+apps/mobile/src/lib/catalogSelect.ts	168	findings	F-MLB-01-007
+apps/mobile/src/lib/catalogSelect.ts	172	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	13	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	15	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	26	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	51	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	53	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	54	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	62	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	71	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	81	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	86	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	87	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	97	findings	F-MLB-01-001
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	105	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	117	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	129	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	135	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	145	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	146	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	159	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	172	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	181	clean	
+apps/mobile/src/lib/chunkedSecureStorage.test.ts	196	clean	
+apps/mobile/src/lib/chunkedSecureStorage.ts	44	clean	
+apps/mobile/src/lib/chunkedSecureStorage.ts	50	clean	
+apps/mobile/src/lib/chunkedSecureStorage.ts	73	clean	
+apps/mobile/src/lib/chunkedSecureStorage.ts	88	clean	
+apps/mobile/src/lib/chunkedSecureStorage.ts	107	clean	
+apps/mobile/src/lib/chunkedSecureStorage.ts	112	clean	
+apps/mobile/src/lib/chunkedSecureStorage.ts	120	findings	F-MLB-01-001
+apps/mobile/src/lib/env.test.ts	17	clean	
+apps/mobile/src/lib/env.test.ts	27	clean	
+apps/mobile/src/lib/env.test.ts	28	clean	
+apps/mobile/src/lib/env.test.ts	37	clean	
+apps/mobile/src/lib/env.test.ts	47	clean	
+apps/mobile/src/lib/env.test.ts	56	clean	
+apps/mobile/src/lib/env.test.ts	69	clean	
+apps/mobile/src/lib/env.test.ts	72	clean	
+apps/mobile/src/lib/env.test.ts	76	clean	
+apps/mobile/src/lib/env.test.ts	81	clean	
+apps/mobile/src/lib/env.test.ts	87	clean	
+apps/mobile/src/lib/env.test.ts	98	clean	
+apps/mobile/src/lib/env.test.ts	105	clean	
+apps/mobile/src/lib/env.test.ts	113	clean	
+apps/mobile/src/lib/env.test.ts	122	clean	
+apps/mobile/src/lib/env.test.ts	129	clean	
+apps/mobile/src/lib/env.ts	10	clean	
+apps/mobile/src/lib/env.ts	25	clean	
+apps/mobile/src/lib/env.ts	28	clean	
+apps/mobile/src/lib/env.ts	34	clean	
+apps/mobile/src/lib/env.ts	35	clean	
+apps/mobile/src/lib/env.ts	43	clean	
+apps/mobile/src/lib/env.ts	44	clean	
+apps/mobile/src/lib/env.ts	47	findings	F-MLB-01-004
+apps/mobile/src/lib/errors/orderRefusalWiring.test.ts	21	clean	
+apps/mobile/src/lib/errors/orderRefusalWiring.test.ts	23	clean	
+apps/mobile/src/lib/errors/orderRefusalWiring.test.ts	24	clean	
+apps/mobile/src/lib/errors/orderRefusalWiring.test.ts	30	clean	
+apps/mobile/src/lib/errors/orderRefusalWiring.test.ts	41	clean	
+apps/mobile/src/lib/errors/reportFailure.ts	17	clean	
+apps/mobile/src/lib/errors/reportFailure.ts	28	clean	
+apps/mobile/src/lib/errors/reportFailure.ts	37	clean	
+apps/mobile/src/lib/errors/reportFailure.ts	65	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	16	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	17	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	26	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	34	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	51	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	55	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	63	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	64	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	71	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	72	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	87	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	96	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	105	clean	
+apps/mobile/src/lib/errors/userMessage.test.ts	111	findings	F-MLB-01-005
+apps/mobile/src/lib/errors/userMessage.test.ts	124	clean	
+apps/mobile/src/lib/errors/userMessage.ts	24	clean	
+apps/mobile/src/lib/errors/userMessage.ts	46	clean	
+apps/mobile/src/lib/errors/userMessage.ts	68	clean	
+apps/mobile/src/lib/errors/userMessage.ts	87	findings	F-MLB-01-002
+apps/mobile/src/lib/errors/userMessage.ts	119	findings	F-MLB-01-008
+apps/mobile/src/lib/functionRegion.test.ts	9	clean	
+apps/mobile/src/lib/functionRegion.test.ts	10	clean	
+apps/mobile/src/lib/functionRegion.test.ts	15	clean	
+apps/mobile/src/lib/functionRegion.test.ts	22	clean	
+apps/mobile/src/lib/functionRegion.test.ts	45	clean	
+apps/mobile/src/lib/functionRegion.test.ts	57	clean	
+apps/mobile/src/lib/functionRegion.ts	29	clean	
+apps/mobile/src/lib/functionRegion.ts	32	clean	
+apps/mobile/src/lib/geo.ts	12	clean	
+apps/mobile/src/lib/geo.ts	13	clean	
+apps/mobile/src/lib/geo.ts	14	clean	
+apps/mobile/src/lib/geo.ts	16	clean	
+apps/mobile/src/lib/geo.ts	18	clean	
+apps/mobile/src/lib/geo.ts	30	clean	
+apps/mobile/src/lib/geo.ts	40	clean	
+apps/mobile/src/lib/geo.ts	53	clean	
+apps/mobile/src/lib/geo.ts	63	clean	
+apps/mobile/src/lib/geo.ts	71	clean	
+apps/mobile/src/lib/geo.ts	82	clean	
+apps/mobile/src/lib/legal.ts	7	clean	
+apps/mobile/src/lib/legal.ts	19	clean	
+apps/mobile/src/lib/legal.ts	21	clean	
+apps/mobile/src/lib/legal.ts	33	clean	
+apps/mobile/src/lib/legal.ts	38	clean	
+apps/mobile/src/lib/map.ts	11	clean	
+apps/mobile/src/lib/map.ts	15	findings	F-MLB-01-004
+apps/mobile/src/lib/mappers.ts	21	clean	
+apps/mobile/src/lib/mappers.ts	34	clean	
+apps/mobile/src/lib/mappers.ts	48	clean	
+apps/mobile/src/lib/mappers.ts	69	clean	
+apps/mobile/src/lib/mappers.ts	79	clean	
+apps/mobile/src/lib/mappers.ts	83	clean	
+apps/mobile/src/lib/mappers.ts	94	clean	
+apps/mobile/src/lib/mappers.ts	132	clean	
+apps/mobile/src/lib/mappers.ts	136	clean	
+apps/mobile/src/lib/mappers.ts	159	findings	F-MLB-01-003
+apps/mobile/src/lib/mappers.ts	172	findings	F-MLB-01-003
+apps/mobile/src/lib/mappers.ts	200	clean	
+apps/mobile/src/lib/mappers.ts	214	findings	F-MLB-01-003
+apps/mobile/src/lib/mappers.ts	232	clean	
+apps/mobile/src/lib/mappers.ts	244	clean	
+apps/mobile/src/lib/mappers.ts	256	clean	
+apps/mobile/src/lib/mappers.ts	272	clean	
+apps/mobile/src/lib/mappers.ts	273	clean	
+apps/mobile/src/lib/mappers.ts	276	clean	
+apps/mobile/src/lib/mappers.ts	280	clean	
+apps/mobile/src/lib/mappers.ts	296	findings	F-MLB-01-006
+apps/mobile/src/lib/mappers.ts	351	findings	F-MLB-01-006
+apps/mobile/src/lib/mappers.ts	359	clean	
+apps/mobile/src/lib/mappers.ts	370	clean	
+apps/mobile/src/lib/mappers.ts	398	findings	F-MLB-01-006
+apps/mobile/src/lib/mappers.ts	421	clean	
+apps/mobile/src/lib/mappers.ts	438	clean	
+apps/mobile/src/lib/maps.test.ts	7	clean	
+apps/mobile/src/lib/maps.test.ts	8	clean	
+apps/mobile/src/lib/maps.test.ts	12	clean	
+apps/mobile/src/lib/maps.test.ts	16	clean	
+apps/mobile/src/lib/maps.test.ts	26	clean	
+apps/mobile/src/lib/maps.test.ts	27	clean	
+apps/mobile/src/lib/maps.test.ts	35	clean	
+apps/mobile/src/lib/maps.test.ts	41	clean	
+apps/mobile/src/lib/maps.test.ts	47	clean	
+apps/mobile/src/lib/maps.test.ts	53	clean	
+apps/mobile/src/lib/maps.test.ts	59	clean	
+apps/mobile/src/lib/maps.test.ts	62	clean	
+apps/mobile/src/lib/maps.test.ts	69	clean	
+apps/mobile/src/lib/maps.ts	24	clean	
+apps/mobile/src/lib/maps.ts	41	clean	
+apps/mobile/src/lib/maps.ts	49	findings	F-MLB-01-009

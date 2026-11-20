@@ -1,0 +1,80 @@
+path	line	verdict	findings
+supabase/tests/lazywait_reap_test.sql	30	findings	F-DBT-10-001,F-DBT-10-002
+supabase/tests/lazywait_reap_test.sql	56	findings	F-DBT-10-001
+supabase/tests/lazywait_reap_test.sql	76	clean	
+supabase/tests/lazywait_requeue_test.sql	21	clean	
+supabase/tests/lazywait_requeue_test.sql	29	findings	F-DBT-10-003
+supabase/tests/lazywait_requeue_test.sql	50	findings	F-DBT-10-003
+supabase/tests/lazywait_requeue_test.sql	101	findings	F-DBT-10-003,F-DBT-10-007
+supabase/tests/lazywait_requeue_test.sql	116	clean	
+supabase/tests/lazywait_requeue_test.sql	166	clean	
+supabase/tests/lazywait_requeue_test.sql	170	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	26	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	47	findings	F-DBT-10-005
+supabase/tests/lazywait_sync_health_summary_test.sql	50	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	83	findings	F-DBT-10-004
+supabase/tests/lazywait_sync_health_summary_test.sql	86	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	110	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	113	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	116	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	138	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	141	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	166	findings	F-DBT-10-007,F-DBT-10-008
+supabase/tests/lazywait_sync_health_summary_test.sql	170	findings	F-DBT-10-007
+supabase/tests/lazywait_sync_health_summary_test.sql	196	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	210	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	227	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	229	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	230	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	233	findings	F-DBT-10-004
+supabase/tests/lazywait_sync_health_summary_test.sql	240	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	248	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	251	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	255	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	259	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	263	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	267	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	277	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	289	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	292	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	303	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	306	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	309	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	320	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	324	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	334	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	343	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	346	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	357	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	360	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	363	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	381	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	384	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	398	clean	
+supabase/tests/lazywait_sync_health_summary_test.sql	401	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	20	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	24	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	25	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	28	findings	F-DBT-10-006
+supabase/tests/lazywait_sync_scheduler_test.sql	34	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	39	findings	F-DBT-10-006
+supabase/tests/lazywait_sync_scheduler_test.sql	121	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	132	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	138	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	152	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	162	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	177	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	185	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	188	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	203	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	210	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	219	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	232	findings	F-DBT-10-006
+supabase/tests/lazywait_sync_scheduler_test.sql	241	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	242	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	251	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	252	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	259	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	266	findings	F-DBT-10-006
+supabase/tests/lazywait_sync_scheduler_test.sql	270	clean	
+supabase/tests/lazywait_sync_scheduler_test.sql	271	clean	

@@ -1,0 +1,42 @@
+path	line	verdict	findings
+apps/mobile/src/features/checkout/CheckoutScreen.tsx	87	clean	
+apps/mobile/src/features/checkout/CheckoutScreen.tsx	94	findings	F-MCO-01-001,F-MCO-01-002,F-MCO-01-003,F-MCO-01-004,F-MCO-01-005,F-MCO-01-006,F-MCO-01-007,F-MCO-01-008,F-MCO-01-009,F-MCO-01-010
+apps/mobile/src/features/checkout/CheckoutScreen.tsx	1368	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	16	findings	F-MCO-01-011
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	59	findings	F-MCO-01-011
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	60	findings	F-MCO-01-011
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	70	findings	F-MCO-01-011
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	75	findings	F-MCO-01-011
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	82	findings	F-MCO-01-011
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	35	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	36	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	41	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	46	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	53	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	88	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	101	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	105	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	112	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	117	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	126	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	135	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	146	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	158	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	169	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	172	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	176	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	184	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	190	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	195	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	201	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	206	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	209	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	214	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	219	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	226	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	236	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	241	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	250	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	256	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	265	clean	
+apps/mobile/src/features/checkout/checkoutGuards.test.ts	274	clean	

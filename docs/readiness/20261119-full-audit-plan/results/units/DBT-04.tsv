@@ -1,0 +1,115 @@
+path	line	verdict	findings
+supabase/tests/branch_availability_snooze_test.sql	24	clean	
+supabase/tests/branch_availability_snooze_test.sql	32	clean	
+supabase/tests/branch_availability_snooze_test.sql	35	clean	
+supabase/tests/branch_availability_snooze_test.sql	43	clean	
+supabase/tests/branch_availability_snooze_test.sql	52	clean	
+supabase/tests/branch_availability_snooze_test.sql	78	clean	
+supabase/tests/branch_availability_snooze_test.sql	89	findings	F-DBT-04-007
+supabase/tests/branch_availability_snooze_test.sql	130	clean	
+supabase/tests/branch_availability_snooze_test.sql	139	clean	
+supabase/tests/branch_availability_snooze_test.sql	174	clean	
+supabase/tests/branch_availability_snooze_test.sql	205	clean	
+supabase/tests/branch_availability_snooze_test.sql	253	clean	
+supabase/tests/branch_availability_snooze_test.sql	259	clean	
+supabase/tests/branch_availability_snooze_test.sql	298	clean	
+supabase/tests/branch_availability_snooze_test.sql	301	clean	
+supabase/tests/branch_availability_snooze_test.sql	328	findings	F-DBT-04-007
+supabase/tests/branch_availability_snooze_test.sql	333	clean	
+supabase/tests/branch_availability_snooze_test.sql	350	clean	
+supabase/tests/branch_availability_snooze_test.sql	370	clean	
+supabase/tests/branch_availability_snooze_test.sql	394	findings	F-DBT-04-010
+supabase/tests/branch_delivery_control_test.sql	17	clean	
+supabase/tests/branch_delivery_control_test.sql	24	clean	
+supabase/tests/branch_delivery_control_test.sql	27	clean	
+supabase/tests/branch_delivery_control_test.sql	34	clean	
+supabase/tests/branch_delivery_control_test.sql	41	clean	
+supabase/tests/branch_delivery_control_test.sql	57	clean	
+supabase/tests/branch_delivery_control_test.sql	84	clean	
+supabase/tests/branch_delivery_control_test.sql	100	findings	F-DBT-04-001,F-DBT-04-007
+supabase/tests/branch_delivery_control_test.sql	135	findings	F-DBT-04-001
+supabase/tests/branch_delivery_control_test.sql	157	clean	
+supabase/tests/branch_delivery_control_test.sql	183	clean	
+supabase/tests/branch_delivery_control_test.sql	192	clean	
+supabase/tests/branch_delivery_control_test.sql	223	clean	
+supabase/tests/branch_delivery_control_test.sql	228	findings	F-DBT-04-001
+supabase/tests/branch_delivery_control_test.sql	251	clean	
+supabase/tests/branch_delivery_control_test.sql	254	clean	
+supabase/tests/branch_delivery_control_test.sql	276	findings	F-DBT-04-009
+supabase/tests/branch_delivery_control_test.sql	297	clean	
+supabase/tests/branch_delivery_control_test.sql	318	findings	F-DBT-04-002
+supabase/tests/branch_delivery_control_test.sql	361	clean	
+supabase/tests/branch_delivery_control_test.sql	379	clean	
+supabase/tests/branch_delivery_control_test.sql	405	findings	F-DBT-04-010
+supabase/tests/branch_delivery_requests_test.sql	18	findings	F-DBT-04-009
+supabase/tests/branch_delivery_requests_test.sql	26	clean	
+supabase/tests/branch_delivery_requests_test.sql	29	clean	
+supabase/tests/branch_delivery_requests_test.sql	37	clean	
+supabase/tests/branch_delivery_requests_test.sql	43	clean	
+supabase/tests/branch_delivery_requests_test.sql	47	clean	
+supabase/tests/branch_delivery_requests_test.sql	52	clean	
+supabase/tests/branch_delivery_requests_test.sql	55	clean	
+supabase/tests/branch_delivery_requests_test.sql	65	findings	F-DBT-04-007
+supabase/tests/branch_delivery_requests_test.sql	84	clean	
+supabase/tests/branch_delivery_requests_test.sql	101	clean	
+supabase/tests/branch_delivery_requests_test.sql	115	clean	
+supabase/tests/branch_delivery_requests_test.sql	129	clean	
+supabase/tests/branch_delivery_requests_test.sql	143	clean	
+supabase/tests/branch_delivery_requests_test.sql	157	clean	
+supabase/tests/branch_delivery_requests_test.sql	171	clean	
+supabase/tests/branch_delivery_requests_test.sql	187	findings	F-DBT-04-011
+supabase/tests/branch_delivery_requests_test.sql	221	clean	
+supabase/tests/branch_delivery_requests_test.sql	234	clean	
+supabase/tests/branch_delivery_requests_test.sql	249	clean	
+supabase/tests/branch_delivery_requests_test.sql	263	findings	F-DBT-04-009
+supabase/tests/branch_delivery_requests_test.sql	295	clean	
+supabase/tests/branch_delivery_requests_test.sql	306	clean	
+supabase/tests/branch_delivery_requests_test.sql	337	clean	
+supabase/tests/branch_delivery_requests_test.sql	343	clean	
+supabase/tests/branch_delivery_requests_test.sql	362	findings	F-DBT-04-005
+supabase/tests/branch_delivery_requests_test.sql	385	clean	
+supabase/tests/branch_delivery_requests_test.sql	406	findings	F-DBT-04-011
+supabase/tests/branch_delivery_requests_test.sql	426	findings	F-DBT-04-004
+supabase/tests/branch_reference_entries_test.sql	19	clean	
+supabase/tests/branch_reference_entries_test.sql	27	clean	
+supabase/tests/branch_reference_entries_test.sql	29	clean	
+supabase/tests/branch_reference_entries_test.sql	37	clean	
+supabase/tests/branch_reference_entries_test.sql	42	clean	
+supabase/tests/branch_reference_entries_test.sql	48	clean	
+supabase/tests/branch_reference_entries_test.sql	51	clean	
+supabase/tests/branch_reference_entries_test.sql	57	findings	F-DBT-04-003
+supabase/tests/branch_reference_entries_test.sql	76	clean	
+supabase/tests/branch_reference_entries_test.sql	96	clean	
+supabase/tests/branch_reference_entries_test.sql	100	clean	
+supabase/tests/branch_reference_entries_test.sql	110	findings	F-DBT-04-003,F-DBT-04-007
+supabase/tests/branch_reference_entries_test.sql	132	clean	
+supabase/tests/branch_reference_entries_test.sql	151	clean	
+supabase/tests/branch_reference_entries_test.sql	171	clean	
+supabase/tests/branch_reference_entries_test.sql	194	clean	
+supabase/tests/branch_reference_entries_test.sql	215	clean	
+supabase/tests/branch_reference_entries_test.sql	234	clean	
+supabase/tests/branch_reference_entries_test.sql	256	findings	F-DBT-04-003
+supabase/tests/branch_reference_entries_test.sql	280	clean	
+supabase/tests/branch_reference_entries_test.sql	296	findings	F-DBT-04-006
+supabase/tests/branch_reference_entries_test.sql	313	clean	
+supabase/tests/branch_reference_entries_test.sql	330	findings	F-DBT-04-004
+supabase/tests/branch_variant_availability_test.sql	26	clean	
+supabase/tests/branch_variant_availability_test.sql	31	clean	
+supabase/tests/branch_variant_availability_test.sql	32	clean	
+supabase/tests/branch_variant_availability_test.sql	36	clean	
+supabase/tests/branch_variant_availability_test.sql	41	clean	
+supabase/tests/branch_variant_availability_test.sql	56	clean	
+supabase/tests/branch_variant_availability_test.sql	84	clean	
+supabase/tests/branch_variant_availability_test.sql	109	clean	
+supabase/tests/branch_variant_availability_test.sql	111	clean	
+supabase/tests/branch_variant_availability_test.sql	120	clean	
+supabase/tests/branch_variant_availability_test.sql	122	clean	
+supabase/tests/branch_variant_availability_test.sql	131	findings	F-DBT-04-008
+supabase/tests/branch_variant_availability_test.sql	157	clean	
+supabase/tests/branch_variant_availability_test.sql	178	clean	
+supabase/tests/branch_variant_availability_test.sql	207	findings	F-DBT-04-008
+supabase/tests/branch_variant_availability_test.sql	246	findings	F-DBT-04-009
+supabase/tests/branch_variant_availability_test.sql	262	clean	
+supabase/tests/branch_variant_availability_test.sql	287	findings	F-DBT-04-007,F-DBT-04-008
+supabase/tests/branch_variant_availability_test.sql	321	clean	
+supabase/tests/branch_variant_availability_test.sql	324	clean	

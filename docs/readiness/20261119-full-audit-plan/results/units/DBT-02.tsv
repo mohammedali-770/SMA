@@ -1,0 +1,103 @@
+path	line	verdict	findings
+supabase/tests/admin_push_closure_notifications_test.sql	43	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	61	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	64	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	69	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	71	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	73	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	76	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	82	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	88	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	95	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	100	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	110	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	135	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	188	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	224	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	264	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	310	findings	F-DBT-02-002
+supabase/tests/admin_push_closure_notifications_test.sql	341	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	348	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	357	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	368	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	412	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	419	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	455	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	477	findings	F-DBT-02-002,F-DBT-02-003
+supabase/tests/admin_push_closure_notifications_test.sql	491	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	538	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	547	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	552	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	558	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	585	findings	F-DBT-02-002
+supabase/tests/admin_push_closure_notifications_test.sql	595	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	641	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	658	findings	F-DBT-02-002
+supabase/tests/admin_push_closure_notifications_test.sql	667	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	670	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	706	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	717	clean	
+supabase/tests/admin_push_closure_notifications_test.sql	731	clean	
+supabase/tests/admin_push_subscriptions_test.sql	30	clean	
+supabase/tests/admin_push_subscriptions_test.sql	53	clean	
+supabase/tests/admin_push_subscriptions_test.sql	59	clean	
+supabase/tests/admin_push_subscriptions_test.sql	62	clean	
+supabase/tests/admin_push_subscriptions_test.sql	63	clean	
+supabase/tests/admin_push_subscriptions_test.sql	64	clean	
+supabase/tests/admin_push_subscriptions_test.sql	70	clean	
+supabase/tests/admin_push_subscriptions_test.sql	76	clean	
+supabase/tests/admin_push_subscriptions_test.sql	102	clean	
+supabase/tests/admin_push_subscriptions_test.sql	117	clean	
+supabase/tests/admin_push_subscriptions_test.sql	137	findings	F-DBT-02-001
+supabase/tests/admin_push_subscriptions_test.sql	172	findings	F-DBT-02-001
+supabase/tests/admin_push_subscriptions_test.sql	193	clean	
+supabase/tests/admin_push_subscriptions_test.sql	210	clean	
+supabase/tests/admin_push_subscriptions_test.sql	237	clean	
+supabase/tests/admin_push_subscriptions_test.sql	266	clean	
+supabase/tests/admin_push_subscriptions_test.sql	304	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	24	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	52	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	60	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	61	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	66	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	71	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	82	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	90	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	95	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	101	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	107	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	112	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	141	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	178	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	205	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	242	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	263	findings	F-DBT-02-006
+supabase/tests/admin_ranged_orders_and_stats_test.sql	304	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	354	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	394	clean	
+supabase/tests/admin_ranged_orders_and_stats_test.sql	440	clean	
+supabase/tests/admin_search_phone_normalization_test.sql	23	clean	
+supabase/tests/admin_search_phone_normalization_test.sql	30	clean	
+supabase/tests/admin_search_phone_normalization_test.sql	44	clean	
+supabase/tests/admin_search_phone_normalization_test.sql	74	clean	
+supabase/tests/admin_search_phone_normalization_test.sql	94	clean	
+supabase/tests/admin_search_phone_normalization_test.sql	115	findings	F-DBT-02-004
+supabase/tests/admin_search_phone_normalization_test.sql	130	clean	
+supabase/tests/admin_search_phone_normalization_test.sql	166	clean	
+supabase/tests/admin_search_phone_normalization_test.sql	178	clean	
+supabase/tests/advisor_fixes_test.sql	26	clean	
+supabase/tests/advisor_fixes_test.sql	47	clean	
+supabase/tests/advisor_fixes_test.sql	66	clean	
+supabase/tests/advisor_fixes_test.sql	122	clean	
+supabase/tests/advisor_fixes_test.sql	127	clean	
+supabase/tests/advisor_fixes_test.sql	140	clean	
+supabase/tests/advisor_fixes_test.sql	149	clean	
+supabase/tests/advisor_fixes_test.sql	164	clean	
+supabase/tests/advisor_fixes_test.sql	166	clean	
+supabase/tests/advisor_fixes_test.sql	172	clean	
+supabase/tests/advisor_fixes_test.sql	174	clean	
+supabase/tests/advisor_fixes_test.sql	176	clean	
+supabase/tests/advisor_fixes_test.sql	185	clean	
+supabase/tests/advisor_fixes_test.sql	194	clean	
+supabase/tests/advisor_fixes_test.sql	198	clean	
+supabase/tests/advisor_fixes_test.sql	225	findings	F-DBT-02-005

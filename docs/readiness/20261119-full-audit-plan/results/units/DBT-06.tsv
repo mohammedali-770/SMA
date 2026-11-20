@@ -1,0 +1,115 @@
+path	line	verdict	findings
+supabase/tests/checkout_session_address_fk_test.sql	31	clean	
+supabase/tests/checkout_session_address_fk_test.sql	38	clean	
+supabase/tests/checkout_session_address_fk_test.sql	46	clean	
+supabase/tests/checkout_session_address_fk_test.sql	53	clean	
+supabase/tests/checkout_session_address_fk_test.sql	65	clean	
+supabase/tests/checkout_session_address_fk_test.sql	70	clean	
+supabase/tests/checkout_session_address_fk_test.sql	87	clean	
+supabase/tests/checkout_session_address_fk_test.sql	96	clean	
+supabase/tests/checkout_session_address_fk_test.sql	109	findings	F-DBT-06-003
+supabase/tests/checkout_session_address_fk_test.sql	199	clean	
+supabase/tests/checkout_session_address_fk_test.sql	209	clean	
+supabase/tests/checkout_session_address_fk_test.sql	242	findings	F-DBT-06-003
+supabase/tests/checkout_session_address_fk_test.sql	254	clean	
+supabase/tests/checkout_session_address_fk_test.sql	258	clean	
+supabase/tests/checkout_session_address_fk_test.sql	334	findings	F-DBT-06-003
+supabase/tests/checkout_session_address_fk_test.sql	342	clean	
+supabase/tests/checkout_session_address_fk_test.sql	364	clean	
+supabase/tests/checkout_session_address_fk_test.sql	371	clean	
+supabase/tests/checkout_session_address_fk_test.sql	393	clean	
+supabase/tests/checkout_session_address_fk_test.sql	401	clean	
+supabase/tests/checkout_session_address_fk_test.sql	412	clean	
+supabase/tests/checkout_session_address_fk_test.sql	428	clean	
+supabase/tests/checkout_session_address_fk_test.sql	435	clean	
+supabase/tests/checkout_session_address_fk_test.sql	443	clean	
+supabase/tests/checkout_session_address_fk_test.sql	455	clean	
+supabase/tests/checkout_session_address_fk_test.sql	462	clean	
+supabase/tests/checkout_session_address_fk_test.sql	491	clean	
+supabase/tests/checkout_session_address_fk_test.sql	513	clean	
+supabase/tests/checkout_session_address_fk_test.sql	521	clean	
+supabase/tests/checkout_session_address_fk_test.sql	527	clean	
+supabase/tests/checkout_session_address_fk_test.sql	531	clean	
+supabase/tests/checkout_session_address_fk_test.sql	536	clean	
+supabase/tests/checkout_session_address_fk_test.sql	548	clean	
+supabase/tests/checkout_session_address_fk_test.sql	566	clean	
+supabase/tests/checkout_session_address_fk_test.sql	574	clean	
+supabase/tests/checkout_session_address_fk_test.sql	602	findings	F-DBT-06-003
+supabase/tests/checkout_session_address_fk_test.sql	623	clean	
+supabase/tests/checkout_session_address_fk_test.sql	629	clean	
+supabase/tests/checkout_session_address_fk_test.sql	638	clean	
+supabase/tests/checkout_session_address_fk_test.sql	651	clean	
+supabase/tests/comp_members_test.sql	44	clean	
+supabase/tests/comp_members_test.sql	51	clean	
+supabase/tests/comp_members_test.sql	62	clean	
+supabase/tests/comp_members_test.sql	71	clean	
+supabase/tests/comp_members_test.sql	108	findings	F-DBT-06-004
+supabase/tests/comp_members_test.sql	144	clean	
+supabase/tests/comp_members_test.sql	158	findings	F-DBT-06-004
+supabase/tests/comp_members_test.sql	209	clean	
+supabase/tests/comp_members_test.sql	261	clean	
+supabase/tests/comp_members_test.sql	295	clean	
+supabase/tests/comp_members_test.sql	310	clean	
+supabase/tests/comp_members_test.sql	352	clean	
+supabase/tests/comp_members_test.sql	375	clean	
+supabase/tests/comp_members_test.sql	384	clean	
+supabase/tests/comp_members_test.sql	388	clean	
+supabase/tests/comp_members_test.sql	427	clean	
+supabase/tests/comp_members_test.sql	469	clean	
+supabase/tests/comp_members_test.sql	493	clean	
+supabase/tests/comp_members_test.sql	546	clean	
+supabase/tests/comp_members_test.sql	587	clean	
+supabase/tests/comp_members_test.sql	591	clean	
+supabase/tests/comp_members_test.sql	610	clean	
+supabase/tests/comp_members_test.sql	642	clean	
+supabase/tests/comp_members_test.sql	663	clean	
+supabase/tests/comp_members_test.sql	684	clean	
+supabase/tests/comp_members_test.sql	693	clean	
+supabase/tests/comp_members_test.sql	729	findings	F-DBT-06-004
+supabase/tests/comp_members_test.sql	775	clean	
+supabase/tests/comp_members_test.sql	817	clean	
+supabase/tests/comp_members_test.sql	819	clean	
+supabase/tests/comp_members_test.sql	831	clean	
+supabase/tests/comp_members_test.sql	833	clean	
+supabase/tests/comp_members_test.sql	847	clean	
+supabase/tests/comp_members_test.sql	880	clean	
+supabase/tests/comp_members_test.sql	883	findings	F-DBT-06-001
+supabase/tests/comp_members_test.sql	903	clean	
+supabase/tests/comp_members_test.sql	906	clean	
+supabase/tests/comp_members_test.sql	920	clean	
+supabase/tests/comp_members_test.sql	947	clean	
+supabase/tests/comp_members_test.sql	976	clean	
+supabase/tests/comp_members_test.sql	1027	clean	
+supabase/tests/comp_members_test.sql	1031	findings	F-DBT-06-004
+supabase/tests/comp_members_test.sql	1048	clean	
+supabase/tests/comp_members_test.sql	1072	clean	
+supabase/tests/comp_members_test.sql	1087	findings	F-DBT-06-001
+supabase/tests/comp_members_test.sql	1099	clean	
+supabase/tests/comp_members_test.sql	1112	clean	
+supabase/tests/coupon_code_identity_guard_test.sql	6	clean	
+supabase/tests/coupon_code_identity_guard_test.sql	10	findings	F-DBT-06-002
+supabase/tests/coupon_code_identity_guard_test.sql	16	clean	
+supabase/tests/coupon_code_identity_guard_test.sql	27	clean	
+supabase/tests/coupon_code_identity_guard_test.sql	30	findings	F-DBT-06-002
+supabase/tests/coupon_code_identity_guard_test.sql	33	clean	
+supabase/tests/coupon_code_identity_guard_test.sql	41	findings	F-DBT-06-002
+supabase/tests/coupon_code_identity_guard_test.sql	44	clean	
+supabase/tests/coupon_code_identity_guard_test.sql	52	findings	F-DBT-06-002
+supabase/tests/coupon_code_identity_guard_test.sql	53	findings	F-DBT-06-002
+supabase/tests/coupon_code_identity_guard_test.sql	56	clean	
+supabase/tests/customer_push_device_counts_test.sql	20	clean	
+supabase/tests/customer_push_device_counts_test.sql	25	clean	
+supabase/tests/customer_push_device_counts_test.sql	38	clean	
+supabase/tests/customer_push_device_counts_test.sql	46	clean	
+supabase/tests/customer_push_device_counts_test.sql	64	clean	
+supabase/tests/customer_push_device_counts_test.sql	74	clean	
+supabase/tests/customer_push_device_counts_test.sql	79	clean	
+supabase/tests/customer_push_device_counts_test.sql	81	clean	
+supabase/tests/customer_push_device_counts_test.sql	83	clean	
+supabase/tests/customer_push_device_counts_test.sql	84	clean	
+supabase/tests/customer_push_device_counts_test.sql	88	clean	
+supabase/tests/customer_push_device_counts_test.sql	90	clean	
+supabase/tests/customer_push_device_counts_test.sql	97	clean	
+supabase/tests/customer_push_device_counts_test.sql	117	clean	
+supabase/tests/customer_push_device_counts_test.sql	131	clean	
+supabase/tests/customer_push_device_counts_test.sql	150	clean	

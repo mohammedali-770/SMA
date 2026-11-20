@@ -1,0 +1,102 @@
+path	line	verdict	findings
+apps/mobile/src/features/checkout/previewParity.test.ts	26	clean	
+apps/mobile/src/features/checkout/previewParity.test.ts	49	findings	F-MCO-03-003
+apps/mobile/src/features/checkout/previewParity.test.ts	59	clean	
+apps/mobile/src/features/checkout/previewParity.test.ts	70	clean	
+apps/mobile/src/features/checkout/previewParity.test.ts	89	clean	
+apps/mobile/src/features/checkout/previewParity.test.ts	90	clean	
+apps/mobile/src/features/checkout/previewParity.test.ts	105	findings	F-MCO-03-003
+apps/mobile/src/features/checkout/previewParity.test.ts	130	findings	F-MCO-03-003
+apps/mobile/src/features/checkout/previewParity.test.ts	141	clean	
+apps/mobile/src/features/checkout/previewParity.test.ts	151	clean	
+apps/mobile/src/features/checkout/previewParity.test.ts	158	clean	
+apps/mobile/src/features/checkout/previewParity.test.ts	171	clean	
+apps/mobile/src/features/checkout/previewParity.test.ts	178	clean	
+apps/mobile/src/features/checkout/previewParity.test.ts	193	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	7	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	30	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	31	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	35	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	41	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	42	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	54	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	69	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	75	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	82	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	95	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	104	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	110	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	120	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	128	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	129	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	135	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	141	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	153	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	173	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	180	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	189	findings	F-MCO-03-002
+apps/mobile/src/features/checkout/previewTotals.test.ts	198	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	205	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	212	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	221	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	228	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	236	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	244	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	252	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	261	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	271	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	278	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	287	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	295	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	302	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	311	findings	F-MCO-03-002
+apps/mobile/src/features/checkout/previewTotals.test.ts	320	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	330	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	338	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	347	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	359	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	362	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	370	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	376	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	382	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	390	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	399	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	416	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	426	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	433	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	445	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	449	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	455	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	459	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	464	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	469	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	473	clean	
+apps/mobile/src/features/checkout/previewTotals.test.ts	480	clean	
+apps/mobile/src/features/checkout/previewTotals.ts	30	clean	
+apps/mobile/src/features/checkout/previewTotals.ts	74	findings	F-MCO-03-002
+apps/mobile/src/features/checkout/previewTotals.ts	121	clean	
+apps/mobile/src/features/checkout/previewTotals.ts	130	clean	
+apps/mobile/src/features/checkout/previewTotals.ts	139	clean	
+apps/mobile/src/features/checkout/previewTotals.ts	144	clean	
+apps/mobile/src/features/checkout/previewTotals.ts	152	findings	F-MCO-03-002
+apps/mobile/src/features/checkout/previewTotals.ts	278	clean	
+apps/mobile/src/features/checkout/vatLabel.test.ts	19	findings	F-MCO-03-006
+apps/mobile/src/features/checkout/vatLabel.test.ts	22	clean	
+apps/mobile/src/features/checkout/vatLabel.test.ts	23	clean	
+apps/mobile/src/features/checkout/vatLabel.test.ts	28	clean	
+apps/mobile/src/features/checkout/vatLabel.test.ts	34	clean	
+apps/mobile/src/features/checkout/vatLabel.test.ts	39	clean	
+apps/mobile/src/features/checkout/vatLabel.test.ts	46	clean	
+apps/mobile/src/features/checkout/vatLabel.test.ts	55	clean	
+apps/mobile/src/features/checkout/vatLabel.test.ts	60	clean	
+apps/mobile/src/features/checkout/vatLabel.test.ts	61	clean	
+apps/mobile/src/features/checkout/vatLabel.test.ts	69	clean	
+apps/mobile/src/features/checkout/view/CheckoutFooter.tsx	33	clean	
+apps/mobile/src/features/checkout/view/CheckoutFooter.tsx	39	findings	F-MCO-03-004
+apps/mobile/src/features/checkout/view/CheckoutLines.tsx	31	findings	F-MCO-03-004
+apps/mobile/src/features/checkout/view/CouponRow.tsx	26	findings	F-MCO-03-001,F-MCO-03-004,F-MCO-03-007
+apps/mobile/src/features/checkout/view/DeliveryLocationSection.tsx	48	clean	
+apps/mobile/src/features/checkout/view/DeliveryLocationSection.tsx	50	clean	
+apps/mobile/src/features/checkout/view/DeliveryLocationSection.tsx	67	clean	
+apps/mobile/src/features/checkout/view/Dialog.tsx	17	findings	F-MCO-03-004
+apps/mobile/src/features/checkout/view/Dialog.tsx	42	findings	F-MCO-03-005

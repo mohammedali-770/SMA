@@ -1,0 +1,108 @@
+path	line	verdict	findings
+supabase/tests/account_deletion_fencing_test.sql	19	findings	F-DBT-01-008
+supabase/tests/account_deletion_fencing_test.sql	29	clean	
+supabase/tests/account_deletion_fencing_test.sql	39	findings	F-DBT-01-008
+supabase/tests/account_deletion_fencing_test.sql	48	findings	F-DBT-01-008
+supabase/tests/account_deletion_fencing_test.sql	57	clean	
+supabase/tests/account_deletion_fencing_test.sql	64	clean	
+supabase/tests/account_deletion_lock_test.sql	14	findings	F-DBT-01-003
+supabase/tests/account_deletion_lock_test.sql	20	clean	
+supabase/tests/account_deletion_lock_test.sql	21	clean	
+supabase/tests/account_deletion_lock_test.sql	28	clean	
+supabase/tests/account_deletion_lock_test.sql	34	clean	
+supabase/tests/account_deletion_lock_test.sql	57	findings	F-DBT-01-003
+supabase/tests/account_deletion_lock_test.sql	65	findings	F-DBT-01-003
+supabase/tests/account_deletion_lock_test.sql	73	clean	
+supabase/tests/account_deletion_lock_test.sql	74	clean	
+supabase/tests/account_deletion_manual_review_resolution_test.sql	6	clean	
+supabase/tests/account_deletion_manual_review_resolution_test.sql	12	clean	
+supabase/tests/account_deletion_manual_review_resolution_test.sql	15	clean	
+supabase/tests/account_deletion_manual_review_resolution_test.sql	21	clean	
+supabase/tests/account_deletion_manual_review_resolution_test.sql	37	clean	
+supabase/tests/account_deletion_manual_review_resolution_test.sql	58	findings	F-DBT-01-002
+supabase/tests/account_deletion_manual_review_resolution_test.sql	92	clean	
+supabase/tests/account_deletion_manual_review_resolution_test.sql	116	clean	
+supabase/tests/account_deletion_manual_review_resolution_test.sql	125	clean	
+supabase/tests/account_deletion_resolution_note_privacy_test.sql	6	clean	
+supabase/tests/account_deletion_resolution_note_privacy_test.sql	12	clean	
+supabase/tests/account_deletion_resolution_note_privacy_test.sql	15	clean	
+supabase/tests/account_deletion_resolution_note_privacy_test.sql	21	clean	
+supabase/tests/account_deletion_resolution_note_privacy_test.sql	34	findings	F-DBT-01-002
+supabase/tests/account_deletion_test.sql	23	findings	F-DBT-01-001,F-DBT-01-004
+supabase/tests/account_deletion_test.sql	38	clean	
+supabase/tests/account_deletion_test.sql	41	clean	
+supabase/tests/account_deletion_test.sql	49	clean	
+supabase/tests/account_deletion_test.sql	52	clean	
+supabase/tests/account_deletion_test.sql	67	clean	
+supabase/tests/account_deletion_test.sql	100	clean	
+supabase/tests/account_deletion_test.sql	109	clean	
+supabase/tests/account_deletion_test.sql	111	findings	F-DBT-01-001
+supabase/tests/address_single_default_test.sql	21	clean	
+supabase/tests/address_single_default_test.sql	27	clean	
+supabase/tests/address_single_default_test.sql	38	clean	
+supabase/tests/address_single_default_test.sql	66	clean	
+supabase/tests/address_single_default_test.sql	73	clean	
+supabase/tests/address_single_default_test.sql	77	clean	
+supabase/tests/address_single_default_test.sql	82	clean	
+supabase/tests/address_single_default_test.sql	102	clean	
+supabase/tests/address_single_default_test.sql	108	clean	
+supabase/tests/address_single_default_test.sql	124	clean	
+supabase/tests/address_single_default_test.sql	131	clean	
+supabase/tests/address_single_default_test.sql	135	clean	
+supabase/tests/address_single_default_test.sql	154	clean	
+supabase/tests/address_single_default_test.sql	161	clean	
+supabase/tests/address_single_default_test.sql	168	clean	
+supabase/tests/address_single_default_test.sql	178	clean	
+supabase/tests/address_single_default_test.sql	186	clean	
+supabase/tests/address_single_default_test.sql	191	clean	
+supabase/tests/address_single_default_test.sql	193	clean	
+supabase/tests/address_single_default_test.sql	194	clean	
+supabase/tests/address_single_default_test.sql	197	clean	
+supabase/tests/address_single_default_test.sql	205	findings	F-DBT-01-007
+supabase/tests/address_single_default_test.sql	213	clean	
+supabase/tests/address_single_default_test.sql	220	findings	F-DBT-01-007
+supabase/tests/address_single_default_test.sql	221	clean	
+supabase/tests/address_single_default_test.sql	223	clean	
+supabase/tests/address_single_default_test.sql	226	clean	
+supabase/tests/address_single_default_test.sql	235	clean	
+supabase/tests/address_single_default_test.sql	238	clean	
+supabase/tests/address_single_default_test.sql	240	clean	
+supabase/tests/address_single_default_test.sql	262	findings	F-DBT-01-007
+supabase/tests/address_single_default_test.sql	265	findings	F-DBT-01-007
+supabase/tests/address_single_default_test.sql	266	findings	F-DBT-01-007
+supabase/tests/address_single_default_test.sql	267	findings	F-DBT-01-007
+supabase/tests/admin_lazywait_sync_monitor_test.sql	26	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	31	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	44	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	53	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	83	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	89	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	91	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	93	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	94	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	97	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	98	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	101	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	110	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	119	findings	F-DBT-01-009
+supabase/tests/admin_lazywait_sync_monitor_test.sql	143	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	197	clean	
+supabase/tests/admin_lazywait_sync_monitor_test.sql	209	findings	F-DBT-01-005
+supabase/tests/admin_lazywait_sync_monitor_test.sql	232	clean	
+supabase/tests/admin_loyalty_stats_test.sql	27	clean	
+supabase/tests/admin_loyalty_stats_test.sql	32	clean	
+supabase/tests/admin_loyalty_stats_test.sql	45	clean	
+supabase/tests/admin_loyalty_stats_test.sql	54	clean	
+supabase/tests/admin_loyalty_stats_test.sql	72	findings	F-DBT-01-008
+supabase/tests/admin_loyalty_stats_test.sql	101	clean	
+supabase/tests/admin_loyalty_stats_test.sql	109	clean	
+supabase/tests/admin_loyalty_stats_test.sql	114	clean	
+supabase/tests/admin_loyalty_stats_test.sql	116	clean	
+supabase/tests/admin_loyalty_stats_test.sql	118	clean	
+supabase/tests/admin_loyalty_stats_test.sql	120	clean	
+supabase/tests/admin_loyalty_stats_test.sql	126	clean	
+supabase/tests/admin_loyalty_stats_test.sql	128	clean	
+supabase/tests/admin_loyalty_stats_test.sql	135	clean	
+supabase/tests/admin_loyalty_stats_test.sql	167	findings	F-DBT-01-005
+supabase/tests/admin_loyalty_stats_test.sql	188	clean	
+supabase/tests/admin_loyalty_stats_test.sql	213	findings	F-DBT-01-008

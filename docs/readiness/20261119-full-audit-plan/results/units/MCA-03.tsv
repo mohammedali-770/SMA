@@ -1,0 +1,71 @@
+path	line	verdict	findings
+apps/mobile/src/features/menu/categoryFocus.test.ts	10	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	13	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	22	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	31	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	41	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	48	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	53	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	66	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	92	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	98	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	110	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	115	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	134	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	145	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	157	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	167	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	178	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	185	clean	
+apps/mobile/src/features/menu/categoryFocus.test.ts	190	clean	
+apps/mobile/src/features/menu/categoryFocus.ts	24	clean	
+apps/mobile/src/features/menu/categoryFocus.ts	34	findings	F-MCA-03-004
+apps/mobile/src/features/menu/categoryFocus.ts	79	clean	
+apps/mobile/src/features/menu/categoryFocus.ts	81	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	6	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	15	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	18	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	22	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	23	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	25	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	39	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	40	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	43	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	51	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	56	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	57	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	66	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	67	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	71	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	76	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	82	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	88	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	94	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	100	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	110	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	117	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	123	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	134	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	141	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	142	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	148	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	156	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	163	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	164	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	168	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	175	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	180	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	187	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	192	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	193	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	206	clean	
+apps/mobile/src/features/menu/menuSections.test.ts	220	findings	F-MCA-03-006
+apps/mobile/src/features/menu/menuSections.test.ts	232	clean	
+apps/mobile/src/features/menu/menuSections.ts	12	findings	F-MCA-03-007
+apps/mobile/src/features/menu/menuSections.ts	47	clean	
+apps/mobile/src/features/menu/menuSections.ts	61	clean	
+apps/mobile/src/features/menu/menuSections.ts	69	clean	
+apps/mobile/src/features/menu/menuSections.ts	78	clean	
+apps/mobile/src/features/menu/menuSections.ts	90	findings	F-MCA-03-005
+apps/mobile/src/features/menu/menuSections.ts	96	findings	F-MCA-03-006
+apps/mobile/src/features/product/ProductDetailScreen.tsx	26	findings	F-MCA-03-001,F-MCA-03-002,F-MCA-03-003,F-MCA-03-007,F-MCA-03-008,F-MCA-03-009

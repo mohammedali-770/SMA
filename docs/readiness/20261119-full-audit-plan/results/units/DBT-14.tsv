@@ -1,0 +1,40 @@
+path	line	verdict	findings
+supabase/tests/moyasar_only_payments_test.sql	19	clean	
+supabase/tests/moyasar_only_payments_test.sql	28	clean	
+supabase/tests/moyasar_only_payments_test.sql	37	clean	
+supabase/tests/moyasar_only_payments_test.sql	58	clean	
+supabase/tests/moyasar_only_payments_test.sql	75	clean	
+supabase/tests/moyasar_only_payments_test.sql	81	clean	
+supabase/tests/moyasar_only_payments_test.sql	86	clean	
+supabase/tests/moyasar_only_payments_test.sql	103	findings	F-DBT-14-002
+supabase/tests/moyasar_only_payments_test.sql	110	findings	F-DBT-14-002
+supabase/tests/moyasar_only_payments_test.sql	112	findings	F-DBT-14-002
+supabase/tests/moyasar_only_payments_test.sql	119	findings	F-DBT-14-002
+supabase/tests/moyasar_only_payments_test.sql	122	findings	F-DBT-14-002
+supabase/tests/moyasar_only_payments_test.sql	151	clean	
+supabase/tests/moyasar_only_payments_test.sql	188	findings	F-DBT-14-001,F-DBT-14-006
+supabase/tests/moyasar_only_payments_test.sql	197	findings	F-DBT-14-001
+supabase/tests/moyasar_only_payments_test.sql	198	findings	F-DBT-14-001
+supabase/tests/moyasar_only_payments_test.sql	255	findings	F-DBT-14-001
+supabase/tests/operations_alert_email_dispatch_test.sql	31	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	38	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	49	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	57	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	67	findings	F-DBT-14-004
+supabase/tests/operations_alert_email_dispatch_test.sql	76	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	113	findings	F-DBT-14-004
+supabase/tests/operations_alert_email_dispatch_test.sql	121	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	129	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	147	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	158	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	183	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	239	findings	F-DBT-14-004
+supabase/tests/operations_alert_email_dispatch_test.sql	245	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	265	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	301	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	310	clean	
+supabase/tests/operations_alert_email_dispatch_test.sql	330	findings	F-DBT-14-004
+supabase/tests/operations_alerts_activation_test.sql	19	findings	F-DBT-14-007
+supabase/tests/operations_alerts_activation_test.sql	66	findings	F-DBT-14-005
+supabase/tests/operations_alerts_activation_test.sql	142	findings	F-DBT-14-003
+supabase/tests/operations_alerts_activation_test.sql	188	clean	
