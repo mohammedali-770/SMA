@@ -1,0 +1,122 @@
+path	line	verdict	findings
+apps/mobile/src/lib/supportContact.ts	23	clean	
+apps/mobile/src/lib/supportContact.ts	37	findings	F-MLB-04-001
+apps/mobile/src/lib/supportContact.ts	48	findings	F-MLB-04-002
+apps/mobile/src/lib/supportContact.ts	64	clean	
+apps/mobile/src/lib/supportContact.ts	94	clean	
+apps/mobile/src/lib/supportContact.ts	100	findings	F-MLB-04-007
+apps/mobile/src/lib/supportContact.ts	107	clean	
+apps/mobile/src/lib/supportContact.ts	109	clean	
+apps/mobile/src/lib/supportContact.ts	121	findings	F-MLB-04-002
+apps/mobile/src/lib/supportContact.ts	134	findings	F-MLB-04-001
+apps/mobile/src/lib/supportContact.ts	141	findings	F-MLB-04-001
+apps/mobile/src/lib/useNavigationLatch.ts	15	findings	F-MLB-04-006
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	38	findings	F-MLB-04-004
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	39	clean	
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	46	clean	
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	51	clean	
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	56	clean	
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	62	clean	
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	72	clean	
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	77	clean	
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	87	clean	
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	95	clean	
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	105	findings	F-MLB-04-005
+apps/mobile/src/lib/variantAvailabilityMatrix.test.ts	106	findings	F-MLB-04-005
+apps/mobile/src/lib/webExportConfig.test.ts	20	clean	
+apps/mobile/src/lib/webExportConfig.test.ts	26	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	19	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	20	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	21	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	22	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	23	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	28	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	74	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	85	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	91	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	92	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	94	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	95	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	106	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	107	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	113	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	117	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	128	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	133	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	134	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	140	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	145	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	152	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	153	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	177	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	194	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	209	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	228	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	248	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	249	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	258	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	261	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	266	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	304	clean	
+apps/mobile/src/lib/webExportSourceMaps.test.ts	313	clean	
+apps/mobile/src/lib/webIndexTemplate.test.ts	23	findings	F-MLB-04-006
+apps/mobile/src/lib/webIndexTemplate.test.ts	33	clean	
+apps/mobile/src/lib/webIndexTemplate.test.ts	39	clean	
+apps/mobile/src/lib/webIndexTemplate.test.ts	40	clean	
+apps/mobile/src/lib/webIndexTemplate.test.ts	45	clean	
+apps/mobile/src/lib/webIndexTemplate.test.ts	49	clean	
+apps/mobile/src/lib/webIndexTemplate.test.ts	58	clean	
+apps/mobile/src/services/addressPayload.test.ts	15	clean	
+apps/mobile/src/services/addressPayload.test.ts	16	clean	
+apps/mobile/src/services/addressPayload.test.ts	21	clean	
+apps/mobile/src/services/addressPayload.test.ts	27	clean	
+apps/mobile/src/services/addressPayload.test.ts	31	clean	
+apps/mobile/src/services/addressPayload.test.ts	45	clean	
+apps/mobile/src/services/addressPayload.test.ts	46	clean	
+apps/mobile/src/services/addressPayload.test.ts	50	clean	
+apps/mobile/src/services/addressPayload.test.ts	54	clean	
+apps/mobile/src/services/addressPayload.test.ts	62	clean	
+apps/mobile/src/services/addressPayload.test.ts	63	clean	
+apps/mobile/src/services/addressPayload.test.ts	70	clean	
+apps/mobile/src/services/addressPayload.test.ts	71	clean	
+apps/mobile/src/services/addressPayload.test.ts	88	clean	
+apps/mobile/src/services/addressPayload.test.ts	93	clean	
+apps/mobile/src/services/addressPayload.test.ts	100	clean	
+apps/mobile/src/services/addressPayload.test.ts	101	clean	
+apps/mobile/src/services/addressPayload.test.ts	106	clean	
+apps/mobile/src/services/addressPayload.test.ts	111	clean	
+apps/mobile/src/services/addressPayload.test.ts	116	clean	
+apps/mobile/src/services/addressPayload.test.ts	120	clean	
+apps/mobile/src/services/addressPayload.test.ts	124	clean	
+apps/mobile/src/services/addressPayload.test.ts	129	clean	
+apps/mobile/src/services/addressPayload.test.ts	135	clean	
+apps/mobile/src/services/addressPayload.test.ts	136	findings	F-MLB-04-003
+apps/mobile/src/services/addressPayload.test.ts	143	clean	
+apps/mobile/src/services/addressPayload.test.ts	150	clean	
+apps/mobile/src/services/addressPayload.test.ts	155	clean	
+apps/mobile/src/services/addressPayload.test.ts	162	clean	
+apps/mobile/src/services/addressPayload.test.ts	172	clean	
+apps/mobile/src/services/addressPayload.test.ts	183	clean	
+apps/mobile/src/services/addressPayload.test.ts	193	clean	
+apps/mobile/src/services/addressPayload.test.ts	203	clean	
+apps/mobile/src/services/addressPayload.test.ts	208	clean	
+apps/mobile/src/services/addressPayload.test.ts	213	clean	
+apps/mobile/src/services/addressPayload.test.ts	218	clean	
+apps/mobile/src/services/addressPayload.test.ts	226	clean	
+apps/mobile/src/services/addressPayload.test.ts	227	clean	
+apps/mobile/src/services/addressPayload.test.ts	234	clean	
+apps/mobile/src/services/addressPayload.test.ts	247	clean	
+apps/mobile/src/services/addressPayload.test.ts	254	clean	
+apps/mobile/src/services/addressPayload.ts	18	clean	
+apps/mobile/src/services/addressPayload.ts	33	clean	
+apps/mobile/src/services/addressPayload.ts	39	clean	
+apps/mobile/src/services/addressPayload.ts	49	clean	
+apps/mobile/src/services/addressPayload.ts	55	clean	
+apps/mobile/src/services/addressPayload.ts	73	clean	
+apps/mobile/src/services/addressPayload.ts	87	clean	
+apps/mobile/src/services/addressPayload.ts	91	clean	
+apps/mobile/src/services/addressPayload.ts	134	clean	
+apps/mobile/src/services/addressPayload.ts	149	findings	F-MLB-04-003
+apps/mobile/src/services/addressPayload.ts	175	clean	
+apps/mobile/src/services/addressPayload.ts	198	clean	
+apps/mobile/src/services/addressPayload.ts	201	findings	F-MLB-04-003

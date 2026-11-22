@@ -1,0 +1,160 @@
+path	line	verdict	findings
+supabase/tests/operations_health_center_test.sql	11	findings	F-DBT-16-003
+supabase/tests/operations_health_center_test.sql	49	findings	F-DBT-16-003
+supabase/tests/operations_health_center_test.sql	76	clean	
+supabase/tests/operations_health_center_test.sql	93	clean	
+supabase/tests/operations_health_center_test.sql	181	findings	F-DBT-16-002
+supabase/tests/operations_health_center_test.sql	190	clean	
+supabase/tests/operations_health_center_test.sql	246	clean	
+supabase/tests/operations_health_center_test.sql	249	clean	
+supabase/tests/operations_health_center_test.sql	255	clean	
+supabase/tests/operations_health_center_test.sql	262	clean	
+supabase/tests/operations_health_center_test.sql	280	findings	F-DBT-16-002
+supabase/tests/operations_health_center_test.sql	395	clean	
+supabase/tests/operations_health_center_test.sql	410	clean	
+supabase/tests/operations_health_center_test.sql	421	clean	
+supabase/tests/operations_health_center_test.sql	435	clean	
+supabase/tests/operations_health_center_test.sql	450	clean	
+supabase/tests/operations_health_center_test.sql	463	clean	
+supabase/tests/operations_health_center_test.sql	477	clean	
+supabase/tests/operations_health_center_test.sql	488	clean	
+supabase/tests/operations_health_center_test.sql	503	clean	
+supabase/tests/operations_health_center_test.sql	512	clean	
+supabase/tests/operations_health_center_test.sql	530	clean	
+supabase/tests/operations_health_center_test.sql	548	clean	
+supabase/tests/operations_health_center_test.sql	563	clean	
+supabase/tests/operations_health_center_test.sql	576	clean	
+supabase/tests/operations_health_center_test.sql	591	findings	F-DBT-16-002
+supabase/tests/operations_health_center_test.sql	596	clean	
+supabase/tests/operations_health_center_test.sql	614	clean	
+supabase/tests/operations_health_center_test.sql	651	findings	F-DBT-16-002
+supabase/tests/operations_health_center_test.sql	659	clean	
+supabase/tests/operations_health_center_test.sql	665	clean	
+supabase/tests/operations_health_center_test.sql	666	clean	
+supabase/tests/operations_health_center_test.sql	667	clean	
+supabase/tests/operations_health_center_test.sql	680	clean	
+supabase/tests/operations_health_center_test.sql	681	clean	
+supabase/tests/operations_health_center_test.sql	682	clean	
+supabase/tests/operations_health_center_test.sql	696	clean	
+supabase/tests/operations_health_center_test.sql	697	clean	
+supabase/tests/operations_health_center_test.sql	698	clean	
+supabase/tests/operations_health_center_test.sql	706	clean	
+supabase/tests/operations_health_center_test.sql	707	clean	
+supabase/tests/operations_health_center_test.sql	708	clean	
+supabase/tests/operations_health_center_test.sql	717	clean	
+supabase/tests/operations_health_center_test.sql	718	clean	
+supabase/tests/operations_health_center_test.sql	719	clean	
+supabase/tests/operations_health_center_test.sql	729	clean	
+supabase/tests/operations_health_center_test.sql	730	clean	
+supabase/tests/operations_health_center_test.sql	731	clean	
+supabase/tests/operations_health_center_test.sql	738	clean	
+supabase/tests/operations_health_center_test.sql	739	clean	
+supabase/tests/operations_health_center_test.sql	740	clean	
+supabase/tests/operations_health_center_test.sql	748	clean	
+supabase/tests/operations_health_center_test.sql	749	clean	
+supabase/tests/operations_health_center_test.sql	750	clean	
+supabase/tests/operations_health_center_test.sql	758	clean	
+supabase/tests/operations_health_center_test.sql	759	clean	
+supabase/tests/operations_health_center_test.sql	760	clean	
+supabase/tests/operations_health_center_test.sql	767	clean	
+supabase/tests/operations_health_center_test.sql	769	clean	
+supabase/tests/operations_health_center_test.sql	770	clean	
+supabase/tests/operations_health_center_test.sql	790	findings	F-DBT-16-002,F-DBT-16-003
+supabase/tests/operations_health_center_test.sql	798	clean	
+supabase/tests/operations_health_center_test.sql	800	clean	
+supabase/tests/operations_health_center_test.sql	805	clean	
+supabase/tests/operations_health_center_test.sql	806	clean	
+supabase/tests/operations_health_center_test.sql	818	clean	
+supabase/tests/operations_health_center_test.sql	819	clean	
+supabase/tests/operations_health_center_test.sql	820	clean	
+supabase/tests/operations_health_center_test.sql	827	clean	
+supabase/tests/operations_health_center_test.sql	828	clean	
+supabase/tests/operations_health_center_test.sql	829	clean	
+supabase/tests/operations_health_center_test.sql	836	clean	
+supabase/tests/operations_health_center_test.sql	837	clean	
+supabase/tests/operations_health_center_test.sql	838	clean	
+supabase/tests/operations_health_center_test.sql	845	clean	
+supabase/tests/operations_health_center_test.sql	846	clean	
+supabase/tests/operations_health_center_test.sql	847	clean	
+supabase/tests/operations_health_center_test.sql	856	clean	
+supabase/tests/operations_health_center_test.sql	857	clean	
+supabase/tests/operations_health_center_test.sql	858	clean	
+supabase/tests/operations_health_center_test.sql	867	clean	
+supabase/tests/operations_health_center_test.sql	885	findings	F-DBT-16-002
+supabase/tests/operations_health_center_test.sql	890	clean	
+supabase/tests/operations_health_center_test.sql	896	clean	
+supabase/tests/operations_health_center_test.sql	897	clean	
+supabase/tests/operations_health_center_test.sql	906	clean	
+supabase/tests/operations_health_center_test.sql	907	clean	
+supabase/tests/operations_health_center_test.sql	916	clean	
+supabase/tests/operations_health_center_test.sql	917	clean	
+supabase/tests/operations_health_center_test.sql	925	clean	
+supabase/tests/operations_health_center_test.sql	926	clean	
+supabase/tests/operations_health_center_test.sql	935	clean	
+supabase/tests/operations_health_center_test.sql	936	clean	
+supabase/tests/operations_health_center_test.sql	945	clean	
+supabase/tests/operations_health_center_test.sql	946	clean	
+supabase/tests/operations_health_center_test.sql	955	clean	
+supabase/tests/operations_health_center_test.sql	956	clean	
+supabase/tests/operations_health_center_test.sql	965	clean	
+supabase/tests/operations_health_center_test.sql	966	clean	
+supabase/tests/operations_health_center_test.sql	974	clean	
+supabase/tests/operations_health_center_test.sql	975	clean	
+supabase/tests/operations_health_center_test.sql	977	clean	
+supabase/tests/operations_health_center_test.sql	981	clean	
+supabase/tests/operations_health_center_test.sql	984	clean	
+supabase/tests/operations_health_center_test.sql	990	clean	
+supabase/tests/operations_health_center_test.sql	991	clean	
+supabase/tests/operations_health_center_test.sql	1003	clean	
+supabase/tests/operations_health_center_test.sql	1007	clean	
+supabase/tests/ops_change_events_test.sql	14	clean	
+supabase/tests/ops_change_events_test.sql	20	clean	
+supabase/tests/ops_change_events_test.sql	21	clean	
+supabase/tests/ops_change_events_test.sql	26	clean	
+supabase/tests/ops_change_events_test.sql	35	findings	F-DBT-16-005
+supabase/tests/ops_change_events_test.sql	41	clean	
+supabase/tests/ops_change_events_test.sql	71	clean	
+supabase/tests/ops_change_events_test.sql	77	clean	
+supabase/tests/ops_change_events_test.sql	81	clean	
+supabase/tests/ops_change_events_test.sql	93	clean	
+supabase/tests/ops_change_events_test.sql	106	findings	F-DBT-16-005
+supabase/tests/ops_change_events_test.sql	120	clean	
+supabase/tests/ops_change_events_test.sql	129	findings	F-DBT-16-005
+supabase/tests/ops_change_events_test.sql	143	clean	
+supabase/tests/ops_roles_test.sql	17	clean	
+supabase/tests/ops_roles_test.sql	27	clean	
+supabase/tests/ops_roles_test.sql	31	clean	
+supabase/tests/ops_roles_test.sql	41	clean	
+supabase/tests/ops_roles_test.sql	49	findings	F-DBT-16-004
+supabase/tests/ops_roles_test.sql	76	clean	
+supabase/tests/ops_roles_test.sql	98	clean	
+supabase/tests/ops_roles_test.sql	126	clean	
+supabase/tests/ops_roles_test.sql	129	clean	
+supabase/tests/ops_roles_test.sql	136	clean	
+supabase/tests/ops_roles_test.sql	143	clean	
+supabase/tests/ops_roles_test.sql	161	clean	
+supabase/tests/ops_roles_test.sql	185	clean	
+supabase/tests/ops_roles_test.sql	204	clean	
+supabase/tests/ops_roles_test.sql	207	clean	
+supabase/tests/ops_roles_test.sql	220	clean	
+supabase/tests/ops_roles_test.sql	237	clean	
+supabase/tests/order_cancellation_integrity_test.sql	17	clean	
+supabase/tests/order_cancellation_integrity_test.sql	25	clean	
+supabase/tests/order_cancellation_integrity_test.sql	28	clean	
+supabase/tests/order_cancellation_integrity_test.sql	38	clean	
+supabase/tests/order_cancellation_integrity_test.sql	41	clean	
+supabase/tests/order_cancellation_integrity_test.sql	49	clean	
+supabase/tests/order_cancellation_integrity_test.sql	75	findings	F-DBT-16-006
+supabase/tests/order_cancellation_integrity_test.sql	80	clean	
+supabase/tests/order_cancellation_integrity_test.sql	84	findings	F-DBT-16-007
+supabase/tests/order_cancellation_integrity_test.sql	107	clean	
+supabase/tests/order_cancellation_integrity_test.sql	135	clean	
+supabase/tests/order_cancellation_integrity_test.sql	155	clean	
+supabase/tests/order_cancellation_integrity_test.sql	203	findings	F-DBT-16-007
+supabase/tests/order_cancellation_integrity_test.sql	231	clean	
+supabase/tests/order_cancellation_integrity_test.sql	236	clean	
+supabase/tests/order_cancellation_integrity_test.sql	262	findings	F-DBT-16-001
+supabase/tests/order_cancellation_integrity_test.sql	268	clean	
+supabase/tests/order_cancellation_integrity_test.sql	269	clean	
+supabase/tests/order_cancellation_integrity_test.sql	273	clean	
+supabase/tests/order_cancellation_integrity_test.sql	281	findings	F-DBT-16-006

@@ -1,0 +1,127 @@
+path	line	verdict	findings
+apps/mobile/src/store/CatalogProvider.tsx	35	clean	
+apps/mobile/src/store/CatalogProvider.tsx	43	clean	
+apps/mobile/src/store/CatalogProvider.tsx	55	findings	F-MLB-07-001
+apps/mobile/src/store/CatalogProvider.tsx	124	clean	
+apps/mobile/src/store/CatalogProvider.tsx	126	findings	F-MLB-07-001,F-MLB-07-002,F-MLB-07-004,F-MLB-07-005
+apps/mobile/src/store/CatalogProvider.tsx	359	clean	
+apps/mobile/src/store/OrderContextProvider.tsx	10	clean	
+apps/mobile/src/store/OrderContextProvider.tsx	11	findings	F-MLB-07-004
+apps/mobile/src/store/OrderContextProvider.tsx	15	clean	
+apps/mobile/src/store/OrderContextProvider.tsx	18	findings	F-MLB-07-004,F-MLB-07-005
+apps/mobile/src/store/OrderContextProvider.tsx	49	clean	
+apps/mobile/src/store/addressBook.test.ts	15	clean	
+apps/mobile/src/store/addressBook.test.ts	35	clean	
+apps/mobile/src/store/addressBook.test.ts	36	clean	
+apps/mobile/src/store/addressBook.test.ts	42	clean	
+apps/mobile/src/store/addressBook.test.ts	47	clean	
+apps/mobile/src/store/addressBook.test.ts	56	clean	
+apps/mobile/src/store/addressBook.test.ts	63	clean	
+apps/mobile/src/store/addressBook.test.ts	73	clean	
+apps/mobile/src/store/addressBook.test.ts	74	clean	
+apps/mobile/src/store/addressBook.test.ts	81	clean	
+apps/mobile/src/store/addressBook.test.ts	90	clean	
+apps/mobile/src/store/addressBook.test.ts	99	clean	
+apps/mobile/src/store/addressBook.test.ts	109	clean	
+apps/mobile/src/store/addressBook.test.ts	118	clean	
+apps/mobile/src/store/addressBook.test.ts	125	clean	
+apps/mobile/src/store/addressBook.test.ts	130	clean	
+apps/mobile/src/store/addressBook.test.ts	131	clean	
+apps/mobile/src/store/addressBook.test.ts	139	clean	
+apps/mobile/src/store/addressBook.test.ts	144	clean	
+apps/mobile/src/store/addressBook.test.ts	150	clean	
+apps/mobile/src/store/addressBook.test.ts	151	clean	
+apps/mobile/src/store/addressBook.test.ts	158	clean	
+apps/mobile/src/store/addressBook.test.ts	163	clean	
+apps/mobile/src/store/addressBook.test.ts	170	clean	
+apps/mobile/src/store/addressBook.test.ts	171	clean	
+apps/mobile/src/store/addressBook.test.ts	178	clean	
+apps/mobile/src/store/addressBook.test.ts	183	clean	
+apps/mobile/src/store/addressBook.test.ts	189	clean	
+apps/mobile/src/store/addressBook.test.ts	190	clean	
+apps/mobile/src/store/addressBook.test.ts	194	clean	
+apps/mobile/src/store/addressBook.test.ts	200	findings	F-MLB-07-004
+apps/mobile/src/store/addressBook.test.ts	203	clean	
+apps/mobile/src/store/addressBook.test.ts	207	clean	
+apps/mobile/src/store/addressBook.test.ts	211	clean	
+apps/mobile/src/store/addressBook.test.ts	215	clean	
+apps/mobile/src/store/addressBook.test.ts	219	clean	
+apps/mobile/src/store/addressBook.test.ts	223	clean	
+apps/mobile/src/store/addressBook.test.ts	228	clean	
+apps/mobile/src/store/addressBook.test.ts	234	clean	
+apps/mobile/src/store/addressBook.test.ts	235	clean	
+apps/mobile/src/store/addressBook.test.ts	239	clean	
+apps/mobile/src/store/addressBook.test.ts	243	clean	
+apps/mobile/src/store/addressBook.test.ts	247	clean	
+apps/mobile/src/store/addressBook.test.ts	252	clean	
+apps/mobile/src/store/addressBook.test.ts	257	clean	
+apps/mobile/src/store/addressBook.test.ts	258	clean	
+apps/mobile/src/store/addressBook.test.ts	263	clean	
+apps/mobile/src/store/addressBook.test.ts	267	clean	
+apps/mobile/src/store/addressBook.test.ts	278	clean	
+apps/mobile/src/store/addressBook.test.ts	279	clean	
+apps/mobile/src/store/addressBook.test.ts	288	clean	
+apps/mobile/src/store/addressBook.test.ts	294	clean	
+apps/mobile/src/store/addressBook.test.ts	295	clean	
+apps/mobile/src/store/addressBook.test.ts	299	clean	
+apps/mobile/src/store/addressBook.test.ts	303	clean	
+apps/mobile/src/store/addressBook.ts	20	clean	
+apps/mobile/src/store/addressBook.ts	22	clean	
+apps/mobile/src/store/addressBook.ts	35	clean	
+apps/mobile/src/store/addressBook.ts	37	clean	
+apps/mobile/src/store/addressBook.ts	44	clean	
+apps/mobile/src/store/addressBook.ts	63	clean	
+apps/mobile/src/store/addressBook.ts	67	findings	F-MLB-07-003
+apps/mobile/src/store/addressBook.ts	147	findings	F-MLB-07-004
+apps/mobile/src/store/addressBook.ts	171	clean	
+apps/mobile/src/store/addressBook.ts	191	clean	
+apps/mobile/src/store/addressBook.ts	216	clean	
+apps/mobile/src/store/addressBook.ts	218	clean	
+apps/mobile/src/store/addressBook.ts	224	clean	
+apps/mobile/src/store/addressBook.ts	240	clean	
+apps/mobile/src/store/cartSchema.test.ts	12	clean	
+apps/mobile/src/store/cartSchema.test.ts	16	clean	
+apps/mobile/src/store/cartSchema.test.ts	17	clean	
+apps/mobile/src/store/cartSchema.test.ts	28	clean	
+apps/mobile/src/store/cartSchema.test.ts	33	clean	
+apps/mobile/src/store/cartSchema.test.ts	37	clean	
+apps/mobile/src/store/cartSchema.test.ts	42	clean	
+apps/mobile/src/store/cartSchema.test.ts	51	clean	
+apps/mobile/src/store/cartSchema.test.ts	56	findings	F-MLB-07-004
+apps/mobile/src/store/cartSchema.test.ts	63	clean	
+apps/mobile/src/store/cartSchema.test.ts	69	clean	
+apps/mobile/src/store/cartSchema.test.ts	75	clean	
+apps/mobile/src/store/catalogLanguage.test.tsx	78	clean	
+apps/mobile/src/store/catalogLanguage.test.tsx	82	clean	
+apps/mobile/src/store/catalogLanguage.test.tsx	93	clean	
+apps/mobile/src/store/catalogLanguage.test.tsx	94	clean	
+apps/mobile/src/store/catalogLanguage.test.tsx	103	findings	F-MLB-07-005
+apps/mobile/src/store/catalogLanguage.test.tsx	104	clean	
+apps/mobile/src/store/catalogLanguage.test.tsx	122	clean	
+apps/mobile/src/store/catalogLanguage.test.tsx	136	clean	
+apps/mobile/src/store/catalogLanguage.test.tsx	153	clean	
+apps/mobile/src/store/catalogMapping.test.ts	45	clean	
+apps/mobile/src/store/catalogMapping.test.ts	46	clean	
+apps/mobile/src/store/catalogMapping.ts	19	clean	
+apps/mobile/src/store/catalogMapping.ts	27	clean	
+apps/mobile/src/store/catalogMapping.ts	32	clean	
+apps/mobile/src/store/index.tsx	30	findings	F-MLB-07-004
+apps/mobile/src/store/profileCache.test.ts	12	clean	
+apps/mobile/src/store/profileCache.test.ts	18	clean	
+apps/mobile/src/store/profileCache.test.ts	19	clean	
+apps/mobile/src/store/profileCache.test.ts	24	clean	
+apps/mobile/src/store/profileCache.test.ts	30	clean	
+apps/mobile/src/store/profileCache.test.ts	35	clean	
+apps/mobile/src/store/profileCache.test.ts	40	clean	
+apps/mobile/src/store/profileCache.test.ts	44	clean	
+apps/mobile/src/store/profileCache.test.ts	48	clean	
+apps/mobile/src/store/profileCache.test.ts	53	clean	
+apps/mobile/src/store/profileCache.test.ts	60	clean	
+apps/mobile/src/store/profileCache.test.ts	61	clean	
+apps/mobile/src/store/profileCache.test.ts	67	clean	
+apps/mobile/src/store/profileCache.ts	22	clean	
+apps/mobile/src/store/profileCache.ts	25	clean	
+apps/mobile/src/store/profileCache.ts	29	clean	
+apps/mobile/src/store/profileCache.ts	35	clean	
+apps/mobile/src/store/profileCache.ts	37	clean	
+apps/mobile/src/store/profileCache.ts	45	clean	

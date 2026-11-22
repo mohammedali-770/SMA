@@ -1,0 +1,70 @@
+path	line	verdict	findings
+apps/mobile/src/services/rpcContractParity.test.ts	94	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	103	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	113	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	114	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	117	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	128	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	141	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	223	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	231	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	238	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	248	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	261	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	325	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	335	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	375	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	378	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	384	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	390	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	413	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	440	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	466	findings	F-MLB-06-002
+apps/mobile/src/services/rpcContractParity.test.ts	549	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	558	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	570	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	646	findings	F-MLB-06-001
+apps/mobile/src/services/rpcContractParity.test.ts	669	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	695	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	720	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	746	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	755	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	774	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	781	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	795	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	806	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	819	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	840	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	863	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	875	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	899	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	913	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	927	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	942	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	951	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	964	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	984	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	994	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	1003	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	1024	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	1027	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	1043	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	1070	findings	F-MLB-06-001
+apps/mobile/src/services/rpcContractParity.test.ts	1091	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	1098	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	1103	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	1104	clean	
+apps/mobile/src/services/rpcContractParity.test.ts	1109	clean	
+apps/mobile/src/store/AddressProvider.tsx	34	clean	
+apps/mobile/src/store/AddressProvider.tsx	55	clean	
+apps/mobile/src/store/AddressProvider.tsx	57	findings	F-MLB-06-005,F-MLB-06-006,F-MLB-06-009
+apps/mobile/src/store/AddressProvider.tsx	229	clean	
+apps/mobile/src/store/AuthProvider.tsx	20	clean	
+apps/mobile/src/store/AuthProvider.tsx	22	clean	
+apps/mobile/src/store/AuthProvider.tsx	31	clean	
+apps/mobile/src/store/AuthProvider.tsx	33	findings	F-MLB-06-007,F-MLB-06-008,F-MLB-06-009
+apps/mobile/src/store/AuthProvider.tsx	167	clean	
+apps/mobile/src/store/CartProvider.tsx	15	clean	
+apps/mobile/src/store/CartProvider.tsx	23	clean	
+apps/mobile/src/store/CartProvider.tsx	29	findings	F-MLB-06-003,F-MLB-06-004,F-MLB-06-009,F-MLB-06-010
+apps/mobile/src/store/CartProvider.tsx	124	clean	

@@ -1,0 +1,94 @@
+path	line	verdict	findings
+supabase/tests/payment_refund_visibility_test.sql	43	clean	
+supabase/tests/payment_refund_visibility_test.sql	48	clean	
+supabase/tests/payment_refund_visibility_test.sql	54	clean	
+supabase/tests/payment_refund_visibility_test.sql	56	clean	
+supabase/tests/payment_refund_visibility_test.sql	57	clean	
+supabase/tests/payment_refund_visibility_test.sql	58	clean	
+supabase/tests/payment_refund_visibility_test.sql	59	clean	
+supabase/tests/payment_refund_visibility_test.sql	60	clean	
+supabase/tests/payment_refund_visibility_test.sql	61	clean	
+supabase/tests/payment_refund_visibility_test.sql	66	clean	
+supabase/tests/payment_refund_visibility_test.sql	72	clean	
+supabase/tests/payment_refund_visibility_test.sql	80	clean	
+supabase/tests/payment_refund_visibility_test.sql	87	clean	
+supabase/tests/payment_refund_visibility_test.sql	106	clean	
+supabase/tests/payment_refund_visibility_test.sql	117	clean	
+supabase/tests/payment_refund_visibility_test.sql	123	clean	
+supabase/tests/payment_refund_visibility_test.sql	129	clean	
+supabase/tests/payment_refund_visibility_test.sql	138	clean	
+supabase/tests/payment_refund_visibility_test.sql	143	clean	
+supabase/tests/payment_refund_visibility_test.sql	150	clean	
+supabase/tests/payment_refund_visibility_test.sql	161	clean	
+supabase/tests/payment_refund_visibility_test.sql	168	clean	
+supabase/tests/payment_refund_visibility_test.sql	184	clean	
+supabase/tests/payment_refund_visibility_test.sql	186	clean	
+supabase/tests/payment_refund_visibility_test.sql	188	clean	
+supabase/tests/payment_refund_visibility_test.sql	190	clean	
+supabase/tests/payment_refund_visibility_test.sql	191	clean	
+supabase/tests/payment_refund_visibility_test.sql	199	clean	
+supabase/tests/payment_refund_visibility_test.sql	239	clean	
+supabase/tests/payment_refund_visibility_test.sql	284	clean	
+supabase/tests/payment_refund_visibility_test.sql	292	clean	
+supabase/tests/payment_refund_visibility_test.sql	294	clean	
+supabase/tests/payment_refund_visibility_test.sql	299	clean	
+supabase/tests/payment_refund_visibility_test.sql	303	clean	
+supabase/tests/payment_refund_visibility_test.sql	336	findings	F-DBT-20-002,F-DBT-20-006
+supabase/tests/payment_refund_visibility_test.sql	433	findings	F-DBT-20-002,F-DBT-20-003
+supabase/tests/payment_refund_visibility_test.sql	441	clean	
+supabase/tests/payment_refund_visibility_test.sql	444	clean	
+supabase/tests/payment_refund_visibility_test.sql	457	clean	
+supabase/tests/payment_refund_visibility_test.sql	541	clean	
+supabase/tests/payment_refund_visibility_test.sql	542	clean	
+supabase/tests/payment_refund_visibility_test.sql	544	clean	
+supabase/tests/payment_refund_visibility_test.sql	561	clean	
+supabase/tests/payment_refund_visibility_test.sql	566	clean	
+supabase/tests/payment_refund_visibility_test.sql	567	clean	
+supabase/tests/payment_refund_visibility_test.sql	568	clean	
+supabase/tests/payment_refund_visibility_test.sql	569	clean	
+supabase/tests/payment_refund_visibility_test.sql	583	clean	
+supabase/tests/payment_refund_visibility_test.sql	607	clean	
+supabase/tests/payment_refund_visibility_test.sql	612	clean	
+supabase/tests/payment_refund_visibility_test.sql	620	clean	
+supabase/tests/payment_refund_visibility_test.sql	647	clean	
+supabase/tests/payment_refund_visibility_test.sql	662	clean	
+supabase/tests/payment_refund_visibility_test.sql	669	clean	
+supabase/tests/payment_refund_visibility_test.sql	674	clean	
+supabase/tests/payment_refund_visibility_test.sql	683	findings	F-DBT-20-003,F-DBT-20-004
+supabase/tests/payment_refund_visibility_test.sql	745	clean	
+supabase/tests/place_order_modifier_availability_test.sql	22	clean	
+supabase/tests/place_order_modifier_availability_test.sql	29	clean	
+supabase/tests/place_order_modifier_availability_test.sql	30	clean	
+supabase/tests/place_order_modifier_availability_test.sql	36	clean	
+supabase/tests/place_order_modifier_availability_test.sql	44	clean	
+supabase/tests/place_order_modifier_availability_test.sql	71	clean	
+supabase/tests/place_order_modifier_availability_test.sql	103	findings	F-DBT-20-005
+supabase/tests/place_order_modifier_availability_test.sql	132	clean	
+supabase/tests/place_order_modifier_availability_test.sql	134	clean	
+supabase/tests/place_order_modifier_availability_test.sql	158	clean	
+supabase/tests/place_order_modifier_availability_test.sql	160	clean	
+supabase/tests/place_order_modifier_availability_test.sql	171	clean	
+supabase/tests/place_order_modifier_availability_test.sql	179	clean	
+supabase/tests/place_order_modifier_availability_test.sql	191	clean	
+supabase/tests/place_order_modifier_availability_test.sql	195	findings	F-DBT-20-005
+supabase/tests/place_order_modifier_availability_test.sql	215	clean	
+supabase/tests/place_order_modifier_availability_test.sql	218	clean	
+supabase/tests/place_order_modifier_availability_test.sql	231	clean	
+supabase/tests/place_order_modifier_availability_test.sql	254	clean	
+supabase/tests/place_order_modifier_availability_test.sql	285	findings	F-DBT-20-007
+supabase/tests/place_order_modifier_availability_test.sql	311	findings	F-DBT-20-007
+supabase/tests/place_order_variants_test.sql	20	clean	
+supabase/tests/place_order_variants_test.sql	23	clean	
+supabase/tests/place_order_variants_test.sql	24	clean	
+supabase/tests/place_order_variants_test.sql	30	clean	
+supabase/tests/place_order_variants_test.sql	38	clean	
+supabase/tests/place_order_variants_test.sql	40	clean	
+supabase/tests/place_order_variants_test.sql	55	clean	
+supabase/tests/place_order_variants_test.sql	56	clean	
+supabase/tests/place_order_variants_test.sql	67	findings	F-DBT-20-001
+supabase/tests/place_order_variants_test.sql	144	clean	
+supabase/tests/place_order_variants_test.sql	155	clean	
+supabase/tests/place_order_variants_test.sql	167	clean	
+supabase/tests/place_order_variants_test.sql	176	clean	
+supabase/tests/place_order_variants_test.sql	206	findings	F-DBT-20-001
+supabase/tests/place_order_variants_test.sql	317	findings	F-DBT-20-007

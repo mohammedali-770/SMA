@@ -1,0 +1,90 @@
+path	line	verdict	findings
+supabase/tests/platform_rollup_suppression_test.sql	26	clean	
+supabase/tests/platform_rollup_suppression_test.sql	32	clean	
+supabase/tests/platform_rollup_suppression_test.sql	37	clean	
+supabase/tests/platform_rollup_suppression_test.sql	42	clean	
+supabase/tests/platform_rollup_suppression_test.sql	48	findings	F-DBT-21-001,F-DBT-21-002
+supabase/tests/product_variants_guest_read_test.sql	30	clean	
+supabase/tests/product_variants_guest_read_test.sql	42	clean	
+supabase/tests/product_variants_guest_read_test.sql	44	clean	
+supabase/tests/product_variants_guest_read_test.sql	48	clean	
+supabase/tests/product_variants_guest_read_test.sql	54	clean	
+supabase/tests/product_variants_guest_read_test.sql	82	clean	
+supabase/tests/product_variants_guest_read_test.sql	107	clean	
+supabase/tests/product_variants_guest_read_test.sql	131	findings	F-DBT-21-003
+supabase/tests/product_variants_guest_read_test.sql	159	findings	F-DBT-21-003
+supabase/tests/promo_disclosure_test.sql	36	clean	
+supabase/tests/promo_disclosure_test.sql	38	clean	
+supabase/tests/promo_disclosure_test.sql	43	clean	
+supabase/tests/promo_disclosure_test.sql	48	clean	
+supabase/tests/promo_disclosure_test.sql	59	clean	
+supabase/tests/promo_disclosure_test.sql	80	clean	
+supabase/tests/promo_disclosure_test.sql	90	findings	F-DBT-21-004
+supabase/tests/promo_disclosure_test.sql	148	findings	F-DBT-21-004
+supabase/tests/promo_disclosure_test.sql	252	findings	F-DBT-21-005
+supabase/tests/promo_disclosure_test.sql	289	clean	
+supabase/tests/prune_operational_run_history_test.sql	24	findings	F-DBT-21-006
+supabase/tests/prune_operational_run_history_test.sql	38	clean	
+supabase/tests/prune_operational_run_history_test.sql	39	clean	
+supabase/tests/prune_operational_run_history_test.sql	40	clean	
+supabase/tests/prune_operational_run_history_test.sql	44	clean	
+supabase/tests/prune_operational_run_history_test.sql	50	clean	
+supabase/tests/prune_operational_run_history_test.sql	56	clean	
+supabase/tests/prune_operational_run_history_test.sql	65	clean	
+supabase/tests/prune_operational_run_history_test.sql	72	clean	
+supabase/tests/prune_operational_run_history_test.sql	77	clean	
+supabase/tests/prune_operational_run_history_test.sql	84	clean	
+supabase/tests/prune_operational_run_history_test.sql	90	clean	
+supabase/tests/prune_operational_run_history_test.sql	93	clean	
+supabase/tests/prune_operational_run_history_test.sql	94	clean	
+supabase/tests/prune_operational_run_history_test.sql	97	clean	
+supabase/tests/prune_operational_run_history_test.sql	100	clean	
+supabase/tests/prune_operational_run_history_test.sql	103	clean	
+supabase/tests/prune_operational_run_history_test.sql	107	clean	
+supabase/tests/prune_operational_run_history_test.sql	117	clean	
+supabase/tests/prune_operational_run_history_test.sql	123	clean	
+supabase/tests/prune_operational_run_history_test.sql	126	clean	
+supabase/tests/prune_operational_run_history_test.sql	128	clean	
+supabase/tests/prune_operational_run_history_test.sql	139	clean	
+supabase/tests/prune_operational_run_history_test.sql	146	clean	
+supabase/tests/prune_operational_run_history_test.sql	153	clean	
+supabase/tests/prune_operational_run_history_test.sql	160	clean	
+supabase/tests/prune_operational_run_history_test.sql	167	clean	
+supabase/tests/prune_operational_run_history_test.sql	178	clean	
+supabase/tests/prune_operational_run_history_test.sql	238	clean	
+supabase/tests/prune_operational_run_history_test.sql	253	findings	F-DBT-21-006
+supabase/tests/prune_operational_run_history_test.sql	259	clean	
+supabase/tests/prune_operational_run_history_test.sql	283	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	32	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	39	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	48	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	56	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	60	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	67	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	76	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	82	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	87	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	88	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	89	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	90	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	96	findings	F-DBT-21-007
+supabase/tests/refund_cancelled_paid_orders_test.sql	138	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	147	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	148	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	150	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	151	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	152	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	162	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	182	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	197	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	212	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	233	findings	F-DBT-21-007
+supabase/tests/refund_cancelled_paid_orders_test.sql	245	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	270	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	275	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	289	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	297	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	298	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	299	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	312	clean	
+supabase/tests/refund_cancelled_paid_orders_test.sql	335	clean	

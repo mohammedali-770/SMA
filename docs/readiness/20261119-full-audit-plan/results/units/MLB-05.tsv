@@ -1,0 +1,32 @@
+path	line	verdict	findings
+apps/mobile/src/services/api.ts	38	clean	
+apps/mobile/src/services/api.ts	51	clean	
+apps/mobile/src/services/api.ts	58	clean	
+apps/mobile/src/services/api.ts	66	findings	F-MLB-05-001
+apps/mobile/src/services/api.ts	122	findings	F-MLB-05-004,F-MLB-05-006
+apps/mobile/src/services/api.ts	273	clean	
+apps/mobile/src/services/api.ts	293	clean	
+apps/mobile/src/services/api.ts	315	findings	F-MLB-05-005
+apps/mobile/src/services/api.ts	324	findings	F-MLB-05-002
+apps/mobile/src/services/api.ts	427	clean	
+apps/mobile/src/services/api.ts	435	clean	
+apps/mobile/src/services/api.ts	461	clean	
+apps/mobile/src/services/api.ts	474	clean	
+apps/mobile/src/services/api.ts	475	findings	F-MLB-05-005
+apps/mobile/src/services/api.ts	485	clean	
+apps/mobile/src/services/api.ts	519	clean	
+apps/mobile/src/services/api.ts	549	clean	
+apps/mobile/src/services/api.ts	569	clean	
+apps/mobile/src/services/api.ts	617	findings	F-MLB-05-002
+apps/mobile/src/services/api.ts	703	findings	F-MLB-05-003
+apps/mobile/src/services/api.ts	740	clean	
+apps/mobile/src/services/api.ts	741	clean	
+apps/mobile/src/services/api.ts	750	clean	
+apps/mobile/src/services/api.ts	758	findings	F-MLB-05-002,F-MLB-05-005
+apps/mobile/src/services/catalogVariantAvailability.test.ts	28	findings	F-MLB-05-006
+apps/mobile/src/services/catalogVariantAvailability.test.ts	34	clean	
+apps/mobile/src/services/catalogVariantAvailability.test.ts	35	clean	
+apps/mobile/src/services/catalogVariantAvailability.test.ts	41	clean	
+apps/mobile/src/services/catalogVariantAvailability.test.ts	47	clean	
+apps/mobile/src/services/catalogVariantAvailability.test.ts	52	clean	
+apps/mobile/src/services/catalogVariantAvailability.test.ts	59	clean	

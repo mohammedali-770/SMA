@@ -1,0 +1,140 @@
+path	line	verdict	findings
+supabase/tests/order_integrity_watchdog_test.sql	23	clean	
+supabase/tests/order_integrity_watchdog_test.sql	31	clean	
+supabase/tests/order_integrity_watchdog_test.sql	33	clean	
+supabase/tests/order_integrity_watchdog_test.sql	34	clean	
+supabase/tests/order_integrity_watchdog_test.sql	35	clean	
+supabase/tests/order_integrity_watchdog_test.sql	36	clean	
+supabase/tests/order_integrity_watchdog_test.sql	37	clean	
+supabase/tests/order_integrity_watchdog_test.sql	41	clean	
+supabase/tests/order_integrity_watchdog_test.sql	51	clean	
+supabase/tests/order_integrity_watchdog_test.sql	61	clean	
+supabase/tests/order_integrity_watchdog_test.sql	67	clean	
+supabase/tests/order_integrity_watchdog_test.sql	75	clean	
+supabase/tests/order_integrity_watchdog_test.sql	97	clean	
+supabase/tests/order_integrity_watchdog_test.sql	127	findings	F-DBT-18-003,F-DBT-18-010
+supabase/tests/order_integrity_watchdog_test.sql	133	clean	
+supabase/tests/order_integrity_watchdog_test.sql	144	clean	
+supabase/tests/order_integrity_watchdog_test.sql	153	clean	
+supabase/tests/order_integrity_watchdog_test.sql	207	clean	
+supabase/tests/order_integrity_watchdog_test.sql	330	clean	
+supabase/tests/order_integrity_watchdog_test.sql	338	clean	
+supabase/tests/order_integrity_watchdog_test.sql	346	clean	
+supabase/tests/order_integrity_watchdog_test.sql	351	clean	
+supabase/tests/order_integrity_watchdog_test.sql	361	clean	
+supabase/tests/order_integrity_watchdog_test.sql	373	clean	
+supabase/tests/order_integrity_watchdog_test.sql	385	clean	
+supabase/tests/order_integrity_watchdog_test.sql	414	clean	
+supabase/tests/order_integrity_watchdog_test.sql	427	clean	
+supabase/tests/order_integrity_watchdog_test.sql	436	findings	F-DBT-18-003
+supabase/tests/order_integrity_watchdog_test.sql	442	clean	
+supabase/tests/order_integrity_watchdog_test.sql	450	clean	
+supabase/tests/order_integrity_watchdog_test.sql	459	clean	
+supabase/tests/order_integrity_watchdog_test.sql	465	clean	
+supabase/tests/order_integrity_watchdog_test.sql	479	clean	
+supabase/tests/order_integrity_watchdog_test.sql	481	clean	
+supabase/tests/order_integrity_watchdog_test.sql	482	clean	
+supabase/tests/order_integrity_watchdog_test.sql	484	clean	
+supabase/tests/order_integrity_watchdog_test.sql	487	clean	
+supabase/tests/order_integrity_watchdog_test.sql	489	clean	
+supabase/tests/order_integrity_watchdog_test.sql	490	clean	
+supabase/tests/order_integrity_watchdog_test.sql	492	clean	
+supabase/tests/order_integrity_watchdog_test.sql	494	clean	
+supabase/tests/order_integrity_watchdog_test.sql	497	clean	
+supabase/tests/order_integrity_watchdog_test.sql	499	clean	
+supabase/tests/order_integrity_watchdog_test.sql	500	clean	
+supabase/tests/order_integrity_watchdog_test.sql	502	clean	
+supabase/tests/order_integrity_watchdog_test.sql	515	findings	F-DBT-18-001,F-DBT-18-002
+supabase/tests/order_integrity_watchdog_test.sql	550	clean	
+supabase/tests/order_integrity_watchdog_test.sql	558	clean	
+supabase/tests/order_integrity_watchdog_test.sql	567	findings	F-DBT-18-003
+supabase/tests/order_integrity_watchdog_test.sql	607	clean	
+supabase/tests/order_integrity_watchdog_test.sql	612	clean	
+supabase/tests/order_integrity_watchdog_test.sql	638	clean	
+supabase/tests/order_integrity_watchdog_test.sql	649	clean	
+supabase/tests/order_integrity_watchdog_test.sql	650	clean	
+supabase/tests/order_integrity_watchdog_test.sql	661	clean	
+supabase/tests/order_integrity_watchdog_test.sql	672	clean	
+supabase/tests/order_integrity_watchdog_test.sql	680	findings	F-DBT-18-002,F-DBT-18-009
+supabase/tests/order_integrity_watchdog_test.sql	715	findings	F-DBT-18-003
+supabase/tests/order_integrity_watchdog_test.sql	720	clean	
+supabase/tests/order_integrity_watchdog_test.sql	727	clean	
+supabase/tests/order_integrity_watchdog_test.sql	734	clean	
+supabase/tests/order_integrity_watchdog_test.sql	735	clean	
+supabase/tests/order_integrity_watchdog_test.sql	736	clean	
+supabase/tests/order_integrity_watchdog_test.sql	742	clean	
+supabase/tests/order_integrity_watchdog_test.sql	743	clean	
+supabase/tests/order_integrity_watchdog_test.sql	745	clean	
+supabase/tests/order_integrity_watchdog_test.sql	752	clean	
+supabase/tests/order_integrity_watchdog_test.sql	753	clean	
+supabase/tests/order_integrity_watchdog_test.sql	754	clean	
+supabase/tests/order_integrity_watchdog_test.sql	760	clean	
+supabase/tests/order_integrity_watchdog_test.sql	761	clean	
+supabase/tests/order_integrity_watchdog_test.sql	763	clean	
+supabase/tests/order_integrity_watchdog_test.sql	769	clean	
+supabase/tests/order_integrity_watchdog_test.sql	770	clean	
+supabase/tests/order_integrity_watchdog_test.sql	772	clean	
+supabase/tests/order_integrity_watchdog_test.sql	779	clean	
+supabase/tests/order_integrity_watchdog_test.sql	780	clean	
+supabase/tests/order_integrity_watchdog_test.sql	781	clean	
+supabase/tests/order_integrity_watchdog_test.sql	783	clean	
+supabase/tests/order_integrity_watchdog_test.sql	790	clean	
+supabase/tests/order_integrity_watchdog_test.sql	797	clean	
+supabase/tests/order_integrity_watchdog_test.sql	805	clean	
+supabase/tests/order_integrity_watchdog_test.sql	806	clean	
+supabase/tests/order_integrity_watchdog_test.sql	811	clean	
+supabase/tests/order_integrity_watchdog_test.sql	816	clean	
+supabase/tests/order_integrity_watchdog_test.sql	823	clean	
+supabase/tests/order_integrity_watchdog_test.sql	824	clean	
+supabase/tests/order_integrity_watchdog_test.sql	825	clean	
+supabase/tests/order_integrity_watchdog_test.sql	827	clean	
+supabase/tests/order_integrity_watchdog_test.sql	829	clean	
+supabase/tests/order_integrity_watchdog_test.sql	834	clean	
+supabase/tests/order_integrity_watchdog_test.sql	838	clean	
+supabase/tests/order_integrity_watchdog_test.sql	845	clean	
+supabase/tests/order_integrity_watchdog_test.sql	846	clean	
+supabase/tests/order_integrity_watchdog_test.sql	847	clean	
+supabase/tests/order_integrity_watchdog_test.sql	851	clean	
+supabase/tests/order_integrity_watchdog_test.sql	855	clean	
+supabase/tests/order_integrity_watchdog_test.sql	865	findings	F-DBT-18-003
+supabase/tests/order_integrity_watchdog_test.sql	884	clean	
+supabase/tests/order_integrity_watchdog_test.sql	898	clean	
+supabase/tests/order_integrity_watchdog_test.sql	914	clean	
+supabase/tests/order_integrity_watchdog_test.sql	932	clean	
+supabase/tests/order_item_notes_test.sql	26	clean	
+supabase/tests/order_item_notes_test.sql	53	clean	
+supabase/tests/order_item_notes_test.sql	86	clean	
+supabase/tests/order_item_notes_test.sql	103	clean	
+supabase/tests/order_item_notes_test.sql	145	findings	F-DBT-18-005
+supabase/tests/order_item_notes_test.sql	194	findings	F-DBT-18-004
+supabase/tests/order_item_notes_test.sql	210	clean	
+supabase/tests/order_item_notes_test.sql	217	clean	
+supabase/tests/order_item_notes_test.sql	226	findings	F-DBT-18-004
+supabase/tests/order_item_notes_test.sql	234	clean	
+supabase/tests/order_modifier_contract_test.sql	7	clean	
+supabase/tests/order_modifier_contract_test.sql	11	clean	
+supabase/tests/order_modifier_contract_test.sql	15	clean	
+supabase/tests/order_modifier_contract_test.sql	21	clean	
+supabase/tests/order_modifier_contract_test.sql	27	clean	
+supabase/tests/order_modifier_contract_test.sql	35	clean	
+supabase/tests/order_modifier_contract_test.sql	44	clean	
+supabase/tests/order_modifier_contract_test.sql	61	clean	
+supabase/tests/order_modifier_contract_test.sql	67	clean	
+supabase/tests/order_modifier_contract_test.sql	74	clean	
+supabase/tests/order_modifier_contract_test.sql	80	clean	
+supabase/tests/order_modifier_contract_test.sql	88	clean	
+supabase/tests/order_modifier_contract_test.sql	94	clean	
+supabase/tests/order_modifier_contract_test.sql	98	clean	
+supabase/tests/order_modifier_contract_test.sql	106	clean	
+supabase/tests/order_modifier_contract_test.sql	112	clean	
+supabase/tests/order_modifier_contract_test.sql	116	findings	F-DBT-18-006
+supabase/tests/order_modifier_contract_test.sql	124	clean	
+supabase/tests/order_modifier_contract_test.sql	130	clean	
+supabase/tests/order_modifier_contract_test.sql	134	clean	
+supabase/tests/order_modifier_contract_test.sql	142	clean	
+supabase/tests/order_modifier_contract_test.sql	148	clean	
+supabase/tests/order_modifier_contract_test.sql	150	clean	
+supabase/tests/order_modifier_contract_test.sql	160	findings	F-DBT-18-008
+supabase/tests/order_modifier_contract_test.sql	169	findings	F-DBT-18-007
+supabase/tests/order_modifier_contract_test.sql	183	findings	F-DBT-18-007
+supabase/tests/order_modifier_contract_test.sql	185	findings	F-DBT-18-007

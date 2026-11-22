@@ -1,0 +1,83 @@
+path	line	verdict	findings
+supabase/tests/order_confirmation_state_machine_test.sql	37	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	47	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	57	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	65	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	192	findings	F-DBT-17-002,F-DBT-17-004
+supabase/tests/order_confirmation_state_machine_test.sql	238	findings	F-DBT-17-002,F-DBT-17-003
+supabase/tests/order_confirmation_state_machine_test.sql	254	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	258	findings	F-DBT-17-005
+supabase/tests/order_confirmation_state_machine_test.sql	325	findings	F-DBT-17-003
+supabase/tests/order_confirmation_state_machine_test.sql	339	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	352	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	354	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	367	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	368	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	369	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	371	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	372	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	373	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	394	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	395	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	403	findings	F-DBT-17-002
+supabase/tests/order_confirmation_state_machine_test.sql	415	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	417	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	425	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	462	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	467	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	474	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	479	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	486	clean	
+supabase/tests/order_confirmation_state_machine_test.sql	496	findings	F-DBT-17-001
+supabase/tests/order_flow_alert_condition_test.sql	28	clean	
+supabase/tests/order_flow_alert_condition_test.sql	52	clean	
+supabase/tests/order_flow_alert_condition_test.sql	60	clean	
+supabase/tests/order_flow_alert_condition_test.sql	70	clean	
+supabase/tests/order_flow_alert_condition_test.sql	81	clean	
+supabase/tests/order_flow_alert_condition_test.sql	92	findings	F-DBT-17-002
+supabase/tests/order_flow_alert_condition_test.sql	117	findings	F-DBT-17-002
+supabase/tests/order_flow_alert_condition_test.sql	138	findings	F-DBT-17-002
+supabase/tests/order_flow_alert_condition_test.sql	158	clean	
+supabase/tests/order_flow_alert_condition_test.sql	174	clean	
+supabase/tests/order_flow_alert_condition_test.sql	197	findings	F-DBT-17-002
+supabase/tests/order_flow_alert_condition_test.sql	245	clean	
+supabase/tests/order_flow_alert_condition_test.sql	280	clean	
+supabase/tests/order_flow_alert_condition_test.sql	330	clean	
+supabase/tests/order_flow_alert_condition_test.sql	370	clean	
+supabase/tests/order_flow_alert_condition_test.sql	377	clean	
+supabase/tests/order_flow_alert_condition_test.sql	382	clean	
+supabase/tests/order_flow_alert_condition_test.sql	431	clean	
+supabase/tests/order_flow_health_card_test.sql	30	clean	
+supabase/tests/order_flow_health_card_test.sql	37	clean	
+supabase/tests/order_flow_health_card_test.sql	51	clean	
+supabase/tests/order_flow_health_card_test.sql	59	clean	
+supabase/tests/order_flow_health_card_test.sql	60	clean	
+supabase/tests/order_flow_health_card_test.sql	64	clean	
+supabase/tests/order_flow_health_card_test.sql	68	clean	
+supabase/tests/order_flow_health_card_test.sql	76	clean	
+supabase/tests/order_flow_health_card_test.sql	82	clean	
+supabase/tests/order_flow_health_card_test.sql	93	clean	
+supabase/tests/order_flow_health_card_test.sql	115	clean	
+supabase/tests/order_flow_health_card_test.sql	142	clean	
+supabase/tests/order_flow_health_card_test.sql	169	clean	
+supabase/tests/order_flow_health_card_test.sql	174	clean	
+supabase/tests/order_flow_health_card_test.sql	188	clean	
+supabase/tests/order_flow_health_card_test.sql	193	clean	
+supabase/tests/order_flow_health_card_test.sql	194	clean	
+supabase/tests/order_flow_health_card_test.sql	231	clean	
+supabase/tests/order_flow_health_card_test.sql	234	clean	
+supabase/tests/order_flow_health_card_test.sql	235	clean	
+supabase/tests/order_flow_health_card_test.sql	253	clean	
+supabase/tests/order_flow_health_card_test.sql	261	clean	
+supabase/tests/order_flow_health_card_test.sql	282	findings	F-DBT-17-002
+supabase/tests/order_flow_health_card_test.sql	299	clean	
+supabase/tests/order_integrity_stranded_health_test.sql	10	clean	
+supabase/tests/order_integrity_stranded_health_test.sql	16	clean	
+supabase/tests/order_integrity_stranded_health_test.sql	32	clean	
+supabase/tests/order_integrity_stranded_health_test.sql	43	clean	
+supabase/tests/order_integrity_stranded_health_test.sql	54	clean	
+supabase/tests/order_integrity_stranded_health_test.sql	65	findings	F-DBT-17-002
+supabase/tests/order_integrity_stranded_health_test.sql	93	clean	
+supabase/tests/order_integrity_stranded_health_test.sql	94	clean	
+supabase/tests/order_integrity_stranded_health_test.sql	112	findings	F-DBT-17-002
+supabase/tests/order_integrity_stranded_health_test.sql	129	clean	
