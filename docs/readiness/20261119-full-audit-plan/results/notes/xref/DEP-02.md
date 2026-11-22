@@ -1,0 +1,8 @@
+# DEP-02 cross-references (root `package-lock.json`)
+
+- **Scripts package (`scripts/audit-web-high.mjs`) and DEP-01 (`scripts/audit-mobile-high.mjs`):** both still hold the `GHSA-fc5q-39xc-vjpf` (picomatch) exception, which expires 2027-01-31. OSV withdrew the advisory on 2026-11-18, and the web gate prints "exception list is now unused". The exception's proof test is `src/lib/picomatchReachability.test.ts`. See F-DEP-02-002.
+- **`docs/DEPENDENCY_ADVISORIES.md` §3.2** matches this lockfile: 4 moderate records, `glob` 13.0.6 and `minimatch` 10.2.5 under `@sentry/bundler-plugins` 10.67.0 and `@sentry/vite-plugin` 5.4.0. `npm audit` now offers `@sentry/vite-plugin` 11.16.0 where the document says 11.12.0, which is expected drift for a 2026-11-11 measurement. **§3.3** is stale (F-DEP-02-002).
+- **CFG-01 (`package.json`):** the `//overrides` comment at line 68 is false for `nanoid` (mapbox-gl-draw asks for `^5.0.9`) and half-wrong for `undici` (only `jsdom` requires it). See F-DEP-02-001.
+- **CIW packages (`production-gates.yml`, `eas-build.yml`, `eas-status.yml`):** the EAS jobs use `npm ci --ignore-scripts` because a production token is in scope. The gated Vercel deploy step runs `vercel build` with `VERCEL_TOKEN` in the step env, and that runs `npm ci` with install scripts (`@sentry/cli`, `esbuild`). See F-DEP-02-003.
+- **Maps and privacy claims:** `mapbox-gl` 3.25.0 is proprietary (Mapbox TOS), needs an active account, and its licence says the SDK sends de-identified location and usage data. The privacy side is `docs/legal/PRIVACY_POLICY_MAP_PROCESSOR_CORRECTION.md`. See F-DEP-02-004.
+- **No `npm ls` gate anywhere.** `.github` and `scripts` were grepped for `npm ls`. The lockfile/override disagreement in F-DEP-02-001 is visible only to `npm ls`.

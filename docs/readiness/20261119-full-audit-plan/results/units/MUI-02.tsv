@@ -1,0 +1,147 @@
+path	line	verdict	findings
+apps/mobile/src/components/LocationPickerMap.web.tsx	28	clean	
+apps/mobile/src/components/LocationPickerMap.web.tsx	49	clean	
+apps/mobile/src/components/LocationPickerMap.web.tsx	65	findings	F-MUI-02-004,F-MUI-02-009
+apps/mobile/src/components/Logo.tsx	17	clean	
+apps/mobile/src/components/Logo.tsx	41	clean	
+apps/mobile/src/components/ObservabilityErrorBoundary.tsx	21	clean	
+apps/mobile/src/components/ObservabilityErrorBoundary.tsx	22	clean	
+apps/mobile/src/components/ObservabilityErrorBoundary.tsx	24	findings	F-MUI-02-008
+apps/mobile/src/components/OpenClosedBadge.tsx	7	clean	
+apps/mobile/src/components/PaymentWebView.web.tsx	14	findings	F-MUI-02-007
+apps/mobile/src/components/Price.tsx	15	clean	
+apps/mobile/src/components/Price.tsx	20	clean	
+apps/mobile/src/components/Price.tsx	29	clean	
+apps/mobile/src/components/QtyStepper.tsx	10	clean	
+apps/mobile/src/components/QtyStepper.tsx	22	findings	F-MUI-02-003
+apps/mobile/src/components/SaudiPhoneInput.tsx	12	clean	
+apps/mobile/src/components/SaudiPhoneInput.tsx	22	clean	
+apps/mobile/src/components/SaudiRiyalSymbol.tsx	21	clean	
+apps/mobile/src/components/SaudiRiyalSymbol.tsx	30	findings	F-MUI-02-006
+apps/mobile/src/components/Screen.tsx	13	clean	
+apps/mobile/src/components/Screen.tsx	20	clean	
+apps/mobile/src/components/SocialIcons.tsx	23	clean	
+apps/mobile/src/components/SocialIcons.tsx	27	clean	
+apps/mobile/src/components/SocialIcons.tsx	49	findings	F-MUI-02-006
+apps/mobile/src/components/SocialIcons.tsx	74	findings	F-MUI-02-006
+apps/mobile/src/components/SocialIcons.tsx	83	findings	F-MUI-02-006
+apps/mobile/src/components/SocialIcons.tsx	94	findings	F-MUI-02-006
+apps/mobile/src/components/StateViews.tsx	28	clean	
+apps/mobile/src/components/StateViews.tsx	39	findings	F-MUI-02-001
+apps/mobile/src/components/StateViews.tsx	78	clean	
+apps/mobile/src/components/headerBack.test.ts	9	clean	
+apps/mobile/src/components/headerBack.test.ts	10	clean	
+apps/mobile/src/components/headerBack.test.ts	15	clean	
+apps/mobile/src/components/headerBack.test.ts	19	clean	
+apps/mobile/src/components/headerBack.test.ts	24	clean	
+apps/mobile/src/components/headerBack.test.ts	28	clean	
+apps/mobile/src/components/headerBack.test.ts	36	clean	
+apps/mobile/src/components/headerBack.ts	12	clean	
+apps/mobile/src/components/headerBack.ts	14	clean	
+apps/mobile/src/components/headerInset.test.ts	59	clean	
+apps/mobile/src/components/headerInset.test.ts	68	clean	
+apps/mobile/src/components/headerInset.test.ts	72	clean	
+apps/mobile/src/components/headerInset.test.ts	81	clean	
+apps/mobile/src/components/headerInset.test.ts	116	clean	
+apps/mobile/src/components/headerInset.test.ts	117	clean	
+apps/mobile/src/components/headerInset.test.ts	123	clean	
+apps/mobile/src/components/headerInset.test.ts	130	clean	
+apps/mobile/src/components/headerInset.test.ts	140	clean	
+apps/mobile/src/components/headerInset.test.ts	152	clean	
+apps/mobile/src/components/headerInset.test.ts	155	clean	
+apps/mobile/src/components/headerInset.test.ts	162	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	35	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	52	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	62	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	78	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	96	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	100	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	111	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	122	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	134	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	138	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	156	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	170	clean	
+apps/mobile/src/components/iosPurposeStrings.test.ts	182	clean	
+apps/mobile/src/components/legacyButtonBehaviour.test.ts	21	findings	F-MUI-02-002
+apps/mobile/src/components/legacyButtonBehaviour.test.ts	38	findings	F-MUI-02-002
+apps/mobile/src/components/legacyButtonBehaviour.test.ts	39	findings	F-MUI-02-002
+apps/mobile/src/components/legacyButtonBehaviour.test.ts	52	findings	F-MUI-02-002
+apps/mobile/src/components/legacyButtonBehaviour.test.ts	61	findings	F-MUI-02-002
+apps/mobile/src/components/legacyButtonBehaviour.test.ts	70	findings	F-MUI-02-002
+apps/mobile/src/components/legacyButtonBehaviour.test.ts	76	findings	F-MUI-02-002
+apps/mobile/src/components/legacyButtonBehaviour.test.ts	83	findings	F-MUI-02-002
+apps/mobile/src/components/locationControl.test.ts	23	clean	
+apps/mobile/src/components/locationControl.test.ts	24	clean	
+apps/mobile/src/components/locationControl.test.ts	29	clean	
+apps/mobile/src/components/locationControl.test.ts	36	clean	
+apps/mobile/src/components/locationControl.test.ts	39	clean	
+apps/mobile/src/components/locationControl.test.ts	44	clean	
+apps/mobile/src/components/locationControl.test.ts	48	clean	
+apps/mobile/src/components/locationControl.test.ts	52	clean	
+apps/mobile/src/components/locationControl.test.ts	56	clean	
+apps/mobile/src/components/locationControl.test.ts	62	clean	
+apps/mobile/src/components/locationControl.test.ts	63	clean	
+apps/mobile/src/components/locationControl.test.ts	67	clean	
+apps/mobile/src/components/locationControl.test.ts	71	clean	
+apps/mobile/src/components/locationControl.test.ts	76	clean	
+apps/mobile/src/components/locationControl.test.ts	88	findings	F-MUI-02-005
+apps/mobile/src/components/locationControl.test.ts	89	findings	F-MUI-02-005
+apps/mobile/src/components/locationControl.test.ts	95	clean	
+apps/mobile/src/components/locationControl.test.ts	96	clean	
+apps/mobile/src/components/locationControl.test.ts	102	clean	
+apps/mobile/src/components/locationControl.test.ts	107	clean	
+apps/mobile/src/components/locationControl.test.ts	113	clean	
+apps/mobile/src/components/locationControl.test.ts	122	clean	
+apps/mobile/src/components/locationControl.test.ts	125	clean	
+apps/mobile/src/components/locationControl.test.ts	133	clean	
+apps/mobile/src/components/locationControl.test.ts	142	clean	
+apps/mobile/src/components/locationControl.test.ts	150	clean	
+apps/mobile/src/components/locationControl.test.ts	163	clean	
+apps/mobile/src/components/locationControl.test.ts	164	clean	
+apps/mobile/src/components/locationControl.test.ts	168	clean	
+apps/mobile/src/components/locationControl.test.ts	173	clean	
+apps/mobile/src/components/locationControl.test.ts	180	clean	
+apps/mobile/src/components/locationControl.test.ts	186	findings	F-MUI-02-004
+apps/mobile/src/components/locationControl.ts	22	clean	
+apps/mobile/src/components/locationControl.ts	25	clean	
+apps/mobile/src/components/locationControl.ts	27	clean	
+apps/mobile/src/components/locationControl.ts	29	clean	
+apps/mobile/src/components/locationControl.ts	36	clean	
+apps/mobile/src/components/locationControl.ts	48	clean	
+apps/mobile/src/components/locationControl.ts	53	clean	
+apps/mobile/src/components/locationControl.ts	64	clean	
+apps/mobile/src/components/locationControl.ts	73	findings	F-MUI-02-005
+apps/mobile/src/components/locationControl.ts	82	clean	
+apps/mobile/src/components/locationControl.ts	107	clean	
+apps/mobile/src/components/locationControl.ts	124	clean	
+apps/mobile/src/components/locationControl.ts	126	clean	
+apps/mobile/src/components/locationControl.ts	142	clean	
+apps/mobile/src/components/locationControl.ts	145	clean	
+apps/mobile/src/components/locationControl.ts	148	clean	
+apps/mobile/src/components/locationControl.ts	155	clean	
+apps/mobile/src/components/locationControl.ts	158	clean	
+apps/mobile/src/components/locationControl.ts	161	clean	
+apps/mobile/src/components/locationControl.ts	168	findings	F-MUI-02-004
+apps/mobile/src/components/locationControl.ts	171	clean	
+apps/mobile/src/components/locationControl.ts	179	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	7	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	8	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	26	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	31	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	43	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	44	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	52	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	59	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	65	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	75	clean	
+apps/mobile/src/components/stateHierarchy.test.ts	81	clean	
+apps/mobile/src/components/stateHierarchy.ts	20	findings	F-MUI-02-001
+apps/mobile/src/components/stateHierarchy.ts	33	clean	
+apps/mobile/src/components/stateHierarchy.ts	49	clean	
+apps/mobile/src/design-system/designSystem.test.ts	19	clean	
+apps/mobile/src/design-system/designSystem.test.ts	20	clean	
+apps/mobile/src/design-system/designSystem.test.ts	27	clean	
+apps/mobile/src/design-system/designSystem.test.ts	31	clean	
+apps/mobile/src/design-system/designSystem.test.ts	35	clean	
+apps/mobile/src/design-system/designSystem.test.ts	41	clean	

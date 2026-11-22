@@ -1,0 +1,92 @@
+path	line	verdict	findings
+supabase/tests/refund_retry_backoff_test.sql	31	clean	
+supabase/tests/refund_retry_backoff_test.sql	35	clean	
+supabase/tests/refund_retry_backoff_test.sql	37	clean	
+supabase/tests/refund_retry_backoff_test.sql	38	clean	
+supabase/tests/refund_retry_backoff_test.sql	39	clean	
+supabase/tests/refund_retry_backoff_test.sql	40	clean	
+supabase/tests/refund_retry_backoff_test.sql	41	clean	
+supabase/tests/refund_retry_backoff_test.sql	45	clean	
+supabase/tests/refund_retry_backoff_test.sql	48	clean	
+supabase/tests/refund_retry_backoff_test.sql	54	clean	
+supabase/tests/refund_retry_backoff_test.sql	62	clean	
+supabase/tests/refund_retry_backoff_test.sql	63	clean	
+supabase/tests/refund_retry_backoff_test.sql	70	clean	
+supabase/tests/refund_retry_backoff_test.sql	74	clean	
+supabase/tests/refund_retry_backoff_test.sql	84	clean	
+supabase/tests/refund_retry_backoff_test.sql	90	clean	
+supabase/tests/refund_retry_backoff_test.sql	107	clean	
+supabase/tests/refund_retry_backoff_test.sql	131	clean	
+supabase/tests/refund_retry_backoff_test.sql	136	clean	
+supabase/tests/refund_retry_backoff_test.sql	149	clean	
+supabase/tests/refund_retry_backoff_test.sql	190	clean	
+supabase/tests/refund_retry_backoff_test.sql	261	clean	
+supabase/tests/refund_retry_backoff_test.sql	299	findings	F-DBT-22-001
+supabase/tests/refund_retry_backoff_test.sql	371	clean	
+supabase/tests/refund_retry_backoff_test.sql	384	clean	
+supabase/tests/refund_retry_backoff_test.sql	391	clean	
+supabase/tests/refund_retry_backoff_test.sql	423	clean	
+supabase/tests/refund_retry_backoff_test.sql	446	clean	
+supabase/tests/refund_trigger_execute_privilege_test.sql	6	clean	
+supabase/tests/require_address_description_test.sql	18	clean	
+supabase/tests/require_address_description_test.sql	21	clean	
+supabase/tests/require_address_description_test.sql	31	findings	F-DBT-22-004
+supabase/tests/require_address_description_test.sql	67	clean	
+supabase/tests/require_address_description_test.sql	72	clean	
+supabase/tests/require_address_description_test.sql	79	clean	
+supabase/tests/require_address_description_test.sql	86	clean	
+supabase/tests/require_address_description_test.sql	95	clean	
+supabase/tests/require_address_description_test.sql	105	findings	F-DBT-22-003
+supabase/tests/require_address_description_test.sql	111	findings	F-DBT-22-002
+supabase/tests/require_address_description_test.sql	127	clean	
+supabase/tests/require_address_description_test.sql	132	clean	
+supabase/tests/require_address_description_test.sql	137	clean	
+supabase/tests/require_address_description_test.sql	143	clean	
+supabase/tests/require_address_description_test.sql	149	clean	
+supabase/tests/require_address_description_test.sql	158	clean	
+supabase/tests/require_address_description_test.sql	165	clean	
+supabase/tests/require_address_description_test.sql	166	clean	
+supabase/tests/require_address_description_test.sql	168	clean	
+supabase/tests/require_address_description_test.sql	177	clean	
+supabase/tests/require_address_description_test.sql	181	clean	
+supabase/tests/require_address_description_test.sql	187	clean	
+supabase/tests/require_address_description_test.sql	194	clean	
+supabase/tests/require_address_description_test.sql	217	findings	F-DBT-22-005
+supabase/tests/require_address_description_test.sql	220	clean	
+supabase/tests/require_address_description_test.sql	221	clean	
+supabase/tests/require_address_description_test.sql	222	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	29	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	38	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	51	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	60	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	73	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	88	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	113	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	120	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	123	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	125	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	126	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	132	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	142	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	154	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	194	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	211	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	239	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	241	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	243	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	265	findings	F-DBT-22-007
+supabase/tests/rls_initplan_live_board_order_year_test.sql	294	findings	F-DBT-22-007
+supabase/tests/rls_initplan_live_board_order_year_test.sql	358	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	385	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	386	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	388	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	399	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	400	clean	
+supabase/tests/rls_initplan_live_board_order_year_test.sql	402	clean	
+supabase/tests/security_performance_hardening_test.sql	7	clean	
+supabase/tests/security_performance_hardening_test.sql	21	findings	F-DBT-22-006
+supabase/tests/security_performance_hardening_test.sql	44	clean	
+supabase/tests/security_performance_hardening_test.sql	49	clean	
+supabase/tests/security_performance_hardening_test.sql	50	clean	
+supabase/tests/security_performance_hardening_test.sql	62	clean	
+supabase/tests/security_performance_hardening_test.sql	76	findings	F-DBT-22-006

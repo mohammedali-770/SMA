@@ -1,0 +1,57 @@
+path	line	verdict	findings
+apps/mobile/src/app/(auth)/_layout.tsx	4	clean	
+apps/mobile/src/app/(auth)/login.tsx	12	clean	
+apps/mobile/src/app/(tabs)/_layout.tsx	24	clean	
+apps/mobile/src/app/(tabs)/index.tsx	3	clean	
+apps/mobile/src/app/(tabs)/orders.tsx	25	clean	
+apps/mobile/src/app/(tabs)/profile.tsx	5	clean	
+apps/mobile/src/app/_layout.tsx	21	clean	
+apps/mobile/src/app/_layout.tsx	27	clean	
+apps/mobile/src/app/_layout.tsx	49	clean	
+apps/mobile/src/app/account/delete.tsx	4	clean	
+apps/mobile/src/app/cart.tsx	10	clean	
+apps/mobile/src/app/checkout.tsx	6	clean	
+apps/mobile/src/app/dev-fixture.tsx	95	findings	F-MUI-01-003
+apps/mobile/src/app/dev-fixture.tsx	143	clean	
+apps/mobile/src/app/dev-fixture.tsx	155	clean	
+apps/mobile/src/app/dev-preview.tsx	35	clean	
+apps/mobile/src/app/dev-preview.tsx	36	clean	
+apps/mobile/src/app/dev-preview.tsx	77	clean	
+apps/mobile/src/app/dev-sentry.tsx	29	clean	
+apps/mobile/src/app/dev-sentry.tsx	35	clean	
+apps/mobile/src/app/index.tsx	21	clean	
+apps/mobile/src/app/index.tsx	86	clean	
+apps/mobile/src/app/legal/[type].tsx	5	clean	
+apps/mobile/src/app/legal/index.tsx	5	clean	
+apps/mobile/src/app/payment/checkout.tsx	42	clean	
+apps/mobile/src/app/payment/checkout.tsx	47	clean	
+apps/mobile/src/app/payment/checkout.tsx	51	clean	
+apps/mobile/src/app/payment/return.tsx	41	clean	
+apps/mobile/src/app/payment/return.tsx	46	findings	F-MUI-01-001,F-MUI-01-002
+apps/mobile/src/app/product/[id].tsx	5	clean	
+apps/mobile/src/app/profile/address/[id].tsx	7	clean	
+apps/mobile/src/app/profile/addresses.tsx	6	clean	
+apps/mobile/src/app/receipt/[id].tsx	7	clean	
+apps/mobile/src/app/select.tsx	18	clean	
+apps/mobile/src/components/AuthGate.tsx	39	clean	
+apps/mobile/src/components/Header.tsx	13	clean	
+apps/mobile/src/components/Header.tsx	22	clean	
+apps/mobile/src/components/Icons.tsx	4	clean	
+apps/mobile/src/components/Icons.tsx	5	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	6	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	7	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	8	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	9	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	10	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	11	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	12	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	13	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	14	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	15	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	17	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	18	findings	F-MUI-01-008
+apps/mobile/src/components/Icons.tsx	20	findings	F-MUI-01-008
+apps/mobile/src/components/LocationPickerMap.tsx	42	clean	
+apps/mobile/src/components/LocationPickerMap.tsx	72	findings	F-MUI-01-004,F-MUI-01-005
+apps/mobile/src/components/LocationPickerMap.tsx	111	findings	F-MUI-01-004,F-MUI-01-005
+apps/mobile/src/components/LocationPickerMap.tsx	132	findings	F-MUI-01-004,F-MUI-01-005

@@ -1,0 +1,94 @@
+path	line	verdict	findings
+supabase/tests/server_input_bounds_test.sql	38	clean	
+supabase/tests/server_input_bounds_test.sql	61	clean	
+supabase/tests/server_input_bounds_test.sql	83	clean	
+supabase/tests/server_input_bounds_test.sql	87	clean	
+supabase/tests/server_input_bounds_test.sql	88	clean	
+supabase/tests/server_input_bounds_test.sql	94	clean	
+supabase/tests/server_input_bounds_test.sql	101	clean	
+supabase/tests/server_input_bounds_test.sql	104	clean	
+supabase/tests/server_input_bounds_test.sql	105	clean	
+supabase/tests/server_input_bounds_test.sql	108	clean	
+supabase/tests/server_input_bounds_test.sql	114	clean	
+supabase/tests/server_input_bounds_test.sql	152	clean	
+supabase/tests/server_input_bounds_test.sql	167	clean	
+supabase/tests/server_input_bounds_test.sql	219	clean	
+supabase/tests/server_input_bounds_test.sql	220	clean	
+supabase/tests/server_input_bounds_test.sql	223	clean	
+supabase/tests/server_input_bounds_test.sql	235	clean	
+supabase/tests/server_input_bounds_test.sql	260	clean	
+supabase/tests/server_input_bounds_test.sql	273	clean	
+supabase/tests/server_input_bounds_test.sql	311	clean	
+supabase/tests/server_input_bounds_test.sql	315	clean	
+supabase/tests/server_input_bounds_test.sql	317	clean	
+supabase/tests/server_input_bounds_test.sql	346	clean	
+supabase/tests/server_input_bounds_test.sql	354	clean	
+supabase/tests/server_input_bounds_test.sql	355	clean	
+supabase/tests/server_input_bounds_test.sql	357	clean	
+supabase/tests/server_input_bounds_test.sql	418	clean	
+supabase/tests/server_input_bounds_test.sql	429	clean	
+supabase/tests/server_input_bounds_test.sql	441	clean	
+supabase/tests/server_input_bounds_test.sql	448	clean	
+supabase/tests/server_input_bounds_test.sql	449	clean	
+supabase/tests/server_input_bounds_test.sql	467	findings	F-DBT-23-004
+supabase/tests/server_input_bounds_test.sql	504	clean	
+supabase/tests/server_input_bounds_test.sql	513	clean	
+supabase/tests/server_input_bounds_test.sql	523	clean	
+supabase/tests/server_input_bounds_test.sql	535	clean	
+supabase/tests/server_input_bounds_test.sql	551	clean	
+supabase/tests/server_input_bounds_test.sql	562	clean	
+supabase/tests/server_input_bounds_test.sql	571	clean	
+supabase/tests/server_input_bounds_test.sql	582	findings	F-DBT-23-003
+supabase/tests/server_input_bounds_test.sql	610	clean	
+supabase/tests/server_input_bounds_test.sql	619	clean	
+supabase/tests/server_input_bounds_test.sql	620	clean	
+supabase/tests/server_input_bounds_test.sql	624	clean	
+supabase/tests/server_input_bounds_test.sql	637	clean	
+supabase/tests/server_input_bounds_test.sql	663	clean	
+supabase/tests/server_input_bounds_test.sql	678	clean	
+supabase/tests/server_input_bounds_test.sql	689	clean	
+supabase/tests/server_input_bounds_test.sql	705	clean	
+supabase/tests/server_input_bounds_test.sql	706	clean	
+supabase/tests/server_input_bounds_test.sql	724	findings	F-DBT-23-005
+supabase/tests/server_input_bounds_test.sql	726	clean	
+supabase/tests/server_input_bounds_test.sql	741	clean	
+supabase/tests/server_input_bounds_test.sql	743	clean	
+supabase/tests/server_input_bounds_test.sql	753	clean	
+supabase/tests/server_input_bounds_test.sql	756	clean	
+supabase/tests/server_input_bounds_test.sql	757	clean	
+supabase/tests/server_input_bounds_test.sql	760	clean	
+supabase/tests/server_input_bounds_test.sql	765	clean	
+supabase/tests/server_input_bounds_test.sql	768	findings	F-DBT-23-005
+supabase/tests/server_input_bounds_test.sql	829	clean	
+supabase/tests/server_input_bounds_test.sql	830	clean	
+supabase/tests/staff_access_directory_test.sql	6	clean	
+supabase/tests/staff_access_directory_test.sql	12	clean	
+supabase/tests/staff_access_directory_test.sql	15	clean	
+supabase/tests/staff_access_directory_test.sql	30	clean	
+supabase/tests/staff_access_directory_test.sql	48	findings	F-DBT-23-006
+supabase/tests/staff_access_directory_test.sql	73	clean	
+supabase/tests/staff_access_directory_test.sql	94	findings	F-DBT-23-008
+supabase/tests/staff_access_directory_test.sql	95	clean	
+supabase/tests/staff_account_deletion_test.sql	22	clean	
+supabase/tests/staff_account_deletion_test.sql	30	clean	
+supabase/tests/staff_account_deletion_test.sql	33	clean	
+supabase/tests/staff_account_deletion_test.sql	41	clean	
+supabase/tests/staff_account_deletion_test.sql	45	clean	
+supabase/tests/staff_account_deletion_test.sql	52	clean	
+supabase/tests/staff_account_deletion_test.sql	55	clean	
+supabase/tests/staff_account_deletion_test.sql	65	clean	
+supabase/tests/staff_account_deletion_test.sql	143	findings	F-DBT-23-009
+supabase/tests/staff_mfa_aal2_test.sql	9	clean	
+supabase/tests/staff_mfa_aal2_test.sql	31	findings	F-DBT-23-001,F-DBT-23-002
+supabase/tests/staff_mfa_aal2_test.sql	45	clean	
+supabase/tests/staff_role_administration_test.sql	6	clean	
+supabase/tests/staff_role_administration_test.sql	12	clean	
+supabase/tests/staff_role_administration_test.sql	15	clean	
+supabase/tests/staff_role_administration_test.sql	28	clean	
+supabase/tests/staff_role_administration_test.sql	44	clean	
+supabase/tests/staff_role_administration_test.sql	64	clean	
+supabase/tests/staff_role_administration_test.sql	81	clean	
+supabase/tests/staff_role_administration_test.sql	92	clean	
+supabase/tests/staff_role_administration_test.sql	106	findings	F-DBT-23-008
+supabase/tests/staff_role_administration_test.sql	107	clean	
+supabase/tests/staff_role_administration_test.sql	128	findings	F-DBT-23-007
