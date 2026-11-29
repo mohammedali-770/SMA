@@ -31,8 +31,12 @@ function owed(amount = 64): { refundId: string; paymentId: string } {
   const refund = db.refund({ order: { total: amount } });
   const paymentId = String(refund.charge_ref);
   moyasar.payments.set(paymentId, {
-    id: paymentId, status: 'paid', amount: amount * 100, currency: 'SAR',
-    invoice_id: `inv_${paymentId}`, created_at: new Date().toISOString(),
+    id: paymentId,
+    status: 'paid',
+    amount: amount * 100,
+    currency: 'SAR',
+    invoice_id: `inv_${paymentId}`,
+    created_at: new Date().toISOString(),
   });
   return { refundId: String(refund.id), paymentId };
 }
@@ -69,8 +73,13 @@ const UNREADABLE: Array<[string, () => Response]> = [
   ['a body that is not JSON', () => new Response('<html>ok</html>', { status: 200 })],
   ['JSON null', () => new Response('null', { status: 200 })],
   ['an empty object', () => new Response('{}', { status: 200 })],
-  ['an error-shaped object', () => new Response(
-    JSON.stringify({ type: 'authentication_error', message: 'Invalid credentials' }), { status: 200 })],
+  [
+    'an error-shaped object',
+    () =>
+      new Response(JSON.stringify({ type: 'authentication_error', message: 'Invalid credentials' }), {
+        status: 200,
+      }),
+  ],
   ['an array', () => new Response('[]', { status: 200 })],
 ];
 
@@ -85,7 +94,9 @@ describe('an unreadable reconciliation lookup never permits a second refund', ()
 
       expect(posts()).toHaveLength(0);
       expect(refundRow(r.refundId)).toMatchObject({
-        status: 'pending', attempt_count: 2, failure_code: 'reconcile_unavailable',
+        status: 'pending',
+        attempt_count: 2,
+        failure_code: 'reconcile_unavailable',
       });
     });
   }
@@ -93,8 +104,14 @@ describe('an unreadable reconciliation lookup never permits a second refund', ()
   it('releases the row when the lookup answers for a different payment', async () => {
     const r = owed();
     await firstAttemptWithNoAnswer(r.refundId);
-    lookupReplies(r.paymentId, () => new Response(
-      JSON.stringify({ id: 'pay_someone_else', status: 'paid', refunded: 0, refunded_at: null }), { status: 200 }));
+    lookupReplies(
+      r.paymentId,
+      () =>
+        new Response(
+          JSON.stringify({ id: 'pay_someone_else', status: 'paid', refunded: 0, refunded_at: null }),
+          { status: 200 },
+        ),
+    );
 
     await refundRun(TRIGGER);
 
@@ -116,9 +133,19 @@ describe('an unreadable reconciliation lookup never permits a second refund', ()
   it('settles without posting when Moyasar says the money already moved', async () => {
     const r = owed();
     await firstAttemptWithNoAnswer(r.refundId);
-    lookupReplies(r.paymentId, () => new Response(
-      JSON.stringify({ id: r.paymentId, status: 'refunded', refunded: 6400, refunded_at: '2026-11-29T10:00:00Z' }),
-      { status: 200 }));
+    lookupReplies(
+      r.paymentId,
+      () =>
+        new Response(
+          JSON.stringify({
+            id: r.paymentId,
+            status: 'refunded',
+            refunded: 6400,
+            refunded_at: '2026-11-29T10:00:00Z',
+          }),
+          { status: 200 },
+        ),
+    );
 
     await refundRun(TRIGGER);
 
