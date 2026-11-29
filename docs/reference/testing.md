@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**327 TypeScript test files declaring 4709 test blocks, plus 106 SQL suites.**
+**328 TypeScript test files declaring 4720 test blocks, plus 106 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -451,7 +451,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-60 files, 1176 declared test blocks.
+61 files, 1187 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -483,13 +483,14 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/moyasarBindingMismatch.test.ts` | 5 | — |
 | `supabase/functions/_shared/moyasarDuplicatePayment.test.ts` | 30 | a declined payment no longer closes its attempt (C1 part 1) |
 | `supabase/functions/_shared/moyasarHttp.test.ts` | 10 | parseMoyasarProxyUrl |
-| `supabase/functions/_shared/moyasarRefund.test.ts` | 42 | moyasarRefundUrl / moyasarPaymentUrl |
+| `supabase/functions/_shared/moyasarRefund.test.ts` | 49 | moyasarRefundUrl / moyasarPaymentUrl |
 | `supabase/functions/_shared/orderIntakeSyncWiring.test.ts` | 35 | order-intake — immediate POS sync, and no premature promise |
 | `supabase/functions/_shared/paymentAfterResponse.test.ts` | 3 | runAfterResponse |
 | `supabase/functions/_shared/paymentInitiateGuards.test.ts` | 11 | no invoice outlives its attempt (C1 part 4) |
 | `supabase/functions/_shared/paymentInitiateSingleInvoice.test.ts` | 14 | the loser cannot close the winner’s attempt |
 | `supabase/functions/_shared/paymentPosTiming.test.ts` | 3 | a confirmation never posts the payment to the POS |
 | `supabase/functions/_shared/paymentRefundQueue.test.ts` | 8 | one stuck refund no longer takes every claim of a run |
+| `supabase/functions/_shared/paymentRefundUnreadableLookup.test.ts` | 4 | an unreadable reconciliation lookup never permits a second refund |
 | `supabase/functions/_shared/paymentSyncDisclosure.test.ts` | 8 | what the POS receives about a card payment |
 | `supabase/functions/_shared/paymentSyncKick.test.ts` | 4 | triggerLazywaitSyncOnce — the post-payment POS kick |
 | `supabase/functions/_shared/paymentTestCheckout.test.ts` | 20 | allowTestModeCheckout() |
