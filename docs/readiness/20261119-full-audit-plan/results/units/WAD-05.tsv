@@ -1,0 +1,52 @@
+path	line	verdict	findings
+src/components/admin/MenuManagementPanel.test.tsx	57	clean	
+src/components/admin/MenuManagementPanel.test.tsx	73	clean	
+src/components/admin/MenuManagementPanel.test.tsx	74	clean	
+src/components/admin/MenuManagementPanel.test.tsx	78	clean	
+src/components/admin/MenuManagementPanel.test.tsx	94	clean	
+src/components/admin/MenuManagementPanel.test.tsx	95	clean	
+src/components/admin/MenuManagementPanel.test.tsx	105	clean	
+src/components/admin/MenuManagementPanel.test.tsx	115	clean	
+src/components/admin/MenuManagementPanel.test.tsx	125	clean	
+src/components/admin/MenuManagementPanel.test.tsx	136	clean	
+src/components/admin/MenuManagementPanel.test.tsx	147	findings	F-WAD-05-004,F-WAD-05-012
+src/components/admin/MenuManagementPanel.test.tsx	148	findings	F-WAD-05-012
+src/components/admin/MenuManagementPanel.test.tsx	155	clean	
+src/components/admin/MenuManagementPanel.test.tsx	162	findings	F-WAD-05-012
+src/components/admin/MenuManagementPanel.test.tsx	171	clean	
+src/components/admin/MenuManagementPanel.test.tsx	180	findings	F-WAD-05-012
+src/components/admin/MenuManagementPanel.test.tsx	183	findings	F-WAD-05-012
+src/components/admin/MenuManagementPanel.test.tsx	190	findings	F-WAD-05-012
+src/components/admin/MenuManagementPanel.test.tsx	199	findings	F-WAD-05-002,F-WAD-05-012
+src/components/admin/MenuManagementPanel.test.tsx	200	clean	
+src/components/admin/MenuManagementPanel.test.tsx	209	clean	
+src/components/admin/MenuManagementPanel.test.tsx	240	clean	
+src/components/admin/MenuManagementPanel.test.tsx	256	clean	
+src/components/admin/MenuManagementPanel.test.tsx	277	clean	
+src/components/admin/MenuManagementPanel.test.tsx	293	clean	
+src/components/admin/MenuManagementPanel.test.tsx	320	clean	
+src/components/admin/MenuManagementPanel.test.tsx	335	clean	
+src/components/admin/MenuManagementPanel.test.tsx	343	clean	
+src/components/admin/MenuManagementPanel.test.tsx	357	clean	
+src/components/admin/MenuManagementPanel.tsx	56	findings	F-WAD-05-001,F-WAD-05-002,F-WAD-05-003,F-WAD-05-004,F-WAD-05-005,F-WAD-05-006,F-WAD-05-007,F-WAD-05-008,F-WAD-05-009,F-WAD-05-010,F-WAD-05-011
+src/components/admin/MoyasarPaymentPanel.test.tsx	70	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	91	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	93	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	104	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	105	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	114	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	123	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	130	findings	F-WAD-05-013
+src/components/admin/MoyasarPaymentPanel.test.tsx	131	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	142	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	149	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	155	findings	F-WAD-05-013
+src/components/admin/MoyasarPaymentPanel.test.tsx	164	findings	F-WAD-05-013
+src/components/admin/MoyasarPaymentPanel.test.tsx	165	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	174	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	181	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	188	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	198	findings	F-WAD-05-013
+src/components/admin/MoyasarPaymentPanel.test.tsx	209	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	220	clean	
+src/components/admin/MoyasarPaymentPanel.test.tsx	221	clean	

@@ -113,3 +113,55 @@ settles the handoff and `CheckoutScreen.tsx:962` asks `payment-verify`.
 - Confidence: confirmed.
 - Suggested fix: drop `session` from `NavResult`, or document on the field that callers must not use it for anything but logging.
 - Live step implied: none.
+
+## Reconciliation
+
+Reconciler's own checks, all against the pinned tree and then the current tip
+(`auditcur3`, 50a2241). `cmp` on all 12 package files (10 under `view/`, plus
+`webviewPolicy.ts` and `webviewPolicy.test.ts`): 12 of 12 byte-identical, so no
+finding in this package has been fixed since the pinned commit, and every one
+that was effective at the pin is still effective at the tip. Live fact applied:
+online payment is on (19 paid online orders read 2026-11-24), so nothing here is
+dormant behind a payment freeze. The second read's "dormant / cash only today"
+wording on S001, S002 and S003 is out of date and is not relied on below.
+
+| id                          | made by | outcome                            | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------- | ------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-MCO-04-001 (second: S001) | both    | upgraded, low to medium (both ids) | `PaymentStatusDialog.tsx:161-167` `pillLabel` has no `error` case, `default: return l.statusFailed`; `CheckoutScreen.tsx:1034-1040` sets `state: 'error'` with `payUnknown` after a verify throw; tip `:1082-1086` and `strings.ts:222,242,616,629` the same. Both readers agree on the effect; the severity moves only because the flow is now live.                                                                                                                                                                                                                                                                                                                                               |
+| F-MCO-04-002 (second: S003) | both    | confirmed, low                     | `PaymentMethodPicker.tsx:77-78` `accessibilityRole="radio"` with `accessibilityState={{ selected: active, checked: active }}`; `a11yState.test.ts:40` `NOT_YET_CONVERTED` lists the file (same at tip). Severity and effect agree. S003's "only one option, cash" premise no longer holds, which makes the gap more reachable, not less; the level stays low.                                                                                                                                                                                                                                                                                                                                       |
+| F-MCO-04-003                | first   | confirmed, low                     | All four comments re-read. (1) `PaymentStatusDialog.tsx:42` "Mirrors the PayState union in CheckoutScreen", yet `CheckoutScreen.tsx:70` imports this type. (2) `LoyaltyToggle.tsx:51-52` says mono face; `Text.tsx:28-33` `familyFor` only reads `fontFamily.ar`/`en`. (3) `LoyaltyChannelNote.tsx:51` `hairlineWidth * 2` against `LoyaltyToggle.tsx:63` `borderWidth: 1`. (4) `TotalsCard.tsx:10-11` "for any branch", but `…_app_settings.sql:16` is one brand-wide `vat_percentage`; tip `CheckoutScreen.tsx:1322` still falls back to 15.                                                                                                                                                      |
+| F-MCO-04-004 (second: S005) | both    | confirmed, low                     | grep of non-import lines: `color.` and `StyleSheet` count 0 in the six named files; `React.` count 0 in all seven; `tsconfig.json:17` `"jsx": "react-jsx"`. They differ only in scope: the first also counts the unused `React` import, the second lists the six `color`/`StyleSheet` files. The first read's wider list is correct.                                                                                                                                                                                                                                                                                                                                                                |
+| F-MCO-04-005                | first   | confirmed, info                    | `webviewPolicy.ts:50-56` `NavResult.session`; the only production caller `app/payment/checkout.tsx:116-129` reads `.decision` alone and takes the session from `uuidParam(params.session)` (`:58`); the tip's `decideNavigation` users are the same two call sites. The second read marked `webviewPolicy.ts` clean, which is consistent with an info-level note.                                                                                                                                                                                                                                                                                                                                   |
+| F-MCO-04-S002               | second  | confirmed, medium (stands)         | `paymentStatusDialog.test.tsx:106-115` assert only `buttons()` for `pending` and `error`; the `Button` mock maps `onPress` to `onClick` (`:18-20`) so a click would work, but no test clicks Try again, Continue or Check again. `grep` for `onResume\|onRetryFresh` in `apps/mobile/src` finds only the component, the test's own handler table, `CheckoutScreen.tsx` and `dev-fixture.tsx`, with no assertion. Swapping `:132` `onPress={onResume}` for `onRetryFresh` passes the suite. Read-based: `node_modules` is absent in this worktree, so the mutant was not run. The tip's wiring (`CheckoutScreen.tsx:1392-1393`) keeps the two handlers distinct, so the swap would change behaviour. |
+| F-MCO-04-S004               | second  | confirmed, low (stands)            | `LoyaltyToggle.tsx:5-6` "this is the only toggle in the customer app"; `NotificationSettings.tsx:16,121,135` import and render two platform `Switch` controls (same at the tip). A fifth false comment in this package, in the same file as item 2 of F-MCO-04-003 but a different sentence.                                                                                                                                                                                                                                                                                                                                                                                                        |
+
+Refuted: none. No critical or high finding was made by either reader or arises
+from this reconciliation.
+
+Severity changes made here: F-MCO-04-001 and its twin F-MCO-04-S001 move from
+low to medium (section 3.3: wrong behaviour with a workaround on a money flow).
+The reasons are that the "Failed" pill is the first thing a customer reads
+beside a message saying the payment could not be confirmed, that the dialog now
+runs for real customers, and that the likely mis-reaction is paying again by
+another route. It stays below high because the message under the pill is
+accurate, "Try again" resumes the same session, and cash is not offered in this
+state. This is a judgment call; the readers' low was correct for a dormant
+flow. F-MCO-04-S002 stays medium for the same money-path reason.
+
+Real findings the first read lacked, which stand under their second-read ids:
+F-MCO-04-S002 (test gap on the dialog's session-resume versus fresh-session
+choice) and F-MCO-04-S004 (false "only toggle" comment). The first read's
+F-MCO-04-003 and F-MCO-04-005 were not found by the second reader and stand
+under their own ids.
+
+What the disagreements say about the package: it is small, correct and low
+risk; no reader found a defect in the WebView policy itself, and `decideNavigation`
+and its 31-test neighbourhood hold. The two reads split on kind, not on
+substance. The first reader worked from the page outward (comments, dead code,
+the unused `session` field) and the second from the tests inward (what the
+dialog test never asserts). Together they cover the package, and the one gap
+that matters, S002, is a test gap that only the second read saw. Both readers
+described the payment-state defects as dormant, which the live fact corrects.
+Not verified here: the web-export accessibility claim (F-MCO-04-002) rests on
+the repository's own measurement in `a11yState.ts`; the first read's `tsc` run
+and `vitest` result were not re-executed; no browser or device was available.

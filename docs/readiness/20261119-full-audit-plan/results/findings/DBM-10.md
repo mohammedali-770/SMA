@@ -33,12 +33,12 @@ on the seed branch `b0000000…001` (delivery fee 15.00, minimum 40.00) and
 product `a0000000…001` at 32.00, VAT 15 % inclusive, 1 point per riyal, 0.10
 per point redeemed, loyalty pickup-only:
 
-| Order | Inputs | Hand arithmetic | Server result |
-| ----- | ------ | --------------- | ------------- |
-| A pickup | 2 x 32.00 | subtotal 64.00; total 64.00; VAT 64 x 15/115 = 8.3478, 8.35; earns floor(64) = 64 pending | subtotal 64.00, total 64.00, VAT 8.35, earned 64 (`earn_pending` 64) |
-| B delivery | 2 x 32.00, address in zone | 64.00 + 15.00 = 79.00; VAT 79 x 15/115 = 10.3043, 10.30; no loyalty (pickup-only) | total 79.00, fee 15.00, VAT 10.30, earned 0 |
-| D pickup, coupon + loyalty | 2 x 32.00, `SEEDPCT15`, 100 points | coupon 15 % of 64 = 9.60; points 100 x 0.10 = 10.00; total 64 - 9.60 - 10.00 = 44.40; VAT 44.40 x 15/115 = 5.7913, 5.79; earns floor(44.40) = 44 pending; balance 500 - 100 = 400 | discount 9.60, loyalty 10.00, total 44.40, VAT 5.79, earned 44, balance 400 |
-| C comp member, coupon + loyalty requested | same as D, caller is an active comp member | comp covers 64.00; coupon and redemption not applied; total 0.00; VAT 0.00; earns 0; balance unchanged 500 | comp 64.00, is_comped true, discount 0.00, loyalty 0.00, total 0.00, VAT 0.00, earned 0, balance 500, payment_status paid |
+| Order                                     | Inputs                                     | Hand arithmetic                                                                                                                                                                   | Server result                                                                                                             |
+| ----------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| A pickup                                  | 2 x 32.00                                  | subtotal 64.00; total 64.00; VAT 64 x 15/115 = 8.3478, 8.35; earns floor(64) = 64 pending                                                                                         | subtotal 64.00, total 64.00, VAT 8.35, earned 64 (`earn_pending` 64)                                                      |
+| B delivery                                | 2 x 32.00, address in zone                 | 64.00 + 15.00 = 79.00; VAT 79 x 15/115 = 10.3043, 10.30; no loyalty (pickup-only)                                                                                                 | total 79.00, fee 15.00, VAT 10.30, earned 0                                                                               |
+| D pickup, coupon + loyalty                | 2 x 32.00, `SEEDPCT15`, 100 points         | coupon 15 % of 64 = 9.60; points 100 x 0.10 = 10.00; total 64 - 9.60 - 10.00 = 44.40; VAT 44.40 x 15/115 = 5.7913, 5.79; earns floor(44.40) = 44 pending; balance 500 - 100 = 400 | discount 9.60, loyalty 10.00, total 44.40, VAT 5.79, earned 44, balance 400                                               |
+| C comp member, coupon + loyalty requested | same as D, caller is an active comp member | comp covers 64.00; coupon and redemption not applied; total 0.00; VAT 0.00; earns 0; balance unchanged 500                                                                        | comp 64.00, is_comped true, discount 0.00, loyalty 0.00, total 0.00, VAT 0.00, earned 0, balance 500, payment_status paid |
 
 All four agree. The wrapper's projection omits `is_comped` and
 `comp_discount_amount`; the effective wrapper is in another package.
@@ -226,3 +226,65 @@ No critical or high finding.
 - Confidence: confirmed.
 - Suggested fix: drop it and move the test to the manual predicate.
 - Live step implied: a migration apply.
+
+## Reconciliation
+
+Reconciled by a third reader who re-opened the code for every finding in the
+table below, re-ran the catalog and function probes on a throwaway clone of
+`sma_chain_template` (`audit_dbm_10_r1`, dropped afterwards, nothing written),
+and compared against the current tree `auditcur3` (tip 50a2241). The six
+migrations are byte-identical there, so every line number in this package holds
+in both trees. No finding was refuted. No critical or high finding exists in
+either read.
+
+Pairing: the second read's S001, S002 (first component), S004, S005, S006, S007,
+S009 (first half) and S010 are the first read's 001, 005, 008, 003, 011, 013, 006
+and 007.
+
+| id                     | made by | outcome                     | one-line evidence                                                                                                                                                                                                                                                                                                                 |
+| ---------------------- | ------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-10-001 / S001    | both    | confirmed (low, low)        | `20260724120000:389` tests `customer_id <> auth.uid()`, NULL for an orphaned order, so the `if` is not taken; current tree `20261022120000:342` reads `is distinct from`.                                                                                                                                                         |
+| F-DBM-10-002           | first   | confirmed (low)             | Guard `:586` allows `failed -> pending`; `open_order_refund_record` inserts a fixed key `'refund_' \|\| replace(new.id::text, '-', '')` with `on conflict do nothing` (`:549,:553`); the 20261018120000 copy (`:257-266`) keeps both, and `order_refunds_idem_uq` plus the failed row make the insert a no-op. Still present now. |
+| F-DBM-10-003 / S005    | both    | confirmed (low, low)        | `:96-97` grants `customer_pos_resend_limit()` to `authenticated`; `pos_customer_retry_count` is in the customer column grant (`20260724200000:65-68`); the comments at `:68-69` claim non-disclosure. Present now.                                                                                                                |
+| F-DBM-10-004           | first   | confirmed (low, historical) | Marker arm `:281` precedes the in-flight arm `:285`; 20260828090000 moves `syncing` first (`:112` before `:115`). Superseded, so effect is historical only.                                                                                                                                                                       |
+| F-DBM-10-005 / S002    | both    | confirmed (low, low)        | `20260724170000:41-45` uses one-argument `btrim`; clone `address_description_is_usable(repeat(E'\t',5))` is `f` now, confirming the tab gap is closed. Second read's extra components are listed below.                                                                                                                           |
+| F-DBM-10-006 / S009(a) | both    | downgraded (low to info)    | `20260724180000:6` names 20260724130000, which holds no Tap text; the function is dropped, so the error misleads a reader but needs no action. The first read said low, the second info; info matches the PLAN 3.3 definition.                                                                                                    |
+| F-DBM-10-007 / S010    | both    | downgraded (low to info)    | `20260724200000:100` revokes from `public` only; fixed by 20260729091000; the predicate is false for `anon`, so there was no exposure. The first read said low, the second info; info (no impact, already closed).                                                                                                                |
+| F-DBM-10-008 / S004    | both    | confirmed (low, low)        | `20260724200000:166` allows a null limit; clone: `authenticated` can execute `admin_list_orders(integer)`; `src/lib/api.ts:897` records the client no longer calls it. Not dropped in the current tree.                                                                                                                           |
+| F-DBM-10-009           | first   | confirmed (info)            | Clone: `anon` can execute `enforce_refund_state_transition`, `set_loyalty_safe_reason`, `address_description_is_usable`, `enforce_address_description`; `order_change_events_id_seq` ACL is `anon=rwU`, `has_sequence_privilege('anon', …, 'update')` is true. No later revoke in the current tree.                               |
+| F-DBM-10-010           | first   | confirmed (info)            | Clone: `loyalty_safe_reason('adjust', null, 'see sm-2026-000057')` returns the text unchanged, the upper-case form returns `see [order]`. The second read saw the same case sensitivity and filed it under "found sound".                                                                                                         |
+| F-DBM-10-011 / S006    | both    | upgraded (info to low)      | `:158-162` grants table-wide select; clone: `authenticated` can select `charge_ref`, `provider_ref`, `idempotency_key` and `claim_token`. The first read missed `claim_token` (a lease fencing token), which is the reason to rate it above info; `claim`/`finalize` stay `service_role`-only, so no replay. Present now.         |
+| F-DBM-10-012           | first   | confirmed (low, historical) | `20260724200000:253` is a bare `update ... set status = p_status`; 20260810100000 header lines 5-6 record the same defect and replace it. Admin-only, superseded.                                                                                                                                                                 |
+| F-DBM-10-013 / S007    | both    | confirmed (info, info)      | Clone: both `customer_pos_resend_eligibility` (9 arguments) and `customer_manual_pos_resend_eligibility` (8) exist; only the 9-argument one is dead and only a SQL test calls it. Present now.                                                                                                                                    |
+| S002 parts 2 and 3     | second  | confirmed (low)             | Clone: `address_description_is_usable` returns `t` for five no-break spaces and five zero-width spaces; the trigger line `20260724170000:74` stores `btrim(new.description)` (spaces only), and no later migration changes that line; `20261005120000:336` trims `E' \t\r\n\f\x0B'`. Stands as F-DBM-10-S002.                     |
+| S003                   | second  | confirmed (low)             | Current `20261022120000:362` inserts `'resend_rejected_' \|\| v_elig` on every rejected owner call; no migration deletes from `integration_sync_logs`, and `20261013120000:272` says it "is never pruned". Not fixed. Stands as F-DBM-10-S003.                                                                                    |
+| S008                   | second  | confirmed (low)             | Clone: the constraint count is 0, so the documented `validate constraint` step fails; `docs/ORDER_CONFIRMATION_FLOW.md:1732` (pinned `:1684`) still lists it, and `20260724130000:43` points to §11, which is "Known gaps". Stands as F-DBM-10-S008.                                                                              |
+| S009(b)                | second  | confirmed (info)            | `:50,:107` say "append-only" but `:669,:706` update rows in place and `:119` is `on delete cascade`. Stands as part of F-DBM-10-S009.                                                                                                                                                                                             |
+| S011                   | second  | confirmed (info)            | Clone, rolled back: `revoke select on public.orders from authenticated` takes the column-grant count from 27 to 0; the file re-grants only 24 columns (`:59-69`), so a replay loses later columns. Replay-only. Stands as F-DBM-10-S011.                                                                                          |
+| S012                   | second  | confirmed (info)            | `20260724200000:400-402`: trigger is `after insert or update` with no `when` clause (clone `tgtype` 21), so every order update writes an event. Stands as F-DBM-10-S012.                                                                                                                                                          |
+
+Severity changes made here: 006 low to info, 007 low to info, 011 info to low.
+No other severity changed, and the paired findings that agree (001, 003, 005,
+008, 013) have the same described effect in both reads.
+
+Counts: eight findings made by both (001, 003, 005, 006, 007, 008, 011, 013),
+five first only (002, 004, 009, 010, 012), four second only in full (S003, S008,
+S011, S012) plus the extra components of S002 and S009, zero refuted. All of the
+second read's extra findings are real and stand under their F-DBM-10-S ids in
+`DBM-10.second.md`: S002 (Unicode and storage gaps in the landmark rule), S003
+(unthrottled rejection log writes), S008 (failing remediation step in a
+document), S009(b), S011 and S012.
+
+What the disagreements say about the package. Both readers found the same
+hazards in the superseded first versions (NULL owner check, wrong comments,
+missing `anon` revoke), so those are solid. The readers split along the line of
+live versus historical: the first read executed more of the superseded bodies
+and found the refund retry dead end (002), the grant leaks (009) and the
+redaction gap (010), while the second read followed the effective objects into
+the current tree and found the problems that are still live and have an
+operational cost (S003 unbounded log growth, S008 a failing runbook step, S002
+the landmark rule still passing invisible text). Neither read alone covers the
+package: 002 and S003 are the two items most worth acting on, and each was
+found by only one reader. Not verified here: the AAL2 half of `is_admin()` and
+`is_staff()` (the harness stubs it), production volumes for S003 and S012, and
+whether the historical loyalty rows were remediated in Production.

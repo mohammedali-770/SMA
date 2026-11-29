@@ -198,3 +198,70 @@ What held, so it is not re-examined later:
 - Confidence: suspected; the vendor write contract would settle it.
 - Suggested fix: Remove the product write builders, or align them with a documented vendor contract before any use.
 - Live step implied: none.
+
+## Reconciliation
+
+Reconciler's method, local and read-only. For each finding I opened the pinned
+file (`auditplan`) and the same file in the current tree (`auditcur3`, tip
+50a2241). I re-ran the probes under Node type stripping, importing the repository
+files in place (nothing written), and re-ran the wiring-test mutation on both
+trees. Current-tree facts that apply to every row:
+`supabase/functions/_shared/lazywaitApi.ts` differs from the pinned file only at
+`:917-919` (the `neverConnected` pass-through; client methods then sit two lines
+lower), `lazywaitApi.test.ts` is byte-identical, and
+`lazywaitBaseUrlWiring.test.ts` differs only in the reaper-ordering test
+(`:81-93`). So every finding below that concerns those files is **still present
+at the tip** unless the row says otherwise. No severity was changed. No
+first-read finding was refuted, so no "Refuted at reconciliation" line was added
+above.
+
+| id                                   | made by | outcome                  | one-line evidence                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------ | ------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-EFL-03-001 / F-EFL-03-S008 item 1  | both    | confirmed (low, agreed)  | Mutation re-run: with the guard's `return json({ status: 'blocked', error: resolvedBase.reason ... })` replaced by a log line, `lazywait-sync` still passes all three regexes (`earlyIf`, `earlyReturn`, `guardBeforeSend` all true) in BOTH trees, because `index.ts:35` (pinned) / `:37,:49,:167` (tip) already match `return json\([^)]*reason`; the catalog mutant is caught.         |
+| F-EFL-03-002 / F-EFL-03-S002         | both    | confirmed (low, agreed)  | Import grep finds only `lazywaitApi.test.ts:25`; positive control finds `lazywait-catalog/index.ts:7`. `production-gates.yml:113` checks `*/index.ts` only; `tsconfig.json:22` excludes `supabase/functions`. `SOURCE` (`:54`) appears once, in the import. `expectTextOk` is declared `:164`, set `:722,:763`, read nowhere. Same at tip (client now `:877-959`).                       |
+| F-EFL-03-003 / F-EFL-03-S003 (a)     | both    | confirmed (low, agreed)  | `lazywaitApi.ts:621-643` writes no `tid`, `pos_terminal_id`, `nearpay_terminal_id`; `Card_Number`, `Card_Type`, `transaction_uuid` are optional; `Lazywait_API_Reference.md:94-111` marks all required. Header `:41` and `:597` still say "Tap freeze". Unchanged at tip.                                                                                                                  |
+| F-EFL-03-004 / F-EFL-03-S007         | both    | confirmed (low, agreed)  | Read side by side: `:353-364` delivery ASSUMED vs `:30-32` delivery ungated; `:435-437` "delivery stays BLOCKED (`delivery_schema_unconfirmed`)" while that string has no match in `lazywait.ts` (control: `missing_delivery_address` matches `:899`); `:439-442` "as pickup" vs `orderType: req.orderType`; `lazywaitApi.test.ts:265` title; `docs/LAZYWAIT.md:1377` at tip.         |
+| F-EFL-03-005                         | first   | confirmed (low)          | Probe, gate on, pickup request with `delivery.fee 12.5` and extras `{is_paid:true,total:0,client_id:'OTHER',order_items:[]}`: payload gains `order_delivery_fee:12.5`, coordinates, `client_id:'OTHER'`, `order_items:[]`, `total:0`, `is_paid:true`. `SERVER_OWNED_ORDER_FIELDS` (`:177`) strips only four keys. The builder gates the fee on `isDelivery` (`lazywait.ts:1016`). Tip same. |
+| F-EFL-03-006 / F-EFL-03-S006         | both    | confirmed (low, agreed)  | Probe: `delivery_address`, `order_details`, `customer_name`, `country_code`, `latitude` come back unchanged; `redactSecretsInString('Bearer abc+def/ghi==')` gives `Bearer ***+def/ghi==`. The second read adds that camelCase keys miss the lookup; probe confirms `customerPhone` and `customerEmail` are returned in clear while `customer_phone` becomes `***`.                         |
+| F-EFL-03-007                         | first   | confirmed (info)         | Probe: `buildDeleteAddonRequest({addonId:'..'})` gives `/menu/addons/..`, which resolves to `/v1/menu/`; `'.'` resolves to `/v1/menu/addons/`; `buildUpdateOrderRequest` with `orderRef:'..'` resolves to `/v1/pos/`; `a/b` stays encoded. No caller. Tip same.                                                                                                                          |
+| F-EFL-03-008 / F-EFL-03-S005         | both    | confirmed (low, agreed)  | Probe: `parseDeleteResponse` with `ok:false`, status 500, text `ok` gives `deleted:true`; status 404 with `{success:true}` gives `deleted:true`; `parseOrderResponse({order_ref:'',order_items:[]})` gives `ok:true` with null identity; `parseCatalogListResponse` on an HTML 502 body gives `ok:true` and zero records; `finalize` (`:859-868`) copies `validation.ok` into `valid`. |
+| F-EFL-03-009 / F-EFL-03-S008 items 2-4 | both  | confirmed (low, agreed)  | Read `lazywaitApi.test.ts:616-628` (static `from` regex only, no positive control), `:635-660` (method in a list, path starts with `/`, count of a locally written 26-element array), `:695-698` (never calls `createOrder`). Test file identical at tip. The second read's item 5 (no 429/5xx/4xx `createOrder` cases in this file) stands as a coverage note.                         |
+| F-EFL-03-010                         | first   | confirmed (info)         | `lazywaitApi.ts:694` writes `category_id`, `:703` `price_with_vat`; `Lazywait_API_Reference.md:225-262` shows the observed item with `menu_category_id`, `prices[].price` (VAT-exclusive) and records `category_id` absent. The write contract is undocumented, so whether the body is wrong stays suspected, as the first read said.                                                      |
+| F-EFL-03-S001                        | second  | confirmed (medium)       | Pinned test `lazywaitBaseUrlWiring.test.ts:81-86` asserts `guard < reap`; pinned handler returns at `:35` and `:64-68` before the reaper RPC at `:147`. At the tip the test (`:81-93`) asserts the reverse and cites F-X09-002, and the handler runs the reaper first (`index.ts:128`, guard `:182-186`). Fixed since the pinned commit: yes. The first read missed it.                  |
+| F-EFL-03-S003 (b), (c), (d)          | second  | confirmed (low)          | `older_than` appears in the repository only at `lazywaitApi.ts:655` (grep over `docs`, `supabase`, `src`, `apps`); the reference documents only `cancelation_reason` for void-all (`:49`) and lists `lookback` with no unit (`:42`). Test `:103-128` pins the stale payment shapes. The consequence in (b) stays suspected, as the second read said.                                       |
+| F-EFL-03-S004                        | second  | confirmed (low)          | Probe with `isComped:true` and a zero total: `buildCreateOrderPayload(...).payload.order_details` is `*** COMPLIMENTARY / ضيافة ***`, `serializeCreateOrder(...).payload.order_details` is `undefined`. `CreateOrderRequest` has no `isComped`; the worker passes it (`lazywait-sync/index.ts:346`) and adds `order_payments` (`:539`). Unchanged at tip.                                  |
+| F-EFL-03-S009                        | second  | confirmed (low)          | Probe: `buildUpdateOrderRequest({... orderItems:[{menuItemId:null, quantity:0, unitPrice:-5}]})` returns a body with those items and no refusal; `:537` merges `extraAssumedFields` over it. The coverage test passes `orderItems: []` as a good spec (`lazywaitApi.test.ts:641`). Unchanged at tip.                                                                                    |
+
+Counts by finding id: both 7 pairs, first only 3
+(F-EFL-03-005, -007, -010), second only 3 (F-EFL-03-S001, -S004, -S009), refuted
+0, severity changes 0. The pairs are 001/S008, 002/S002, 003/S003, 004/S007,
+006/S006, 008/S005 and 009/S008.
+
+**Real findings the first read lacked.** All three stand under their F-EFL-03-S
+ids, in `EFL-03.second.md`: F-EFL-03-S001 (medium; the reaper-ordering test
+pinned the F-X09-002 defect), F-EFL-03-S004 (low; `isComped` and `order_payments`
+dropped by the typed Create Order builder) and F-EFL-03-S009 (low; the update-order
+builder has none of the create path's checks). The second read also adds sub-points
+inside paired findings that the first read lacks and that I confirmed: the
+`older_than` and `lookback` inventions (S003 b, c), the camelCase gap in redaction
+(S006), the stale header at `:34-36`, the nonexistent `LazywaitV2Client` and the
+"Tap freeze" wording (S007), and the unread `expectTextOk` flag (S002). Those stand
+under S003, S006, S007 and S002.
+
+**What the disagreements say about the package.** There is no disagreement on
+severity or on the described effect in any of the seven pairs, and nothing was
+refuted; the first read's probes reproduced exactly. The gaps run one way. The
+first read treated the source-text ordering assertions as sound and, in its "What
+held" list, said the test at `lazywaitApi.test.ts:184-199` means the two Create
+Order builders "cannot drift". That sentence is wrong for `isComped` and
+`order_payments` (S004), and the ordering assertions encoded a handler defect (S001),
+which the first read could not see from inside this package because the defect
+lives in a handler owned by EFL-05. The second read, in turn, did not give the
+first read's gated-block finding (F-EFL-03-005: the gate bypasses the confirmed
+builder's money and paid-flag rules), the dot-segment path point (-007) or the
+product-write field-name mismatch (-010). The package is otherwise small and
+inert: nothing deployed imports the 27-endpoint client, so every client-side
+finding is latent, and the only live-relevant result is S001, already fixed at
+the tip. The one weakness that survives at the tip and could pass CI unnoticed is
+the wiring test's early-return assertion (F-EFL-03-001), which a one-line mutation
+of the `lazywait-sync` guard defeats in both trees.

@@ -1,0 +1,10 @@
+# WAD-06 cross-references
+
+- **DBM (`20260903120000_operations_alert_email_dispatch.sql:644-679`)**: `claim_operations_alert_emails` has no age limit on `pending` rows, so a queue built while the email provider was disabled or had no recipients is sent in full the moment the gate opens, 20 rows per five-minute tick. Confirm in the migration package and in X09 (F-WAD-06-001).
+- **EFN (`supabase/functions/operations-alert-dispatch/index.ts:188-217`)**: three "quiet" outcomes (provider disabled, SMTP target refused, no recipients) return HTTP 200 and leave rows pending; nothing in the console or the health snapshot reports them. The matching health card is `configuration_only` / `not_monitored` (`20261013120000…sql:1922-1932`). For X16 (F-WAD-06-001).
+- **DBM (`20260903120000…sql:97-122,204-259,375-405`)**: `dispatch_language` and `dispatch_min_severity` are settable through `operations_alert_settings_update` but not returned by the settings RPC and not shown in the console; the daily digest is emailed with no severity floor. For X08 and WAD docs on alerts (F-WAD-06-002).
+- **EFP (`supabase/functions/payment-test-config/index.ts:62-73`)**: all actions, `status` included, require `is_admin()` (role and AAL2), so the accountant case of the console card is a 403 (F-WAD-06-012). Provider behaviour was not read beyond the gate and the one-line description of each action; it is inside the §6 freeze.
+- **DBM / X01 (`20260707121300_payments_and_sync.sql:62-66`)**: `integration_sync_logs` is readable in full by `is_staff()` (admin and accountant at AAL2); the console's single-column projection is not a barrier (F-WAD-06-015).
+- **WAD-05 (`MoyasarPaymentPanel.test.tsx`)**: renders only `disabled={false}`; has no popup, accountant or stale-invoice case (F-WAD-06-010 to 012).
+- **WAD-07 (`PushToolsPanel.tsx`)**: the broadcast confirm is the pattern F-WAD-06-003 compares the email switch with; the owner of that package should confirm the comparison.
+- **X14**: Arabic strings in `MoyasarPaymentPanel.tsx` and `OperationsAlertsPanel.tsx` need a native read; none is recorded (F-WAD-06-013).

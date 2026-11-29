@@ -90,3 +90,45 @@ so no worked orders apply (§5.2); the note in
 - Confidence: suspected; whether `cron.job` row security hides other users' jobs from the definer in Supabase is unknown and would settle it.
 - Suggested fix: aggregate per name, or filter on the expected command or username.
 - Live step implied: none.
+
+## Reconciliation
+
+Reconciler's read of the pinned tree (`auditplan`) and the current tree
+(`auditcur3`, 50a2241). Both migration files hash identically in the two trees
+(`bd3f03a87c74` for the cron-health file, `ab0c440507bb` for the activation file),
+so every finding below is still present at the current tip; the effective
+definitions moved only by adding a sixth job (`branch-availability-sweep`) in
+`supabase/migrations/20261016120000_refund_retry_backoff.sql:1333-1334`. No SQL was
+re-run; each claim below was settled by opening the cited lines.
+
+| id                               | made by                           | outcome                                         | evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------------- | --------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-09-001 (medium)            | first                             | confirmed                                       | `20260723140000...:217-222` classify only on `cron.job_run_details`; `20260723090000...:1826-1832` evaluator handler `set status = 'failed' ... return jsonb_build_object('status','failed',...)` returns normally; effective snapshot in `20261016120000...` has no `operations_alert_runs` reference (grep found none; term known to match in `20260723090000`). Still present at the tip.                                                                                |
+| F-DBM-09-002 / F-DBM-09-S001     | both                              | upgraded (low to medium; the second read's rating stands) | Same defect: `:190` allowlists the evaluator, `:1119-1123` derive `job_missing`/`job_inactive` inside `operations_alerts_derive`, which only the evaluator calls; every `insert into public.operations_alert_outbox` is in the evaluator, digest or email-dispatch migrations (20260723090000, 20260903120000, 20260913120000). `docs/OPERATIONS_ALERTS_DIGEST.md:630-632` defers the gap to "a future external-delivery version", but shipped delivery is evaluator-fed. Effect agrees in both reads; severity differs. I rate medium under PLAN 3.3 "a control weaker than documented" (header `:29-35` claims the evaluator "now also covers these two jobs"). Mitigant: Production external dispatch was last recorded off, so today the only loss is the in-app inbox and a person opening the card. Still present at the tip. |
+| F-DBM-09-003 / F-DBM-09-S003     | both                              | confirmed (info agree)                          | `20260723120000...:110-117` guard raises when `operations_alert_outbox_v1_dormancy` is absent; `20260903120000...:166` `drop constraint if exists operations_alert_outbox_v1_dormancy`; header `:33-39` says re-applying is safe. Fail-closed, so harmless. Effective: no. The first read executed the replay; the second read reasoned from the drop. Same conclusion.                                                                                                 |
+| F-DBM-09-004                     | first                             | confirmed                                       | `20260723120000...:195-199` `cron.schedule('operations-digest-generator','0 * * * *',...)`; gate `20260903120000...:337` `if v_local_now::time < v_settings.digest_local_time`; RPC accepts any `HH:MM` (`:519-526`); no later `cron.schedule`/`alter_job` for the job (grep over the current tree). Header `:11-18` "only adds recovery" holds only on the hour. Info stands. Still present.                                                                            |
+| F-DBM-09-005                     | first                             | confirmed (stays info, suspected)               | `20260723140000...:227` `left join cron.job j on j.jobname = e.jobname`, no user term; stub `.github/sql-ci/bootstrap.sql:264` `jobname text unique` prevents a local repro. Whether the definer sees another user's row on real pg_cron is unknown, so the effect is unproven. Same join in the effective snapshot at the tip.                                                                                                                                              |
+| F-DBM-09-S002                    | second                            | confirmed                                       | Header `:39` "creates/alters NO table, cron job, trigger, policy or grant"; the file has `revoke all ... from public, anon, authenticated` at `:865-866` and `:1162-1163` and `grant execute ... to service_role` at `:867-868` and `:1164`. Redundant and identical to the earlier ACL, so documentation only. Ledger row 47 in `docs/MIGRATIONS.md:1703` repeats "no ... grants". Low stands.                                                                           |
+| F-DBM-09-S004                    | second                            | confirmed (low)                                 | `grep` of `oac_fail` in `supabase/tests/operations_automation_cron_health_test.sql` finds `:31` (definition) and `:427` (leak case, asserts no state). `schedule_mismatch`, `job_inactive`, `job_missing`, `stale_success`, `job_degraded` appear in no test in either tree. One overstatement: `terminal_failure` and `no_success_yet` are asserted in `operations_alerts_digest_test.sql:479,508` (critical job only), so "no condition code is asserted" is too strong; the unasserted part is a recent failure inside a non-critical job's own window. Same in the tip. |
+| F-DBM-09-S005                    | second                            | confirmed (info)                                | Three hand-kept copies at `:185-191`, `:290-316` (five `jsonb_build_object('job_name'`) and `:745-747` (`'expected_jobs',5`, `'critical_jobs',3`, `'automation_jobs',2`). At the tip the three still agree at six (`20261016120000...:2180-2182` and six fallback objects), so no defect yet.                                                                                                                                                                              |
+
+Counts: both 2 (002/S001, 003/S003), first only 3 (001, 004, 005), second only 3
+(S002, S004, S005), refuted 0. One severity change: the first read's low for
+F-DBM-09-002 is raised to medium, matching the second read's S001. No first-read
+finding was refuted, so no "Refuted at reconciliation" line was added above.
+
+The second-only findings are real and stand under their F-DBM-09-S ids: S002
+(header says no grant while the file revokes and grants), S004 (the new failure
+window and condition codes are barely tested) and S005 (allowlist kept by hand in
+three places). F-DBM-09-001 was found only by the first read, because only the first
+read executed the evaluator and digest against a broken input; reading alone, the
+second read saw the self-monitoring problem but not that an internally failed run is
+reported to pg_cron as success.
+
+What the disagreements say: the two readers agree on the package's one structural
+weakness, that the evaluator is the only monitor of itself, and differ on its
+weight and on which half of it they found. The first read tested behaviour and
+caught the `failed`-but-`succeeded` gap; the second read checked claims in headers,
+tests and duplicated lists and caught the documentation and coverage defects the
+first did not look for. There is no critical or high finding in this package, and
+neither read produced a claim that the code refuted.

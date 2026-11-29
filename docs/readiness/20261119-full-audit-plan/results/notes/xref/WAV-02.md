@@ -1,0 +1,7 @@
+# WAV-02 cross-references
+
+- **WAD (`src/components/admin/BranchEditModal.tsx:86`)**: an empty ETA maps to `undefined`. `branchPatchToDb` (`src/lib/mappers.ts:449`) then drops it, so the ETA cannot be cleared from the modal either (F-WAV-02-001).
+- **WAD (`src/components/admin/BranchPoliciesPanel.tsx:66`)**: after `opsApi.pauseDelivery` succeeds, the panel also calls `updateBranchSettings(..., { deliveryTemporarilyClosed: true })`. That is a second, direct `branches` write, not just the re-read the comment says it is. Check whether the `emit_branch_delivery_event` and `signal_delivery_change` triggers then record the pause twice.
+- **WAD (`src/components/admin/BannerManagementPanel.tsx:343`)**: banner reorder writes `sort_order + delta`, not a dense renumber. `src/lib/branchConfigApi.ts:125` says area reorder "matches how banners move", but area reorder renumbers densely (`workingHours.ts:81-90`).
+- **WAV (`src/components/admin/view/health/HealthSystemCard.tsx:171-172`)**: the comment says `healthView.test.ts` pins the branch_availability metric set. It does not (F-WAV-02-004). The card does not render `paused_branches`, `disabled_areas`, `untimed_closures` or `worst_overdue_minutes`.
+- **DBM (homepage_banners RLS)**: the policy `homepage_banners_select_staff` (`is_staff()`) is OR'ed with the public policy. A staff account signed in to the customer app would therefore receive inactive and out-of-window banners through `apps/mobile/src/services/api.ts:128-132`, which does no client-side filtering. This needs confirming in the mobile package.

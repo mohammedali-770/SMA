@@ -1,0 +1,2 @@
+path	blob	ranges	verdict	findings	note
+docs/MIGRATIONS.md	b9fa7661fbd069e4f7981784fcabb5ed692c85ca	8776-10197	findings	F-DMG-01-S9-001,F-DMG-01-S9-002,F-DMG-01-S9-003,F-DMG-01-S9-004	Slice 9 of 9: tail of section 64 and sections 65-70 (ledger rows 117-123) of the migration ledger. Read all lines in five ranges; checked sha256/lines/bytes of the seven named migrations, 14 post-image function hashes and the back-off schedule on a cloned local chain, suite and test case counts, code symbols, and diffed the region against the current tree.

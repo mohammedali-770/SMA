@@ -27,7 +27,7 @@ Local evidence (all on the clone):
   (`CASE 3 FAILED: a cancelled cash order was enrolled for a refund`),
   dropping the `not (old.status = 'cancelled' and old.payment_status = 'paid')`
   clause (`CASE 9 FAILED: a later write enrolled an order that was already
-  cancelled and paid`), and widening the `exists` to `status in ('paid','failed')`
+cancelled and paid`), and widening the `exists` to `status in ('paid','failed')`
   (`CASE 6 FAILED: a cancelled order with no paid payment row was enrolled`).
   The file was re-applied and the suite re-run green afterwards.
 - `20261017120000` checks 3.2 and 3.5 were shown able to fail: with the policy
@@ -109,3 +109,67 @@ Every refund row carries reason `order_cancelled`.
 - Whether Supabase's 0001 lint counts a partial index as covering, as line 327-329 claims ("Like the advisor"): not checked against the linter's source. On the chain, 9 foreign keys are covered only by a partial index (measured), so if the claim is wrong the advisor would still report 9 after apply.
 - The header's statement that `payment-refund-worker` was switched on 2026-11-19 04:47 UTC (`20261018120000:112-114`): a live claim.
 - Whether Moyasar refuses a refund of a payment already refunded by hand in its dashboard (the outcome if staff keep the retired hand procedure after the apply). The refund worker is not in this package.
+
+## Reconciliation
+
+Reconciler's own checks, all on a fresh clone of `sma_chain_template`
+(`audit_dbm_39_r1`, dropped afterwards) and on the pinned (`fe53628`) and
+current (`50a2241`, `auditcur3`) trees. Both migration files are byte-identical
+at the current tip (`diff -q` printed nothing for both), so no finding below is
+fixed there. The unmodified refund file does not apply on the template
+(`PRECONDITION: place_order hashes 7078c7ddc36e, expected 12b6816d256c`),
+because the template already holds later migrations; every execution below used
+a scratch copy with only that hash substituted. This is expected and is not a
+defect of the file at its own chain position, which I could not reproduce:
+unknown.
+
+| id                                         | made by | outcome                                                    | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------ | ------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-39-001 / F-DBM-39-S002 (same defect) | both    | confirmed (low, both agree; "Effective" differs, see note) | Header `20261018120000:81-82` names `final_failure_refund_pending`; `apps/mobile/src/features/orders/orderConfirmation.ts:205-214` returns `cancelled_refund_pending` for every cancelled order with a pending refund, copy `strings.ts:412`; the doc comment `:192-196` still says a cancelled order "never promises an automatic refund". Same text at the current tip (`strings.ts:420`).                                                             |
+| F-DBM-39-002 / F-DBM-39-S004 (same defect) | both    | confirmed (info, both agree)                               | Re-apply on my clone: `order_change_events_id_seq` 156 to 184 (+28), `order_status_audit_id_seq` 10 to 18 (+8), `order_number_seq` unchanged (null). The figures differ from both readers' (their clones sat at different starting values) but the increments match theirs exactly. `:160` uses `set_config(..., false)`.                                                                                                                                |
+| F-DBM-39-003 / F-DBM-39-S003 (same defect) | both    | upgraded: first read info to low; second read's low stands | Executed: with `set_order_refund_enrollment` replaced by a body that has an extra early return and one `elsif tg_op = 'UPDATE'`, the file applied with no error and the stored body no longer contained the marker text I planted (`position('DIVERGED'...)` 11 to 0). A body holding the marker only in a comment (`-- elsif tg_op = 'UPDATE'`) was also accepted and overwritten (length back to 971). Guard text at `:178-181`, unchanged at the tip. |
+| F-DBM-39-004                               | first   | confirmed (info)                                           | Template: 26 policies still call bare `is_staff()` and 33 bare `is_admin()` (known positive `campaign_redemptions_select_own_or_staff`: `((user_id = ( SELECT auth.uid() AS uid)) OR is_staff())`). Check 3.2 (`:255-267`) tests `auth.uid()` only. The author scopes the file to advisor findings, so it is an observation, not a defect.                                                                                                               |
+| F-DBM-39-S001                              | second  | confirmed (low)                                            | Nine foreign keys have only a partial covering index; `explain` with `enable_seqscan = off` gives `Seq Scan` for `notification_log.order_id`, `order_refunds.order_id`, `account_deletion_requests.user_id` and `order_integrity_alert_outbox.incident_id`, and an index-only scan for the `IS NOT NULL` case (`checkout_sessions.address_id`). No later migration indexes those columns (checked by `grep` over the current tree).                      |
+| F-DBM-39-S005                              | second  | confirmed (info; owner decision, not a defect)             | Cancel is allowed from `received`, `preparing`, `ready` and `out_for_delivery` (`20260918120000_loyalty_earn_on_settlement.sql:642-647`; same set in the current tip's `20261019120000_loyalty_points_reservation.sql:1125-1128`), and the new `elsif` at `:206-216` looks at no fulfilment progress. The tip's `20261022120000...:82-86` records the breadth as accepted.                                                                               |
+
+Notes on the table.
+
+- F-001 and S002 differ on "Effective" (yes against no). The header is a
+  comment and has no runtime effect; S002's "no" is the more exact entry. The
+  first read's impact (a reader or operator describing the wrong screen)
+  stands. The corresponding app comment is still stale at the current tip
+  (`orderConfirmation.ts:192-196`).
+- F-003 upgraded to low. The first read rated it from reading alone ("confirmed
+  by reading; not executed"). The second read executed it, and I reproduced it,
+  including the case where the marker sits only in a comment. The header claims
+  re-apply safety, so the guard is weaker than documented, but the practical
+  exposure is a re-run by hand, which the documented workflow does not do (named
+  version, applied once). Low, not medium. The guard in the later
+  `20261022120000_pos_resend_refund_guards.sql:194-197` checks the exact body,
+  which protects that file and leaves this one unchanged.
+- F-DBM-39-S001's closing notice (`:378`, "every foreign key in public has a
+  covering index") is looser than the file's own comment at `:325-329`, which
+  discloses that nine keys are covered only by a partial index. What the file
+  does not disclose is that four of the nine give no usable index for the
+  referential-integrity lookup. That is the finding.
+- Refuted: none. No "Refuted at reconciliation" line was needed.
+- Could not verify: whether Supabase's own lint counts a partial index as
+  covering (the first read's open point, still open; the second read's claim
+  that the advisor "applies the same partial-index rule" rests on the file's
+  own comment); the Production row counts that decide whether S001 ever
+  matters; the console's cancel dialog text (S005).
+
+What the disagreements say about the package. The two reads agree on the
+defects of the refund migration's header, its probe and its guard, and on the
+fact that its money behaviour is correct; neither found a defect in the refund
+logic itself, and the first read's worked refunds and the second read's cancel
+from all four statuses agree. The disagreement is one of scope. The first read
+spent its effort on the refund file and treated the index file's only open
+point as a "could not verify"; the second read turned that same point into a
+finding by executing the plans. The first read in turn recorded the unwrapped
+`is_staff()` and `is_admin()` policies, which the second read checked only for
+the one rewritten policy. The only severity disagreement is F-003 against S003,
+resolved above. The second read's real findings that the first lacked, which
+stand under their own ids: F-DBM-39-S001 (low) and F-DBM-39-S005 (info). The
+package has no critical, high or medium finding in either read, and nothing in
+it is fixed at the current tip.

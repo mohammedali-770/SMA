@@ -167,3 +167,57 @@ same guard and pass-through), with product price 10.00, VAT 15 % inclusive,
 - Confidence: confirmed (by reading). Exploitability: suspected none.
 - Suggested fix: when these functions are next redefined, write `set search_path = public, pg_temp`.
 - Live step implied: none now
+
+## Reconciliation
+
+Reconciler's check of the two reads of DBM-33. Each finding below was
+re-checked against the pinned tree and the current tree (`auditcur3`, 50a2241).
+All three package files are byte-identical in both trees (`diff -q` empty), so
+every "Effective" and "Fixed since" statement below is about later files, not
+these. I re-ran the probes on a fresh clone of `sma_chain_template`
+(`audit_dbm_33_r1`, dropped afterwards). One note on that clone: its
+`set_order_number` already carries the `20261023` body, so the template was
+built from a chain newer than the pinned tree (the pinned tree ends at
+`20261018`). That does not change any result below, because the guard text I
+probed is identical in `20261012` and `20261024`.
+
+No finding was refuted. One severity was changed (S003, low to info). No
+critical or high finding exists in either read, and I found none.
+
+| id                                           | made by | outcome                       | one-line evidence                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------- | ------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-33-001 and F-DBM-33-S001 (same defect) | both    | confirmed, severity agrees    | Both medium, same effect. Own run: one line of 51 gave `23514 order_items_quantity_max`; 120 lines of 50 gave `OK`, `120 / 6000 / 60000.00` lines, units, total, and ledger `earn_pending 60000`. Guard `20261005*:450-452` carries into `20261024*:514`; no line-count test (`grep jsonb_array_length` in `20261024*` finds none). |
+| F-DBM-33-002                                 | first   | confirmed                     | Own run as a customer: an address insert with `chr(10)`, `chr(8238)` in label and description returned `OK`; the same `full_name` update returned `23514`. `lazywait.ts:592` joins label, short address and description with only `.trim()`; `lazywait.ts` is identical to current at that point. Present at the current tip.       |
+| F-DBM-33-003                                 | first   | confirmed                     | `20261005*:63-69` says the line cap does not cover online orders; `20261003*:272` has `where coalesce((e.value ->> 'quantity')::int, 0) > 50) then raise exception 'order_items_quantity_max…` in `begin_session_attempt`. Comment-only; present in the current file.                                                               |
+| F-DBM-33-004                                 | first   | confirmed                     | `20261005*:731-743` hashes `place_order` with no prior count; the sibling checks at `20261004*:133-139` and `20261006*:170-176` count first. One overload exists, so no false pass. Info stands.                                                                                                                                    |
+| F-DBM-33-005 and F-DBM-33-S006 (same defect) | both    | confirmed, severity agrees    | Both info. Own run: `profile_name_has_control_chars` is false for U+200B and U+FEFF; U+2028 folds to a space in `profile_name_normalized` on C.UTF-8. Second read adds the `handle_new_user` class copy (`:243` vs `:164`) and U+00AD, U+202F, U+2060; the described effect agrees.                                                 |
+| F-DBM-33-006                                 | first   | confirmed                     | Own read of `proconfig` on the clone: `{search_path=public}` for `handle_new_user`, `place_customer_order`, `admin_list_orders_with_items` and `set_order_number`. Info, not exploitable through PostgREST.                                                                                                                         |
+| F-DBM-33-S002                                | second  | confirmed                     | `20261006*:322-324` `lpad(nextval(...)::text, 6, '0')`; own query `lpad(1000000::text,6,'0')` and `lpad(100000::text,6,'0')` both give `100000`; `orders.order_number text not null unique` (`20260707*_orders.sql:14`). Fixed since the pinned commit: yes, `20261023*:364-376` uses `greatest(6, length(v_seq))`; not in pinned.  |
+| F-DBM-33-S003                                | second  | downgraded (low to info)      | Suite `rls_initplan_live_board_order_year_test.sql:177-184` pins the `20261017` text and says so in its own comment (`:173-176`); the migration's own check at `20261006*:377-381` does cover "untouched". The suite is only meant to run on the full chain, so the cost is a misleading failure on a partial chain.                |
+| F-DBM-33-S004                                | second  | confirmed (as code behaviour) | `20261005*:487-491` counts `received/preparing/ready/out_for_delivery` within 24 h and refuses with "…orders in progress…" (`:496`); the comment at `:419-422` itself says status moves only when staff act. Same query at `20261024*:582-583`. Real-world impact stays "likely" (staff behaviour unread); the limit is tunable.    |
+| F-DBM-33-S005                                | second  | confirmed                     | Own run, 50,001 orders, 61 open: plan is `Seq Scan on orders o (actual rows=50001)` hash-joined to the id set, and `Seq Scan on orders s … Rows Removed by Filter: 49940`; 13 ms. Header (`:30-58`) describes only the old shape as growing with history, so this is a wording and early-warning note. Info.                        |
+
+**Counts.** Found by both: 2 defects (001 / S001, 005 / S006). First only: 4
+(002, 003, 004, 006). Second only: 4 (S002, S003, S004, S005). Refuted: 0.
+Downgraded: 1 (S003).
+
+**Second-read findings the first lacked.** All four stand under their S ids:
+F-DBM-33-S002 (order-number `lpad` truncation, fixed since the pinned commit by
+`20261023`), F-DBM-33-S003 (suite pins a later migration's policy text, now
+info), F-DBM-33-S004 (open-order limit counts console-unmoved orders) and
+F-DBM-33-S005 (live-board plan still scans the table). They are real and
+non-overlapping with the first read's findings.
+
+**What the disagreements say.** The two readers agreed on the one finding that
+matters (the per-line cap is bypassed by splitting lines) and on the same
+character-class weakness, each reproducing it with an executed probe, so the
+medium rating is well supported. They split on scope: the first reader looked
+hardest at what the new rules fail to refuse (address text, stale comments,
+definer hygiene), and the second at what the rewrites cost over time (sequence
+width, plan shape, test coupling, a limit that depends on staff behaviour). No
+reader's claim failed on re-check, so the package is read reliably, but each
+read alone would have missed four low or info items. Neither read found a
+money-path fault: the worked orders and the money-path hashes held on both sides.
+Not verified by me: the Production request-body limit (it bounds 001 / S001),
+the Production locale (005 / S006), whether the POS renders bidi effects from
+the address line (002), and staff behaviour behind S004.

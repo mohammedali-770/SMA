@@ -169,3 +169,84 @@ Nothing live was touched. No critical or high findings.
 - Confidence: suspected; settled by one printed ticket.
 - Suggested fix: confirm with the vendor or from a ticket, then record the answer in the integration reference.
 - Live step implied: none (observing an existing ticket).
+
+## Reconciliation
+
+Reconciler's read of the pinned file (`lazywait.ts`, blob `30c41047c0e4`) and of
+the current tip (`auditcur3`, 50a2241, file 1337 lines). Each claim was
+re-checked against the code, not against either reader's prose. Probes were run
+on scratch copies of both versions outside the repository (Node 22 type
+stripping): `resolveLazywaitBaseUrl`, `extractOrderRef`,
+`classifyCreateOrderResult`, `normalizePhone`, `mapOrderItemRows`,
+`buildCreateOrderPayload`, plus a local two-server redirect test. Nothing live
+was touched. No finding from either read is critical or high, and none is
+refuted. No severity was changed.
+
+| id                             | made by                                                               | outcome                                                          | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-EFL-02-001                   | first                                                                 | confirmed (low)                                                  | `lazywait.ts:462-465` and `:998` say `is_paid` is not set; `lazywait-sync/index.ts:347` `isPaid: posIsPaid,` and `:539` attach it. Same stale text at the current tip (`lazywait.ts:479-484`, `:1039`; sync `:418`, `:610`). Present.                                                                                                                                                                       |
+| F-EFL-02-002 / F-EFL-02-S004   | both                                                                  | confirmed (low, same severity and effect)                        | `lazywait.ts:37-43` names `paymentSync.ts` as the consumer; `paymentSync.ts:14-17` imports no such constant; grep finds `DEFAULT_BASE_URL` only in comments, tests and the definition. Current tip `lazywait.ts:37` unchanged. Present.                                                                                                                                                                     |
+| F-EFL-02-003                   | first                                                                 | confirmed for the suffix half; comment half unverified by me     | `:245-246` `host.endsWith(`.${a}`)`; with `LAZYWAIT_ALLOWED_HOSTS=com` the probe returned `ok: true` for `https://collector.attacker.com/v1`. The Supabase "no redeploy" claim comes from the first reader's reading of public docs; I did not re-read it. Present at tip (`:246`).                                                                                                                         |
+| F-EFL-02-004 / F-EFL-02-S006   | both                                                                  | confirmed; severity disagrees (first low, second info), low kept | `:1170-1184` passes no `redirect` option, and the current tip is identical (`:1292`). My two-server probe: a 307 replays the POST body at the other origin with `Authorization` absent; a 302 turns the POST into a GET. See the paragraph below.                                                                                                                                                           |
+| F-EFL-02-005                   | first                                                                 | confirmed (low)                                                  | `extractOrderRef({order:{order_ref:{a:1}}})` gave `[object Object]`, and `classifyCreateOrderResult` returned `ok`/`created` with that text. `[]` gives null; `[1]` gives `1`. Present at tip.                                                                                                                                                                                                              |
+| F-EFL-02-006 (with S002 below) | both (same missing URL-shape check; query/fragment effect is first's) | confirmed (low)                                                  | `resolveLazywaitBaseUrl('https://apiv2.lazywait.com#')` and `...v1?x=` both returned `ok`; transport builds `${base}${opts.path}?...` at `:1165`. Present at tip (same results from the current copy).                                                                                                                                                                                                      |
+| F-EFL-02-S002 (with 006 above) | both (same check; userinfo and port effect is second's)               | confirmed (low), stands under its S id                           | `https://user:pw@apiv2.lazywait.com/v1` returned `ok`; `fetch` on that URL threw `TypeError ... includes credentials`; `lazywaitFetch`'s catch at `:1201-1204` returns `status: 0`, which `classifyCreateOrderResult` maps to `ambiguous`. Present at tip. Deno not run.                                                                                                                                    |
+| F-EFL-02-007                   | first                                                                 | confirmed (low)                                                  | `MAX_SYNC_ATTEMPTS`, `POS_DEADLINE_MINUTES`, `classifyLazywaitError` appear only in `lazywait.ts` and tests; `computeBackoffMs` also in `accountDeletion.ts`, which defines its own; positive control `MAX_POS_ATTEMPTS` found in `lazywait-sync/index.ts`. Present at tip.                                                                                                                                 |
+| F-EFL-02-008                   | first (the `timingSafeEqual` duplication is also in S008)             | confirmed (info)                                                 | `normalizePhone('0112')` gave `+0112`, `'966+5012'` gave `+966+5012`, Arabic-Indic digits gave null; `splitPhoneForPos` returned null for all three. Four `function timingSafeEqual` definitions at the pin (lazywait, moyasar, authHook, whatsapp). Unchanged at tip.                                                                                                                                      |
+| F-EFL-02-009                   | first                                                                 | confirmed (info)                                                 | `:70-72` says "8s CRM + 15s Create Order"; `lazywait-sync/index.ts:542-551` makes a second 15 s Create Order after a 400. Comment unchanged at tip (`:70`).                                                                                                                                                                                                                                                 |
+| F-EFL-02-010                   | first                                                                 | confirmed as an open question (info, suspected)                  | `serializeCreateOrderItem` sends `quantity: it.quantity` and a bare `price` with every add-on at `quantity: 1`; probe with quantity 2 gives `quantity:2`, add-on quantity 1. Whether the POS multiplies add-ons by line quantity is not answerable from code. The second read checked only the decomposition, so it does not contradict this. Unchanged at tip.                                             |
+| F-EFL-02-S001                  | second                                                                | confirmed (low), partly fixed                                    | `:938-944` joins comp label, delivery line and the raw note. With `isComped: false` and the note set to `COMP_TICKET_LABEL` the pinned copy returned `order_details` `*** COMPLIMENTARY / ضيافة ***`. The tip prefixes `CUSTOMER_NOTE_LABEL` (`:593-597`, `:979-984`), so the exact spoof now reads `ملاحظة العميل / CUSTOMER NOTE: *** COMPLIMENTARY ...`; line breaks and bidi controls are not stripped. |
+| F-EFL-02-S003                  | second                                                                | confirmed (low, likely)                                          | `:842` falls back to the product's id when the variant's is null; probe returned `priceId: 'P_SMALL'` with name `Wings — Large`. The builder blocks only a missing `menuItemId` (`:904-906`); `lazywait-sync/index.ts` contains no `variant` text. Unchanged at tip (`:881`). Existence of such a live variant is unknown.                                                                                  |
+| F-EFL-02-S005                  | second                                                                | confirmed (low), fixed at tip                                    | At the pin, `:334-344` maps every status 0 to `ambiguous`/`confirmation_required`. The tip adds `neverConnected` and returns `safe_retry`/`connect_failed` (`:343-351`, `classifyConnectFailure` `:1210`, transport `:1327-1330`).                                                                                                                                                                          |
+| F-EFL-02-S007                  | second (first noted the missing test inside 003)                      | confirmed (info)                                                 | `grep -rIl LAZYWAIT_ALLOWED_HOSTS supabase` lists only `lazywait.ts` at both trees; the test file contains no `Deno` stub. Present at tip.                                                                                                                                                                                                                                                                  |
+| F-EFL-02-S008                  | second (duplication half shared with 008)                             | confirmed (info)                                                 | `verifyWebhookSignature` HMACs the body only (`:1049-1071`); replay handling is the handler's (package EFL-05, not judged here). Four `timingSafeEqual` definitions confirmed. Present at tip (`:1090`).                                                                                                                                                                                                    |
+
+Counts: 10 first-read findings and 8 second-read findings, 15 distinct
+ids. Both: 3 (002/S004, 004/S006, 006/S002). First only: 7 (001, 003, 005,
+007, 008, 009, 010). Second only: 5 (S001, S003, S005, S007, S008), of which
+S007 and S008 each overlap one point inside a first-read finding (003 and 008).
+Refuted: 0. Severity changed: 0.
+
+Where the readers disagreed:
+
+- **004 versus S006 (severity).** Both agree on the code. The second read
+  measured that `Authorization` is not forwarded cross-origin and graded it
+  info. I reproduced that, and also measured two effects neither stated
+  together: a 307 repeats the POST body (the order JSON, with customer fields)
+  at the redirect target, and a 302 turns the Create Order POST into a GET whose
+  2xx is classified `ambiguous`. Both need a redirect from an allowed vendor
+  host, so the likelihood is low, but a one-line `redirect: 'error'` fix is
+  available and the code is unchanged at the tip. I kept low; no change.
+- **006 versus S002 are one defect seen from two sides.** The resolver
+  validates protocol and host only. The first read followed query and fragment
+  into a wrong path (visible terminal 4xx); the second followed userinfo and
+  port into a thrown `TypeError` that the transport hides as status 0
+  (`ambiguous`, manual confirmation). The fix is the same, and both effects are
+  still present at the tip.
+- **010 versus the second read's "quantity 1 is exact".** Not a disagreement:
+  the second read confirmed the price decomposition against the schema, the
+  first asked whether the POS reads add-on quantity per unit or per line. The
+  first question does not answer the second.
+
+Findings the second read has and the first lacked, which stand under their S
+ids: **F-EFL-02-S001** (customer note can reproduce the comp label; partly
+fixed at the tip), **F-EFL-02-S003** (tier with no price id ticketed with the
+cheapest tier's id), **F-EFL-02-S005** (provably never-connected requests sent
+to manual confirmation; fixed at the tip), plus the info items S007 and S008.
+Findings the first read has and the second lacked: 001 (is_paid comments),
+003 (suffix allowlist), 005 (`[object Object]` order ref), 007 (dead exports),
+008, 009 and 010.
+
+What this says about the package. A single 1,208-line file produced fifteen
+distinct low or info findings with a three-way overlap, so the first read found
+10 of them and the second 8, and the two miss different things. The first read
+was strongest on comment truth and dead code that follows from the 2026-11-19
+payment change (001, 007, 009); the second on runtime behaviour at the
+transport edge and on customer-controlled input (S001, S002, S003, S005).
+Neither found a money or access defect, and both agree on every parity check
+(retry offsets, stale timeout, ref usability, line label), which supports
+calling the file sound at the money level. The recurring weakness is the same
+in most findings: pure functions that trust shape (base URL, order ref, phone,
+note text) and a transport that turns every thrown error into status 0. At the
+current tip S005 is fixed and S001 is partly fixed; the other thirteen are
+unchanged.

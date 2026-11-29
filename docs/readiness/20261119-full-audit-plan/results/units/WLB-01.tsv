@@ -1,0 +1,117 @@
+path	line	verdict	findings
+src/lib/adminPushApi.test.ts	22	clean	
+src/lib/adminPushApi.test.ts	27	clean	
+src/lib/adminPushApi.test.ts	51	clean	
+src/lib/adminPushApi.test.ts	57	clean	
+src/lib/adminPushApi.test.ts	69	clean	
+src/lib/adminPushApi.test.ts	82	clean	
+src/lib/adminPushApi.test.ts	91	findings	F-WLB-01-002
+src/lib/adminPushApi.test.ts	97	clean	
+src/lib/adminPushApi.test.ts	104	clean	
+src/lib/adminPushApi.ts	18	clean	
+src/lib/adminPushApi.ts	44	findings	F-WLB-01-006
+src/lib/adminPushApi.ts	68	findings	F-WLB-01-006
+src/lib/adminPushApi.ts	85	findings	F-WLB-01-006
+src/lib/adminPushApi.ts	119	findings	F-WLB-01-002
+src/lib/api.test.ts	12	clean	
+src/lib/api.test.ts	19	clean	
+src/lib/api.test.ts	39	clean	
+src/lib/api.test.ts	48	clean	
+src/lib/api.test.ts	51	clean	
+src/lib/api.test.ts	59	clean	
+src/lib/api.test.ts	67	findings	F-WLB-01-003
+src/lib/api.test.ts	81	clean	
+src/lib/api.test.ts	98	clean	
+src/lib/api.test.ts	110	clean	
+src/lib/api.ts	27	clean	
+src/lib/api.ts	29	clean	
+src/lib/api.ts	31	clean	
+src/lib/api.ts	52	clean	
+src/lib/api.ts	59	clean	
+src/lib/api.ts	60	clean	
+src/lib/api.ts	75	clean	
+src/lib/api.ts	80	clean	
+src/lib/api.ts	86	clean	
+src/lib/api.ts	91	clean	
+src/lib/api.ts	92	clean	
+src/lib/api.ts	93	clean	
+src/lib/api.ts	124	clean	
+src/lib/api.ts	129	clean	
+src/lib/api.ts	134	clean	
+src/lib/api.ts	136	clean	
+src/lib/api.ts	151	clean	
+src/lib/api.ts	174	clean	
+src/lib/api.ts	184	clean	
+src/lib/api.ts	197	clean	
+src/lib/api.ts	215	clean	
+src/lib/api.ts	223	clean	
+src/lib/api.ts	234	clean	
+src/lib/api.ts	239	clean	
+src/lib/api.ts	249	clean	
+src/lib/api.ts	253	clean	
+src/lib/api.ts	255	clean	
+src/lib/api.ts	257	clean	
+src/lib/api.ts	269	clean	
+src/lib/api.ts	272	clean	
+src/lib/api.ts	273	clean	
+src/lib/api.ts	282	clean	
+src/lib/api.ts	289	clean	
+src/lib/api.ts	295	clean	
+src/lib/api.ts	303	clean	
+src/lib/api.ts	313	clean	
+src/lib/api.ts	318	clean	
+src/lib/api.ts	321	clean	
+src/lib/api.ts	337	clean	
+src/lib/api.ts	344	clean	
+src/lib/api.ts	352	findings	F-WLB-01-007
+src/lib/api.ts	394	clean	
+src/lib/api.ts	396	clean	
+src/lib/api.ts	397	clean	
+src/lib/api.ts	402	clean	
+src/lib/api.ts	424	clean	
+src/lib/api.ts	446	clean	
+src/lib/api.ts	454	findings	F-WLB-01-007
+src/lib/api.ts	473	clean	
+src/lib/api.ts	489	findings	F-WLB-01-005
+src/lib/api.ts	499	clean	
+src/lib/api.ts	511	clean	
+src/lib/api.ts	524	findings	F-WLB-01-005
+src/lib/api.ts	534	clean	
+src/lib/api.ts	547	clean	
+src/lib/api.ts	574	clean	
+src/lib/api.ts	596	clean	
+src/lib/api.ts	609	clean	
+src/lib/api.ts	622	clean	
+src/lib/api.ts	635	clean	
+src/lib/api.ts	639	clean	
+src/lib/api.ts	646	clean	
+src/lib/api.ts	653	clean	
+src/lib/api.ts	657	findings	F-WLB-01-005
+src/lib/api.ts	667	clean	
+src/lib/api.ts	735	findings	F-WLB-01-005
+src/lib/api.ts	780	clean	
+src/lib/api.ts	826	findings	F-WLB-01-004
+src/lib/api.ts	828	findings	F-WLB-01-005
+src/lib/api.ts	842	clean	
+src/lib/api.ts	853	clean	
+src/lib/api.ts	874	findings	F-WLB-01-001,F-WLB-01-004,F-WLB-01-005,F-WLB-01-006,F-WLB-01-008
+src/lib/api.ts	1017	findings	F-WLB-01-005
+src/lib/api.ts	1035	findings	F-WLB-01-005
+src/lib/api.ts	1051	findings	F-WLB-01-003
+src/lib/api.ts	1134	clean	
+src/lib/api.ts	1137	clean	
+src/lib/api.ts	1140	clean	
+src/lib/api.ts	1151	findings	F-WLB-01-003
+src/lib/api.ts	1167	clean	
+src/lib/api.ts	1184	clean	
+src/lib/api.ts	1246	clean	
+src/lib/api.ts	1263	findings	F-WLB-01-007
+src/lib/api.ts	1307	clean	
+src/lib/api.ts	1323	clean	
+src/lib/api.ts	1337	clean	
+src/lib/api.ts	1346	clean	
+src/lib/api.ts	1363	clean	
+src/lib/api.ts	1371	clean	
+src/lib/api.ts	1397	findings	F-WLB-01-007
+src/lib/api.ts	1412	clean	
+src/lib/api.ts	1433	clean	

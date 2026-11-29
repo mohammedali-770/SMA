@@ -120,3 +120,44 @@ Checked and found sound (not findings):
 - Confidence: confirmed by reading; the no-row case observed on the clone.
 - Suggested fix: derive the keys from `public.admin_lazywait_sync_monitor(1)` called as a staff identity on seeded data, or drop the claim from the comment.
 - Live step implied: none (file is applied; a comment-only change has no live effect).
+
+## Reconciliation
+
+Reconciler's own checks: all five package files are byte-identical at the
+current tip (`cmp` against auditcur3, 50a2241); the only later migration that
+names an audit table is `20261019120000_loyalty_points_reservation.sql:127`, a
+comment, so nothing in the package was changed or fixed since the pinned
+commit. Executed on a fresh clone of `sma_chain_template`
+(`audit_dbm_34_r1`, dropped afterwards; the local cluster was down and started
+once with `pg_ctlcluster`). No finding was refuted and no severity was changed.
+There are no critical or high findings in either read.
+
+| id            | made by             | outcome                            | evidence                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------- | ------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-34-001  | first               | confirmed (low)                    | `audit_trail.sql:369` coupons allowlist has no `code`; on the clone, insert then delete of a coupon gave a `delete` row with a `target_id` and `detail::text like '%RECON10%'` = false. Present at the tip (files identical).                                                                                                                                                                     |
+| F-DBM-34-002  | both (second: S002) | confirmed (low, severities agree)  | `audit_trail.sql:150`, `:230` revoke only `public, anon, authenticated`; as `service_role` an insert into `admin_action_audit` returned `staff_account_delete`; `role_table_grants` lists INSERT, UPDATE, DELETE, TRUNCATE for `service_role`. Both describe forgery by insert; S002 adds the comment at `:145-146` ("Written only by the ... trigger").                                          |
+| F-DBM-34-003  | both (second: S003) | confirmed (info, severities agree) | `audit_trail.sql:269` regex; `record_admin_action(..., '{"api_key":"x"}')` accepted on the clone. S003 adds that a string value containing an escaped `"password":` is refused too; not re-run, follows from the regex running over `v_detail::text`.                                                                                                                                             |
+| F-DBM-34-004  | first               | confirmed (info)                   | `admin_lazywait_sync_monitor.sql:154-158` unions the expected key list into the copied select's keys, so with no qualifying order the check passes whatever the copy names; the clone holds 0 such orders. The real guard is the `prosrc` regex at `:166-169`.                                                                                                                                    |
+| F-DBM-34-S001 | second              | confirmed (low)                    | Clone, superuser, rolled back: with `session_replication_role = replica`, `UPDATE 1` and `DELETE 1` on `admin_action_audit` pass the append-only triggers. Header `:100-101` says "every role, service_role and the owner included". Hosted reachability stays unknown, as the second read says. First read's 002 mentions only the owner disabling the trigger; replica mode is the extra point. |
+| F-DBM-34-S004 | second              | confirmed (low)                    | `pg_trigger` on `integration_settings` returns only `set_integration_settings_updated_at`; header `:113-119` excludes it by design, so this is a coverage gap against CLAUDE.md section 5, not a broken claim.                                                                                                                                                                                    |
+| F-DBM-34-S005 | second              | confirmed (low)                    | With a `for select to authenticated using (customer_id is not null)` policy added on the clone, the file's own count query (`drop_push_devices_admin_select.sql:62-67`) returned 0, i.e. it passes. `anon` holds SELECT on `expo_push_token` (`has_column_privilege` true); the lone policy is `(( SELECT auth.uid() AS uid) = customer_id)`.                                                     |
+| F-DBM-34-S006 | second              | confirmed (low)                    | `grep -c "product_variants\|categories" supabase/tests/audit_trail_test.sql` is 0; positive control `grep -c coupons` is 9. Same at the tip.                                                                                                                                                                                                                                                      |
+| F-DBM-34-S007 | second              | confirmed (info, suspected)        | `lazywait-sync/index.ts:825-828` (tip `:919-921`) `safeErr` scrubs only bearer tokens, stored as `sync_last_error` (`:617`, `:631`, `:670`); `lazywait.ts:1197` returns the provider's `message`. Whether the POS echoes customer input is unknown here, as stated.                                                                                                                               |
+| F-DBM-34-S008 | second              | confirmed (info)                   | `md5(pg_get_functiondef(place_order))` on the clone is `7078c7ddc36e...`, not the pinned `12b6816d256c`, so a re-apply of any of the five files raises. Fails closed.                                                                                                                                                                                                                             |
+| F-DBM-34-S009 | second              | confirmed (info)                   | Only `supabase/functions/staff-accounts/index.ts` names the audit tables outside migrations at the tip (a writer); no reader in `src` or `apps`.                                                                                                                                                                                                                                                  |
+
+Disagreements. The two reads overlap on the three audit-table findings (002,
+003 and their S002, S003), with the same severities and the same effect. The
+first read found two things the second did not: that deletions record no
+identifying name or code (001) and that the Lazywait projection self-check is
+weaker than its comment (004). The second read found seven things the first
+did not, and all seven stand under their `F-DBM-34-S` ids: replica-mode bypass
+of the append-only guards (S001), no audit of `integration_settings` (S004),
+the push-policy check a word can satisfy (S005), no test firing the variant and
+category triggers (S006), free-text POS errors in the monitor (S007), the
+one-shot money-path pins (S008) and an audit trail nobody reads (S009). The
+pattern is that the first read stayed inside what the files assert about
+themselves, while the second looked at what the files leave out or what the
+platform can still do around them. The package is sound on its main controls
+(gates, grants, trigger allowlists, fingerprints); every finding is low or info
+and none is a security exposure for customers.

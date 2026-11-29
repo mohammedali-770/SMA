@@ -231,112 +231,142 @@ No function trusts a user id, role, tenant or branch taken from the request body
 ### F-X05-001  Any staff account, an administrator included, can delete itself with only a password: no AAL2, no last-admin guard, no role check
 
 - Severity: medium
+- Aspect: Authentication and session; Access control
 - Where: `supabase/functions/account-delete-request/index.ts:57-67` (`verifyPassword`), `:84-90` (factors from `auth.getUser()`), `:123-127` (method `reauth`), `:131-145` (enqueue and global sign-out); `supabase/functions/account-delete-process/index.ts:91-150` (processing); `supabase/migrations/20260715_120000_account_deletion.sql:124-173` (`create_account_deletion_request`)
 - Effective: yes for the code path. Whether any live admin has an email is not read, but admins sign in with email and password, so they do.
 - What is wrong: `account-delete-request` is a customer self-service function with `verify_jwt = true` and no role or assurance check. Re-verification is a code to the account's own phone or the account's own password, checked by `signInWithPassword`, which produces an AAL1 session. A session that holds only the password, or an AAL1 session, therefore passes. For an administrator, accountant, branch or call-centre account the same path queues an irreversible erasure, signs out every session of that user, and the processor later calls `auth.admin.deleteUser`. Nothing on the path refuses a staff role. The administrator-protection rules written elsewhere do not apply here: `admin_set_user_role` refuses to demote the last administrator (`20260810_140000:98-100`), and `staff-accounts` refuses to delete any account that is not branch or call-centre (`guards.ts:14`, `index.ts:200-202`). Deleting the Auth user through this route skips both.
 - Evidence: `account-delete-request/index.ts:123-127`: `if (method === 'otp') { verified = norm.ok ? await verifyDeletionOtp(...) : false; } else { verified = await verifyPassword(email, String(body.password ?? ''), user.id); }`, then `:131` `admin.rpc('create_account_deletion_request', { p_user_id: user.id, ... })` and `:144` `admin.auth.admin.signOut(token, 'global')`. `create_account_deletion_request` takes only a user id and a method. `grep -n "role\|is_admin\|staff" supabase/functions/account-delete-request/index.ts supabase/functions/account-delete-process/index.ts` finds no role condition (the matches are comments about the service role). `grep -n "before delete on public.profiles\|before delete on auth.users" supabase/migrations/*.sql` finds no guard. `anonymize_account_data` and `claim_due_account_deletions` take no role into account.
+- How to reproduce or confirm: Read `account-delete-request/index.ts:57-145` and `create_account_deletion_request`, and run the two greps quoted in Evidence (role terms in both functions; a delete guard on `profiles` or `auth.users`). To confirm at run time, locally serve the function with a staff test account, submit a deletion with that account's password and check that the request is queued and the sessions are revoked.
 - Impact: an attacker who has an administrator's password but not the authenticator code can, without ever reaching AAL2, submit a deletion for that administrator, which signs the real administrator out of every session at once and later deletes the account. If it was the only administrator, the console has no administrator and recovery needs the service key or SQL. This is the second-factor control being sidestepped for a destructive act on an admin identity; it does not expose data. A malicious cashier on a shared terminal can likewise erase their own account and lose their audit-linked identity, which is a smaller effect. The request waits while the account has an open order, so there is a short window to notice and stop it with `resolve_account_deletion_request`, but nothing alerts.
 - Confidence: confirmed (code and SQL read; not run against a served function)
 - Suggested fix: in `account-delete-request`, refuse when the caller's profile role is not `customer`, and refuse the deletion of the last administrator in the processor or in `anonymize_account_data`; a staff account should leave through `staff-accounts` or an admin RPC. Add a test that a staff role gets a refusal from both the request and the processor.
+- Live step implied: none for the audit. A fix needs a deploy of `account-delete-request` and `account-delete-process`, each an owner approval; a database guard would be a migration apply.
 
 ### F-X05-002  The second factor is trust on first use: an administrator or accountant with no verified TOTP factor can be taken over from the password alone
 
 - Severity: high
+- Aspect: Authentication and session; Access control
 - Where: `src/components/StaffMfaGate.tsx:40-55` (mode choice), `:141-173` (`beginEnrollment`); `supabase/migrations/20260810_142000_staff_mfa_aal2.sql:20-47` (`jwt_has_aal2`, `is_admin`, `is_staff`); `docs/WHATSAPP_LOGIN.md:316-318`
 - Effective: unknown. It needs an admin or accountant account that has not yet enrolled a verified factor. The repository states that one of the two administrator accounts had none on 2026-08-23 (`docs/WHATSAPP_LOGIN.md:318`); today's state was not read.
 - What is wrong: AAL2 is granted by whoever completes a TOTP challenge on a factor. For an account with no verified factor, the gate offers enrolment from an AAL1 session, and a hosted Auth project lets an AAL1 user enrol the first factor. The person who signs in with the password first therefore chooses the authenticator, and their next `verify` upgrades the session to `aal2`. Every RLS policy and admin RPC then treats them as an administrator, because `is_admin()` reads only the role and the claim. Nothing in the database or in any function checks that the account's AAL2 was reached with a factor the owner enrolled, or that the account had a factor before it was given a privileged role. F-TA3-004 covers a second factor being added to an account that already has one; this is the first-factor case, which does not depend on any hosted behaviour beyond first enrolment.
 - Evidence: `StaffMfaGate.tsx:47-55`: `const factors = await supabase.auth.mfa.listFactors(); ... const verified = factors.data.totp.find((factor) => factor.status === 'verified'); if (verified) { ... setMode('challenge'); } else { setFactorId(null); setMode('needs_enrollment'); }`; `:153` `supabase.auth.mfa.enroll({ factorType: 'totp', ... })`. `20260810_142000:38-47`: `is_admin()` is `current_app_role() = 'admin' and jwt_has_aal2()`. `grep -rn "mfa_factors" supabase src` finds nothing, so no database object looks at factors.
+- How to reproduce or confirm: Read `StaffMfaGate.tsx:40-55` and `:141-173`, and `is_admin()` in the cited migration; run `grep -rn "mfa_factors" supabase src`. To settle the hosted half, on a disposable local Auth stack sign in with a password for an account with no factor and call `mfa.enroll` then `verify` at AAL1.
 - Impact: a single leaked or guessed administrator password gives full administrator authority when the account has not enrolled: payment and integration settings, refunds, every customer's data and role changes. The same holds for a newly promoted administrator or accountant until they enrol, since `admin_set_user_role` does not require a factor first (`20260810_140000:55-114`). The window is closed per account by the account's first enrolment.
 - Confidence: likely. The gate and predicate are confirmed; that hosted Auth permits first-factor enrolment at AAL1 is documented Supabase behaviour (not verified here) and is what the gate is built around.
 - Suggested fix: make enrolment a provisioning step the owner does, for example create the factor while the account is first set up and refuse privileged use until a verified factor exists (a definer check on `auth.mfa_factors` inside `is_admin()`/`is_staff()`, or a role change that is only effective after enrolment); list and verify every admin and accountant has a verified factor now.
+- Live step implied: owner decision on how first enrolment is provisioned; a database check would be a migration apply; confirming that every live admin and accountant has a verified factor is a read-only Production check the owner must approve.
 
 ### F-X05-003  Anyone can spend a named customer's login budget, so one unauthenticated caller can keep that customer from requesting a code
 
 - Severity: medium
+- Aspect: Authentication and session; Concurrency and reliability
 - Where: `supabase/functions/auth-send-sms-whatsapp/index.ts:117-139`; `supabase/migrations/20260831_130000_otp_login_rate_limit.sql:98-147`; `supabase/functions/_shared/whatsappSend.ts:124-126`
 - Effective: yes for our limiter. Whether hosted Auth's own limits stop the first requests is unknown (L8).
 - What is wrong: the budget is keyed on the phone only and is consumed before delivery by whoever asks first. `signInWithOtp` needs no credential, only the number, and each request that reaches the hook takes one of 5 hourly and 10 daily slots plus the 60 second cooldown for that number. The limiter then refuses the number's own owner with a generic 429. Nothing distinguishes the owner from an attacker, and the refusal is deliberately silent about its reason.
 - Evidence: `index.ts:117-122`: `admin.rpc('otp_reserve_send', { p_phone: norm.e164, p_purpose: 'auth_login', p_cooldown_seconds: cfg.cooldownSeconds, p_max_per_hour: cfg.maxPerHour, p_max_per_day: cfg.maxPerDay })`; `:136-139` returns 429 when `gate.allowed === false`; the SQL filters every count with `where phone_e164 = p_phone`. The daily and hourly limits are literals, `maxPerHour: 5, maxPerDay: 10`.
+- How to reproduce or confirm: Read `auth-send-sms-whatsapp/index.ts:117-139` and `otp_reserve_send` (`20260831_130000_otp_login_rate_limit.sql:98-147`). Locally, call the reservation function six times for one phone inside an hour and observe that the sixth is refused whoever asks.
 - Impact: an attacker who knows a customer's number can make five requests in about four minutes at the start of an hour. The sixth and later attempts by the customer are refused until the oldest reservation ages out, and the codes the attacker triggered expire after their TTL (default 5 minutes in the custom path; the real login's TTL is hosted state). Repeating when slots free keeps the customer out for hours; ten requests a day hold the daily cap. The customer also receives up to ten unsolicited WhatsApp authentication messages a day. Availability and nuisance only; no account is reachable. Related to F-DBM-21-003, which covers the cost side across many numbers.
 - Confidence: likely. The limiter and its key are confirmed; that the attacker's requests are not stopped first by hosted limits, and how hosted Auth treats a code whose delivery the hook refused, are not verified here.
 - Suggested fix: allow a request to refuse an attacker without refusing the owner, for example a per-IP-hash and a global ceiling in the same reservation call, a smaller budget for repeated sends that no one has verified, and an always-available path for a number that has just had a successful verification; at minimum state the residual in `docs/WHATSAPP_LOGIN.md`.
+- Live step implied: none for the audit. A fix needs a migration apply and a deploy of `auth-send-sms-whatsapp`, each an owner approval; documenting the residual is document-only.
 
 ### F-X05-004  The real login code's length, expiry and verification attempt limit are not set or checked anywhere in the repository
 
 - Severity: medium
+- Aspect: Authentication and session; Documentation truth
 - Where: `supabase/config.toml` (no `[auth]` section); `docs/WHATSAPP_LOGIN.md:122-135` ("Recommended" settings); `apps/mobile/src/features/auth/PhoneOtpLogin.tsx` (accepts 4 to 8 digits)
 - Effective: unknown. Everything here lives in the hosted Auth dashboard.
 - What is wrong: for the code that actually logs a customer in, all of its strength properties are settings this repository neither holds nor tests: the code length, its expiry, how many wrong guesses are allowed per phone, and the per-IP and project-wide limits. The custom OTP code has a documented 5-minute, 5-attempt, 6-digit contract (and that contract is itself raceable, F-EFA-03-001). The login path has "keep Supabase's phone OTP rate limits on" and "Recommended: set OTP length to 6 and a 5-minute expiry", which are instructions, not a control. The client accepting four to eight digits means it would not notice a change. If hosted Auth bounds verification only by source address, a six-digit code with a long expiry can be guessed from many addresses; if it also lacks a per-user cap, nothing in our code stops it either, since our limiter acts only on sends.
 - Evidence: `config.toml` has no `[auth]` or `[auth.sms]` block (`grep -n "^\[auth" supabase/config.toml` prints nothing). `WHATSAPP_LOGIN.md:133-134`: "(Recommended) Set OTP length to 6 and a 5-minute expiry... Rate limits: keep Supabase's phone OTP rate limits on (defense in depth)". The verify path in the app is `supabase.auth.verifyOtp({ phone, token, type: 'sms' })` (`services/api.ts:89`) and nothing in our code sees the attempt.
+- How to reproduce or confirm: `grep -n "^\[auth" supabase/config.toml` prints nothing; read `docs/WHATSAPP_LOGIN.md:122-135` and `services/api.ts:89`. Confirming the live values means reading the hosted Auth settings, which was not done.
 - Impact: unbounded in the worst case: takeover of any customer account by guessing the six-digit code within its lifetime. The effect on a real deployment depends on the dashboard values, which could not be read.
 - Confidence: suspected. The absence of a repository control is confirmed; the hosted values are unknown.
 - Suggested fix: have the owner read and record the dashboard values (length, expiry, attempt and rate limits) in the repository, add an auth settings file that a deploy applies or a checked record that a test compares to, and keep the app's accepted length in step with it.
+- Live step implied: owner action in the hosted Auth dashboard (read and record the values); any applied settings file is a dashboard or deploy change needing owner approval.
 
 ### F-X05-005  A store-review test number is a standing login with a fixed code that skips the hook, the limiter and WhatsApp, and has no expiry
 
 - Severity: low
+- Aspect: Authentication and session; Store and legal compliance
 - Where: `docs/GO_LIVE_READINESS.md` rows B6 and X1; `docs/OWNER_ACTIONS.md:1868-1940`; `docs/PLAY_STORE_SUBMISSION.md:279-321`
 - Effective: unknown. It exists only if the owner added the entry; its current state was not read.
 - What is wrong: the chosen mechanism for reviewers is a hosted-Auth test phone number mapped to a fixed code. Such a number signs in without the hook, so none of table 2's limits apply, and the documents say there is no per-entry expiry on the hosted service. Play keeps the credentials and reuses them for every future review, so the entry is meant to stay. The documents record the control as a manual removal step, and say a number that belongs to a real customer would sign the reviewer into that customer's account (4 of 9 users carried phones when written). The account also arrives with a confirmed phone, which is what the cash-order gate (`20261005_120000`) asks for.
 - Evidence: `GO_LIVE_READINESS.md` B6: "Auth skips delivery for a test number and accepts only the mapped code, so the WhatsApp hook is never invoked, no Meta template is billed and no `otp_send_reservations` budget is consumed", and "there is no per-entry expiry on hosted test-phone entries ... removal is the control".
+- How to reproduce or confirm: Read the three cited documents and check whether the mapped test number is in the hosted Auth test-number list. Nothing in the repository can show the live entry; the owner reads the dashboard list.
 - Impact: a known, permanent code for one customer-level account that can place cash orders. If the number is unused it is a small abuse surface (free orders under a verified phone, limited by L11); if it ever matches a real customer it is a takeover.
 - Confidence: likely for the mechanism as documented; the live entry is unread.
 - Suggested fix: keep the number unused by anyone else and prove it before each review, add the removal to the release checklist as a gated step (it is), and read the Auth test-number list as part of each go-live check; consider a dedicated reviewer role limited to read paths.
+- Live step implied: owner decision and dashboard check (the hosted test-number list); no code change.
 
 ### F-X05-006  A staff member cannot change their own password, the message that says they can points at nothing, and the new password is typed into a browser prompt
 
 - Severity: low
+- Aspect: Authentication and session; Access control
 - Where: `supabase/functions/staff-accounts/index.ts:194`; `src/components/admin/StaffAccountsSection.tsx:107-110`; absence in `src/` and `apps/mobile/src/`
 - Effective: yes
 - What is wrong: there is no change-password, forgot-password or reauthenticate code anywhere in the console or the app. `staff-accounts` answers an attempt to reset your own password with "Use your own account settings to change your password", but there are no account settings that do so. The only way a branch or call-centre password changes is that an administrator types one into `window.prompt`, which shows the text in clear and is retained by the browser's autofill and screen sharing. The administrator who created or last reset the account therefore knows every branch password permanently, and the account holder, who has no second factor, cannot rotate it.
 - Evidence: `grep -rniE "updateUser|resetPasswordForEmail|reauthenticate" src apps/mobile/src --include=*.ts --include=*.tsx` (tests excluded) prints nothing; `index.ts:194`: `return json({ error: 'Use your own account settings to change your password.' }, 400);`; `StaffAccountsSection.tsx:107`: `const next = window.prompt(...)`.
+- How to reproduce or confirm: Run the grep quoted in Evidence over `src` and `apps/mobile/src` (it prints nothing), then read `staff-accounts/index.ts:194` and `StaffAccountsSection.tsx:107-110`.
 - Impact: password-only roles on shared hardware cannot rotate their own credential, and a leaked branch password stays valid until an administrator resets it. Administrators and accountants have no in-product way to change their own password either.
 - Confidence: confirmed
 - Suggested fix: add a self-service change-password flow for staff that requires the current password (and AAL2 for admin and accountant), mask the reset input, and correct the message until it exists.
+- Live step implied: none for the audit. A self-service password change needs a client build and, if the function changes, a deploy of `staff-accounts`, each an owner approval.
 
 ### F-X05-007  Password-only staff accounts are created with an unproven email and are reachable by any email-based Auth flow the project allows
 
 - Severity: low
+- Aspect: Authentication and session; Access control
 - Where: `supabase/functions/staff-accounts/index.ts:149-154`; hosted Auth settings (unread)
 - Effective: unknown
 - What is wrong: `createUser({ email, password, email_confirm: true })` marks the address confirmed without anyone proving they control the mailbox. If the project's email provider permits email one-time-code or link sign-in or password recovery, whoever controls that mailbox can obtain a session for a `branch_staff` or `call_center` account without the password, and these two roles have no second factor. A mistyped or shared address makes this a stranger's or a whole branch's access. The console does not use those flows, so nothing in the repository shows whether they are on.
 - Evidence: `index.ts:154` `email_confirm: true`, with the comment "these accounts are handed out by an administrator, so there is no inbox round-trip to wait on". No `[auth.email]` setting exists in the repository.
+- How to reproduce or confirm: Read `staff-accounts/index.ts:149-154`. Confirming reachability means reading the hosted email-provider settings (one-time code, magic link, recovery), which was not done.
 - Impact: for a branch account, the ability to change that branch's availability and delivery state and to reveal its reference-sheet credentials (audited). For a mistyped address, an unrelated third party.
 - Confidence: suspected
 - Suggested fix: after creation, have the owner confirm the address is a controlled mailbox, disable the email one-time-code and recovery flows for this project if they are not wanted, and keep the address visible in the staff list so a wrong one is noticed.
+- Live step implied: owner action in the hosted Auth dashboard (email flows); a code change would need a deploy of `staff-accounts`.
 
 ### F-X05-008  An unauthenticated caller can pre-create an account for any Saudi number, choosing its display name, and can fill the user table with unconfirmed accounts
 
 - Severity: low
+- Aspect: Authentication and session; Privacy and data protection; Input handling and injection
 - Where: `apps/mobile/src/services/api.ts:82` (`signInWithOtp` with the default `shouldCreateUser`), `supabase/migrations/20261005_120000_server_input_bounds.sql:231-262` (`handle_new_user`)
-- Effective: likely; it depends on hosted Auth accepting phone sign-up and the `data` field of the OTP request (not verified here).
+- Effective: unknown. Likely, since it depends on hosted Auth accepting phone sign-up and the `data` field of the OTP request (not verified here).
 - What is wrong: the first request for an unknown number creates the Auth user, and `handle_new_user` writes a profile with that unconfirmed number in `phone_number` and a name taken from `raw_user_meta_data`. A direct call can pass its own `data.full_name`, so the account that the number's real owner later confirms carries a name chosen by someone else (bounded to 80 characters with control and bidi characters removed, but otherwise free text). Unconfirmed accounts are not removed by any job read here. `phone_verified` stays false so these rows cannot order, and the comp claim waits for confirmation, so the harm is limited to display data and table growth.
 - Evidence: `handle_new_user` copies `new.phone` and `coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name')` into `profiles`; `claim_comp_membership` runs only when `phone_confirmed_at` is not null (`:259-261`). `grep -rn "phone_confirmed_at is null" supabase/migrations` shows no cleanup of unconfirmed users.
+- How to reproduce or confirm: Read `api.ts:82` and `handle_new_user` (`20261005_120000_server_input_bounds.sql:231-262`); run the grep quoted in Evidence. To settle the hosted half, on a local Auth stack send an OTP request for an unknown number with `data.full_name` set and read the created profile.
 - Impact: a customer whose number was pre-registered finds a name they did not choose on their account and on kitchen tickets until they change it; storage growth proportional to the attacker's requests, bounded in practice by hosted limits.
 - Confidence: likely for the code; the hosted accepts-`data` behaviour is unverified.
 - Suggested fix: do not take a display name from the sign-up metadata of an unconfirmed user (set it at first confirmation), and add a retention sweep for accounts that never confirmed.
+- Live step implied: none for the audit. A fix needs a migration apply (owner approval) and, for the sweep, a scheduled job; hosted sign-up settings are a dashboard change.
 
 ### F-X05-009  There is no way to end another person's sessions, and nothing ends the sessions of a staff member whose access is changed
 
 - Severity: low
+- Aspect: Authentication and session; Access control
 - Where: `supabase/functions/staff-accounts/index.ts` (actions `list`, `create`, `reset_password`, `delete`); `supabase/migrations/20260810_140000_staff_role_administration.sql:42-124` (`admin_set_user_role`)
 - Effective: yes
 - What is wrong: for a lost device, a leaked branch password or an administrator who has left, the only available moves are a password reset (which does not sign the target out, F-EFA-04-007), a role change (which does not touch sessions) and deletion (which is irreversible). There is no "sign this user out everywhere", and the product has no inactivity timeout (`AppContext.tsx:598`), with a session persisting in `localStorage` on shared hardware. Authorization itself is safe because every role predicate re-reads the profile each call, so a demoted user loses privilege on the next request; what survives is the refresh token and, for a demoted administrator, an AAL2 session that keeps passing until it expires but is then worth only a customer's rights.
 - Evidence: `grep -rn "admin.signOut\|auth.admin.signOut" supabase/functions` finds only the deletion path (`account-delete-request/index.ts:144`).
+- How to reproduce or confirm: Run the grep quoted in Evidence over `supabase/functions` (only the deletion path appears), then read the four actions in `staff-accounts/index.ts` and `admin_set_user_role`.
 - Impact: incident response for a compromised password-only account cannot cut the live session without destroying the account. The window is the hosted refresh-token lifetime, which is unknown.
 - Confidence: confirmed for the missing action; the lifetime is unknown.
 - Suggested fix: add a sign-out-everywhere action to `staff-accounts` (admin at AAL2, audited) and call it from `reset_password` and from a role downgrade; record the hosted time-box and inactivity settings.
+- Live step implied: none for the audit. A sign-out-everywhere action needs a deploy of `staff-accounts` (owner approval); the hosted time-box setting is a dashboard read.
 
 ### F-X05-010  A comment's premise about the anon key is out of date, and five copies of the same constant-time comparison exist
 
 - Severity: info
+- Aspect: Dead code and drift; Documentation truth
 - Where: `supabase/functions/whatsapp-send-otp/index.ts:2-3`; `_shared/apiKeys.ts:109`, `authHook.ts:58`, `lazywait.ts:1049`, `moyasar.ts:159`, `whatsapp.ts:156`
 - Effective: no
 - What is wrong: the header says the gateway check is insufficient because "the public anon JWT is also a valid Supabase JWT". The legacy anon key is deactivated and the publishable key is not a JWT, so the reason has changed even though the in-handler `getUser()` check remains right. The five comparison helpers are each correct today (equal-length constant time, early exit on a length difference), but a fix to one does not reach the others.
 - Evidence: quoted above; the five definitions are line-identical in shape.
+- How to reproduce or confirm: Read `whatsapp-send-otp/index.ts:2-3` and the five comparison helpers named in Where, and compare their shapes.
 - Impact: none today.
 - Confidence: confirmed
 - Suggested fix: correct the comment; use one exported comparator.
+- Live step implied: none (comment and refactor only; a later deploy of the touched functions would be an owner approval).
 
 ## Not covered
 

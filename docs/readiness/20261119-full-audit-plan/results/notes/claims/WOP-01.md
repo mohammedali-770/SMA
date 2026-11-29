@@ -1,0 +1,13 @@
+# WOP-01 claims checked
+
+| Claim (where)                                                                                                | Verdict                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| "The branch is PINNED from the server-side assignment" (`BranchConsole.tsx:55`)                              | True for the client: `branchId` is a prop and no picker exists. The bound is the server gate on each RPC, not this file.          |
+| "Branch-scoped twice over ... Neither this component nor a tampered client can widen it" (`:290-293`)        | True only for the ids; the enforcement is `clear_product_snooze`'s `is_branch_operator` check. It also clears admin closures.     |
+| "A reveal-on-mount would write a row" / reveal is a user action only (`BranchReferenceCard.tsx:20-24`)       | True: the sole call site is the button `onClick` (`:130-132`).                                                                    |
+| "Revealed values ... dropped when the screen unmounts" (`:26-27`)                                            | True; the console unmounts the card when the tab changes. No timeout (F-WOP-01-011).                                              |
+| "Re-reading shortly after expiry keeps the screen honest" (`BranchConsole.tsx:147-149`)                      | Partly: armed once (F-WOP-01-006).                                                                                                |
+| "The list separator has to follow the language" (`BranchDetailPanel.tsx:64`)                                 | True for `joinNames`; one join at `:249` bypasses it (F-WOP-01-003).                                                              |
+| "their own behaviour is covered by branchReference.test.ts and BranchReferenceCard.test.tsx" (test `:28-31`) | Not for the delivery-request panel (F-WOP-01-009).                                                                                |
+| "closed tier ... NEVER gated on the switch" (`BranchConsole.tsx:164-172`)                                    | True: `closedTierIds` is derived from `varRows` with no flag test; creating a closure is gated in `VariantSheet` (other package). |
+| Tests `:525-546` say the headline no longer claims all-clear when a size is closed                           | True for sizes; not true when the refresh itself failed (F-WOP-01-001).                                                           |

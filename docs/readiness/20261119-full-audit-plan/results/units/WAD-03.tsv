@@ -1,0 +1,46 @@
+path	line	verdict	findings
+src/components/admin/EmailServerPanel.tsx	22	findings	F-WAD-03-013,F-WAD-03-014
+src/components/admin/IntegrationCard.payment.test.tsx	36	clean	
+src/components/admin/IntegrationCard.payment.test.tsx	45	clean	
+src/components/admin/IntegrationCard.payment.test.tsx	46	clean	
+src/components/admin/IntegrationCard.payment.test.tsx	57	clean	
+src/components/admin/IntegrationCard.payment.test.tsx	66	clean	
+src/components/admin/IntegrationCard.payment.test.tsx	73	clean	
+src/components/admin/IntegrationCard.payment.test.tsx	85	clean	
+src/components/admin/IntegrationCard.test.ts	33	clean	
+src/components/admin/IntegrationCard.test.ts	36	clean	
+src/components/admin/IntegrationCard.test.ts	40	clean	
+src/components/admin/IntegrationCard.test.ts	44	clean	
+src/components/admin/IntegrationCard.test.ts	52	clean	
+src/components/admin/IntegrationCard.test.ts	77	findings	F-WAD-03-012
+src/components/admin/IntegrationCard.test.ts	82	clean	
+src/components/admin/IntegrationCard.test.ts	86	clean	
+src/components/admin/IntegrationCard.test.ts	93	clean	
+src/components/admin/IntegrationCard.test.ts	100	clean	
+src/components/admin/IntegrationCard.test.ts	108	clean	
+src/components/admin/IntegrationCard.tsx	21	clean	
+src/components/admin/IntegrationCard.tsx	22	clean	
+src/components/admin/IntegrationCard.tsx	23	clean	
+src/components/admin/IntegrationCard.tsx	24	clean	
+src/components/admin/IntegrationCard.tsx	38	findings	F-WAD-03-009,F-WAD-03-011
+src/components/admin/IntegrationCard.tsx	148	clean	
+src/components/admin/IntegrationCard.tsx	155	findings	F-WAD-03-002,F-WAD-03-003,F-WAD-03-005,F-WAD-03-008,F-WAD-03-009,F-WAD-03-011
+src/components/admin/IntegrationsPanel.test.tsx	43	clean	
+src/components/admin/IntegrationsPanel.test.tsx	54	clean	
+src/components/admin/IntegrationsPanel.test.tsx	85	findings	F-WAD-03-012
+src/components/admin/IntegrationsPanel.test.tsx	86	findings	F-WAD-03-012
+src/components/admin/IntegrationsPanel.tsx	25	clean	
+src/components/admin/IntegrationsPanel.tsx	27	findings	F-WAD-03-015
+src/components/admin/LazywaitCatalogMapping.tsx	62	findings	F-WAD-03-016
+src/components/admin/LazywaitCatalogMapping.tsx	64	clean	
+src/components/admin/LazywaitCatalogMapping.tsx	68	findings	F-WAD-03-001,F-WAD-03-004,F-WAD-03-006,F-WAD-03-010,F-WAD-03-011
+src/components/admin/LazywaitPanel.test.tsx	34	clean	
+src/components/admin/LazywaitPanel.test.tsx	56	clean	
+src/components/admin/LazywaitPanel.test.tsx	57	clean	
+src/components/admin/LazywaitPanel.test.tsx	75	clean	
+src/components/admin/LazywaitPanel.test.tsx	83	clean	
+src/components/admin/LazywaitPanel.test.tsx	92	clean	
+src/components/admin/LazywaitPanel.test.tsx	99	clean	
+src/components/admin/LazywaitPanel.test.tsx	117	clean	
+src/components/admin/LazywaitPanel.tsx	39	clean	
+src/components/admin/LazywaitPanel.tsx	44	findings	F-WAD-03-006,F-WAD-03-007,F-WAD-03-011

@@ -30,6 +30,7 @@ recomputed: sha256 of the first file starts `0f4de301255c` and of the second
 `8f8392bc6b81`, matching `docs/MIGRATIONS.md` row 42 and section 15.
 
 ### F-DBM-06-001 An admin's acknowledgement note is erased by the next watchdog scan
+
 - Severity: low
 - Aspect: correctness, data (audit trail), tests
 - Where: supabase/migrations/20260721170000_order_integrity_watchdog.sql:905-908 (`public.order_integrity_acknowledge_incident` writes `safe_details || jsonb_build_object('ack_note', ...)`) and :570 (`public.order_integrity_watchdog` step (a): `safe_details = d.safe_details,`); effective step (a) at supabase/migrations/20261016120000_refund_retry_backoff.sql:1032
@@ -43,6 +44,7 @@ recomputed: sha256 of the first file starts `0f4de301255c` and of the second
 - Live step implied: a migration apply; no deploy.
 
 ### F-DBM-06-002 Suppression is not attributed when the incident was already acknowledged, and has no upper bound
+
 - Severity: low
 - Aspect: data (audit trail), truth of comments, authorization
 - Where: supabase/migrations/20260721170000_order_integrity_watchdog.sql:920-947 (`public.order_integrity_suppress_incident`), in particular :938 (`acknowledged_by = coalesce(acknowledged_by, auth.uid()),`) and :929 (only `p_until <= now()` is refused)
@@ -56,6 +58,7 @@ recomputed: sha256 of the first file starts `0f4de301255c` and of the second
 - Live step implied: a migration apply; no deploy.
 
 ### F-DBM-06-003 PAYMENT_AMOUNT_MISMATCH ignores currency although the comment calls it currency-safe
+
 - Severity: low
 - Aspect: correctness, money, truth of comments, tests
 - Where: supabase/migrations/20260721170000_order_integrity_watchdog.sql:403-416 (R4 in `public.order_integrity_watchdog`), comment :403 ("currency-safe numeric compare"), predicate :414; carried verbatim into supabase/migrations/20261016120000_refund_retry_backoff.sql (effective `prosrc` lines 166 and 177)
@@ -69,6 +72,7 @@ recomputed: sha256 of the first file starts `0f4de301255c` and of the second
 - Live step implied: a migration apply; no deploy.
 
 ### F-DBM-06-004 Lazywait health reads degraded after every new order until the next tick, with no grace period
+
 - Severity: low
 - Aspect: correctness, failure (alert noise), tests
 - Where: supabase/migrations/20260721150000_lazywait_sync_health_summary.sql:220-230 (due counts in `public.lazywait_sync_health_summary`) and :252 (`or v_due_no_success > 0` → `degraded`)
@@ -82,6 +86,7 @@ recomputed: sha256 of the first file starts `0f4de301255c` and of the second
 - Live step implied: a migration apply; no deploy.
 
 ### F-DBM-06-005 order_integrity_config claims updated_by/updated_at auditing that nothing maintains
+
 - Severity: low
 - Aspect: truth of comments, data (audit trail)
 - Where: supabase/migrations/20260721170000_order_integrity_watchdog.sql:95-101 (`public.order_integrity_config`), :133-134 (table comment "Auditable (updated_by/updated_at)"); docs/ORDER_INTEGRITY_WATCHDOG.md:278
@@ -95,6 +100,7 @@ recomputed: sha256 of the first file starts `0f4de301255c` and of the second
 - Live step implied: a migration apply; no deploy.
 
 ### F-DBM-06-006 The integrity alert outbox has no consumer; three of its four statuses are unreachable
+
 - Severity: info
 - Aspect: dead code, data (retention)
 - Where: supabase/migrations/20260721170000_order_integrity_watchdog.sql:204-225 (`public.order_integrity_alert_outbox`), writers :611-628 and :632-642
@@ -108,6 +114,7 @@ recomputed: sha256 of the first file starts `0f4de301255c` and of the second
 - Live step implied: none now.
 
 ### F-DBM-06-007 R3 and R5 fingerprint the same payment reference in opposite orders
+
 - Severity: info
 - Aspect: correctness, duplicate rule
 - Where: supabase/migrations/20260721170000_order_integrity_watchdog.sql:392 (R3: `md5(pr.provider||':'||coalesce(pr.provider_ref, pr.reference_transaction, ''))`) and :430, :433, :439 (R5: `coalesce(pr.reference_transaction, pr.provider_ref)`); both carried into the effective body
@@ -121,6 +128,7 @@ recomputed: sha256 of the first file starts `0f4de301255c` and of the second
 - Live step implied: none.
 
 ### F-DBM-06-008 The original R1 and R7 watched pickup orders only (superseded)
+
 - Severity: info
 - Aspect: correctness, truth of comments
 - Where: supabase/migrations/20260721170000_order_integrity_watchdog.sql:360 and :476 (`and o.order_type = 'pickup'`), :363 (the `delivery_schema_unconfirmed` exclusion, unreachable while R1 is pickup-only), :29 (header "not cancelled/intentionally-blocked", while the code includes state `blocked` and excludes one block reason)
@@ -132,3 +140,25 @@ recomputed: sha256 of the first file starts `0f4de301255c` and of the second
 - Confidence: confirmed.
 - Suggested fix: none; recorded for history.
 - Live step implied: none.
+
+## Reconciliation
+
+Reconciler's check, done against the pinned tree and the current tip (`auditcur3`, 50a2241). Both package files are byte-identical in the current tree (`cmp` clean), and the effective watchdog is still `20261016120000_refund_retry_backoff.sql` there (no later redefinition). I re-executed three claims on a throwaway clone of `sma_chain_template` (dropped afterwards): the sequence ACL (S005), the query-cancel handler bypass (S004) and the health flip after a new order (004). All other claims were checked by reading the cited lines in both trees. No critical, high or medium findings from either read; none refuted; one severity change.
+
+| id                           | made by | outcome                                  | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------- | ------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-06-001 / F-DBM-06-S001 | both    | confirmed (both low, agree)              | `:906-908` writes `safe_details \|\| jsonb_build_object('ack_note', ...)`; `:570` `safe_details = d.safe_details,` replaces it; still at `20261016120000_refund_retry_backoff.sql:1032` in the current tree. The UI sends no note (`OrderIntegrityPanel.tsx:78`); the two reads quote different `api.ts` lines because one used the pinned tree (:1461) and one the current (:1537).                                                                                                                                                                                                                                  |
+| F-DBM-06-002 / F-DBM-06-S007 | both    | confirmed (low vs info; kept low)        | `:938` `acknowledged_by = coalesce(acknowledged_by, auth.uid()),` with no `acknowledged_at` or suppressor column in the same `update`; `:929` refuses only `p_until <= now()`. Same code line, two descriptions: 002 adds the "second admin is not recorded" effect, S007 adds "actor without a time on a first-time suppress". Both effects follow from the quoted lines. Severity: first low, second info. Kept at low, because the identity of whoever silenced a critical incident is unrecoverable; the effect is bounded because the outbox it would mute has no consumer and health still counts the incident. |
+| F-DBM-06-003                 | first   | confirmed (low)                          | `:403` comment "currency-safe numeric compare" over `:414` `where pr.status = 'paid' and round(pr.amount, 2) is distinct from round(o.total, 2)`; `payment_records.currency` is `text not null default 'SAR'` (`20260707121300_payments_and_sync.sql:21`) with no CHECK; effective copy unchanged at `20261016120000_refund_retry_backoff.sql:619,630`. Still present: yes.                                                                                                                                                                                                                                           |
+| F-DBM-06-004                 | first   | confirmed (low)                          | Re-executed: a `success_2xx` row 40 s old gave `healthy`; inserting one pending pickup order gave `degraded` (rule at `:223-230`, `:252` `or v_due_no_success > 0`). Effective alert mapping `degraded` to a `lazywait:sync_health` warning at `20260925120000_health_card_variant_coverage.sql:1289-1300`. Still present: yes (file byte-identical).                                                                                                                                                                                                                                                                 |
+| F-DBM-06-005                 | first   | confirmed (low)                          | `:95-101` `updated_at` default only, `updated_by` never set; table comment `:133-134` "Auditable (updated_by/updated_at)"; clone: 0 non-internal triggers on `order_integrity%` tables (14 on `orders`, so the query works); grep of the current tree for writers finds only seeds in migrations and the suite. `docs/ORDER_INTEGRITY_WATCHDOG.md:278` still says "auditable". Still present: yes.                                                                                                                                                                                                                    |
+| F-DBM-06-006 / F-DBM-06-S006 | both    | confirmed (both info, agree)             | No reader of `order_integrity_alert_outbox` under `src`, `supabase/functions` or `scripts` in the current tree. One correction to the second read: it says `escalated` "is never produced"; that holds only for the pinned file. The effective watchdog writes it (`20261016120000_refund_retry_backoff.sql:1096`), so the first read's wording (three of four statuses unreachable) is the accurate one.                                                                                                                                                                                                             |
+| F-DBM-06-007                 | first   | confirmed (info)                         | R3 `:392` hashes `coalesce(pr.provider_ref, pr.reference_transaction, '')`; R5 `:430,:439` hashes `coalesce(pr.reference_transaction, pr.provider_ref)`; unchanged in the effective body (`20261016120000_refund_retry_backoff.sql:608,646,655`). Still present: yes.                                                                                                                                                                                                                                                                                                                                                 |
+| F-DBM-06-008 / F-DBM-06-S002 | both    | confirmed; second downgraded low to info | `:360` and `:476` `and o.order_type = 'pickup'`, both removed by `20260827130000`; effective `:576-577`, `:692-693`. Effective: no in both reads. A superseded definition with no current effect and a fix already on record is an observation (PLAN severity table: info needs no action), so F-DBM-06-S002 is downgraded from low to info.                                                                                                                                                                                                                                                                          |
+| F-DBM-06-S003                | second  | confirmed; downgraded low to info        | `:209` the 5xx streak ends at the first other outcome and `:242` limits the no-success `failing` route to "no success ever"; a run of 404s with a stale due order stays `degraded` (reading; the header `:40-49` documents this cascade). Present in the current tree (file unchanged). Downgraded because the header documents the cascade, `degraded` still opens a warning (see 004's chain), and the orders themselves raise R1/R10 incidents.                                                                                                                                                                    |
+| F-DBM-06-S004                | second  | confirmed (low)                          | Re-executed on the clone: a function with the same shape (insert a `running` row, inner `begin ... exception when others` around a slow statement) under `statement_timeout` raised `canceling statement due to statement timeout`, the handler did not run and the row count afterwards was 0. Handler at `:653-669` in this file and `20261016120000_refund_retry_backoff.sql:1133`. Production timeout setting is unknown. Still present: yes.                                                                                                                                                                     |
+| F-DBM-06-S005                | second  | confirmed (info)                         | Re-executed: `relacl` of `order_integrity_runs_id_seq` is `{anon=rwU/root,authenticated=rwU/root,service_role=rwU/root,root=rwU/root}` and `has_sequence_privilege('anon', ..., 'USAGE')` is true; the table revoke at `:154` does not cover the sequence. Clone ACLs come from the harness model of Production default privileges; Production itself not read (unknown). Still present: yes.                                                                                                                                                                                                                         |
+
+**What the disagreements say about the package.**
+
+The two reads agree on every substantive point and on the one defect that matters most in practice (the note that the next scan erases, 001/S001). They differ in which small things each reader chose to record. Neither reader's claim was refuted. The first read looked outward at what the rules compare and what their comments promise (R4 currency, the config table's audit claim, the R3/R5 fingerprints, the health flip after a new order). The second read looked at failure behaviour and privileges (query cancel, the sequence grants, the `failing` cascade). The first read's findings 003, 004, 005 and 007 and the second read's S003, S004 and S005 each stand under their own ids, because the other reader did not make them. The reads differ on severity in two places only, 002 against S007 and S002 against 008, and the reasoning is in the table. Nothing here is on the money path and no finding is above low.

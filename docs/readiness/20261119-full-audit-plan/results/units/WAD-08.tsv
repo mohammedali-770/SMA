@@ -1,0 +1,8 @@
+path	line	verdict	findings
+src/components/admin/SettingsPanel.tsx	17	findings	F-WAD-08-001,F-WAD-08-002,F-WAD-08-003,F-WAD-08-004,F-WAD-08-005,F-WAD-08-006,F-WAD-08-007,F-WAD-08-008,F-WAD-08-009,F-WAD-08-010,F-WAD-08-011,F-WAD-08-012,F-WAD-08-013
+src/components/admin/StaffAccessPanel.test.tsx	40	findings	F-WAD-08-014
+src/components/admin/StaffAccessPanel.test.tsx	41	clean	
+src/components/admin/StaffAccessPanel.test.tsx	50	clean	
+src/components/admin/StaffAccessPanel.test.tsx	59	clean	
+src/components/admin/StaffAccessPanel.test.tsx	73	findings	F-WAD-08-014
+src/components/admin/StaffAccessPanel.test.tsx	91	clean	

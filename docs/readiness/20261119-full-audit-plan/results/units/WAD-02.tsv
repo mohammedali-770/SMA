@@ -1,0 +1,43 @@
+path	line	verdict	findings
+src/components/admin/CompMembersPanel.tsx	45	clean	
+src/components/admin/CompMembersPanel.tsx	49	clean	
+src/components/admin/CompMembersPanel.tsx	60	findings	F-WAD-02-001,F-WAD-02-010,F-WAD-02-011,F-WAD-02-012
+src/components/admin/CouponsPanel.test.tsx	34	clean	
+src/components/admin/CouponsPanel.test.tsx	62	clean	
+src/components/admin/CouponsPanel.test.tsx	64	clean	
+src/components/admin/CouponsPanel.test.tsx	65	clean	
+src/components/admin/CouponsPanel.test.tsx	72	clean	
+src/components/admin/CouponsPanel.test.tsx	84	clean	
+src/components/admin/CouponsPanel.test.tsx	85	clean	
+src/components/admin/CouponsPanel.test.tsx	94	clean	
+src/components/admin/CouponsPanel.test.tsx	105	clean	
+src/components/admin/CouponsPanel.test.tsx	106	clean	
+src/components/admin/CouponsPanel.test.tsx	114	clean	
+src/components/admin/CouponsPanel.test.tsx	128	findings	F-WAD-02-009
+src/components/admin/CouponsPanel.test.tsx	129	findings	F-WAD-02-009
+src/components/admin/CouponsPanel.test.tsx	141	clean	
+src/components/admin/CouponsPanel.test.tsx	149	clean	
+src/components/admin/CouponsPanel.test.tsx	160	clean	
+src/components/admin/CouponsPanel.test.tsx	175	findings	F-WAD-02-009
+src/components/admin/CouponsPanel.test.tsx	176	findings	F-WAD-02-009
+src/components/admin/CouponsPanel.test.tsx	183	findings	F-WAD-02-009
+src/components/admin/CouponsPanel.test.tsx	197	findings	F-WAD-02-009
+src/components/admin/CouponsPanel.test.tsx	204	clean	
+src/components/admin/CouponsPanel.test.tsx	212	clean	
+src/components/admin/CouponsPanel.test.tsx	221	findings	F-WAD-02-009
+src/components/admin/CouponsPanel.test.tsx	222	findings	F-WAD-02-009
+src/components/admin/CouponsPanel.test.tsx	234	clean	
+src/components/admin/CouponsPanel.test.tsx	235	clean	
+src/components/admin/CouponsPanel.test.tsx	261	clean	
+src/components/admin/CouponsPanel.test.tsx	295	clean	
+src/components/admin/CouponsPanel.test.tsx	302	clean	
+src/components/admin/CouponsPanel.test.tsx	308	clean	
+src/components/admin/CouponsPanel.test.tsx	326	clean	
+src/components/admin/CouponsPanel.test.tsx	334	clean	
+src/components/admin/CouponsPanel.test.tsx	335	clean	
+src/components/admin/CouponsPanel.test.tsx	341	clean	
+src/components/admin/CouponsPanel.test.tsx	351	clean	
+src/components/admin/CouponsPanel.tsx	129	clean	
+src/components/admin/CouponsPanel.tsx	135	findings	F-WAD-02-007,F-WAD-02-008,F-WAD-02-010,F-WAD-02-011,F-WAD-02-013
+src/components/admin/DeliveryZoneModal.tsx	18	clean	
+src/components/admin/DeliveryZoneModal.tsx	45	findings	F-WAD-02-002,F-WAD-02-003,F-WAD-02-004,F-WAD-02-005,F-WAD-02-006,F-WAD-02-014

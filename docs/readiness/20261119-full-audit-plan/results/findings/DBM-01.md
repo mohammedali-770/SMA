@@ -14,6 +14,7 @@ Money-path worked orders for the three `place_order` definitions and
 ("Worked orders"). All matched the hand arithmetic.
 
 ### F-DBM-01-001 confirm_order_payment's "failed" payment record is rolled back by the RAISE that follows it
+
 - Severity: low
 - Aspect: correctness, failure, money, truth of comments
 - Where: supabase/migrations/20260707121300_payments_and_sync.sql:103-107 (`public.confirm_order_payment`); the same two statements persist in the effective definition, supabase/migrations/20261003120000_moyasar_only_payments.sql (section 7, `create or replace function public.confirm_order_payment` at line 2170)
@@ -27,6 +28,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: a migration apply if the function is changed.
 
 ### F-DBM-01-002 confirm_order_payment's upsert does not check that an existing provider_ref row belongs to the order being confirmed
+
 - Severity: low
 - Aspect: money, correctness, authorization (service-role caller trust)
 - Where: supabase/migrations/20260707121300_payments_and_sync.sql:96-101 and 110-113 (`public.confirm_order_payment`); unchanged in the effective definition (20261003120000_moyasar_only_payments.sql:2170 onward)
@@ -40,6 +42,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: a migration apply if changed.
 
 ### F-DBM-01-003 Coupon usage limit could be exceeded by concurrent orders in these place_order versions
+
 - Severity: low
 - Aspect: money, concurrency
 - Where: supabase/migrations/20260707120400_coupons.sql:84-87 (`validate_coupon` reads `usage_count` without a lock); supabase/migrations/20260707120700_place_order.sql:120-126 and 188-192; 20260707120800_loyalty.sql:136-142 and 231-235; 20260707120900_loyalty_audit.sql:178-184 and 270-274 (`public.place_order`)
@@ -53,6 +56,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: none.
 
 ### F-DBM-01-004 Loyalty redemption in 20260707120800 read the balance without a lock (double spend)
+
 - Severity: low
 - Aspect: money, concurrency
 - Where: supabase/migrations/20260707120800_loyalty.sql:72 and 160-164, 238-241 (`public.place_order`, 7 arguments)
@@ -66,6 +70,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: none.
 
 ### F-DBM-01-005 Points were earned at order creation, before payment and regardless of later cancellation
+
 - Severity: low
 - Aspect: money, state machines
 - Where: supabase/migrations/20260707120800_loyalty.sql:177-180, 238-242; supabase/migrations/20260707120900_loyalty_audit.sql:214-216, 280-296 (`public.place_order`)
@@ -79,6 +84,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: none.
 
 ### F-DBM-01-006 These place_order versions did not enforce modifier-group rules and re-read the catalog in a second pass
+
 - Severity: low
 - Aspect: correctness, inputs, money
 - Where: supabase/migrations/20260707120700_place_order.sql:101-114, 157-185; 20260707120800_loyalty.sql:117-130, 200-228; 20260707120900_loyalty_audit.sql:159-172, 240-268
@@ -92,6 +98,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: none.
 
 ### F-DBM-01-007 Order-number year was taken from the session time zone (UTC), not Riyadh
+
 - Severity: low
 - Aspect: time
 - Where: supabase/migrations/20260707120500_orders.sql:73-84 (`public.set_order_number`)
@@ -105,6 +112,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: none.
 
 ### F-DBM-01-008 record_order_sync is an unused service-role RPC that can still overwrite an order's legacy sync state
+
 - Severity: low
 - Aspect: dead code, state machines
 - Where: supabase/migrations/20260707121300_payments_and_sync.sql:130-159 (`public.record_order_sync`)
@@ -118,6 +126,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: a migration apply.
 
 ### F-DBM-01-009 orders_admin_update is a policy with no grant behind it
+
 - Severity: info
 - Aspect: dead code, authorization
 - Where: supabase/migrations/20260707120500_orders.sql:108 (`grant update (status) on public.orders to authenticated`) and 117-123 (policy `orders_admin_update`)
@@ -131,6 +140,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: a migration apply.
 
 ### F-DBM-01-010 Payment and sync audit tables have no retention rule, and payment records cascade-delete with their order
+
 - Severity: info
 - Aspect: data, retention
 - Where: supabase/migrations/20260707121300_payments_and_sync.sql:15 (`order_id ... references public.orders(id) on delete cascade`), :22 (`raw jsonb`), :47-57 (`integration_sync_logs` with `request`/`response` jsonb); supabase/migrations/20260707120900_loyalty_audit.sql:23 (`profile_id ... on delete cascade`)
@@ -144,6 +154,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: owner decision; a migration apply.
 
 ### F-DBM-01-011 validate_coupon disclosed type and value of inactive, unstarted and expired codes
+
 - Severity: low
 - Aspect: data, authorization
 - Where: supabase/migrations/20260707120400_coupons.sql:72-90 (`public.validate_coupon`)
@@ -157,6 +168,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: none.
 
 ### F-DBM-01-012 validate_coupon is an unthrottled existence oracle for coupon codes
+
 - Severity: low
 - Aspect: authorization, inputs
 - Where: supabase/migrations/20260707120400_coupons.sql:46-107 (`public.validate_coupon`, granted to `authenticated` at :107)
@@ -170,6 +182,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: a migration apply; owner decision on whether codes are secret.
 
 ### F-DBM-01-013 The live adjust_loyalty_points body may not be the repository's, and no later migration redefines it
+
 - Severity: low
 - Aspect: schema drift, money
 - Where: supabase/migrations/20260707120900_loyalty_audit.sql:306-342 (`public.adjust_loyalty_points(uuid, integer, text)`); docs/MIGRATIONS.md:1663 (ledger row 10)
@@ -183,6 +196,7 @@ Money-path worked orders for the three `place_order` definitions and
 - Live step implied: a read-only live comparison; possibly a migration apply.
 
 ### F-DBM-01-014 Integration secrets are stored as plain jsonb in a table rather than in Vault
+
 - Severity: info
 - Aspect: data, secrets
 - Where: supabase/migrations/20260707121000_integration_settings.sql:24 (`secret_config jsonb not null default '{}'::jsonb`)
@@ -201,3 +215,46 @@ Money-path worked orders for the three `place_order` definitions and
 - Concurrency findings F-DBM-01-003 and F-DBM-01-004 were read, not raced.
 - Which edition of each file ran in Production (docs/MIGRATIONS.md rows 8-10 are claims; Phase 7).
 - The second read required for the DBM family (PLAN.md Phase 4) is not part of this session.
+
+## Reconciliation
+
+Reconciled against the pinned tree (`fe53628`) and the current tree `auditcur3` (`50a2241`). Every finding made by only one reader was re-checked in the code (quoted below), and the DB-dependent ones on a fresh clone of `sma_chain_template` (`audit_dbm_01_r1`, dropped afterwards; the template is built from the current tree, so the clone shows the state at `50a2241`). Findings both readers made were checked for severity and effect. No finding was refuted, so no "Refuted at reconciliation" line was added above. No critical or high finding exists in this package. Two severities change: second-read S002 medium to low, and first-read 010 info to low (reasons in the table).
+
+Pairs: 001=S003, 002=S004, 003=S013, 005=S002, 008=S015, 010=S016, 012=S006, 014=S009 part (b).
+
+| id            | made by                       | outcome                                        | evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------- | ----------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-01-001  | both (S003)                   | confirmed                                      | 20260707121300:104-107 inserts the `'failed'` row then `raise exception`; same two statements at 20261003120000:2207-2208 in both trees. Severity low in both, same effect. Still present at the tip.                                                                                                                                                                                                                                                                                                                                                                                                            |
+| F-DBM-01-S003 | both (001)                    | confirmed                                      | As 001. Differences are only the effective-body line numbers (2204-2208 vs 2170). Severity agrees.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| F-DBM-01-002  | both (S004)                   | confirmed                                      | Early return keyed on `(provider, provider_ref)` only (:96-101), upsert `on conflict (provider, provider_ref) ... do update set status = 'paid', amount = excluded.amount` (:110-113; 20261003120000:2213) never touches `order_id`. Low in both; both rate it latent because the only caller stamps the ref first. Present at the tip.                                                                                                                                                                                                                                                                          |
+| F-DBM-01-S004 | both (002)                    | confirmed                                      | As 002. Severity and effect agree.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| F-DBM-01-003  | both (S013)                   | confirmed                                      | 20260707120700:188-192 `set usage_count = usage_count + 1 where code = ...` with no limit predicate; validate_coupon's unlocked read at 20260707120400:84. Fixed by 20260708160000:258-260 (`and (usage_limit is null or usage_count < usage_limit)`). Not effective; low in both.                                                                                                                                                                                                                                                                                                                               |
+| F-DBM-01-S013 | both (003)                    | confirmed                                      | As 003. Severity agrees.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| F-DBM-01-004  | first only                    | confirmed                                      | 20260707120800:72 `select * into v_profile from public.profiles where id = v_customer;` no lock; cap at :160-164; write `greatest(0, ... - v_loyalty_redeemed + v_points_earned)` at :238-241. The next file adds `for update` (20260707120900:115, with the comment at :112-114). `grep -n "for update"` over both files finds :115 and :325 only (known positive). Not effective, low.                                                                                                                                                                                                                         |
+| F-DBM-01-005  | both (S002)                   | confirmed                                      | 20260707120800:177-180 and 20260707120900:214-216 `v_points_earned := floor(v_total * v_per_riyal)::int` credited at creation. Effective body now defers earning: the chain clone's `place_order` contains `earn_pending` and both fix files exist (20260918120000, 20260921120000, 12 `earn_pending` mentions each). Severity disagreement settled below.                                                                                                                                                                                                                                                       |
+| F-DBM-01-S002 | both (005)                    | downgraded (medium to low)                     | Effect identical to 005. Rubric 3.3: medium is for a defect that is reachable; this one is `Effective: no` (second read's own field), fixed before the pin, never ran as written per MIGRATIONS rows 8-9, and the pinned tree carries a paired suite for the fix. The same behaviour did run in later `place_order` bodies, but the record shows five owner-test accounts, not customers. Low, as the first read had it.                                                                                                                                                                                         |
+| F-DBM-01-006  | first only                    | confirmed                                      | `grep -n "max_select\|min_select\|is_required"` over 20260707120700, 120800 and 120900 finds nothing; the same words are in 20260707120200_catalog.sql:58-60 (known positive). Pass 2 in 120900 :255-260 selects `m.* into v_modifier` and inserts `v_modifier.id` with no `if not found`, unlike pass 1 (:163-168, which raises). The group contract is enforced later by `assert_order_item_modifier_contract` (20260810132000). Not effective, low.                                                                                                                                                           |
+| F-DBM-01-007  | first only                    | confirmed                                      | 20260707120500:80 `'SM-' \|\| to_char(now(), 'YYYY')`, no time-zone clause. Fixed in the pinned tree by 20261006120000:323 (`to_char(now() at time zone 'Asia/Riyadh', 'YYYY')`); the clone's function contains `Asia/Riyadh`. Not effective, low. Second read's S005 is a different defect in the same function.                                                                                                                                                                                                                                                                                                |
+| F-DBM-01-008  | both (S015)                   | confirmed                                      | 20260707121300:130-159 plain update of `sync_status`, `lazywait_order_id`, `lazywait_ref`; grants at :158-159 service_role only; no later migration touches the name (`grep -ln record_order_sync` over the current migrations lists only this file) and the clone still holds it (count 1); the signpost at supabaseClient.ts:17-20 says zero call sites. Low in both. Present at the tip.                                                                                                                                                                                                                      |
+| F-DBM-01-S015 | both (008)                    | confirmed                                      | As 008. Severity agrees.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| F-DBM-01-009  | first only                    | confirmed                                      | 20260707120500:108 grants `update (status)`, :119-123 creates `orders_admin_update`; 20260724200000:57 revokes the grant. Clone at the current tree: `pg_policies` lists `orders_admin_update                                                                                                                                                                                                                                                                                                                                                                                                                    | UPDATE | is_admin()`and`column_privileges`shows 0 UPDATE rows for`authenticated`. Present at the tip, info. |
+| F-DBM-01-010  | both (S016)                   | upgraded (info to low)                         | Both find no pruning of `integration_sync_logs` or `payment_records.raw`. The first read adds the cascade, confirmed on the clone: `payment_records_order_id_fkey ... ON DELETE CASCADE` and `loyalty_transactions_profile_id_fkey ... ON DELETE CASCADE`. The second adds that `is_staff()` can read both tables (policies at 20260707121300:42-44 and :65-67) and that docs/SECURITY_REVIEW.md leaves retention unchecked. A latent audit-trail loss plus unbounded free-form jsonb is a defect with small impact, not an observation needing no action, so low (the second read's level). Present at the tip. |
+| F-DBM-01-S016 | both (010)                    | confirmed                                      | As 010 (low).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| F-DBM-01-011  | first only                    | confirmed                                      | 20260707120400:72-90 each refusal returns `c.code, c.type, c.value` with messages "Coupon is inactive", "is not active yet", "has expired"; header lines 2-4 say codes are not exposed. The clone's effective body returns `null::coupon_type, null::numeric` and "Coupon not found" for switched-off and not-yet-started codes (20260920120000). Not effective, low.                                                                                                                                                                                                                                            |
+| F-DBM-01-012  | both (S006)                   | confirmed                                      | Effective body on the clone still answers "Coupon has expired", "Coupon usage limit reached" and "Order is below the coupon minimum" for existing codes and "Coupon not found" for unknown ones; nothing throttles. Low in both, same effect. Present at the tip.                                                                                                                                                                                                                                                                                                                                                |
+| F-DBM-01-S006 | both (012)                    | confirmed                                      | As 012. Severity agrees.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| F-DBM-01-013  | first only                    | confirmed (suspected, settled only by Phase 7) | `adjust_loyalty_points` is defined in 20260707120800 and 20260707120900 only; `grep -ln adjust_loyalty_points` over both trees' migrations lists just those two (positive control: both are found), and the clone holds one overload whose body has `for update` and the applied-delta ledger row (the repository body). docs/MIGRATIONS.md:1663 (row 10) says the live row is an earlier, smaller edition containing `adjust_loyalty_points` with the 42501 guard. Whether the live body has the lock and clamp-aware delta is unknown here. Low. Present at the tip.                                           |
+| F-DBM-01-014  | both (S009 part b)            | confirmed                                      | 20260707121000:24 `secret_config jsonb not null default '{}'`; `_shared/secrets.ts:23-26` reads it through the service client. The first read rates the plaintext storage info (a design choice; the client boundary is sound), the second folds it into S009 at low. Kept at info for this part alone; the rest of S009 is rated below. Present at the tip.                                                                                                                                                                                                                                                     |
+| F-DBM-01-S001 | second only                   | confirmed                                      | `grep -rl "adjust_loyalty_points\|upsert_integration_settings\|list_integration_settings\|record_order_sync"` over `supabase/tests`, and over `src`, `apps`, `supabase/functions` test files, finds no SQL suite and no server-gate test in either tree (`src/lib/integrationsUpsertStale.test.ts` at the tip tests the form only); positive control, `confirm_order_payment` finds three suites. `.github/sql-ci/harness.sql:54-61` stubs `jwt_has_aal2()`; the file is identical in both trees. Medium per 3.3 (a missing test on a money and access path). Not fixed at the tip.                              |
+| F-DBM-01-S005 | second only                   | confirmed                                      | `lpad('1000000',6,'0')` returns `100000` and `lpad('1234567',6,'0')` returns `123456` on the clone; `orders.order_number` is `unique` (20260707120500:14); 20261006120000:324 keeps `lpad(nextval(...)::text, 6, '0')`. Fixed after the pin: 20261023120000:376 `lpad(v_seq, greatest(6, length(v_seq)), '0')`, whose own header at :82-90 describes this defect. Low stands: the volume is far from a million sequence values.                                                                                                                                                                                  |
+| F-DBM-01-S007 | second only                   | confirmed                                      | 20260707120600:34-40 `grant select on public.app_settings to anon, authenticated` with `using (true)`. Clone: `has_column_privilege('anon', ..., 'payment_updated_by', 'select')` and `admin_push_enabled` both true. Low. Present at the tip.                                                                                                                                                                                                                                                                                                                                                                   |
+| F-DBM-01-S008 | second only                   | confirmed                                      | 20260707120100:82 `grant update (full_name, phone_number, email)`; 20260806120000:210 revokes only `phone_number`. Clone: `has_column_privilege('authenticated', 'public.profiles', 'email', 'update')` true, `phone_number` false. `operations_alerts_dispatch_recipients()` (20260903120000:599-612) returns `p.email` for `role = 'admin'`. Impact is narrower than written: the address a mail goes to is the one an admin (or `is_admin()`) typed, so it is an unverified-address risk rather than a customer-reachable one. Low kept. Present at the tip.                                                  |
+| F-DBM-01-S009 | second only (part b with 014) | confirmed                                      | (a) the clone has one trigger on `integration_settings`, `set_integration_settings_updated_at`; 20261007120000:117-118 says "nothing on integration_settings". (c) `20260710170000:20,50,55` default `p_public_config` to `'{}'` and write `public_config = excluded.public_config`. (b) as 014. Low. Present at the tip.                                                                                                                                                                                                                                                                                        |
+| F-DBM-01-S010 | second only                   | confirmed (likely)                             | 20260707120300:40-45 `addresses_staff_read ... using (public.is_staff())`, present on the clone. The only `from('addresses')` readers are `listMine()` in `src/lib/api.ts:1071` and `apps/mobile/src/services/api.ts:644`, and the console calls it only inside `if (user.role === 'customer')` (AppContext.tsx:515-519). Absence of a staff reader is a search result, not proof. Low. Present at the tip.                                                                                                                                                                                                      |
+| F-DBM-01-S011 | second only                   | confirmed                                      | In a rolled-back transaction on the clone, re-running 20260707120100_profiles.sql changed `is_admin()` to no longer mention `jwt_has_aal2` (true to false) and made `phone_number` writable by `authenticated` (false to true); after the rollback `is_admin()` mentions it again. Guarded only by process (CLAUDE.md section 8). Low. Present at the tip.                                                                                                                                                                                                                                                       |
+| F-DBM-01-S012 | second only                   | confirmed                                      | 20260707120200:119-121 grants without any `revoke`; the clone's `pg_default_acl` supplies the rest. Closed by 20260919120000:195-205 and 20260929120000:85-89, both in the pinned tree; the clone now shows anon holding SELECT only on the five catalog tables checked. Not effective, low.                                                                                                                                                                                                                                                                                                                     |
+| F-DBM-01-S014 | second only                   | confirmed (mechanism unverified)               | 20260707121100:16-18 adds `public.orders` to `supabase_realtime`; 20260724200000:405-422 drops it, and its comment says customers could receive full order rows. Realtime itself was not run by either read or by this one, so only the repository's own statement of the cause is confirmed. Info, fixed before the pin.                                                                                                                                                                                                                                                                                        |
+
+**What the disagreements say.**
+
+Counts: both 8 pairs (16 ids), first only 6 (004, 006, 007, 009, 011, 013), second only 8 (S001, S005, S007, S008, S010, S011, S012, S014; S009 shares part (b) with 014), refuted 0. The two reads agree on every money-path defect of substance in the superseded `place_order` bodies and on the two live `confirm_order_payment` flaws. They split by lens, not by accuracy: the first read found the defects in how the early functions behave (no modifier-group checks, UTC year, missing lock, validate_coupon's original disclosure, the unreplaced `adjust_loyalty_points`), the second found the grants, tests and operational properties around them (no test on the admin RPCs and a harness that hides AAL1, the six-digit `lpad` wrap, anonymous read of every `app_settings` column, an unverified `profiles.email` feeding alert mail, replay of an early file undoing later hardening, the staff-wide addresses policy). All eight second-only items stand under their `F-DBM-01-S` ids, and the six first-only ones stand under their own. The one real severity disagreement, S002, comes from rating a fixed, superseded defect by its historical effect. The package's live-relevant items are S001 (medium, a missing test and a harness that cannot see AAL1), 001/002 (confirm_order_payment, low), 010/S016, S007, S008, S009, S010 and 013 (needs the Phase 7 live comparison); everything else is superseded or fixed.

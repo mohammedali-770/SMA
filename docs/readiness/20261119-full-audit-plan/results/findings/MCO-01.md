@@ -184,6 +184,8 @@ needs.
 - Suggested fix: use `.some` here too, or add a partial unique index.
 - Live step implied: a migration if the index is chosen.
 
+Refuted at reconciliation: the premise is false. `delivery_zones.sql:51-53` (a migration of 2026-07-10) creates `create unique index if not exists bdz_one_active_per_branch on public.branch_delivery_zones (branch_id) where is_active;`, two lines below the plain indexes this finding stopped at. A scratch clone of the migration chain lists it in `pg_indexes` as `CREATE UNIQUE INDEX bdz_one_active_per_branch ... (branch_id) WHERE is_active`, so a branch cannot hold two active zones and `.find` and `.some` agree. The same file is in the current tree.
+
 ### F-MCO-01-011 The stepper double-tap tests re-implement the screen's guard wiring instead of exercising it
 
 - Severity: low
@@ -197,3 +199,63 @@ needs.
 - Confidence: confirmed by reading the imports; the mutation itself was not run because the audit changes no product file.
 - Suggested fix: a source-level wiring assertion, as `paymentUxWiring.test.ts` does for other parts of this screen, or a component test.
 - Live step implied: none.
+
+## Reconciliation
+
+Reconciled against the second read (`MCO-01.second.md`). Every finding either
+reader made alone was re-opened in the pinned tree and in the current tree
+(`auditcur3`, 50a2241); findings both made were compared for severity and
+effect. Local execution: one read-only query on a scratch clone of the migration
+chain (dropped afterwards). Nothing live was touched.
+
+Severity changes: F-MCO-01-002 is raised from low to medium (the same defect as
+F-MCO-01-S003, which the second read rated medium); F-MCO-01-S005 is lowered
+from low to info (the same pattern as F-MCO-01-008). No other severity moves.
+
+| id            | made by | outcome                        | evidence                                                                                                                                                                                                                                                                                                                                                |
+| ------------- | ------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-MCO-01-001  | first   | confirmed                      | `CheckoutScreen.tsx:897` calls `failureMessage` with no `fallbackKey`; `userMessage.ts` `describeFailure` has no branch for `Coupon rejected`, the zone or delivery-closed sentences (`place_order_variant_availability.sql:436`, `:260`, `:237`), so they map to `somethingWentWrong`. Still so at current `CheckoutScreen.tsx:942`.                   |
+| F-MCO-01-002  | both    | upgraded (low to medium)       | `refreshProfile` appears only at pinned `:98`, `:448`, `:449`; `placeOrder` re-reads settings only (`:787`) and the server uses `least(v_loyalty_req, v_bal_start, ...)` (`place_order_variant_availability.sql:461-465`). Money charged above the displayed figure under an uncommon condition. Current `:449` unchanged.                              |
+| F-MCO-01-003  | first   | confirmed                      | `:138-143` seeds the pin from the context; `:260-267` keeps it while `preselectAddress` (`addressBook.ts:154-155`) falls back to the default address. Mechanism real; trigger (remote deletion) uncommon, so low stands. Current `:261-268` unchanged.                                                                                                  |
+| F-MCO-01-004  | both    | confirmed                      | (a) header `:6` "NOT preselected" against `:108-110` "PRESELECTED", and (c) `:159` cites the superseded `place_order_delivery_zone.sql:207-209` (both first read only); (b) is the second read's S007. All three lines still in the current file (`:6`, `:160`, `:307`).                                                                                |
+| F-MCO-01-005  | both    | confirmed                      | `:744` `.join('، ')`, no `pick`. Current `:745`. Second read S008, same severity.                                                                                                                                                                                                                                                                       |
+| F-MCO-01-006  | both    | confirmed                      | `:1209` `.replace('{amount}', ...toFixed(2))` and `strings.ts:193` "{amount} SAR", against the `<Price>` rule in the `:617-621` comment. Current `:1255`. Second read S009, same severity.                                                                                                                                                              |
+| F-MCO-01-007  | first   | confirmed                      | `:21` imports `StyleSheet`, `:25` imports `color`; each name occurs once in the file. Same at current `:21`, `:25`.                                                                                                                                                                                                                                     |
+| F-MCO-01-008  | both    | confirmed                      | `placeOrder` (`:715-725`) sets `placing` state with no ref; the server's idempotency key bounds the effect. Kept at info; the effect of two same-frame presses is not proven (S005 says unknown).                                                                                                                                                       |
+| F-MCO-01-009  | first   | confirmed                      | `:1276` `String(brand?.vatPercentage ?? 15)`; the server default is `coalesce(v_settings.vat_percentage, 15)` (`place_order_variant_availability.sql:482`). Current `:1322`; `vatLabel.test.ts` pins the same fallback.                                                                                                                                 |
+| F-MCO-01-010  | first   | refuted                        | `delivery_zones.sql:52-53` creates the unique partial index `bdz_one_active_per_branch (branch_id) where is_active`; a clone of the chain lists it in `pg_indexes`. The first read's search stopped at the plain indexes two lines above it.                                                                                                            |
+| F-MCO-01-011  | both    | confirmed                      | the suite imports only `./checkoutGuards` (`checkoutGuards.test.ts:3-6`) and sets `guard = 'line'` itself (`:29`); `recalcRef` occurs only in `CheckoutScreen.tsx:188`, `:681`, `:695`, `:711` and in no test file in either tree. Second read S006, same severity. Test file identical at current.                                                     |
+| F-MCO-01-S001 | second  | confirmed (high)               | `pendingSessionStore.ts` uses one global key; `AuthProvider.tsx:149-157` `signOut` clears nothing; `pendingSession.ts:201-204` turns the 404 `Checkout session not found` (`payment-verify/index.ts:108`, owner-only `checkout_sessions_select_own`) into `keep`, so `:239` returns `resume`. Fixed at current `pendingSession.ts:212-216`, `:260-265`. |
+| F-MCO-01-S002 | second  | confirmed (high)               | `CartProvider.tsx:53-57` rotates the key on the item list only; `begin_checkout_session` returns the live session for the key without comparing other inputs (`checkout_zero_total_idempotency.sql:92-97`); pinned `:864` sends `cart.idempotencyKey`. Fixed at current `CheckoutScreen.tsx:820-865` (`checkoutSessionKey`, total check).               |
+| F-MCO-01-S003 | second  | confirmed (medium)             | same defect as F-MCO-01-002; see that row.                                                                                                                                                                                                                                                                                                              |
+| F-MCO-01-S004 | second  | confirmed (medium)             | `applyCoupon` (`:364-385`) never compares the code or subtotal after the await; the survival effect (`:400-402`) runs only on a later subtotal change; `onChangeCode` (`:1184`) cannot cancel the request and `CouponRow.tsx:55-66` passes no `disabled`; `:865` sends the typed code. Current `:365-385`, `:1230` unchanged.                           |
+| F-MCO-01-S005 | second  | downgraded (low to info)       | same pattern as F-MCO-01-008; no duplicate order because of the key, effect unproven. Current `:716-726` unchanged.                                                                                                                                                                                                                                     |
+| F-MCO-01-S006 | second  | confirmed                      | same defect as F-MCO-01-011.                                                                                                                                                                                                                                                                                                                            |
+| F-MCO-01-S007 | second  | confirmed                      | `:308` `setAddressId(null)`, then `checkDescription(undefined)` is `empty` and `:846-847` throws; comment `:303-306` says the order proceeds. Same defect as part (b) of F-MCO-01-004. Current `:307` unchanged.                                                                                                                                        |
+| F-MCO-01-S008 | second  | confirmed                      | same defect as F-MCO-01-005.                                                                                                                                                                                                                                                                                                                            |
+| F-MCO-01-S009 | second  | confirmed                      | same defect as F-MCO-01-006.                                                                                                                                                                                                                                                                                                                            |
+| F-MCO-01-S010 | second  | confirmed (low)                | `:544` dependency list holds `couponCode` while `:538` sends it only when `couponResult?.ok`; every keystroke clears `setPointsEarned(null)` and re-sends the same body. Current `:545` unchanged.                                                                                                                                                      |
+| F-MCO-01-S011 | second  | confirmed (info, Effective no) | `orderNote.ts:85-88` returns null for an invalid note and `canPlace` has no note term, but `maxLength={ORDER_NOTE_MAX_LENGTH}` (`:1238`) and trimming make it unreachable. Unchanged at current.                                                                                                                                                        |
+
+Counts: both 6 (002/S003, 004(b)/S007, 005/S008, 006/S009, 008/S005,
+011/S006), first only 5 (001, 003, 007, 009, 010), second only 5 (S001, S002,
+S004, S010, S011), refuted 1 (010).
+
+Real findings the first read lacked, which stand under their F-MCO-01-S ids:
+S001 (high), S002 (high), S004 (medium), S010 (low) and S011 (info). S001 and
+S002 are reachable only once card payment is on (`begin_checkout_session`
+raises `Online payment is not available` while the flag is off); the flag's
+production state was not read, so Effective stays unknown for both, and both
+are already fixed in the current tree. S004 and S010 are still present there.
+
+What the disagreements say. The two readers agreed on every comment, bilingual,
+display and test finding, and differed in severity only on the loyalty-balance
+defect and the single-flight pattern. The first read found nothing that follows
+the card-checkout chain across files (pending-session store, cart key, SQL
+reuse rule), which is where both highs sit; the second read followed it and
+also caught the coupon race that a read of the function alone shows. The one
+refutation came from a negative search that did not find a known positive: the
+first read concluded no unique index existed after reading the two plain
+indexes beside it. The second read had the right fact but cited the wrong
+migration file for it (`place_order_delivery_zone.sql:52`; the index is in
+`delivery_zones.sql:52-53`). Neither reader's claim was accepted on trust.

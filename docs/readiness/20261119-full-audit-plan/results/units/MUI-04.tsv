@@ -1,0 +1,81 @@
+path	line	verdict	findings
+apps/mobile/src/dev/fixtureGate.ts	17	findings	F-MUI-04-003
+apps/mobile/src/dev/fixtureGate.ts	84	clean	
+apps/mobile/src/dev/fixtureGate.ts	86	clean	
+apps/mobile/src/dev/fixtureGate.ts	94	clean	
+apps/mobile/src/dev/fixtureOrders.ts	69	findings	F-MUI-04-002
+apps/mobile/src/dev/fixtureOrders.ts	78	clean	
+apps/mobile/src/dev/fixtureOrders.ts	83	findings	F-MUI-04-001
+apps/mobile/src/dev/fixtureOrders.ts	89	findings	F-MUI-04-001
+apps/mobile/src/dev/fixtureOrders.ts	95	clean	
+apps/mobile/src/dev/fixtureOrders.ts	101	clean	
+apps/mobile/src/dev/fixtureOrders.ts	107	clean	
+apps/mobile/src/dev/fixtureOrders.ts	113	clean	
+apps/mobile/src/dev/fixtureOrders.ts	119	clean	
+apps/mobile/src/dev/fixtureOrders.ts	125	clean	
+apps/mobile/src/dev/fixtureOrders.ts	131	clean	
+apps/mobile/src/dev/fixtureOrders.ts	137	clean	
+apps/mobile/src/dev/fixtureOrders.ts	143	findings	F-MUI-04-002
+apps/mobile/src/dev/fixtureOrders.ts	150	findings	F-MUI-04-002
+apps/mobile/src/dev/fixtureOrders.ts	157	findings	F-MUI-04-001
+apps/mobile/src/dev/fixtureOrders.ts	168	findings	F-MUI-04-001,F-MUI-04-003
+apps/mobile/src/dev/fixtureOrders.ts	176	clean	
+apps/mobile/src/dev/fixtureOrders.ts	188	findings	F-MUI-04-003
+apps/mobile/src/dev/fixtureOrders.ts	206	findings	F-MUI-04-003
+apps/mobile/src/dev/fixtureSafety.test.ts	17	clean	
+apps/mobile/src/dev/fixtureSafety.test.ts	25	clean	
+apps/mobile/src/dev/fixtureSafety.test.ts	64	clean	
+apps/mobile/src/dev/fixtureSafety.test.ts	65	clean	
+apps/mobile/src/dev/fixtureSafety.test.ts	72	clean	
+apps/mobile/src/dev/fixtureSafety.test.ts	81	findings	F-MUI-04-004
+apps/mobile/src/dev/fixtureSafety.test.ts	93	clean	
+apps/mobile/src/dev/fixtureSafety.test.ts	108	clean	
+apps/mobile/src/dev/fixtureSafety.test.ts	114	clean	
+apps/mobile/src/dev/fixtureSafety.test.ts	121	findings	F-MUI-04-004
+apps/mobile/src/dev/fixtureSafety.test.ts	137	clean	
+apps/mobile/src/i18n/I18nProvider.tsx	19	findings	F-MUI-04-005
+apps/mobile/src/i18n/I18nProvider.tsx	36	findings	F-MUI-04-009
+apps/mobile/src/i18n/I18nProvider.tsx	78	clean	
+apps/mobile/src/i18n/documentLang.test.ts	14	clean	
+apps/mobile/src/i18n/documentLang.test.ts	16	clean	
+apps/mobile/src/i18n/documentLang.test.ts	17	clean	
+apps/mobile/src/i18n/documentLang.test.ts	25	clean	
+apps/mobile/src/i18n/documentLang.test.ts	31	clean	
+apps/mobile/src/i18n/documentLang.test.ts	37	clean	
+apps/mobile/src/i18n/documentLang.test.ts	44	clean	
+apps/mobile/src/i18n/documentLang.test.ts	47	clean	
+apps/mobile/src/i18n/documentLang.test.ts	53	clean	
+apps/mobile/src/i18n/documentLang.ts	21	clean	
+apps/mobile/src/i18n/documentLang.ts	29	clean	
+apps/mobile/src/i18n/rtl.test.ts	5	clean	
+apps/mobile/src/i18n/rtl.test.ts	6	clean	
+apps/mobile/src/i18n/rtl.test.ts	12	clean	
+apps/mobile/src/i18n/rtl.test.ts	13	clean	
+apps/mobile/src/i18n/rtl.ts	11	clean	
+apps/mobile/src/i18n/rtl.ts	15	clean	
+apps/mobile/src/i18n/strings.test.ts	23	clean	
+apps/mobile/src/i18n/strings.test.ts	24	clean	
+apps/mobile/src/i18n/strings.test.ts	28	clean	
+apps/mobile/src/i18n/strings.test.ts	35	clean	
+apps/mobile/src/i18n/strings.test.ts	42	clean	
+apps/mobile/src/i18n/strings.test.ts	49	clean	
+apps/mobile/src/i18n/strings.test.ts	60	findings	F-MUI-04-005
+apps/mobile/src/i18n/strings.test.ts	67	findings	F-MUI-04-005
+apps/mobile/src/i18n/strings.test.ts	75	clean	
+apps/mobile/src/i18n/strings.test.ts	80	clean	
+apps/mobile/src/i18n/strings.test.ts	85	clean	
+apps/mobile/src/i18n/strings.test.ts	95	clean	
+apps/mobile/src/i18n/strings.test.ts	101	clean	
+apps/mobile/src/i18n/strings.test.ts	105	clean	
+apps/mobile/src/i18n/strings.test.ts	110	clean	
+apps/mobile/src/i18n/strings.ts	7	findings	F-MUI-04-005,F-MUI-04-006,F-MUI-04-007,F-MUI-04-008
+apps/mobile/src/i18n/strings.ts	789	clean	
+apps/mobile/src/i18n/strings.ts	790	clean	
+apps/mobile/src/theme/ThemeProvider.tsx	7	clean	
+apps/mobile/src/theme/ThemeProvider.tsx	8	clean	
+apps/mobile/src/theme/ThemeProvider.tsx	12	findings	F-MUI-04-010
+apps/mobile/src/theme/ThemeProvider.tsx	18	findings	F-MUI-04-010
+apps/mobile/src/theme/ThemeProvider.tsx	23	clean	
+apps/mobile/src/theme/ThemeProvider.tsx	32	findings	F-MUI-04-009
+apps/mobile/src/theme/ThemeProvider.tsx	62	clean	
+apps/mobile/src/theme/ThemeProvider.tsx	75	clean	

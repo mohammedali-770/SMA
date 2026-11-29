@@ -1,0 +1,117 @@
+path	line	verdict	findings
+src/components/admin/view/health/HealthSystemCard.tsx	105	clean	
+src/components/admin/view/health/HealthSystemCard.tsx	111	findings	F-WAV-03-004,F-WAV-03-005,F-WAV-03-009
+src/components/admin/view/health/HealthSystemCard.tsx	242	findings	F-WAV-03-003
+src/components/admin/view/health/healthView.test.ts	31	clean	
+src/components/admin/view/health/healthView.test.ts	33	clean	
+src/components/admin/view/health/healthView.test.ts	34	clean	
+src/components/admin/view/health/healthView.test.ts	41	clean	
+src/components/admin/view/health/healthView.test.ts	42	clean	
+src/components/admin/view/health/healthView.test.ts	49	clean	
+src/components/admin/view/health/healthView.test.ts	59	clean	
+src/components/admin/view/health/healthView.test.ts	66	clean	
+src/components/admin/view/health/healthView.test.ts	71	clean	
+src/components/admin/view/health/healthView.test.ts	72	clean	
+src/components/admin/view/health/healthView.test.ts	77	clean	
+src/components/admin/view/health/healthView.test.ts	84	clean	
+src/components/admin/view/health/healthView.test.ts	85	clean	
+src/components/admin/view/health/healthView.test.ts	96	clean	
+src/components/admin/view/health/healthView.test.ts	103	clean	
+src/components/admin/view/health/healthView.test.ts	112	clean	
+src/components/admin/view/health/healthView.test.ts	113	clean	
+src/components/admin/view/health/healthView.test.ts	120	clean	
+src/components/admin/view/health/healthView.test.ts	125	clean	
+src/components/admin/view/health/healthView.test.ts	133	clean	
+src/components/admin/view/health/healthView.test.ts	140	clean	
+src/components/admin/view/health/healthView.test.ts	141	clean	
+src/components/admin/view/health/healthView.test.ts	145	clean	
+src/components/admin/view/health/healthView.test.ts	151	clean	
+src/components/admin/view/health/healthView.test.ts	158	clean	
+src/components/admin/view/health/healthView.test.ts	162	clean	
+src/components/admin/view/health/healthView.test.ts	169	clean	
+src/components/admin/view/health/healthView.test.ts	182	clean	
+src/components/admin/view/health/healthView.test.ts	193	clean	
+src/components/admin/view/health/healthView.test.ts	207	clean	
+src/components/admin/view/health/healthView.test.ts	219	clean	
+src/components/admin/view/health/healthView.test.ts	229	clean	
+src/components/admin/view/health/healthView.test.ts	230	clean	
+src/components/admin/view/health/healthView.test.ts	237	clean	
+src/components/admin/view/health/healthView.test.ts	238	clean	
+src/components/admin/view/health/healthView.ts	20	clean	
+src/components/admin/view/health/healthView.ts	21	clean	
+src/components/admin/view/health/healthView.ts	30	clean	
+src/components/admin/view/health/healthView.ts	47	clean	
+src/components/admin/view/health/healthView.ts	62	findings	F-WAV-03-003
+src/components/admin/view/health/healthView.ts	89	findings	F-WAV-03-004
+src/components/admin/view/health/healthView.ts	94	clean	
+src/components/admin/view/health/healthView.ts	99	findings	F-WAV-03-004
+src/components/admin/view/health/healthView.ts	112	clean	
+src/components/admin/view/health/healthView.ts	174	clean	
+src/components/admin/view/health/healthView.ts	180	clean	
+src/components/admin/view/health/healthView.ts	193	clean	
+src/components/admin/view/health/healthView.ts	198	clean	
+src/components/admin/view/integrity/IntegrityFilters.tsx	26	findings	F-WAV-03-009
+src/components/admin/view/integrity/IntegritySummary.tsx	21	clean	
+src/components/admin/view/integrity/IntegritySummary.tsx	34	clean	
+src/components/admin/view/integrity/IntegritySummary.tsx	43	findings	F-WAV-03-006,F-WAV-03-009
+src/components/admin/view/integrity/IntegrityTable.tsx	27	clean	
+src/components/admin/view/integrity/IntegrityTable.tsx	41	findings	F-WAV-03-007,F-WAV-03-008,F-WAV-03-009
+src/components/admin/view/integrity/integrityRuleParity.test.ts	38	clean	
+src/components/admin/view/integrity/integrityRuleParity.test.ts	42	findings	F-WAV-03-012
+src/components/admin/view/integrity/integrityRuleParity.test.ts	50	findings	F-WAV-03-012
+src/components/admin/view/integrity/integrityRuleParity.test.ts	56	clean	
+src/components/admin/view/integrity/integrityRuleParity.test.ts	60	clean	
+src/components/admin/view/integrity/integrityRuleParity.test.ts	67	clean	
+src/components/admin/view/integrity/integrityRuleParity.test.ts	71	clean	
+src/components/admin/view/integrity/integrityRuleParity.test.ts	75	clean	
+src/components/admin/view/integrity/integrityRuleParity.test.ts	80	clean	
+src/components/admin/view/integrity/integrityRuleParity.test.ts	88	clean	
+src/components/admin/view/integrity/integrityView.test.ts	28	clean	
+src/components/admin/view/integrity/integrityView.test.ts	30	clean	
+src/components/admin/view/integrity/integrityView.test.ts	31	clean	
+src/components/admin/view/integrity/integrityView.test.ts	36	clean	
+src/components/admin/view/integrity/integrityView.test.ts	41	clean	
+src/components/admin/view/integrity/integrityView.test.ts	49	clean	
+src/components/admin/view/integrity/integrityView.test.ts	55	clean	
+src/components/admin/view/integrity/integrityView.test.ts	56	clean	
+src/components/admin/view/integrity/integrityView.test.ts	63	clean	
+src/components/admin/view/integrity/integrityView.test.ts	71	clean	
+src/components/admin/view/integrity/integrityView.test.ts	79	clean	
+src/components/admin/view/integrity/integrityView.test.ts	88	clean	
+src/components/admin/view/integrity/integrityView.test.ts	93	clean	
+src/components/admin/view/integrity/integrityView.test.ts	94	clean	
+src/components/admin/view/integrity/integrityView.test.ts	99	clean	
+src/components/admin/view/integrity/integrityView.test.ts	104	clean	
+src/components/admin/view/integrity/integrityView.test.ts	105	clean	
+src/components/admin/view/integrity/integrityView.test.ts	113	clean	
+src/components/admin/view/integrity/integrityView.test.ts	119	clean	
+src/components/admin/view/integrity/integrityView.test.ts	120	clean	
+src/components/admin/view/integrity/integrityView.test.ts	125	clean	
+src/components/admin/view/integrity/integrityView.test.ts	131	clean	
+src/components/admin/view/integrity/integrityView.test.ts	132	clean	
+src/components/admin/view/integrity/integrityView.test.ts	141	clean	
+src/components/admin/view/integrity/integrityView.test.ts	146	clean	
+src/components/admin/view/integrity/integrityView.test.ts	156	clean	
+src/components/admin/view/integrity/integrityView.test.ts	166	clean	
+src/components/admin/view/integrity/integrityView.test.ts	167	clean	
+src/components/admin/view/integrity/integrityView.test.ts	171	clean	
+src/components/admin/view/integrity/integrityView.ts	26	clean	
+src/components/admin/view/integrity/integrityView.ts	38	clean	
+src/components/admin/view/integrity/integrityView.ts	54	clean	
+src/components/admin/view/integrity/integrityView.ts	65	clean	
+src/components/admin/view/integrity/integrityView.ts	74	clean	
+src/components/admin/view/integrity/integrityView.ts	79	findings	F-WAV-03-007
+src/components/admin/view/integrity/integrityView.ts	84	clean	
+src/components/admin/view/integrity/integrityView.ts	95	clean	
+src/components/admin/view/integrity/integrityView.ts	106	clean	
+src/components/admin/view/integrity/integrityView.ts	126	clean	
+src/components/admin/view/integrity/integrityView.ts	140	clean	
+src/components/admin/view/orders/DetailRow.tsx	12	clean	
+src/components/admin/view/orders/OrderReceiptModal.test.tsx	68	clean	
+src/components/admin/view/orders/OrderReceiptModal.test.tsx	88	clean	
+src/components/admin/view/orders/OrderReceiptModal.test.tsx	89	clean	
+src/components/admin/view/orders/OrderReceiptModal.test.tsx	96	clean	
+src/components/admin/view/orders/OrderReceiptModal.test.tsx	105	clean	
+src/components/admin/view/orders/OrderReceiptModal.test.tsx	115	clean	
+src/components/admin/view/orders/OrderReceiptModal.test.tsx	116	clean	
+src/components/admin/view/orders/OrderReceiptModal.tsx	48	findings	F-WAV-03-001,F-WAV-03-002,F-WAV-03-009,F-WAV-03-010,F-WAV-03-011

@@ -253,3 +253,83 @@ where id = <A's session>` returns 0; as A, 1.
 - `deliveryLocationWarning`: advisory only, silent on every uncertain input,
   haversine distance (`lib/geo.ts:53-61`), both languages present,
   Arabic-Indic digits and separator.
+
+## Reconciliation
+
+Reconciled against the pinned tree (`auditplan`) and the current tree
+(`auditcur3`, 50a2241). Every row below was checked by opening the code, not by
+accepting either reader's quotation. Nothing was refuted, so no line was added
+under a first-read finding.
+
+| id                       | made by | outcome                                                                              | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-MCO-02-001 / -S001     | both    | confirmed; severity differs (first medium, second high), upgraded to high, see below | Chain verified: `pendingSession.ts:199-204` catch sets `res = null`; `payment-verify/index.ts:108` and `payment-initiate/index.ts:69` answer 404 `Checkout session not found`; `api.ts:475-481` throws; `PaymentStatusDialog.tsx:131-132` offers only Try again for `error`; `return.tsx:65` saves any UUID unconditionally; `AuthProvider.tsx:149-157` clears nothing. Fixed since the pinned commit: partly (below).                                                                                                                                                           |
+| F-MCO-02-002             | first   | confirmed                                                                            | `pendingSession.ts:90` set includes `'refunded'`; `moyasar.ts:1128` says `'refunded' IS NEVER SENT`, `:1144` set is failed, cancelled, expired; `payment-verify/index.ts:374` is the only `refunded` hit. Current `pendingSession.ts:119` unchanged.                                                                                                                                                                                                                                                                                                                             |
+| F-MCO-02-003             | first   | confirmed                                                                            | `strip` at `paymentUxWiring.test.ts:14` and `paymentWebViewWiring.test.ts:16` removes block and whole-line comments only; run on `foo(); // setTimedOut(false)` it keeps the trailing comment. Latent: 0 trailing comments in `CheckoutScreen.tsx` and `app/payment/checkout.tsx` at both trees, 13 in `pendingSession.ts` (known positive).                                                                                                                                                                                                                                     |
+| F-MCO-02-004             | first   | confirmed                                                                            | `deliveryLocationWarning.ts:83` `km < 10 ? km.toFixed(1)` tests the unrounded value, and `deliveryLocationWarning.test.ts:76` pins `9.99` to `'10.0 km'` against the comment at `:78-81`. Lines 30-110 and the test file are identical in the current tree. (Exact lower bound is about 9.95, not 9.95 inclusive: `(9.95).toFixed(1)` is `9.9` in JS.)                                                                                                                                                                                                                           |
+| F-MCO-02-005 / -S005 (2) | both    | confirmed                                                                            | No test imports `lastPaymentMethodStore` (only the store and `CheckoutScreen.tsx` reference it); key is `spicymeal.lastPaymentMethod.<userId>` (`:16`); the only `removeItem` calls outside tests are the pending-session store and the session-storage libraries. Current tree identical.                                                                                                                                                                                                                                                                                       |
+| F-MCO-02-S002            | second  | confirmed, low                                                                       | `CheckoutScreen.tsx:371-376` stores the result tagged with the pre-await subtotal; the only guard is the effect at `:400-402` keyed on `[cart.subtotal]`, which already ran while `couponResult` was null (`appliedCouponSurvives(null, …)` returns false, so it sets null and stops). `checkingCoupon` only feeds the coupon UI (`:1186`), so the stepper is not blocked. `couponDiscount` (`:483`) then feeds the preview. Current `:373-377`, `:401-403` unchanged: still present.                                                                                            |
+| F-MCO-02-S003            | second  | confirmed, low (keep)                                                                | Comment at `deliveryLocationWarning.ts:84` says the Arabic-Indic digits match the rest of the AR UI; `design-system/generated/money.ts:26-30` and `:56` say prices are always Latin digits, `formatSAR.test.ts:22` expects `17.00 ر.س`, and `OrderTypeSelectScreen.tsx:263` prints `dist.toFixed(1)` with `كم`. The reader's cited path `design-system/money.ts:49` does not exist; the real one is `design-system/generated/money.ts:68`. The substance holds. `rg` for the Arabic digit string finds only this file (plus a `toAsciiDigits` test). Current `:84-86` unchanged. |
+| F-MCO-02-S004            | second  | confirmed, info                                                                      | `deliveryLocationWarning.ts:35-36` says "Below this the reading is not trustworthy" while `:69` suppresses when `accuracyM > MIN_TRUSTED_ACCURACY_M`; the test at `:38-41` follows the code. Haversine of the test's `PIN` to `FAR` recomputed as 15.28 km, not the "~13 km" in the test comment. Current unchanged.                                                                                                                                                                                                                                                             |
+| F-MCO-02-S005 (1)        | second  | confirmed, info                                                                      | `paymentWebViewWiring.test.ts:62` matches only `res\.status === '(failed\|cancelled\|expired\|refunded)'`, so another variable name, `!==` or a `switch` passes it; the shape does match the known positive `res.status === 'paid'` at `CheckoutScreen.tsx:1014`. Current tree has the same test text.                                                                                                                                                                                                                                                                           |
+
+**Severity disagreement on F-MCO-02-001 / -S001, revised at reconciliation to
+high.** Both readers trace the same defect and agree on cause, reach and
+impact: a pointer the signed-in customer cannot see is resumed for ever, and
+the customer cannot place any order, cash included, until app data is cleared.
+They differ only on the rating (first medium, second high). My first pass here
+rated it medium and relied on online payment being frozen; that premise was
+stale. The coordinator's read-only live facts of 2026-11-24 are
+`online_payment_enabled` TRUE, the refund worker cron active and 19 online
+orders paid, so the shared-phone route (a card session saved, then sign-out) is
+reachable today as well as the link route. Reassessed without the freeze: the
+rating is **high**, so the first read's medium is **upgraded** to high and
+F-MCO-02-S001's high is confirmed; F-MCO-02-S001 stands as the same finding as
+F-MCO-02-001, not as a second one. Reasons: (1) a single tap on a forged
+`spicymeal://payment/return?session=<uuid>` link (`return.tsx:65` saves any
+well-formed id unconditionally) plants the pointer, so a third party with no
+account can trigger it; (2) the effect is that no order of any kind reaches the
+kitchen from that phone, which §3.3 counts at high ("an order silently not
+reaching the kitchen"), and the dialog shows a generic payment-failed message
+with no in-app way out, so it is close to silent for a customer who chose cash;
+(3) the only workaround, clearing app data or reinstalling, is not discoverable.
+What keeps it from critical: no money moves and no data crosses accounts. The
+second read's extra claim that an overwritten pointer "can orphan a genuine
+payment" is still not established, because `payment-webhook/index.ts:23-24`
+finalizes through `finalize_checkout_session` without the client pointer
+(whether the webhook is registered with the provider is unknown to me, and the
+live facts given do not say). The rating applies to the pinned commit and to any
+installed build that carries it. **Fixed since the pinned commit: partly.** The current tree drops the
+pointer on exactly the server sentence (`pendingSession.ts:212-215`, `:260-266`,
+pinned by `pendingSessionPointerWiring.test.ts:19-21`) and the return link no
+longer replaces a different pending session (`app/payment/return.tsx:69-72`,
+both citing audit findings F-TA5-001 and F-TA5-002). Still open in the current
+tree: the key is device-wide (`pendingSession.ts:20`) and nothing clears it at
+sign-out (`AuthProvider.tsx:149-155`), so a pointer left by a previous account
+stays until the server answers 404 for the next one, at which point recovery
+now drops it; the residual risk in the current tree is therefore low. The
+first-read finding did
+not carry a "Fixed since" line; this paragraph supplies it.
+
+**Findings the first read lacked.** Three of the second read's findings stand
+under their own ids: F-MCO-02-S002 (coupon result stored after a cart change),
+F-MCO-02-S003 (Arabic digits against a comment that says they match the rest of
+the UI), and F-MCO-02-S004 (accuracy constant described the wrong way round,
+and a wrong distance in a test comment). F-MCO-02-S005 part 1 (a regex tied to
+a variable name) also stands; its part 2 duplicates F-MCO-02-005. The first
+read's F-MCO-02-002, -003 and -004 were not made by the second read and all
+three hold.
+
+**What the disagreements say about the package.** The two reads agree on the
+one finding that matters and on the shape of the package, which is small, mostly
+pure functions with tests, and carries its real risk at the edge where stored
+device state meets a server answer. The first read missed the one logic defect
+in the guards (S002, found because the second read followed `applyCoupon` into
+the screen instead of stopping at the pure helper) and the stale-comment class
+(S003, S004). The second read missed the dead `'refunded'` duplicate (002), the
+trailing-comment hole in `strip()` (003) and the rounding edge in
+`formatDistanceKm` (004), which are the findings that need a test run or a
+second file open. Each reader's blind spot was the other's catch, so neither
+read alone was complete. No finding in this package touches the money path,
+and the single behavioural defect on the payment path is already fixed in the
+current tree.

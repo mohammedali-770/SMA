@@ -1,0 +1,71 @@
+path	line	verdict	findings
+src/App.test.tsx	43	clean	
+src/App.test.tsx	76	clean	
+src/App.test.tsx	77	clean	
+src/App.test.tsx	93	clean	
+src/App.test.tsx	99	clean	
+src/App.test.tsx	109	clean	
+src/App.test.tsx	122	clean	
+src/App.test.tsx	123	clean	
+src/App.test.tsx	129	clean	
+src/App.test.tsx	136	clean	
+src/App.test.tsx	144	clean	
+src/App.test.tsx	147	clean	
+src/App.test.tsx	163	clean	
+src/App.test.tsx	169	clean	
+src/App.test.tsx	180	clean	
+src/App.test.tsx	187	clean	
+src/App.test.tsx	188	clean	
+src/App.tsx	135	findings	F-WCO-01-007
+src/App.tsx	208	clean	
+src/components/AccessNotices.tsx	68	clean	
+src/components/AccessNotices.tsx	106	clean	
+src/components/AdminDashboard.tsx	54	findings	F-WCO-01-001,F-WCO-01-005,F-WCO-01-009
+src/components/AppearanceToggle.tsx	6	findings	F-WCO-01-007
+src/components/AuthScreen.test.tsx	38	clean	
+src/components/AuthScreen.test.tsx	39	clean	
+src/components/AuthScreen.test.tsx	51	clean	
+src/components/AuthScreen.test.tsx	58	findings	F-WCO-01-004
+src/components/AuthScreen.test.tsx	70	clean	
+src/components/AuthScreen.test.tsx	83	clean	
+src/components/AuthScreen.test.tsx	93	clean	
+src/components/AuthScreen.test.tsx	105	clean	
+src/components/AuthScreen.tsx	26	findings	F-WCO-01-010
+src/components/DatabasePlayground.tsx	11	findings	F-WCO-01-006
+src/components/MapSearchBox.tsx	8	clean	
+src/components/MapSearchBox.tsx	15	clean	
+src/components/MapSearchBox.tsx	29	findings	F-WCO-01-002,F-WCO-01-003,F-WCO-01-005
+src/components/ObservabilityErrorBoundary.test.tsx	20	clean	
+src/components/ObservabilityErrorBoundary.test.tsx	24	clean	
+src/components/ObservabilityErrorBoundary.test.tsx	34	clean	
+src/components/ObservabilityErrorBoundary.test.tsx	44	findings	F-WCO-01-004
+src/components/ObservabilityErrorBoundary.test.tsx	58	clean	
+src/components/ObservabilityErrorBoundary.test.tsx	70	clean	
+src/components/ObservabilityErrorBoundary.tsx	20	clean	
+src/components/ObservabilityErrorBoundary.tsx	21	clean	
+src/components/ObservabilityErrorBoundary.tsx	23	findings	F-WCO-01-008
+src/components/Price.contract.test.tsx	20	clean	
+src/components/Price.contract.test.tsx	22	clean	
+src/components/Price.contract.test.tsx	23	clean	
+src/components/Price.contract.test.tsx	28	clean	
+src/components/Price.contract.test.tsx	35	clean	
+src/components/Price.contract.test.tsx	41	clean	
+src/components/Price.contract.test.tsx	42	clean	
+src/components/Price.contract.test.tsx	47	clean	
+src/components/Price.contract.test.tsx	57	clean	
+src/components/Price.contract.test.tsx	62	clean	
+src/components/Price.contract.test.tsx	70	clean	
+src/components/Price.contract.test.tsx	76	clean	
+src/components/Price.contract.test.tsx	77	findings	F-WCO-01-004
+src/components/Price.contract.test.tsx	87	clean	
+src/components/Price.contract.test.tsx	95	clean	
+src/components/Price.contract.test.tsx	96	clean	
+src/components/Price.contract.test.tsx	101	clean	
+src/components/Price.contract.test.tsx	106	clean	
+src/components/Price.test.tsx	15	clean	
+src/components/Price.test.tsx	16	clean	
+src/components/Price.test.tsx	24	clean	
+src/components/Price.test.tsx	31	clean	
+src/components/Price.test.tsx	36	clean	
+src/components/Price.test.tsx	41	clean	
+src/components/Price.test.tsx	47	clean	

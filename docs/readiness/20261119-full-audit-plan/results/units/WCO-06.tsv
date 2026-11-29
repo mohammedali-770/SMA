@@ -1,0 +1,23 @@
+path	line	verdict	findings
+src/utils/csvReader.test.ts	12	clean	
+src/utils/csvReader.test.ts	14	findings	F-WCO-06-001
+src/utils/csvReader.test.ts	15	clean	
+src/utils/csvReader.test.ts	25	clean	
+src/utils/csvReader.test.ts	29	clean	
+src/utils/csvReader.test.ts	34	clean	
+src/utils/csvReader.test.ts	41	clean	
+src/utils/csvReader.test.ts	45	clean	
+src/utils/csvReader.test.ts	49	clean	
+src/utils/csvReader.test.ts	54	clean	
+src/utils/csvReader.test.ts	58	clean	
+src/utils/csvReader.test.ts	63	clean	
+src/utils/csvReader.test.ts	68	findings	F-WCO-06-001
+src/utils/csvReader.test.ts	69	clean	
+src/utils/csvReader.test.ts	76	clean	
+src/utils/csvReader.test.ts	80	clean	
+src/utils/csvReader.test.ts	84	clean	
+src/utils/csvReader.test.ts	88	clean	
+src/utils/csvReader.ts	33	clean	
+src/utils/csvReader.ts	45	findings	F-WCO-06-001
+src/vite-env.d.ts	3	findings	F-WCO-06-002
+src/vite-env.d.ts	9	clean	

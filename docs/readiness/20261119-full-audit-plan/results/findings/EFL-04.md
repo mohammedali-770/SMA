@@ -129,3 +129,58 @@ Lens §5.4 POS items this package can answer:
 - Confidence: suspected (no captured envelope).
 - Suggested fix: add `category: ['categories', …]` to `ENTITY_LIST_KEYS`, with a test.
 - Live step implied: none.
+
+## Reconciliation
+
+Reconciled against the second read (`EFL-04.second.md`) and both coverage
+files. Every finding was checked against the code at the pinned tree and
+against the current tree (`50a2241`). Executed locally, nothing live: the six
+package test files plus `lazywait.test.ts` and `posPaidFlag.test.ts` run
+against a scratch copy of `supabase/functions` (outside the repository), with
+the one-line mutant for S006 and a probe of the catalog normalizer; boolean,
+integer, `ON CONFLICT` and JSON-surrogate behaviour read back from the local
+cluster. The scratch copy was deleted afterwards. No severity was changed.
+
+| id                                       | made by | outcome   | one-line evidence                                                                                                                                                                                                                                                      |
+| ---------------------------------------- | ------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-EFL-04-001                             | first   | confirmed | `pickBool(2)` and `("inactive")` give null (probe). The importer then runs `(v_row.raw->>'active')::boolean` (`…_import_lazywait_addon_groups.sql:352,407`, same lines at `…_catalog_image_url_checks.sql:252,307`); local `select '2'::boolean` errors, `'off'::boolean` is false. Present at the tip. |
+| F-EFL-04-002                             | first   | confirmed | `lazywaitCatalog.ts:191-192` says an add-on is the only record reaching the flat branch; `lazywaitCatalog.test.ts:224-228` and the `IT_JUICE` fixture row reach it as an item. Present at the tip (`:191`).                                                            |
+| F-EFL-04-003                             | first   | confirmed | `lazywait-sync/index.ts:426,450,471,488` branch on four answers; headers at `lazywaitCancelledGate.test.ts:16` and `lazywaitGateLogWiring.test.ts:12` still say five at the tip, where the handler still has four branches (`:497,521,542,559`). The gate inserts its own sync-log row before returning `order_cancelled` (`…_cancelled_order_followups.sql:220`). |
+| F-EFL-04-004 / S005                      | both    | confirmed | Same defect, same severity (low), same fix. `syncLog.ts:59` slices UTF-16 units; local `'{"e":"a\ud83d"}'::jsonb` is rejected. The PostgREST hand-off is untested in both reads. Identical at the tip.                                                                  |
+| F-EFL-04-005                             | first   | confirmed | Retry at `lazywait-sync/index.ts:526-551` (tip `:599-617`) rests on "a 400 … no ticket exists yet". One correction: the cited 400 text at `Lazywait_API_Reference.md:89` is the Record Card Payment endpoint, not Create Order; `:148` and `posPaidFlag.ts:66-69` stand. Suspected, vendor-dependent, low. |
+| F-EFL-04-006 / S003                      | both    | confirmed | Both find the category envelope read as the item list: `extractCatalogList({items:[{id:'i'}],categories:[{id:'c'}]},'category')` returns the item (probe). Severity differs on purpose and stands: first info (that case only), second low (adds the nested-envelope miss and the clean "0 records" success). Identical at the tip. |
+| F-EFL-04-S001                            | second  | confirmed | `normalizeCatalogPayload('item',[{id:'1'},{id:'1'}])` returns 2 (probe, no de-duplication, `:359-365`); local two-row `on conflict do update` fails "cannot affect row a second time"; consumer upserts the whole list (`lazywait-catalog/index.ts:95-97`, unchanged at the tip). |
+| F-EFL-04-S002                            | second  | confirmed | Probe: prices `'0x10'`, `'1e3'`, `-5` give 16, 1000, -5, and `min_selection: 1.5` stays 1.5; columns are `integer` (`…_lazywait_catalog_mapping.sql`); `::int` on calories at `…_import_lazywait_addon_groups.sql:482,493` (tip file `:394,405`); local `'250.5'::int` errors. |
+| F-EFL-04-S003                            | both    | confirmed | See F-EFL-04-006. Also confirmed: `{data:{branches:[…]}}` returns `[]` (probe), and a zero count is reported without an error (`lazywait-catalog/index.ts:72-73,114-115`).                                                                                              |
+| F-EFL-04-S004                            | second  | confirmed | Probe: `{names:{}, name:'Burger'}` and `{names:{en:null,ar:null}, name:'Burger'}` both give null, null, null (`??` chain at `lazywaitCatalog.ts:102-103`); importer falls to `'Item'` (`…_import_lazywait_addon_groups.sql:401`, tip file `:301`).                       |
+| F-EFL-04-S006                            | second  | confirmed | Mutant `res.status >= 400 && res.status < 500` at `lazywait-sync/index.ts:545`: `lazywaitOrderPayments`, `lazywait`, `posPaidFlag` and `lazywaitCancelledGate` tests, 160 of 160 pass. Medium stands (§3.3, missing test on a money or duplicate-ticket path). The suggested 429 and 422 cases are weaker than stated, since `lazywait.test.ts:964,980` classify 429 as safe-retry and 422 as terminal; 408 and 409 are the real ones. |
+| F-EFL-04-S007                            | second  | confirmed | `posPaidFlag.ts:53` returns undefined when `lookupFailed`; handler passes `Boolean(capturedPaymentRead.error)` (`index.ts:244-247`); `handlerFakes.ts:98,107,108,141` only ever return `error: null`. Fixed at the tip: `lazywait-sync/index.ts:293` calls `posPaidLookupMustDefer`, and `lazywaitPaidLookupDeferral.test.ts` drives the failing read. Effective: no. |
+| F-EFL-04-S008                            | second  | confirmed | `orderIntakeSyncWiring.test.ts:205-209`: `drain` is never compared with -1, so `expect(loop).toBeGreaterThan(drain)` passes if the call is renamed; `:237-238` `not.toContain('5_000')` also matches `15_000`. Present at the tip (`:209-210`, `:242`). Info stands.   |
+| F-EFL-04-S009                            | second  | confirmed | `syncLog.ts:54-59` keeps the full message up to 300 units; comments at `whatsapp-webhook/index.ts:74-75` and `webhookReliabilityWiring.test.ts:97` claim more than that. `syncLog.ts`'s own header (`:18-20`) says "bounded", so only the two callers' wording overreaches. Info stands. |
+
+Counts: both 2 (F-EFL-04-004 with S005, F-EFL-04-006 with S003), first only 4
+(001, 002, 003, 005), second only 7 (S001, S002, S004, S006, S007, S008, S009),
+refuted 0, downgraded 0, upgraded 0. No critical or high finding in either read,
+and none found here.
+
+Real second-read findings the first read lacked, all of which stand under their
+`F-EFL-04-S` ids: S001, S002, S004 (catalog normalizer inputs), S006 and S007
+(the two test gaps on the POS payment line, the second now closed at the tip),
+S008 and S009 (a vacuous assertion and an overstated comment). S006 and S007
+are the only two with money or duplicate-ticket weight. On
+`lazywaitOrderPayments.test.ts` the first read raised only the vendor
+assumption behind the retry (F-EFL-04-005); it did not ask which neighbouring
+status codes or which failing payment read would still pass.
+
+What the disagreements say. The two reads agree on every defect either found in
+the same lines, with no disagreement over effect, and neither made a finding the
+code refutes. They differ in method: the first read followed the importer and the
+comments (F-001, F-002, F-003), and the second ran probes and mutants against the
+normalizer and the payment tests (S001, S002, S004, S006). Together they cover
+the package. The catalog normalizer is the weak spot: six of the eleven
+distinct findings sit in `lazywaitCatalog.ts`, all of one kind (a parser looser than the
+column or importer it feeds, and an envelope guessed because no real response has
+been captured), so a single captured Lazywait catalog response would settle most
+of them. Not verified: whether Lazywait ever sends any of those values, whether a
+Create Order 400 can follow a stored ticket, and whether PostgREST passes a lone
+surrogate through to Postgres unchanged.

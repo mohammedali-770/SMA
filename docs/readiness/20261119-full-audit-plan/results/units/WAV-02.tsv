@@ -1,0 +1,115 @@
+path	line	verdict	findings
+src/components/admin/view/alerts/alertsFixtures.ts	21	clean	
+src/components/admin/view/alerts/alertsFixtures.ts	23	clean	
+src/components/admin/view/alerts/alertsFixtures.ts	44	clean	
+src/components/admin/view/alerts/alertsFixtures.ts	56	clean	
+src/components/admin/view/alerts/alertsFixtures.ts	73	clean	
+src/components/admin/view/alerts/alertsFixtures.ts	94	clean	
+src/components/admin/view/alerts/alertsFixtures.ts	111	clean	
+src/components/admin/view/alerts/alertsView.test.ts	27	clean	
+src/components/admin/view/alerts/alertsView.test.ts	28	clean	
+src/components/admin/view/alerts/alertsView.test.ts	34	clean	
+src/components/admin/view/alerts/alertsView.test.ts	39	clean	
+src/components/admin/view/alerts/alertsView.test.ts	40	clean	
+src/components/admin/view/alerts/alertsView.test.ts	46	clean	
+src/components/admin/view/alerts/alertsView.test.ts	51	clean	
+src/components/admin/view/alerts/alertsView.test.ts	56	clean	
+src/components/admin/view/alerts/alertsView.test.ts	57	clean	
+src/components/admin/view/alerts/alertsView.test.ts	70	clean	
+src/components/admin/view/alerts/alertsView.test.ts	71	clean	
+src/components/admin/view/alerts/alertsView.test.ts	76	clean	
+src/components/admin/view/alerts/alertsView.test.ts	80	clean	
+src/components/admin/view/alerts/alertsView.test.ts	88	clean	
+src/components/admin/view/alerts/alertsView.test.ts	89	clean	
+src/components/admin/view/alerts/alertsView.test.ts	97	clean	
+src/components/admin/view/alerts/alertsView.test.ts	106	clean	
+src/components/admin/view/alerts/alertsView.test.ts	116	clean	
+src/components/admin/view/alerts/alertsView.test.ts	122	clean	
+src/components/admin/view/alerts/alertsView.test.ts	130	clean	
+src/components/admin/view/alerts/alertsView.test.ts	136	clean	
+src/components/admin/view/alerts/alertsView.test.ts	137	clean	
+src/components/admin/view/alerts/alertsView.test.ts	143	clean	
+src/components/admin/view/alerts/alertsView.test.ts	150	clean	
+src/components/admin/view/alerts/alertsView.ts	18	clean	
+src/components/admin/view/alerts/alertsView.ts	21	clean	
+src/components/admin/view/alerts/alertsView.ts	24	clean	
+src/components/admin/view/alerts/alertsView.ts	26	findings	F-WAV-02-007
+src/components/admin/view/alerts/alertsView.ts	51	clean	
+src/components/admin/view/alerts/alertsView.ts	65	clean	
+src/components/admin/view/alerts/alertsView.ts	80	clean	
+src/components/admin/view/alerts/alertsView.ts	89	clean	
+src/components/admin/view/alerts/alertsView.ts	94	clean	
+src/components/admin/view/alerts/alertsView.ts	110	clean	
+src/components/admin/view/alerts/alertsView.ts	120	clean	
+src/components/admin/view/alerts/alertsView.ts	140	clean	
+src/components/admin/view/alerts/alertsView.ts	152	findings	F-WAV-02-007
+src/components/admin/view/banners/BannerRow.tsx	27	findings	F-WAV-02-005,F-WAV-02-002
+src/components/admin/view/branches/BranchCard.tsx	40	findings	F-WAV-02-001,F-WAV-02-002,F-WAV-02-003
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	24	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	37	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	38	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	47	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	54	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	63	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	71	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	81	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	88	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	101	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	110	clean	
+src/components/admin/view/branches/DeliveryAreasEditor.test.tsx	116	findings	F-WAV-02-006
+src/components/admin/view/branches/DeliveryAreasEditor.tsx	35	findings	F-WAV-02-006
+src/components/admin/view/branches/WorkingHoursEditor.tsx	22	clean	
+src/components/admin/view/branches/workingHours.test.ts	7	clean	
+src/components/admin/view/branches/workingHours.test.ts	11	clean	
+src/components/admin/view/branches/workingHours.test.ts	12	clean	
+src/components/admin/view/branches/workingHours.test.ts	18	clean	
+src/components/admin/view/branches/workingHours.test.ts	19	clean	
+src/components/admin/view/branches/workingHours.test.ts	25	clean	
+src/components/admin/view/branches/workingHours.test.ts	33	clean	
+src/components/admin/view/branches/workingHours.test.ts	34	clean	
+src/components/admin/view/branches/workingHours.test.ts	38	clean	
+src/components/admin/view/branches/workingHours.test.ts	42	clean	
+src/components/admin/view/branches/workingHours.test.ts	46	clean	
+src/components/admin/view/branches/workingHours.test.ts	51	clean	
+src/components/admin/view/branches/workingHours.test.ts	52	clean	
+src/components/admin/view/branches/workingHours.test.ts	56	clean	
+src/components/admin/view/branches/workingHours.test.ts	64	clean	
+src/components/admin/view/branches/workingHours.test.ts	69	clean	
+src/components/admin/view/branches/workingHours.test.ts	74	clean	
+src/components/admin/view/branches/workingHours.test.ts	79	clean	
+src/components/admin/view/branches/workingHours.test.ts	86	clean	
+src/components/admin/view/branches/workingHours.test.ts	87	clean	
+src/components/admin/view/branches/workingHours.test.ts	91	clean	
+src/components/admin/view/branches/workingHours.test.ts	95	clean	
+src/components/admin/view/branches/workingHours.test.ts	102	clean	
+src/components/admin/view/branches/workingHours.test.ts	105	clean	
+src/components/admin/view/branches/workingHours.test.ts	111	clean	
+src/components/admin/view/branches/workingHours.test.ts	115	clean	
+src/components/admin/view/branches/workingHours.test.ts	120	clean	
+src/components/admin/view/branches/workingHours.ts	19	clean	
+src/components/admin/view/branches/workingHours.ts	32	clean	
+src/components/admin/view/branches/workingHours.ts	39	clean	
+src/components/admin/view/branches/workingHours.ts	49	clean	
+src/components/admin/view/branches/workingHours.ts	68	clean	
+src/components/admin/view/branches/workingHours.ts	81	clean	
+src/components/admin/view/consoleClock.test.tsx	56	clean	
+src/components/admin/view/consoleClock.test.tsx	74	clean	
+src/components/admin/view/consoleClock.test.tsx	75	clean	
+src/components/admin/view/consoleClock.test.tsx	102	clean	
+src/components/admin/view/consoleClock.test.tsx	103	clean	
+src/components/admin/view/consoleClock.test.tsx	110	clean	
+src/components/admin/view/consoleClock.test.tsx	117	clean	
+src/components/admin/view/consoleClock.test.tsx	118	clean	
+src/components/admin/view/consoleClock.test.tsx	142	clean	
+src/components/admin/view/consoleClock.test.tsx	143	clean	
+src/components/admin/view/health/HealthJobsTable.tsx	20	findings	F-WAV-02-002
+src/components/admin/view/health/HealthMetric.tsx	11	clean	
+src/components/admin/view/health/HealthSystemCard.test.tsx	30	clean	
+src/components/admin/view/health/HealthSystemCard.test.tsx	50	findings	F-WAV-02-004
+src/components/admin/view/health/HealthSystemCard.test.tsx	53	findings	F-WAV-02-004
+src/components/admin/view/health/HealthSystemCard.test.tsx	69	clean	
+src/components/admin/view/health/HealthSystemCard.test.tsx	79	findings	F-WAV-02-004
+src/components/admin/view/health/HealthSystemCard.test.tsx	88	clean	
+src/components/admin/view/health/HealthSystemCard.test.tsx	102	clean	
+src/components/admin/view/health/HealthSystemCard.test.tsx	113	clean	
+src/components/admin/view/health/HealthSystemCard.test.tsx	128	clean	

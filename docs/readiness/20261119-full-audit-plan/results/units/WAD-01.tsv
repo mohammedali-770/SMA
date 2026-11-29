@@ -1,0 +1,66 @@
+path	line	verdict	findings
+src/components/admin/BannerManagementPanel.tsx	22	clean	
+src/components/admin/BannerManagementPanel.tsx	41	findings	F-WAD-01-009
+src/components/admin/BannerManagementPanel.tsx	50	findings	F-WAD-01-007,F-WAD-01-008,F-WAD-01-009,F-WAD-01-012
+src/components/admin/BranchDataImportPanel.test.tsx	33	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	43	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	47	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	51	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	62	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	63	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	72	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	85	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	104	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	116	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	130	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	140	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	151	findings	F-WAD-01-006
+src/components/admin/BranchDataImportPanel.test.tsx	154	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	162	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	187	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	195	clean	
+src/components/admin/BranchDataImportPanel.test.tsx	208	clean	
+src/components/admin/BranchDataImportPanel.tsx	59	clean	
+src/components/admin/BranchDataImportPanel.tsx	63	clean	
+src/components/admin/BranchDataImportPanel.tsx	69	clean	
+src/components/admin/BranchDataImportPanel.tsx	76	findings	F-WAD-01-006,F-WAD-01-010
+src/components/admin/BranchEditModal.test.tsx	43	clean	
+src/components/admin/BranchEditModal.test.tsx	56	findings	F-WAD-01-004,F-WAD-01-012
+src/components/admin/BranchEditModal.test.tsx	57	clean	
+src/components/admin/BranchEditModal.test.tsx	64	findings	F-WAD-01-004
+src/components/admin/BranchEditModal.test.tsx	76	clean	
+src/components/admin/BranchEditModal.test.tsx	82	clean	
+src/components/admin/BranchEditModal.tsx	21	clean	
+src/components/admin/BranchEditModal.tsx	29	findings	F-WAD-01-003,F-WAD-01-011
+src/components/admin/BranchEditModal.tsx	45	findings	F-WAD-01-001,F-WAD-01-002,F-WAD-01-003,F-WAD-01-011,F-WAD-01-012
+src/components/admin/BranchPoliciesPanel.test.tsx	26	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	38	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	55	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	64	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	65	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	71	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	78	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	89	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	99	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	109	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	127	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	130	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	139	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	153	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	164	clean	
+src/components/admin/BranchPoliciesPanel.test.tsx	173	findings	F-WAD-01-012
+src/components/admin/BranchPoliciesPanel.tsx	30	findings	F-WAD-01-001,F-WAD-01-005,F-WAD-01-012
+src/components/admin/CompMembersPanel.test.tsx	57	clean	
+src/components/admin/CompMembersPanel.test.tsx	58	clean	
+src/components/admin/CompMembersPanel.test.tsx	66	clean	
+src/components/admin/CompMembersPanel.test.tsx	82	clean	
+src/components/admin/CompMembersPanel.test.tsx	102	clean	
+src/components/admin/CompMembersPanel.test.tsx	114	clean	
+src/components/admin/CompMembersPanel.test.tsx	125	clean	
+src/components/admin/CompMembersPanel.test.tsx	141	clean	
+src/components/admin/CompMembersPanel.test.tsx	153	clean	
+src/components/admin/CompMembersPanel.test.tsx	178	clean	
+src/components/admin/CompMembersPanel.test.tsx	186	clean	
+src/components/admin/CompMembersPanel.test.tsx	200	clean	
+src/components/admin/CompMembersPanel.test.tsx	210	clean	
+src/components/admin/CompMembersPanel.test.tsx	218	clean	

@@ -1,0 +1,9 @@
+# WAD-09 cross-references
+
+- `StaffAccessPanel` calls RPCs `admin_list_staff`, `admin_search_role_candidates`, `admin_set_user_role`, `admin_list_role_change_audit` (via `src/lib/staffAccessApi.ts`). Effective definitions: `20260810140000_staff_role_administration.sql` (set role: is_admin before and after the advisory lock, last-admin guard); search RPC redefined in `20260827090000_admin_search_phone_normalization.sql`.
+- `StaffAccountsSection` calls only the `staff-accounts` Edge Function (list, create, reset_password, delete). The function allow-lists `branch_staff` and `call_center`, refuses its own caller as target, re-asserts `is_admin()` before service-role mutations, and audits reset and delete in `admin_action_audit` (no console view reads that table).
+- `StatsPanel` calls RPC `admin_order_stats` (`20260806130000_admin_ranged_orders_and_stats.sql:173`, is_staff gate; staff = admin or accountant at AAL2). Refetch is keyed on `AppContext.ordersLastUpdated` (stamped at `AppContext.tsx:428,452`).
+- `WhatsAppOtpPanel` calls Edge Function `whatsapp-test-config` (admin plus AAL2) through `src/lib/api.ts:490-505`; `test_send` uses `_shared/whatsappSend.ts` `sendOtpViaWhatsApp` with purpose `phone_verification`.
+- `branchDeletion.ts` is called from `BranchPoliciesPanel.tsx:87-88`; the delete itself is a direct `supabase.from('branches').delete()` at `src/lib/api.ts:1090` under RLS `is_admin()`.
+- Foreign keys referencing `public.branches` with `on delete cascade` (migration sources): catalog `branch_product_availability`, delivery zones, `campaigns`, `staff_branch_assignments`, snooze, three delivery-control tables, modifier availability, `loyalty_multipliers`, delivery requests, branch reference entries and reveals, variant availability. `orders` is `restrict`; `checkout_sessions` is no action.
+- `loyaltyCampaignState.test.ts` imports `campaignState` and `scopeLabel` from `LoyaltyCampaignsPanel.tsx` (package WAD-04).

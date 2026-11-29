@@ -205,3 +205,61 @@ Spot-checks made during consolidation:
 - Live Production state. Nothing was read live. That the file is applied rests
   on `docs/MIGRATIONS.md:1777` (ledger row 121), which was not checked against
   Production.
+
+## Reconciliation
+
+Reconciled by a third reader who re-opened the code for every finding rather
+than accepting either read. The pinned file and the current tip
+(`wt/auditcur3`, 50a2241) are byte-identical for this migration, and no later
+migration redefines `order_integrity_watchdog`, `operations_health_snapshot_internal`
+or `finalize_order_refund`. `claim_order_refund` is redefined later (`20261022_120000`),
+but it still counts an attempt at the claim (its update sets `attempt_count = r.attempt_count + 1`).
+So every finding below is still present at the tip ("Fixed since the pinned commit: no").
+One clone (`audit_dbm_38_r1`) was used for two executions, inside `begin ... rollback`, then dropped.
+
+| id                | made by | outcome                | evidence                                                                                                                                                                                                                                                  |
+| ----------------- | ------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-38-001      | both    | confirmed (medium)     | R18 at 995 reads `where r.status = 'pending' and r.attempt_count >= 1`; the allowlist at 1330-1335 has six jobs and `payment-refund-worker` is not one; the driver returns NULL on each preflight failure (`20261003_120000:476-501`). Pairs with S005.   |
+| F-DBM-38-S005     | both    | confirmed, upgraded to medium | Same facts as 001, same lines. It rated low because the never-tried exclusion is the owner's decision 3. The allowlist omission has no owner decision behind it, and the tip (CLAUDE.md:89) says the refund job is ACTIVE, so a silent stop is live. |
+| F-DBM-38-002      | first   | confirmed (medium)     | 869-875 and 955-963 read as quoted. Positive control: 7 files contain `update public.payment_records`; none sets `refunded`. In `supabase/functions` the `'refunded'` literals are outcome mapping, comments and test fakes. Card counts `status <> 'resolved'` (1641-1645), so ack and suppress do not clear it. |
+| F-DBM-38-003      | both    | confirmed (low)        | 384-398 cap on any `pending` release; `payment-refund/index.ts:171-181` and `:231-243` release with "Nothing was sent". Both readers executed it. The tip's claim still counts at claim. Pairs with S002.                                                  |
+| F-DBM-38-S002     | both    | confirmed (low)        | Same mechanism and same lines as 003; severity agrees.                                                                                                                                                                                                    |
+| F-DBM-38-004      | first   | confirmed (low)        | 1011-1012 reads "so the scope is now 13"; 18 `v_evaluated := v_evaluated + 1` lines in 449-1150.                                                                                                                                                         |
+| F-DBM-38-005      | first   | confirmed (low)        | 1613-1615 keep `created_at >= now() - interval '24 hours'`. Weak: the card family is 24-hour by design and R17 has no time bound; nothing prunes `integration_sync_logs`, so only a lost log row exposes the gap.                                          |
+| F-DBM-38-006      | first   | confirmed (low)        | Executed here: `E' \t\n\r\f\v' = E' \t\n\r\f' \|\| 'v'` is true, `length(E'\v')` is 1, `btrim('vmail.example.vv', ...)` returns `mail.example.`. The same file spells U+000B correctly at 1580-1583.                                                      |
+| F-DBM-38-007      | first   | confirmed (low)        | 1752-1756 name `email-test-config`; the sender goes through `parseSmtpTarget` (`smtpTarget.ts:116-120`: IP literal, port, allowlist). `whatsappSend.ts:59` `str()` rejects non-strings; the comment's `:71,62` are at `:104` and `:97`.                  |
+| F-DBM-38-008      | both    | confirmed (info)       | Comment at 222-223; `expire_stale_order_refund_claims` (`20260729_090000:151-157`) does not touch the column. Both executed it. Severity: first info, second low. Info stands.                                                                           |
+| F-DBM-38-S004     | both    | downgraded to info     | Same defect as 008. A stale `next_attempt_at` on a `failed` row is never read, and if a person re-queues the row the past stamp makes it due at once, which is the wanted result. A comment-only drift, so info.                                          |
+| F-DBM-38-009      | both    | confirmed (info)       | Scan at 306-312 orders by `updated_at, created_at, id`; the only queue index is on `created_at` (`20260724_120000:146`). The tip adds only `order_refunds_payment_record_id_idx`. Pairs with S007.                                                         |
+| F-DBM-38-S007     | both    | confirmed (info)       | Same observation as 009; severity agrees.                                                                                                                                                                                                                |
+| F-DBM-38-010      | first   | confirmed (info)       | 1713, 1726-1731 and 1733-1735 read `notification_log` with no filter on the last; its only indexes are the pkey and two partial unique ones; no delete of that table in any migration or function.                                                      |
+| F-DBM-38-S001     | second  | confirmed (medium)     | Executed here: after acknowledging with a note the row read status acknowledged with the note present; after one more watchdog run it read acknowledged with the note gone, `acknowledged_at` kept. Cause: 1032 `safe_details = d.safe_details`, against the acknowledge function writing `ack_note` into the same column. Present since `20260721_170000:570`. |
+| F-DBM-38-S003     | second  | confirmed (low)        | Executed here: refund at attempt 9, tenth release, three scans. Outbox read `REFUND_STUCK opened warning`, `REFUND_FAILED opened critical`, `REFUND_STUCK recovery warning` with reason `auto_two_consecutive_clean_scans`. Nothing consumes the outbox. |
+| F-DBM-38-S006     | second  | confirmed (info)       | The claim guard at 156-162 accepts two hashes, and 2468-2484 pin the `place_order` hash that `20261019_120000` moved (the tip has a later `place_order` body). Header 100 says "A re-apply is accepted". The idempotence step is report-only (`run.sh` line 85). |
+
+Counts. Distinct findings: 13. Made by both readers: 4 (001 with S005, 003 with
+S002, 008 with S004, 009 with S007). First read only: 6 (002, 004, 005, 006,
+007, 010). Second read only: 3 (S001, S003, S006). Refuted: 0. Severity
+changes: S005 upgraded from low to medium, to match 001; S004 downgraded from
+low to info, to match 008. Nothing is critical or high.
+
+What the disagreements say. The two reads agree on the facts of every shared
+finding, and the only disagreements are two severities. They split the
+package by lens, not by quality. The first read went wide on documentation
+truth and on the monitors the file names (cron allowlist, trim set, stale
+comments), and it found the one carried-forward defect that touches money
+(002). The second read went deep on what the carried-forward watchdog body does
+to an incident over time. Its S001 is a real defect the first read missed:
+step (a) overwrites `safe_details`, so the administrator's acknowledgement note
+is lost on the next two-minute scan, and it predates this file. S003 and S006 are
+also real, though minor. They stand under their `F-DBM-38-S` ids. Neither read
+refuted the other. Three of the first read's findings (002, 005, 006) and one
+more (004) are carried from `20261013_120000` and still need merging with
+DBM-36.
+
+Could not verify here: whether pg_cron records a driver tick that returned NULL
+as `succeeded` (001, not run because it would call `net.http_post`); whether the
+admin console renders `ack_note` (S001; a search of `src` and `apps` found no
+reader of that key, but the admin list RPC returns it); whether any
+`notification_log` rows leave through a cascade from `orders` (010); live
+Production state.

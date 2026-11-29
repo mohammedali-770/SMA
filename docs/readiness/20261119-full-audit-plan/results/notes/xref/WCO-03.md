@@ -1,0 +1,9 @@
+# WCO-03 cross-references
+
+- `src/context/AppContext.tsx:256-268` `ORDER_STATUS_TRANSITIONS` is identical to the effective `admin_set_order_status` table (local chain): received to preparing or cancelled; preparing to ready or cancelled; ready to out_for_delivery, delivered or cancelled; out_for_delivery to delivered or cancelled; both terminals empty. Neither looks at `order_type` (server side recorded as F-DBM-12-003).
+- Realtime token after TOTP (F-WCO-03-001): any other client that opens a Realtime channel before `mfa.verify()` has the same problem. The ops consoles (`useOpsChangeFeed`) are outside the MFA gate and unaffected. `StaffMfaGate.tsx` owner: the fix belongs next to its `reload()` call.
+- `admin_list_orders_with_items` returns the newest `p_limit` orders union every unsettled order; the console merge never learns that an old unsettled order settled (F-WCO-03-003). Any other client that merges this feed into a local list has the same gap.
+- `validateShortAddress` (generated from `design-system/fieldState.ts`) is used by `apps/mobile/src/features/profile/addressForm.ts:102` without digit normalisation, unlike `apps/mobile/src/lib/phone.ts:39` (F-WCO-03-009). Owner of the design-system source package and the mobile address packages.
+- `src/data/initialData.ts` brand placeholders feed the Brand tab permanently through `mappers.ts:307-316`; the discarded-edit side is F-X20-001.
+- `consoleLoadWiring.test.ts` imports `LazywaitPanel`, which transitively loads `apps/mobile/src/lib/observability/webCore.ts`; under vitest that needs `expo/tsconfig.base` resolvable, so the root suite depends on mobile dependencies being installed.
+- Earlier tiered notes on the same file: `notes/tierA-A3.md` F-TA3-001 (same as 002), F-TA3-002 (debounced live settings, not repeated), F-TA3-006 (no load cancellation, not repeated), F-TA3-007 (same as 004), F-TA3-008 (part of 005).

@@ -1,0 +1,8 @@
+# WAD-05 cross-references
+
+- **Console API wrappers (`src/lib/api.ts:1137-1142`, `wrapUpdate` and `wrapDelete`)**: neither checks the number of affected rows, so a write refused by row security returns success. Every console panel that writes through them is affected (F-WAD-05-008). Whoever audits `api.ts` should size the other callers.
+- **`src/lib/api.ts` `productImages.removeByUrl` (pinned `:1295-1299`)**: deletes without looking for other references; fixed in the current tree at `:1348-1365` (F-WAD-05-001). Check the matching bucket delete policy in the storage migration package.
+- **`src/utils/calculations.ts:332-338` `parseCSVMenu`**: at the pinned commit takes no existing products and so cannot detect duplicates (F-WAD-05-002). The starter template `getCSVTemplateData()` (`:251-258`) contains three sample rows with real-looking prices and hot-linked Unsplash photos; an unedited import would put them on the live menu.
+- **`src/components/admin/adminLocales.ts:146`**: the Arabic `csv_help` says the upload adds and "updates" the menu for all branches; the import only inserts. Wording belongs to the locales package.
+- **Mobile `ProductCard.tsx:46` and `cartSchema.ts:26`**: the card shows `products.price` as "from"; the charge comes from the tier (`place_order` `coalesce(v_variant.price, v_product.price)`). See F-WAD-05-003; the mobile packages should confirm how the card price is derived for tiered products.
+- **`src/components/admin/MoyasarPaymentPanel.tsx:238-246` (WAD-06)**: the webhook verification code is shown also when `disabled` is true (accountant). Who may read `integration_sync_logs` through `paymentGateway.latestWebhookVerification` is for the owner of `src/lib/api.ts`. The code is one-time and short-lived, so impact is low.

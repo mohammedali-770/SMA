@@ -1,0 +1,137 @@
+path	line	verdict	findings
+src/components/admin/view/AdminHeader.tsx	18	findings	F-WAV-01-008
+src/components/admin/view/AdminSidebar.test.tsx	24	findings	F-WAV-01-004
+src/components/admin/view/AdminSidebar.test.tsx	44	clean	
+src/components/admin/view/AdminSidebar.test.tsx	45	clean	
+src/components/admin/view/AdminSidebar.test.tsx	52	clean	
+src/components/admin/view/AdminSidebar.test.tsx	60	clean	
+src/components/admin/view/AdminSidebar.test.tsx	61	clean	
+src/components/admin/view/AdminSidebar.test.tsx	67	clean	
+src/components/admin/view/AdminSidebar.test.tsx	74	clean	
+src/components/admin/view/AdminSidebar.test.tsx	81	clean	
+src/components/admin/view/AdminSidebar.test.tsx	82	clean	
+src/components/admin/view/AdminSidebar.test.tsx	88	clean	
+src/components/admin/view/AdminSidebar.test.tsx	94	clean	
+src/components/admin/view/AdminSidebar.test.tsx	100	clean	
+src/components/admin/view/AdminSidebar.test.tsx	116	clean	
+src/components/admin/view/AdminSidebar.test.tsx	117	clean	
+src/components/admin/view/AdminSidebar.test.tsx	125	clean	
+src/components/admin/view/AdminSidebar.test.tsx	131	clean	
+src/components/admin/view/AdminSidebar.test.tsx	137	clean	
+src/components/admin/view/AdminSidebar.test.tsx	138	clean	
+src/components/admin/view/AdminSidebar.test.tsx	146	clean	
+src/components/admin/view/AdminSidebar.test.tsx	154	clean	
+src/components/admin/view/AdminSidebar.test.tsx	155	clean	
+src/components/admin/view/AdminSidebar.test.tsx	162	clean	
+src/components/admin/view/AdminSidebar.test.tsx	173	findings	F-WAV-01-009
+src/components/admin/view/AdminSidebar.test.tsx	183	clean	
+src/components/admin/view/AdminSidebar.test.tsx	184	clean	
+src/components/admin/view/AdminSidebar.test.tsx	189	clean	
+src/components/admin/view/AdminSidebar.test.tsx	195	clean	
+src/components/admin/view/AdminSidebar.test.tsx	206	clean	
+src/components/admin/view/AdminSidebar.test.tsx	215	clean	
+src/components/admin/view/AdminSidebar.test.tsx	221	clean	
+src/components/admin/view/AdminSidebar.test.tsx	222	clean	
+src/components/admin/view/AdminSidebar.test.tsx	233	findings	F-WAV-01-009
+src/components/admin/view/AdminSidebar.test.tsx	245	clean	
+src/components/admin/view/AdminSidebar.test.tsx	246	clean	
+src/components/admin/view/AdminSidebar.test.tsx	253	clean	
+src/components/admin/view/AdminSidebar.test.tsx	258	clean	
+src/components/admin/view/AdminSidebar.test.tsx	264	clean	
+src/components/admin/view/AdminSidebar.test.tsx	265	clean	
+src/components/admin/view/AdminSidebar.test.tsx	271	clean	
+src/components/admin/view/AdminSidebar.test.tsx	281	clean	
+src/components/admin/view/AdminSidebar.test.tsx	289	clean	
+src/components/admin/view/AdminSidebar.tsx	66	clean	
+src/components/admin/view/AdminSidebar.tsx	76	clean	
+src/components/admin/view/AdminSidebar.tsx	91	clean	
+src/components/admin/view/AdminSidebar.tsx	127	clean	
+src/components/admin/view/AdminSidebar.tsx	177	clean	
+src/components/admin/view/AdminSidebar.tsx	300	findings	F-WAV-01-004,F-WAV-01-005,F-WAV-01-008
+src/components/admin/view/LiveModeBadge.tsx	22	findings	F-WAV-01-010
+src/components/admin/view/LiveModeBadge.tsx	24	clean	
+src/components/admin/view/NewOrderAlertBar.tsx	17	findings	F-WAV-01-008
+src/components/admin/view/NumericCommitField.test.tsx	14	clean	
+src/components/admin/view/NumericCommitField.test.tsx	22	clean	
+src/components/admin/view/NumericCommitField.test.tsx	23	clean	
+src/components/admin/view/NumericCommitField.test.tsx	31	clean	
+src/components/admin/view/NumericCommitField.test.tsx	39	findings	F-WAV-01-002
+src/components/admin/view/NumericCommitField.test.tsx	46	clean	
+src/components/admin/view/NumericCommitField.test.tsx	52	clean	
+src/components/admin/view/NumericCommitField.test.tsx	61	clean	
+src/components/admin/view/NumericCommitField.test.tsx	69	clean	
+src/components/admin/view/NumericCommitField.test.tsx	79	clean	
+src/components/admin/view/NumericCommitField.test.tsx	86	findings	F-WAV-01-001
+src/components/admin/view/NumericCommitField.test.tsx	94	clean	
+src/components/admin/view/NumericCommitField.test.tsx	101	clean	
+src/components/admin/view/NumericCommitField.tsx	16	clean	
+src/components/admin/view/NumericCommitField.tsx	28	findings	F-WAV-01-001,F-WAV-01-002,F-WAV-01-003
+src/components/admin/view/PushBell.test.tsx	33	clean	
+src/components/admin/view/PushBell.test.tsx	34	clean	
+src/components/admin/view/PushBell.test.tsx	40	clean	
+src/components/admin/view/PushBell.test.tsx	45	clean	
+src/components/admin/view/PushBell.test.tsx	50	clean	
+src/components/admin/view/PushBell.test.tsx	51	clean	
+src/components/admin/view/PushBell.test.tsx	61	clean	
+src/components/admin/view/PushBell.test.tsx	66	clean	
+src/components/admin/view/PushBell.test.tsx	88	clean	
+src/components/admin/view/PushBell.test.tsx	95	clean	
+src/components/admin/view/PushBell.test.tsx	104	clean	
+src/components/admin/view/PushBell.tsx	17	clean	
+src/components/admin/view/PushBell.tsx	29	clean	
+src/components/admin/view/PushBell.tsx	55	findings	F-WAV-01-008,F-WAV-01-011
+src/components/admin/view/adminNav.test.ts	27	clean	
+src/components/admin/view/adminNav.test.ts	30	clean	
+src/components/admin/view/adminNav.test.ts	31	clean	
+src/components/admin/view/adminNav.test.ts	39	clean	
+src/components/admin/view/adminNav.test.ts	48	clean	
+src/components/admin/view/adminNav.test.ts	59	clean	
+src/components/admin/view/adminNav.test.ts	60	clean	
+src/components/admin/view/adminNav.test.ts	66	clean	
+src/components/admin/view/adminNav.test.ts	85	clean	
+src/components/admin/view/adminNav.test.ts	93	clean	
+src/components/admin/view/adminNav.test.ts	99	clean	
+src/components/admin/view/adminNav.test.ts	109	clean	
+src/components/admin/view/adminNav.test.ts	110	clean	
+src/components/admin/view/adminNav.test.ts	114	clean	
+src/components/admin/view/adminNav.test.ts	127	clean	
+src/components/admin/view/adminNav.test.ts	133	clean	
+src/components/admin/view/adminNav.test.ts	149	clean	
+src/components/admin/view/adminNav.test.ts	158	clean	
+src/components/admin/view/adminNav.test.ts	159	clean	
+src/components/admin/view/adminNav.test.ts	166	clean	
+src/components/admin/view/adminNav.test.ts	171	clean	
+src/components/admin/view/adminNav.test.ts	178	clean	
+src/components/admin/view/adminNav.test.ts	183	clean	
+src/components/admin/view/adminNav.test.ts	199	clean	
+src/components/admin/view/adminNav.test.ts	200	clean	
+src/components/admin/view/adminNav.test.ts	205	clean	
+src/components/admin/view/adminNav.test.ts	210	clean	
+src/components/admin/view/adminNav.test.ts	220	clean	
+src/components/admin/view/adminNav.test.ts	226	clean	
+src/components/admin/view/adminNav.ts	29	clean	
+src/components/admin/view/adminNav.ts	34	clean	
+src/components/admin/view/adminNav.ts	49	clean	
+src/components/admin/view/adminNav.ts	74	clean	
+src/components/admin/view/adminNav.ts	91	clean	
+src/components/admin/view/adminNav.ts	95	clean	
+src/components/admin/view/adminNav.ts	98	clean	
+src/components/admin/view/adminNav.ts	122	clean	
+src/components/admin/view/adminNav.ts	149	clean	
+src/components/admin/view/adminNav.ts	168	clean	
+src/components/admin/view/adminNav.ts	189	clean	
+src/components/admin/view/adminNav.ts	204	clean	
+src/components/admin/view/adminNav.ts	215	clean	
+src/components/admin/view/adminNav.ts	245	findings	F-WAV-01-006
+src/components/admin/view/adminNav.ts	252	clean	
+src/components/admin/view/adminTime.test.ts	19	clean	
+src/components/admin/view/adminTime.test.ts	33	clean	
+src/components/admin/view/adminTime.test.ts	34	clean	
+src/components/admin/view/adminTime.test.ts	43	clean	
+src/components/admin/view/adminTime.test.ts	52	clean	
+src/components/admin/view/adminTime.test.ts	59	findings	F-WAV-01-009
+src/components/admin/view/adminTime.test.ts	84	clean	
+src/components/admin/view/adminTime.ts	15	clean	
+src/components/admin/view/adminTime.ts	24	findings	F-WAV-01-005
+src/components/admin/view/adminTime.ts	51	clean	
+src/components/admin/view/alerts/AlertRow.tsx	28	findings	F-WAV-01-007,F-WAV-01-008

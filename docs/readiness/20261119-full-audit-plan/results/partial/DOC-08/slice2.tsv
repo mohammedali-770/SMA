@@ -1,0 +1,2 @@
+path	blob	ranges	verdict	findings	note
+docs/LAZYWAIT.md	8a01c0bd755973f4c4e9182deb76bdf0e4f116df	1464-1484	findings	F-DOC-08-S2-001,F-DOC-08-S2-002,F-DOC-08-S2-003	Slice 2 of 2: the tail of "Gate refusals that write no row now log the order id" (log-field rules, control flow, deploy status and the 2026-11-18 v15 deploy record). Read all 21 lines in one range; checked each claim against lazywait-sync/index.ts, lazywaitGateLogWiring.test.ts, SUPABASE_API_KEYS.md section 3, OWNER_ACTIONS.md section 42, git history of 5c78d17, and the current tree (same text at 1609-1629).

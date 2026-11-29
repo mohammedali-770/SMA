@@ -1,0 +1,146 @@
+path	line	verdict	findings
+src/components/ops/branch/ItemsTab.tsx	27	findings	F-WOP-03-001,F-WOP-03-003,F-WOP-03-007
+src/components/ops/branch/VariantSheet.tsx	71	findings	F-WOP-03-001,F-WOP-03-005,F-WOP-03-007
+src/components/ops/branchConsole.test.ts	28	clean	
+src/components/ops/branchConsole.test.ts	39	clean	
+src/components/ops/branchConsole.test.ts	49	clean	
+src/components/ops/branchConsole.test.ts	50	clean	
+src/components/ops/branchConsole.test.ts	58	clean	
+src/components/ops/branchConsole.test.ts	62	findings	F-WOP-03-008
+src/components/ops/branchConsole.test.ts	69	clean	
+src/components/ops/branchConsole.test.ts	73	clean	
+src/components/ops/branchConsole.test.ts	77	clean	
+src/components/ops/branchConsole.test.ts	81	clean	
+src/components/ops/branchConsole.test.ts	88	clean	
+src/components/ops/branchConsole.test.ts	94	clean	
+src/components/ops/branchConsole.test.ts	98	clean	
+src/components/ops/branchConsole.test.ts	103	clean	
+src/components/ops/branchConsole.test.ts	108	clean	
+src/components/ops/branchConsole.test.ts	113	clean	
+src/components/ops/branchConsole.test.ts	118	clean	
+src/components/ops/branchConsole.test.ts	119	clean	
+src/components/ops/branchConsole.test.ts	125	clean	
+src/components/ops/branchConsole.test.ts	133	clean	
+src/components/ops/branchConsole.test.ts	138	clean	
+src/components/ops/branchConsole.test.ts	143	clean	
+src/components/ops/branchConsole.test.ts	148	clean	
+src/components/ops/branchConsole.test.ts	153	clean	
+src/components/ops/branchConsole.test.ts	160	clean	
+src/components/ops/branchConsole.test.ts	168	clean	
+src/components/ops/branchConsole.test.ts	172	clean	
+src/components/ops/branchConsole.test.ts	185	clean	
+src/components/ops/branchConsole.test.ts	186	clean	
+src/components/ops/branchConsole.test.ts	192	clean	
+src/components/ops/branchConsole.test.ts	193	clean	
+src/components/ops/branchConsole.test.ts	200	clean	
+src/components/ops/branchConsole.test.ts	212	clean	
+src/components/ops/branchConsole.test.ts	217	clean	
+src/components/ops/branchConsole.test.ts	218	clean	
+src/components/ops/branchConsole.test.ts	223	clean	
+src/components/ops/branchConsole.test.ts	229	clean	
+src/components/ops/branchConsole.test.ts	230	clean	
+src/components/ops/branchConsole.test.ts	233	clean	
+src/components/ops/branchConsole.test.ts	238	clean	
+src/components/ops/branchConsole.test.ts	242	clean	
+src/components/ops/branchConsole.test.ts	247	clean	
+src/components/ops/branchConsole.test.ts	251	clean	
+src/components/ops/branchConsole.test.ts	256	clean	
+src/components/ops/branchConsole.test.ts	261	clean	
+src/components/ops/branchConsole.test.ts	277	clean	
+src/components/ops/branchConsole.test.ts	280	clean	
+src/components/ops/branchConsole.test.ts	286	clean	
+src/components/ops/branchConsole.test.ts	290	clean	
+src/components/ops/branchConsole.test.ts	295	clean	
+src/components/ops/branchConsole.test.ts	301	clean	
+src/components/ops/branchConsole.test.ts	302	clean	
+src/components/ops/branchConsole.test.ts	309	clean	
+src/components/ops/branchConsole.test.ts	319	clean	
+src/components/ops/branchConsole.test.ts	325	clean	
+src/components/ops/branchConsole.test.ts	330	clean	
+src/components/ops/branchConsole.test.ts	331	clean	
+src/components/ops/branchConsole.test.ts	341	clean	
+src/components/ops/branchConsole.test.ts	346	clean	
+src/components/ops/branchConsole.test.ts	351	clean	
+src/components/ops/branchConsole.test.ts	360	clean	
+src/components/ops/branchConsole.test.ts	369	clean	
+src/components/ops/branchConsole.test.ts	373	clean	
+src/components/ops/branchConsole.test.ts	388	clean	
+src/components/ops/branchConsole.test.ts	409	clean	
+src/components/ops/branchConsole.test.ts	410	clean	
+src/components/ops/branchConsole.test.ts	416	clean	
+src/components/ops/branchConsole.test.ts	417	clean	
+src/components/ops/branchConsole.test.ts	425	clean	
+src/components/ops/branchConsole.test.ts	439	clean	
+src/components/ops/branchConsole.test.ts	443	clean	
+src/components/ops/branchConsole.test.ts	451	clean	
+src/components/ops/branchConsole.test.ts	452	clean	
+src/components/ops/branchConsole.test.ts	457	clean	
+src/components/ops/branchConsole.test.ts	462	clean	
+src/components/ops/branchConsole.test.ts	468	clean	
+src/components/ops/branchConsole.test.ts	477	clean	
+src/components/ops/branchConsole.ts	27	clean	
+src/components/ops/branchConsole.ts	36	clean	
+src/components/ops/branchConsole.ts	53	findings	F-WOP-03-008
+src/components/ops/branchConsole.ts	57	clean	
+src/components/ops/branchConsole.ts	63	clean	
+src/components/ops/branchConsole.ts	73	clean	
+src/components/ops/branchConsole.ts	95	findings	F-WOP-03-009
+src/components/ops/branchConsole.ts	116	findings	F-WOP-03-004
+src/components/ops/branchConsole.ts	128	clean	
+src/components/ops/branchConsole.ts	157	findings	F-WOP-03-004
+src/components/ops/branchConsole.ts	161	clean	
+src/components/ops/branchConsole.ts	171	clean	
+src/components/ops/branchConsole.ts	194	findings	F-WOP-03-004
+src/components/ops/branchConsole.ts	198	clean	
+src/components/ops/branchConsole.ts	212	clean	
+src/components/ops/branchConsole.ts	245	findings	F-WOP-03-004
+src/components/ops/branchConsole.ts	251	clean	
+src/components/ops/branchConsole.ts	267	clean	
+src/components/ops/branchConsole.ts	278	findings	F-WOP-03-004
+src/components/ops/branchConsole.ts	293	clean	
+src/components/ops/branchConsole.ts	296	clean	
+src/components/ops/branchConsole.ts	305	findings	F-WOP-03-008
+src/components/ops/branchConsole.ts	327	findings	F-WOP-03-009
+src/components/ops/branchConsole.ts	329	clean	
+src/components/ops/branchConsole.ts	336	clean	
+src/components/ops/branchConsole.ts	350	clean	
+src/components/ops/branchConsole.ts	377	clean	
+src/components/ops/branchReference.test.ts	25	clean	
+src/components/ops/branchReference.test.ts	41	clean	
+src/components/ops/branchReference.test.ts	54	clean	
+src/components/ops/branchReference.test.ts	55	clean	
+src/components/ops/branchReference.test.ts	59	clean	
+src/components/ops/branchReference.test.ts	66	clean	
+src/components/ops/branchReference.test.ts	73	clean	
+src/components/ops/branchReference.test.ts	79	clean	
+src/components/ops/branchReference.test.ts	84	findings	F-WOP-03-002
+src/components/ops/branchReference.test.ts	90	clean	
+src/components/ops/branchReference.test.ts	96	clean	
+src/components/ops/branchReference.test.ts	97	clean	
+src/components/ops/branchReference.test.ts	101	clean	
+src/components/ops/branchReference.test.ts	105	clean	
+src/components/ops/branchReference.test.ts	109	clean	
+src/components/ops/branchReference.test.ts	115	clean	
+src/components/ops/branchReference.test.ts	116	clean	
+src/components/ops/branchReference.test.ts	124	clean	
+src/components/ops/branchReference.test.ts	131	clean	
+src/components/ops/branchReference.test.ts	136	clean	
+src/components/ops/branchReference.test.ts	137	clean	
+src/components/ops/branchReference.test.ts	144	clean	
+src/components/ops/branchReference.test.ts	153	clean	
+src/components/ops/branchReference.test.ts	159	clean	
+src/components/ops/branchReference.test.ts	160	clean	
+src/components/ops/branchReference.test.ts	164	clean	
+src/components/ops/branchReference.test.ts	170	clean	
+src/components/ops/branchReference.test.ts	171	clean	
+src/components/ops/branchReference.ts	26	clean	
+src/components/ops/branchReference.ts	31	clean	
+src/components/ops/branchReference.ts	46	findings	F-WOP-03-002
+src/components/ops/branchReference.ts	62	clean	
+src/components/ops/branchReference.ts	72	clean	
+src/components/ops/branchReference.ts	82	clean	
+src/components/ops/branchReference.ts	91	clean	
+src/components/ops/branchReference.ts	97	clean	
+src/components/ops/branchReference.ts	109	clean	
+src/components/ops/branchReference.ts	122	findings	F-WOP-03-006
+src/components/ops/branchReference.ts	129	clean	

@@ -1,0 +1,71 @@
+path	line	verdict	findings
+src/components/admin/MoyasarPaymentPanel.tsx	50	findings	F-WAD-06-010,F-WAD-06-011,F-WAD-06-012,F-WAD-06-013,F-WAD-06-015
+src/components/admin/OperationsAlertsPanel.states.test.tsx	30	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	34	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	47	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	56	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	57	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	65	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	72	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	80	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	86	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	94	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	104	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	112	findings	F-WAD-06-006,F-WAD-06-014
+src/components/admin/OperationsAlertsPanel.states.test.tsx	122	findings	F-WAD-06-006
+src/components/admin/OperationsAlertsPanel.states.test.tsx	135	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	136	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	147	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	154	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	162	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	163	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	172	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	181	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	188	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	204	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	210	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	220	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	233	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	241	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	242	clean	
+src/components/admin/OperationsAlertsPanel.states.test.tsx	254	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	13	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	30	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	51	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	73	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	90	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	100	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	101	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	127	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	137	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	148	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	155	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	166	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	188	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	224	findings	F-WAD-06-014
+src/components/admin/OperationsAlertsPanel.test.tsx	235	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	253	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	260	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	272	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	292	findings	F-WAD-06-009,F-WAD-06-014
+src/components/admin/OperationsAlertsPanel.test.tsx	300	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	311	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	321	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	342	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	367	findings	F-WAD-06-003
+src/components/admin/OperationsAlertsPanel.test.tsx	392	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	408	clean	
+src/components/admin/OperationsAlertsPanel.test.tsx	423	clean	
+src/components/admin/OperationsAlertsPanel.tsx	65	findings	F-WAD-06-001,F-WAD-06-002,F-WAD-06-003,F-WAD-06-004,F-WAD-06-005,F-WAD-06-006,F-WAD-06-007,F-WAD-06-008,F-WAD-06-009,F-WAD-06-013
+src/components/admin/OperationsAlertsPanel.tsx	578	clean	
+src/components/admin/OperationsHealthPanel.test.tsx	12	clean	
+src/components/admin/OperationsHealthPanel.test.tsx	33	clean	
+src/components/admin/OperationsHealthPanel.test.tsx	42	clean	
+src/components/admin/OperationsHealthPanel.test.tsx	43	clean	
+src/components/admin/OperationsHealthPanel.test.tsx	55	findings	F-WAD-06-014
+src/components/admin/OperationsHealthPanel.test.tsx	67	clean	
+src/components/admin/OperationsHealthPanel.test.tsx	80	clean	
+src/components/admin/OperationsHealthPanel.test.tsx	96	clean	
+src/components/admin/OperationsHealthPanel.test.tsx	108	clean	
+src/components/admin/OperationsHealthPanel.test.tsx	125	clean	
+src/components/admin/OperationsHealthPanel.test.tsx	132	clean	

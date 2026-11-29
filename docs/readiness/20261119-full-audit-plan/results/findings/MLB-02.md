@@ -260,3 +260,57 @@ correct (see coverage note).
   `EXPO_PUBLIC_SENTRY_ENV` or `EXPO_PUBLIC_SENTRY_DEV`: dashboard state.
 - The full set of error messages that reach `reportFailure` (bounds the
   practical impact of F-MLB-02-002 and F-MLB-02-003): other packages.
+
+## Reconciliation
+
+Third step of PLAN Phase 4. I re-ran the probes myself on scratch copies of
+`sanitize.ts`, `classify.ts` and `webClassify.ts` (Node 22 type stripping), re-ran
+two of the first reader's mutants with `vitest --root`, re-read the cited lines in
+the pinned tree, and compared every file in the package with the current tree
+(`auditcur3`, 50a2241). All of `mapsLink.ts`, `navigationLatch.ts`,
+`navigationLatch.test.ts`, every observability file and test, `reportFailure.ts`,
+`_layout.tsx`, `app.json`, `eas.json` and `apps/mobile/package.json` are
+byte-identical (`cmp`), so every finding below is "Effective: yes" and "Fixed
+since the pinned commit: no" at the current tip, at the same path and line. No
+severity was changed and no first-read finding was refuted.
+
+| id                       | made by | outcome                  | one-line evidence                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------ | ------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-MLB-02-001             | first   | confirmed (low)          | `RNSentryStart.m:234-257` native `beforeSend` returns `userBeforeSend(event)` or the event with no scrubbing; `RNSentryStart.java:260-270` `setBeforeBreadcrumb` drops only `http` crumbs to the DSN or dev server. SDK is 8.28.0 (`package.json`), the pinned lockfile pins 8.28.0, and no native callback is installed. Second read could not read the SDK ("unknown"). |
+| F-MLB-02-002             | both    | confirmed (low, agrees)  | `sanitizeText('call 050 123 4567 now')`, the `+966 50 …` form, the `966-50-…` form and Arabic-Indic digits all return unchanged; `lat 24.71355 lng 46.67529` unchanged; `sanitizeObject({name, full_name, note, ip, delivery_instructions})` unchanged. `index.ts:17` "cannot leak PII" overstates this. Same severity in both reads.                                      |
+| F-MLB-02-003             | both    | confirmed (low, agrees)  | `classifyError` returns `expected` for "current transaction is aborted…", "Service unavailable, try again later", "Request was aborted by server error", "refresh token revoked"; returns `capture` for "Edge Function returned a non-2xx status code". Same for `classifyWebError`. Same severity in both reads.                                                              |
+| F-MLB-02-004             | both    | confirmed (low, agrees)  | No test file for `index.ts`, `index.web.ts` or `webCore.ts` (listing of `observability/*.test.ts`). Both first-read mutants survive when I re-run them: fragment split removed from `sanitizeUrl` gives 28/28 pass; `try again (in\|later)` removed from `classify.ts:38` gives 40/40 pass.                                                                                |
+| F-MLB-02-005             | both    | confirmed (info, agrees) | `config.ts:19` uses `??`, `webCore.ts:109` uses `.trim() \|\| default`; `_layout.tsx:18` calls `initObservability()` at module scope and `index.ts:94` `Sentry.init` has no try/catch while `webCore.ts:179-181` has; `webConfig.ts:12,83` say `../config` and no such module exists (`src/lib/config*` absent). Second read's S007(a) is the same defect.                  |
+| F-MLB-02-S001            | second  | confirmed (low)          | Same probe as 002: spaced, hyphenated and Arabic-Indic phone numbers pass `sanitizeText` unchanged; the unspaced `0501234567` form is redacted. Overlaps F-MLB-02-002 on the phone half; stands as the sharper statement of it.                                                                                                                                            |
+| F-MLB-02-S002            | second  | confirmed (low)          | `isSensitiveKey` misses name/note/ip (as 002) and over-matches: `datapoints` and `discard_count` redacted; "Basic information about the basic configuration failed" becomes "[redacted-auth] about the [redacted-auth] failed"; `sanitizeValue({fn})` returns the function source (`sanitize.ts:114`). Parts (b)-(d) are new beyond 002.                                  |
+| F-MLB-02-S003            | second  | confirmed (low)          | `classifyError('footprint invalid')` is `expected` (the `otp.*invalid` pattern at `classify.ts:33` matches inside "footprint"); "Aborted(native code called abort())" is `expected`. The `abort`, `refresh token` and `try again` parts overlap 003; the `otp` substring and the connectivity blind spot are new.                                                           |
+| F-MLB-02-S004            | second  | confirmed (low)          | `sanitizeText('a'.repeat(n))` took 50 ms at 10000, 808 ms at 40000 and 3263 ms at 80000 (quadratic, email pattern `sanitize.ts:57`); a self-referencing object with 15 keys took 2146 ms (k^6 visits, depth cap 6). `index.ts:158-170` and `webCore.ts:189-204` have no try/catch. Reachability not shown. First read missed this.                                         |
+| F-MLB-02-S005            | second  | confirmed (low)          | `navigationLatch.test.ts:77-82` and `:84-104` assert source text with `toMatch`/`toContain`; `config.test.ts:20-22` restates the implementation; no test imports `index.web.ts` or `webCore.ts`. Overlaps 004 on the init-wiring gap; the latch source-text tests and the parity gap are new.                                                                               |
+| F-MLB-02-S006            | second  | confirmed (info)         | `index.ts:72-75` says web "is deliberately NOT initialized in v1" while `index.web.ts` and `webCore.ts` initialise it; "keys/values sanitized" at `index.ts:199`, `index.web.ts:114`, `webCore.ts:233` is true of values only; doc blocks sit above `BreadcrumbLike` (`sanitize.ts:132-137`) and `SpanLike` (`:175-180`). Minor inaccuracy: see below.                    |
+| F-MLB-02-S007            | second  | confirmed (info)         | `config.ts:19` `??` against `webCore.ts:109` `\|\| default` (same defect as 005); `eas.json:14,27,43` sets only `EXPO_PUBLIC_SENTRY_ENV`; `isTestRunner` (`config.ts:77`) treats `Boolean(env.VITEST)` as a test run, so the string `'false'` also disables reporting.                                                                                                    |
+
+Real findings the first read lacked, which stand under their second-read ids:
+F-MLB-02-S004 (super-linear sanitizer cost and capture wrappers with no
+failure isolation), the extra parts of F-MLB-02-S002 (over-matching keys, the
+"basic" false positive, `String(value)` returning function source), the
+`otp.*invalid` substring and connectivity blind spot in F-MLB-02-S003, the
+source-text latch tests in F-MLB-02-S005, and the stale comments and unused
+exports in F-MLB-02-S006. One small correction to S006(e) and S005(e): the
+subsystem union is not an identical triple. `webCore.ts:42` also lists
+`'reports' | 'integrations' | 'dashboard'`, so the "keep in sync" drift already
+exists; the two mobile copies (`index.ts:38-41`, `index.web.ts:27-30`) are
+identical.
+
+What the disagreements say about the package. There is no critical or high
+finding in either read, and no first-read finding was refuted, so the readers
+agree on the shape: the pure modules are correct and well tested, and the
+weaknesses are in what the sanitizer and classifier cannot see or over-match
+(unbroken-ASCII phone patterns, a name-less key deny-list, substring
+classifier patterns), in an unscrubbed native layer, and in wiring that no test
+executes. The first read was stronger on the native SDK bypass (F-MLB-02-001,
+which only it could verify because the SDK sources were readable to it) and on
+mutation evidence; the second read was stronger on breadth of probing
+(F-MLB-02-S004's cost curves, the key over-match cases) and on comment and
+dead-code truth. Neither read found a way for customer data to reach Sentry
+from a current call site, so every impact here is latent rather than live. The
+two reads' severities match everywhere they overlap.

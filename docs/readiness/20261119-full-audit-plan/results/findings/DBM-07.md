@@ -109,3 +109,42 @@ state machine is created. No critical or high finding.
 - Confidence: likely; the scan is confirmed locally, the production timings are the repository's record and were not re-measured (no live access by rule).
 - Suggested fix: keep the pruning job monitored, or read the newest runs once per job through a bounded subquery on `runid desc`.
 - Live step implied: none for the current state; confirm the pruning job is scheduled live (read-only).
+
+## Reconciliation
+
+Reconciled by a third reader on 2026-11-26 against the pinned tree and the
+current tip (`auditcur3`, 50a2241). The file is byte-identical in both
+(`cmp` reports no difference), and the last definition of
+`operations_health_snapshot_internal()` in both trees is
+`20261016[120000]_refund_retry_backoff.sql`; no later migration touches the
+snapshot or the state helper. Every finding was re-checked by quoting the code
+and, where it is behavioural, by executing it on a fresh clone of
+`sma_chain_template` (`audit_dbm_07_r1`, dropped afterwards; no live access).
+No severity changed. No finding was refuted. No critical or high finding.
+
+| id | made by | outcome | one-line evidence |
+| --- | --- | --- | --- |
+| F-DBM-07-001 | first | confirmed (low) | Clone: 2 critical + 3 warning open incidents gave `open_critical_count 2`, `open_warning_count 3`, attention item `{"code":"ORDER_INTEGRITY_FAILING","count":3}`; same `greatest(` at the file's :724-733 and at 20261016[120000]:2203. Still present at the tip. |
+| F-DBM-07-002 | first | confirmed (low) | Clone: with `account-deletion-processor` inactive and all jobs freshly successful, attention held both `ACCOUNT_DELETION_FAILING` and `SCHEDULED_JOBS_FAILING` (critical) and `critical_attention_count` read 3 for the one fault. Still present at the tip. |
+| F-DBM-07-003 / F-DBM-07-S003 | both | confirmed (low, severities agree) | `whatsappSend.ts:98` and `:107` hold the two `getProviderConfig(admin, 'whatsapp')` calls and `:59` is the non-trimming `str()`; the file's :555 still says `:71,62`, copied into 20261016[120000]:1792 and nine other migrations. The second read adds that `_shared/tap.ts` (cited at :352) no longer exists (`ls _shared` finds `whatsapp.ts`, `whatsappSend.ts`, no tap file; only two tests mention `resolveTapConfig`). Numeric-value edge: suspected by both, read not executed. Present at the tip. |
+| F-DBM-07-004 | first | confirmed (info) | `select E'\u00a0' = btrim(E'\u00a0', E' \t\n\r\f\v')` returns true, so the file's trim leaves a no-break space and reads it as configured. Superseded: the tip's payment card carries the Unicode set (20261016[120000]:1581-1583). Effective: no. |
+| F-DBM-07-005 / F-DBM-07-S004 | both | confirmed (info, severities agree) | The 4-arg overload is installed, `service_role` only, called only by `supabase/tests/operations_health_center_test.sql` (:19-51); the snapshot calls the 5-arg one. The second read adds a stale rollback note, which holds at the tip: `docs/MIGRATIONS.md:2775` and `:2780` still say the snapshot depends on the 4-arg helper. |
+| F-DBM-07-006 / F-DBM-07-S002 | both (same cron lookups, different effect) | confirmed (low, severities agree) | The three `cron.job_run_details` laterals at :215-235 are a sequential scan (primary-key index only). With 1,500,000 rows added to a clone the summary took 1955 ms, and under `set local statement_timeout='150ms'` it raised `canceling statement due to statement timeout` from the jobs block instead of marking a card `unavailable`, because PL/pgSQL `others` does not catch query cancellation. The first read states the slow-scan cost; the second adds the isolation break against the header's claim at :15. Both are one root (an unbounded run-log read in a single protected block) and both stand. The pruning in 20261001[120000] bounds the table, not the shape. Present at the tip. |
+| F-DBM-07-S001 | second | confirmed (low) | `ascii(E'\v')` is 118; `btrim('vvv', E' \t\n\r\f\v')` returns an empty string and `btrim('v_abc_v', ...)` returns `_abc_`. On the clone's email card, host `vvv` gave `configured false` (`not_configured`), host of one vertical tab gave `configured true`, a real host gave `true`. The same two lines are live at 20261016[120000]:1761-1762 (and at the tip). The first read looked at the same trim only on the superseded payment block and missed that the email block keeps it. |
+
+Counts: both 3 (003/S003, 005/S004, 006/S002), first only 3 (001, 002, 004),
+second only 1 (S001), refuted 0. The three first-only findings and the
+second-only finding are real and stand under their own ids.
+
+What the disagreements say. The two reads agreed on every item that is visible
+by reading the text (the stale citation, the unused overload, the unpruned
+run-log scan) and split only on things that needed execution against the
+effective function: the first read executed the attention counts and the
+duplicate critical item (001, 002) and the Unicode trim; the second executed the
+email trim, where PostgreSQL's lack of a `\v` escape turns the "whitespace"
+set into a set containing the letter v, and the timeout escape. Neither
+missed the other's point on purpose; each executed a different slice of the one
+large body. The package is a superseded body whose blocks live on inside the
+snapshot, so its real defects are all low and all about misreported scale or
+state, never about access or money: the gate, grants, search path, and name
+resolution were checked by both and are sound.

@@ -1,0 +1,19 @@
+# WOP-01 cross-references
+
+What the branch-operations console package calls, for later packages.
+
+| Caller (pinned tree)                | Callee                                                                                                                                                                                                                      | Server-side gate to confirm in the database packages                                           |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `BranchConsole.tsx:278,305`         | RPC `clear_product_snooze(p_branch_id, p_product_id)`                                                                                                                                                                       | `is_admin() or is_branch_operator(branch)`; clears untimed admin closures too (F-WOP-01-002)   |
+| `BranchConsole.tsx:256`             | RPC `set_product_snooze`                                                                                                                                                                                                    | same gate; duration mandatory, 1..1440 minutes                                                 |
+| `BranchConsole.tsx:259,262,317,330` | RPCs for modifier and variant snooze and clear                                                                                                                                                                              | `20260820140000_branch_modifier_availability`, `20260923120000_branch_variant_availability`    |
+| `BranchConsole.tsx:229`             | RPC `request_branch_delivery_pause`                                                                                                                                                                                         | branch operator files a request; call centre resolves; one open request per branch             |
+| `BranchConsole.tsx:242`             | RPC `cancel_branch_delivery_request`                                                                                                                                                                                        | branch-scoped                                                                                  |
+| `BranchConsole.tsx:501`             | RPC `branch_reference_reveal(p_entry_id)`                                                                                                                                                                                   | admin or branch operator only, call centre excluded, each reveal audited (CLAUDE.md section 8) |
+| `BranchConsole.tsx:121-127`         | Tables `branch_product_availability`, `branch_modifier_availability`, `branch_variant_availability`, `branches` (3 columns), `branch_delivery_requests`, `branch_reference_entries`, `app_settings.variant_closing_enabled` | RLS and grants for each read; `branches` is read for ALL branches, then filtered in the client |
+| `BranchConsole.tsx:215`             | Realtime channel on `ops_change_events` (`useOpsChangeFeed`)                                                                                                                                                                | signal triggers on the three availability tables and on delivery changes                       |
+
+Also for later packages: `BranchDetailPanel` is mounted only by
+`CallCentreConsole.tsx`; its toggle-area callbacks (`onToggleArea`) are
+implemented there, not in this package, so who may disable a delivery area is
+decided in `CallCentreConsole` and the RPC behind it.

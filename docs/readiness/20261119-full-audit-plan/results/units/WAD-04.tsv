@@ -1,0 +1,52 @@
+path	line	verdict	findings
+src/components/admin/LegalDocumentsPanel.tsx	26	clean	
+src/components/admin/LegalDocumentsPanel.tsx	33	clean	
+src/components/admin/LegalDocumentsPanel.tsx	54	findings	F-WAD-04-002,F-WAD-04-011
+src/components/admin/LiveOrdersPanel.test.tsx	50	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	76	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	88	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	113	findings	F-WAD-04-012
+src/components/admin/LiveOrdersPanel.test.tsx	114	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	127	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	143	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	147	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	157	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	166	findings	F-WAD-04-004
+src/components/admin/LiveOrdersPanel.test.tsx	177	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	188	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	199	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	200	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	206	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	225	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	234	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	235	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	241	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	251	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	257	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	281	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	282	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	295	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	307	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	328	clean	
+src/components/admin/LiveOrdersPanel.test.tsx	340	clean	
+src/components/admin/LiveOrdersPanel.tsx	38	findings	F-WAD-04-003,F-WAD-04-004,F-WAD-04-005,F-WAD-04-010
+src/components/admin/LoyaltyCampaignsPanel.test.tsx	26	clean	
+src/components/admin/LoyaltyCampaignsPanel.test.tsx	46	findings	F-WAD-04-012
+src/components/admin/LoyaltyCampaignsPanel.test.tsx	47	clean	
+src/components/admin/LoyaltyCampaignsPanel.test.tsx	61	clean	
+src/components/admin/LoyaltyCampaignsPanel.tsx	50	findings	F-WAD-04-013
+src/components/admin/LoyaltyCampaignsPanel.tsx	60	findings	F-WAD-04-006,F-WAD-04-010
+src/components/admin/LoyaltyCampaignsPanel.tsx	85	findings	F-WAD-04-013
+src/components/admin/LoyaltyCampaignsPanel.tsx	95	findings	F-WAD-04-006,F-WAD-04-007
+src/components/admin/LoyaltyLedgerSection.test.tsx	29	clean	
+src/components/admin/LoyaltyLedgerSection.test.tsx	38	clean	
+src/components/admin/LoyaltyLedgerSection.test.tsx	58	findings	F-WAD-04-012
+src/components/admin/LoyaltyLedgerSection.test.tsx	59	clean	
+src/components/admin/LoyaltyLedgerSection.test.tsx	69	clean	
+src/components/admin/LoyaltyLedgerSection.test.tsx	87	clean	
+src/components/admin/LoyaltyLedgerSection.test.tsx	99	clean	
+src/components/admin/LoyaltyLedgerSection.test.tsx	107	clean	
+src/components/admin/LoyaltyLedgerSection.test.tsx	128	findings	F-WAD-04-012
+src/components/admin/LoyaltyLedgerSection.test.tsx	141	clean	
+src/components/admin/LoyaltyLedgerSection.tsx	36	clean	
+src/components/admin/LoyaltyLedgerSection.tsx	49	findings	F-WAD-04-001,F-WAD-04-008,F-WAD-04-009,F-WAD-04-010,F-WAD-04-014

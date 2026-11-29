@@ -1,0 +1,5 @@
+path	line	verdict	findings
+.agents/skills/expo-ui/scripts/list-components.js	46	findings	F-SKL-01-004
+.agents/skills/expo-ui/scripts/list-components.js	78	clean	
+.agents/skills/expo-ui/scripts/list-components.js	141	clean	
+.agents/skills/expo-ui/scripts/list-components.js	145	clean	

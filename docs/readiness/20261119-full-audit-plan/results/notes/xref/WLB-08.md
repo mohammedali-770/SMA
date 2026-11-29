@@ -1,0 +1,8 @@
+# WLB-08 cross-references
+
+- **Shared session between `/` and `/app`.** `src/lib/supabase.ts:26-28` sets no `storageKey`, so the console and the Expo web export (AsyncStorage on web, `apps/mobile/src/lib/secureSessionStorage.ts:54-56`) share `sb-<ref>-auth-token` on one origin. Already recorded as F-MLB-05-002 and F-TA3-005; not re-filed here.
+- **Support-contact mirror.** `apps/mobile/src/lib/supportContact.ts` is code-identical to the web copy (only header comments differ) and is the effective consumer for customers (`apps/mobile/src/features/legal/LegalListScreen.tsx:27`). F-WLB-08-001 applies to both copies; the package owning the mobile copy should cite it rather than re-file.
+- **Admin settings form (the package owning `src/components/admin/SettingsPanel.tsx`).** `:925-935` warns only for phone, WhatsApp and email; hours and description get no "will be hidden" warning (F-WLB-08-001). Writes go through `app_settings_admin_update`, `using (public.is_admin())`.
+- **`scripts/web-budget.mjs` (its own package).** `startupFontNames` (`:85-88`) only finds `key: Name_123Weight` entries; a shorthand property in `DESIGN_SYSTEM_FONTS` would be missed and not counted. It throws only when zero fonts are found, not when fewer are. The real `fonts.ts:33-42` yields all eight today.
+- **`vercel.json` (its own package).** The CSP at `:74` applies to `/(.*)`, including `/app/index.html` from the Expo export; `vercelConfig.test.ts` checks inline-script hashes only for the root `index.html`. Whether the Expo `output: "single"` export emits an inline script was not verified (no export run).
+- **`index.html:19-28`** duplicates `theme.ts`'s storage key and rule (F-WLB-08-004); the package owning `index.html` should cite it.

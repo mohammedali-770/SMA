@@ -1,0 +1,85 @@
+path	line	verdict	findings
+src/context/AppContext.tsx	55	clean	
+src/context/AppContext.tsx	77	clean	
+src/context/AppContext.tsx	96	clean	
+src/context/AppContext.tsx	102	findings	F-WCO-03-005,F-WCO-03-006
+src/context/AppContext.tsx	249	clean	
+src/context/AppContext.tsx	256	clean	
+src/context/AppContext.tsx	266	clean	
+src/context/AppContext.tsx	276	findings	F-WCO-03-001,F-WCO-03-002,F-WCO-03-003,F-WCO-03-004,F-WCO-03-005,F-WCO-03-006
+src/context/AppContext.tsx	1404	clean	
+src/context/consoleLoadWiring.test.ts	19	clean	
+src/context/consoleLoadWiring.test.ts	22	clean	
+src/context/consoleLoadWiring.test.ts	52	clean	
+src/context/consoleLoadWiring.test.ts	59	clean	
+src/context/consoleLoadWiring.test.ts	60	clean	
+src/context/consoleLoadWiring.test.ts	69	clean	
+src/context/consoleLoadWiring.test.ts	85	clean	
+src/context/consoleLoadWiring.test.ts	92	clean	
+src/context/consoleLoadWiring.test.ts	96	clean	
+src/context/consoleLoadWiring.test.ts	102	clean	
+src/context/consoleLoadWiring.test.ts	113	clean	
+src/context/consoleLoadWiring.test.ts	120	clean	
+src/context/consoleLoadWiring.test.ts	125	clean	
+src/context/consoleLoadWiring.test.ts	126	clean	
+src/context/consoleLoadWiring.test.ts	136	clean	
+src/context/staffInitialLoad.test.ts	5	clean	
+src/context/staffInitialLoad.test.ts	15	clean	
+src/context/staffInitialLoad.test.ts	17	clean	
+src/context/staffInitialLoad.test.ts	18	clean	
+src/context/staffInitialLoad.test.ts	25	clean	
+src/context/staffInitialLoad.test.ts	41	clean	
+src/context/staffInitialLoad.test.ts	54	clean	
+src/context/staffInitialLoad.test.ts	69	clean	
+src/context/staffInitialLoad.ts	15	clean	
+src/context/staffInitialLoad.ts	21	clean	
+src/context/staffInitialLoad.ts	26	clean	
+src/data/initialData.ts	16	findings	F-WCO-03-007
+src/data/initialData.ts	39	clean	
+src/design-system/buttonState.test.ts	10	clean	
+src/design-system/buttonState.test.ts	11	clean	
+src/design-system/buttonState.test.ts	18	clean	
+src/design-system/buttonState.test.ts	24	clean	
+src/design-system/buttonState.test.ts	30	clean	
+src/design-system/buttonState.test.ts	34	clean	
+src/design-system/buttonState.test.ts	41	clean	
+src/design-system/buttonState.test.ts	47	clean	
+src/design-system/buttonState.test.ts	53	findings	F-WCO-03-008
+src/design-system/buttonState.test.ts	60	clean	
+src/design-system/buttonState.test.ts	66	clean	
+src/design-system/contrastContract.test.ts	33	clean	
+src/design-system/contrastContract.test.ts	40	clean	
+src/design-system/contrastContract.test.ts	68	clean	
+src/design-system/contrastContract.test.ts	69	clean	
+src/design-system/contrastContract.test.ts	76	clean	
+src/design-system/contrastContract.test.ts	83	clean	
+src/design-system/contrastContract.test.ts	89	clean	
+src/design-system/contrastContract.test.ts	97	clean	
+src/design-system/contrastContract.test.ts	102	clean	
+src/design-system/contrastContract.test.ts	114	clean	
+src/design-system/contrastContract.test.ts	123	clean	
+src/design-system/contrastContract.test.ts	131	findings	F-WCO-03-008
+src/design-system/contrastContract.test.ts	132	findings	F-WCO-03-008
+src/design-system/contrastContract.test.ts	139	clean	
+src/design-system/contrastContract.test.ts	146	findings	F-WCO-03-008
+src/design-system/contrastContract.test.ts	147	clean	
+src/design-system/contrastContract.test.ts	151	findings	F-WCO-03-008
+src/design-system/contrastContract.test.ts	158	clean	
+src/design-system/contrastContract.test.ts	170	clean	
+src/design-system/fieldState.test.ts	10	clean	
+src/design-system/fieldState.test.ts	11	clean	
+src/design-system/fieldState.test.ts	19	clean	
+src/design-system/fieldState.test.ts	25	clean	
+src/design-system/fieldState.test.ts	31	clean	
+src/design-system/fieldState.test.ts	36	clean	
+src/design-system/fieldState.test.ts	41	clean	
+src/design-system/fieldState.test.ts	47	clean	
+src/design-system/fieldState.test.ts	53	clean	
+src/design-system/fieldState.test.ts	60	clean	
+src/design-system/fieldState.test.ts	68	findings	F-WCO-03-009
+src/design-system/fieldState.test.ts	69	clean	
+src/design-system/fieldState.test.ts	76	clean	
+src/design-system/fieldState.test.ts	83	findings	F-WCO-03-009
+src/design-system/fieldState.test.ts	88	findings	F-WCO-03-009
+src/design-system/fieldState.test.ts	95	clean	
+src/design-system/fieldState.test.ts	99	clean	

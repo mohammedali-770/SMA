@@ -1,0 +1,86 @@
+path	line	verdict	findings
+src/components/admin/StaffAccessPanel.tsx	24	clean	
+src/components/admin/StaffAccessPanel.tsx	27	clean	
+src/components/admin/StaffAccessPanel.tsx	31	findings	F-WAD-09-007,F-WAD-09-009,F-WAD-09-012
+src/components/admin/StaffAccountsSection.tsx	27	clean	
+src/components/admin/StaffAccountsSection.tsx	38	findings	F-WAD-09-006,F-WAD-09-009
+src/components/admin/StatsPanel.test.tsx	41	clean	
+src/components/admin/StatsPanel.test.tsx	48	clean	
+src/components/admin/StatsPanel.test.tsx	70	findings	F-WAD-09-011
+src/components/admin/StatsPanel.test.tsx	87	clean	
+src/components/admin/StatsPanel.test.tsx	106	clean	
+src/components/admin/StatsPanel.test.tsx	112	clean	
+src/components/admin/StatsPanel.test.tsx	113	clean	
+src/components/admin/StatsPanel.test.tsx	122	clean	
+src/components/admin/StatsPanel.test.tsx	123	clean	
+src/components/admin/StatsPanel.test.tsx	128	clean	
+src/components/admin/StatsPanel.test.tsx	135	clean	
+src/components/admin/StatsPanel.test.tsx	141	clean	
+src/components/admin/StatsPanel.test.tsx	149	clean	
+src/components/admin/StatsPanel.test.tsx	156	clean	
+src/components/admin/StatsPanel.test.tsx	157	clean	
+src/components/admin/StatsPanel.test.tsx	165	clean	
+src/components/admin/StatsPanel.test.tsx	174	clean	
+src/components/admin/StatsPanel.test.tsx	180	clean	
+src/components/admin/StatsPanel.test.tsx	191	clean	
+src/components/admin/StatsPanel.test.tsx	192	clean	
+src/components/admin/StatsPanel.test.tsx	199	clean	
+src/components/admin/StatsPanel.test.tsx	205	clean	
+src/components/admin/StatsPanel.test.tsx	213	clean	
+src/components/admin/StatsPanel.test.tsx	214	clean	
+src/components/admin/StatsPanel.test.tsx	225	clean	
+src/components/admin/StatsPanel.test.tsx	236	clean	
+src/components/admin/StatsPanel.test.tsx	244	clean	
+src/components/admin/StatsPanel.test.tsx	245	clean	
+src/components/admin/StatsPanel.test.tsx	251	clean	
+src/components/admin/StatsPanel.test.tsx	265	clean	
+src/components/admin/StatsPanel.test.tsx	292	clean	
+src/components/admin/StatsPanel.test.tsx	311	clean	
+src/components/admin/StatsPanel.test.tsx	323	findings	F-WAD-09-011
+src/components/admin/StatsPanel.test.tsx	335	clean	
+src/components/admin/StatsPanel.test.tsx	336	clean	
+src/components/admin/StatsPanel.test.tsx	345	clean	
+src/components/admin/StatsPanel.test.tsx	346	clean	
+src/components/admin/StatsPanel.test.tsx	355	clean	
+src/components/admin/StatsPanel.tsx	48	findings	F-WAD-09-001,F-WAD-09-002,F-WAD-09-010
+src/components/admin/WhatsAppOtpPanel.tsx	23	findings	F-WAD-09-008,F-WAD-09-009,F-WAD-09-013
+src/components/admin/adminLocales.ts	5	findings	F-WAD-09-001,F-WAD-09-013
+src/components/admin/adminLocales.ts	234	clean	
+src/components/admin/branchDeletion.test.ts	19	clean	
+src/components/admin/branchDeletion.test.ts	20	findings	F-WAD-09-011
+src/components/admin/branchDeletion.test.ts	34	clean	
+src/components/admin/branchDeletion.test.ts	45	clean	
+src/components/admin/branchDeletion.test.ts	46	clean	
+src/components/admin/branchDeletion.test.ts	51	clean	
+src/components/admin/branchDeletion.test.ts	55	clean	
+src/components/admin/branchDeletion.ts	13	findings	F-WAD-09-003,F-WAD-09-004
+src/components/admin/branchDeletion.ts	33	clean	
+src/components/admin/loyaltyCampaignState.test.ts	13	clean	
+src/components/admin/loyaltyCampaignState.test.ts	14	clean	
+src/components/admin/loyaltyCampaignState.test.ts	18	clean	
+src/components/admin/loyaltyCampaignState.test.ts	29	clean	
+src/components/admin/loyaltyCampaignState.test.ts	35	clean	
+src/components/admin/loyaltyCampaignState.test.ts	41	clean	
+src/components/admin/loyaltyCampaignState.test.ts	56	clean	
+src/components/admin/loyaltyCampaignState.test.ts	65	clean	
+src/components/admin/loyaltyCampaignState.test.ts	69	clean	
+src/components/admin/loyaltyCampaignState.test.ts	73	clean	
+src/components/admin/loyaltyCampaignState.test.ts	79	clean	
+src/components/admin/loyaltyCampaignState.test.ts	85	clean	
+src/components/admin/staffAccounts.test.ts	8	clean	
+src/components/admin/staffAccounts.test.ts	16	clean	
+src/components/admin/staffAccounts.test.ts	17	clean	
+src/components/admin/staffAccounts.test.ts	21	clean	
+src/components/admin/staffAccounts.test.ts	25	findings	F-WAD-09-011
+src/components/admin/staffAccounts.test.ts	30	clean	
+src/components/admin/staffAccounts.test.ts	36	clean	
+src/components/admin/staffAccounts.test.ts	40	clean	
+src/components/admin/staffAccounts.test.ts	47	clean	
+src/components/admin/staffAccounts.test.ts	50	clean	
+src/components/admin/staffAccounts.test.ts	54	clean	
+src/components/admin/staffAccounts.test.ts	61	clean	
+src/components/admin/staffAccounts.test.ts	71	clean	
+src/components/admin/staffAccounts.ts	19	findings	F-WAD-09-011
+src/components/admin/staffAccounts.ts	23	clean	
+src/components/admin/staffAccounts.ts	35	clean	
+src/components/admin/staffAccounts.ts	60	findings	F-WAD-09-013

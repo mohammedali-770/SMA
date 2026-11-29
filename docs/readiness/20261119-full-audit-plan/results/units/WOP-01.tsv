@@ -1,0 +1,62 @@
+path	line	verdict	findings
+src/components/ops/BranchConsole.test.tsx	53	findings	F-WOP-01-010
+src/components/ops/BranchConsole.test.tsx	74	clean	
+src/components/ops/BranchConsole.test.tsx	118	findings	F-WOP-01-009
+src/components/ops/BranchConsole.test.tsx	119	clean	
+src/components/ops/BranchConsole.test.tsx	125	clean	
+src/components/ops/BranchConsole.test.tsx	131	findings	F-WOP-01-012
+src/components/ops/BranchConsole.test.tsx	144	clean	
+src/components/ops/BranchConsole.test.tsx	156	clean	
+src/components/ops/BranchConsole.test.tsx	168	clean	
+src/components/ops/BranchConsole.test.tsx	183	clean	
+src/components/ops/BranchConsole.test.tsx	199	clean	
+src/components/ops/BranchConsole.test.tsx	209	clean	
+src/components/ops/BranchConsole.test.tsx	217	clean	
+src/components/ops/BranchConsole.test.tsx	247	clean	
+src/components/ops/BranchConsole.test.tsx	261	clean	
+src/components/ops/BranchConsole.test.tsx	272	clean	
+src/components/ops/BranchConsole.test.tsx	290	clean	
+src/components/ops/BranchConsole.test.tsx	299	clean	
+src/components/ops/BranchConsole.test.tsx	313	clean	
+src/components/ops/BranchConsole.test.tsx	323	findings	F-WOP-01-009
+src/components/ops/BranchConsole.test.tsx	334	clean	
+src/components/ops/BranchConsole.test.tsx	343	clean	
+src/components/ops/BranchConsole.test.tsx	361	clean	
+src/components/ops/BranchConsole.test.tsx	383	clean	
+src/components/ops/BranchConsole.test.tsx	389	clean	
+src/components/ops/BranchConsole.test.tsx	404	clean	
+src/components/ops/BranchConsole.test.tsx	416	clean	
+src/components/ops/BranchConsole.test.tsx	426	clean	
+src/components/ops/BranchConsole.test.tsx	434	clean	
+src/components/ops/BranchConsole.test.tsx	454	clean	
+src/components/ops/BranchConsole.test.tsx	463	findings	F-WOP-01-010
+src/components/ops/BranchConsole.test.tsx	485	clean	
+src/components/ops/BranchConsole.test.tsx	486	clean	
+src/components/ops/BranchConsole.test.tsx	498	clean	
+src/components/ops/BranchConsole.test.tsx	514	clean	
+src/components/ops/BranchConsole.test.tsx	537	clean	
+src/components/ops/BranchConsole.test.tsx	548	clean	
+src/components/ops/BranchConsole.test.tsx	562	clean	
+src/components/ops/BranchConsole.test.tsx	572	clean	
+src/components/ops/BranchConsole.test.tsx	588	clean	
+src/components/ops/BranchConsole.test.tsx	617	clean	
+src/components/ops/BranchConsole.test.tsx	633	clean	
+src/components/ops/BranchConsole.test.tsx	649	clean	
+src/components/ops/BranchConsole.test.tsx	665	clean	
+src/components/ops/BranchConsole.test.tsx	679	clean	
+src/components/ops/BranchConsole.test.tsx	691	clean	
+src/components/ops/BranchConsole.test.tsx	703	clean	
+src/components/ops/BranchConsole.tsx	63	findings	F-WOP-01-001,F-WOP-01-002,F-WOP-01-004,F-WOP-01-005,F-WOP-01-006,F-WOP-01-007,F-WOP-01-008
+src/components/ops/BranchDetailPanel.tsx	30	findings	F-WOP-01-003
+src/components/ops/BranchReferenceCard.test.tsx	26	clean	
+src/components/ops/BranchReferenceCard.test.tsx	50	clean	
+src/components/ops/BranchReferenceCard.test.tsx	51	clean	
+src/components/ops/BranchReferenceCard.test.tsx	57	clean	
+src/components/ops/BranchReferenceCard.test.tsx	68	clean	
+src/components/ops/BranchReferenceCard.test.tsx	74	clean	
+src/components/ops/BranchReferenceCard.test.tsx	84	clean	
+src/components/ops/BranchReferenceCard.test.tsx	101	clean	
+src/components/ops/BranchReferenceCard.test.tsx	110	clean	
+src/components/ops/BranchReferenceCard.test.tsx	120	clean	
+src/components/ops/BranchReferenceCard.test.tsx	125	clean	
+src/components/ops/BranchReferenceCard.tsx	30	findings	F-WOP-01-011

@@ -118,3 +118,52 @@ cancellations are recorded with their arithmetic in the schema-state note.
 - Confidence: confirmed for repository callers. Whether any live caller outside the repository exists is unknown (EXECUTE is `service_role` only, so it would have to be server code).
 - Suggested fix: drop the 4-argument overload and retarget the test, in a later migration.
 - Live step implied: a migration apply, if pursued.
+
+## Reconciliation
+
+Reconciler checked every finding against the code in the pinned tree and the
+current tree (`50a2241`), and re-ran probes on a throwaway clone of
+`sma_chain_template` (dropped afterwards). The second reader disclosed seeing
+about a dozen fragments of other readers' output; every second-read finding
+below was re-verified against code rather than accepted. No critical or high
+finding exists in either read. No severity changed. No first-read finding was
+refuted.
+
+| id                                             | made by | outcome   | one-line evidence                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------- | ------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-12-001 / F-DBM-12-S001                   | both    | confirmed | Both medium, same effect. `where c > 0` at 20260807150000:768 and the identical filter at 20261016120000:1899 (latest definition, no later one); `< 1 then 'idle'` at :1907 is unreachable; `v_of_recent = 0 then 'failing'` at :1909; min samples 3 at :1259. Current tree unchanged.                                              |
+| F-DBM-12-002 / F-DBM-12-S002                   | both    | confirmed | Both medium. Predicate `status <> 'cancelled' and lazywait_sync_state in ('blocked','dead_letter')` at 20260810113000:121-123, `v_stranded > 0 then 'failing'` at :135; no later redefinition. See the exit-path note below. Current tree unchanged.                                                                                |
+| F-DBM-12-003 / F-DBM-12-S005                   | both    | confirmed | Both low. `when 'ready' then p_status in ('out_for_delivery','delivered','cancelled')` with no `order_type` read, in 20260810100000:58-66 and in the latest definition 20261019120000:1124-1133; client mirror `src/context/AppContext.tsx:257-264`. Current `push-dispatch` still has order-blind `out_for_delivery` copy (:128). |
+| F-DBM-12-004                                   | first   | confirmed | Clone: `select btrim('vav', E' \t\n\r\f\v')` returned `a`. Info. Effective only for the email card in 20261016120000; the payment-card use was replaced in 20261003120000.                                                                                                                                                         |
+| F-DBM-12-005                                   | first   | confirmed | Original derive emitted `platform:health` (20260807170000:106-116) and `order_flow:health` (:243-252) for one cause. Superseded by 20260914120000 (header :1-12). Info, not effective. Fixed since the pinned commit: yes, already inside the pinned tree.                                                                          |
+| F-DBM-12-006 / F-DBM-12-S006                   | both    | confirmed | Both info. Clone has both overloads (4 and 5 arguments). Callers of the 4-argument form are only superseded historical snapshot bodies (20260722100000:789, 20260723090000:770, 20260723140000:839) and the health-center test.                                                                                                   |
+| F-DBM-12-S003                                  | second  | confirmed | Low. Attention item gated `v_of_state in ('failing','degraded')` (20260807150000:995; 20261016120000:2257) while neighbours use `not in ('healthy','idle')` (20261016120000:2193, :2199, :2209). The alert arm in the effective `operations_alerts_derive_pre_stranded` does include `unavailable`. Current tree unchanged.      |
+| F-DBM-12-S004                                  | second  | confirmed | Low. `v_allowed := case v_order.status ... p_status in (...)` is NULL for a NULL `p_status` (20261019120000:1124-1133), `if not v_allowed` does not raise; `orders.status` is `attnotnull = t` on the clone, so only the NOT NULL constraint stops it. Current tree unchanged. Not executed by this reconciler (read plus catalog). |
+| F-DBM-12-S007                                  | second  | confirmed | Info. Trigger is `before update of code or delete ... for each row` (20260810100500:51-54), so TRUNCATE is outside it. On the clone, with an order referencing the coupon, `delete` raised `23503` and `truncate public.coupons` succeeded (rolled back). No `coupon_code` index exists in the chain or the current tree.         |
+
+Second-read findings the first read lacked, which stand under their own ids:
+**F-DBM-12-S003** (low), **F-DBM-12-S004** (low) and **F-DBM-12-S007** (info).
+First-read findings the second lacked: **F-DBM-12-004** (info) and
+**F-DBM-12-005** (info, already fixed), both confirmed.
+
+Exit-path note on F-DBM-12-002 (a disagreement between the reads). The first
+read says the only exits are a POS resend or direct SQL; the second says
+`requeue_lazywait_order` refuses any order that has left `received`. Both are
+right for their tree. In the pinned tree there is no `order_in_progress` guard
+(search of `supabase/migrations/` finds none), so a stranded `delivered` order
+could be re-sent, which prints a real ticket for food already served. In the
+current tree `20261022120000_pos_resend_refund_guards.sql:452-453` (admin
+requeue) and :367 (customer resend) refuse any status other than `received`,
+so a stranded order that has moved on now has no function exit at all. The
+finding is therefore not fixed and is slightly stronger at the current tip.
+
+What the disagreements say about the package: there are none on substance. The
+two reads agree on severity and effect for all four shared findings, and the
+differences are in the margins (the second read's NULL-guard, attention-list
+and TRUNCATE observations; the first read's `\v` and superseded-duplicate
+observations). The package's real defect is one design choice: the order-flow
+card and the order-integrity card both turn a plausible quiet or handled
+situation into a critical `failing`, with no exit that does not need direct SQL.
+Both defects are still present at the current tip. The two unique-to-one low
+and info items are small hardening points that nothing in the pinned or
+current tree depends on.

@@ -23,6 +23,7 @@ hand arithmetic. These versions predate comp members, so the comp leg of the
 third order is not applicable to them.
 
 ### F-DBM-04-001 Erasing a customer deletes the paid payment records of their card orders
+
 - Severity: high
 - Aspect: data, money, failure (financial record retention)
 - Where: supabase/migrations/20260712160000_checkout_sessions.sql:84-85 (`payment_records.checkout_session_id ... references public.checkout_sessions(id) on delete cascade`) and :30 (`checkout_sessions.customer_id ... on delete cascade`); supabase/migrations/20260715120000_account_deletion.sql:270 (`delete from public.checkout_sessions where customer_id = p_user_id;` in `public.anonymize_account_data`); the effective `anonymize_account_data` (supabase/migrations/20260919120000_security_audit_db_hardening.sql) still deletes checkout_sessions
@@ -36,6 +37,7 @@ third order is not applicable to them.
 - Live step implied: a migration apply; no deploy.
 
 ### F-DBM-04-002 insert_order_from_snapshot keeps the loyalty discount when it cannot deduct the points
+
 - Severity: high
 - Aspect: money, concurrency, truth of comments
 - Where: supabase/migrations/20260712160000_checkout_sessions.sql:373-388 (`public.insert_order_from_snapshot`); supabase/migrations/20260712170000_checkout_sessions_hardening.sql:103-115 (same function, six arguments); effective definition supabase/migrations/20260921120000_loyalty_earn_snapshot_path.sql
@@ -49,6 +51,7 @@ third order is not applicable to them.
 - Live step implied: a migration apply; possibly an Edge Function change if finalize must refuse.
 
 ### F-DBM-04-003 Account erasure does not wait for an expired session whose payment can still be captured
+
 - Severity: medium
 - Aspect: failure, money, state machines
 - Where: supabase/migrations/20260712170000_checkout_sessions_hardening.sql:340-346 (`finalize_checkout_session` accepts `status in ('pending_payment','expired')`); supabase/migrations/20260715120000_account_deletion.sql:270 (sessions deleted regardless of status); supabase/functions/account-delete-process/index.ts:114-115 (blocker counts only `status = 'pending_payment'`)
@@ -62,6 +65,7 @@ third order is not applicable to them.
 - Live step implied: an Edge Function deploy (`account-delete-process`) and/or a migration apply.
 
 ### F-DBM-04-004 Comped customers' orders bypass the account-deletion lock
+
 - Severity: low
 - Aspect: authorization, state machines
 - Where: supabase/migrations/20260715130000_account_deletion_lock.sql:53-57 (`public.enforce_account_deletion_lock`: `if NEW.payment_status = 'paid' then return NEW;`)
@@ -75,6 +79,7 @@ third order is not applicable to them.
 - Live step implied: a migration apply.
 
 ### F-DBM-04-005 finalize_checkout_session moves another order's payment record onto the new order on a provider_ref collision
+
 - Severity: low
 - Aspect: money, correctness, authorization (service-role caller trust)
 - Where: supabase/migrations/20260712170000_checkout_sessions_hardening.sql:375-382 (`on conflict (provider, provider_ref) where provider_ref is not null do update set order_id = excluded.order_id, status = 'paid'`); same clause in 20260712160000:633-640
@@ -88,6 +93,7 @@ third order is not applicable to them.
 - Live step implied: a migration apply.
 
 ### F-DBM-04-006 register_push_device lets any signed-in caller take over a device row by presenting its token
+
 - Severity: low
 - Aspect: authorization, data
 - Where: supabase/migrations/20260714090000_push_notifications.sql:155-166 (`public.register_push_device`, `on conflict (expo_push_token) do update set customer_id = auth.uid(), ... promos_enabled = excluded.promos_enabled`)
@@ -101,6 +107,7 @@ third order is not applicable to them.
 - Live step implied: none.
 
 ### F-DBM-04-007 deactivate_push_device in this file was not owner-scoped
+
 - Severity: low
 - Aspect: authorization
 - Where: supabase/migrations/20260714090000_push_notifications.sql:172-188 (`public.deactivate_push_device`)
@@ -114,6 +121,7 @@ third order is not applicable to them.
 - Live step implied: none.
 
 ### F-DBM-04-008 First finalize_checkout_session and begin_checkout_session could charge a customer and never create the order
+
 - Severity: low
 - Aspect: failure, money, concurrency
 - Where: supabase/migrations/20260712160000_checkout_sessions.sql:625-640 (`finalize_checkout_session` update with no status filter) and :434-464 (`begin_checkout_session` with the partial unique index at :59-61)
@@ -127,6 +135,7 @@ third order is not applicable to them.
 - Live step implied: none.
 
 ### F-DBM-04-009 Status writes made just before a RAISE are rolled back (session never marked expired)
+
 - Severity: low
 - Aspect: correctness, failure, truth of comments
 - Where: supabase/migrations/20260712160000_checkout_sessions.sql:520-523 and supabase/migrations/20260712170000_checkout_sessions_hardening.sql:247-250 (`public.tap_begin_session_attempt`: `update public.checkout_sessions set status = 'expired' ...; raise exception 'Checkout session expired'`)
@@ -140,6 +149,7 @@ third order is not applicable to them.
 - Live step implied: a migration apply if changed.
 
 ### F-DBM-04-010 claim_due_account_deletions never spends the attempt budget on a claim, so a run that dies mid-request is retried for ever
+
 - Severity: low
 - Aspect: queues, failure
 - Where: supabase/migrations/20260715120000_account_deletion.sql:181-220 (`public.claim_due_account_deletions`, comment at :208-210)
@@ -153,6 +163,7 @@ third order is not applicable to them.
 - Live step implied: a migration apply.
 
 ### F-DBM-04-011 verify_account_deletion_process_secret accepts an empty candidate when the stored secret is empty
+
 - Severity: info
 - Aspect: authorization, inputs
 - Where: supabase/migrations/20260716160000_account_deletion_scheduler_auth.sql:18-29 (`coalesce(decrypted_secret, '')` compared with `coalesce(p_secret, '')`)
@@ -166,6 +177,7 @@ third order is not applicable to them.
 - Live step implied: none unless changed.
 
 ### F-DBM-04-012 Stale statements in these files' comments
+
 - Severity: info
 - Aspect: truth of comments
 - Where: supabase/migrations/20260712160000_checkout_sessions.sql:574 ("Delivery stays 'blocked' as before"); supabase/migrations/20260714090000_push_notifications.sql:7 ("promotions are strictly OPT-IN"); supabase/migrations/20260714130000_trigger_function_execute_hardening.sql:32-36 ("migration-history reconciliation ... is still PENDING")
@@ -177,3 +189,53 @@ third order is not applicable to them.
 - Confidence: confirmed (read).
 - Suggested fix: none; documents that summarize current behaviour should not quote these headers.
 - Live step implied: none.
+
+## Reconciliation
+
+Reconciled by a third reader. Every finding below was re-checked against the code, not accepted from either read. Pinned tree: `wt/auditplan` (fe53628). Current tree: `wt/auditcur3` (50a2241, default-branch tip as of 2026-11-24; the real tip is newer). For the findings only one reader made I also ran local SQL on a throwaway clone of `sma_chain_template` (dropped afterwards); the template already carries the post-pin fixes, so those runs show the current chain.
+
+Counts: 24 findings. Made by both: 8 pairs (16 findings). First only: 4. Second only: 4. Refuted: 0. No severity is critical. Highs: F-DBM-04-001 and F-DBM-04-S001 (one defect), F-DBM-04-002 and F-DBM-04-S002 (one defect), F-DBM-04-S003 (second only). Severity changes made here: F-DBM-04-009 upgraded low to medium (same defect as S004, see its row); F-DBM-04-S005 downgraded medium to low. Nothing else moved.
+
+| id            | made by | outcome                                                             | one-line evidence                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------- | ------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-04-001  | both    | confirmed (high, both agree)                                        | `20260712160000_checkout_sessions.sql:84-85` FK `on delete cascade`; `20260715120000_account_deletion.sql:270` deletes the sessions; finalize keeps the session link (`20260712170000...:372-381`). Fixed in the repository by `20261023120000...sql:178-182` (`on delete set null`).                                                                                                 |
+| F-DBM-04-S001 | both    | confirmed (high, same effect as 001)                                | Same lines and mechanism as 001; its pinned-FK reproduction and 001's end-to-end run reach the same result by different fixtures. Its "online payment is off today" is not safe: see the live-state note below.                                                                                                                                                                       |
+| F-DBM-04-002  | both    | confirmed (high, both agree)                                        | `20260712170000...:103-115`: order inserted with the snapshot discount (`:66-67`), then `v_redeemed := least(v_redeemed, v_bal_start)` at `:105`; the order row is corrected only `if v_redeemed > 0` (`:110-115`). The clamp is gone from the tip's `20261019120000...sql` (the only `least(v_redeemed` left is in the superseded `20260921120000`).                                 |
+| F-DBM-04-S002 | both    | confirmed (high, same effect as 002)                                | Zero-balance route (second) and cash-plus-card route (first) are two entries to one clamp. Both effects agree: discount kept, points not debited. The cash interleaving the second left unrun is the first's executed case.                                                                                                                                                           |
+| F-DBM-04-003  | first   | confirmed (medium, unchanged; evidence narrowed)                    | Blocker counts only `pending_payment` (`account-delete-process/index.ts:115` pinned, `:136` tip); finalize accepts `expired` (`...hardening.sql:344`); erasure deletes sessions of any status (`...account_deletion.sql:270`); attempt expiry is `now()+5..60 min` (`:238`), so it can outlive the session. Not fixed: `20261023120000...sql:72-76` says so itself.                   |
+| F-DBM-04-004  | first   | confirmed (low, unchanged)                                          | Local run on the current chain: a comp member with a queued deletion request, `place_order(... 'cash')` returned `paid`, total 0.00; a non-comp customer with the same request got `Account deletion in progress.` The lock exempts `paid` at `20260715130000...sql:55`; `place_order` inserts comp orders `paid` (`20261019120000...sql:674`).                                       |
+| F-DBM-04-005  | both    | confirmed (low, both agree on the effect)                           | `on conflict (provider, provider_ref) ... do update set order_id = excluded.order_id, status = 'paid'` at `...hardening.sql:380-382`; unchanged at the tip.                                                                                                                                                                                                                           |
+| F-DBM-04-S005 | both    | downgraded (second's medium to low; first's low stands)             | The only caller stamps first and returns a duplicate outcome when the reference belongs to another attempt (`_shared/moyasarVerify.ts:373-380` pinned, `:402` tip); `finalize_checkout_session` is service-role only and has one caller. Reaching the `do update` needs a caller bug.                                                                                                 |
+| F-DBM-04-006  | both    | confirmed (low, both agree)                                         | `20260714090000_push_notifications.sql:159-166` reassigns `customer_id = auth.uid()` on a token conflict; the only definition, unchanged at the tip.                                                                                                                                                                                                                                  |
+| F-DBM-04-S007 | both    | confirmed (low, same effect as 006)                                 | Same lines. The second adds that the 2026-09-19 owner scoping of `deactivate_push_device` leaves this route open; correct, and consistent with 007.                                                                                                                                                                                                                                   |
+| F-DBM-04-007  | first   | confirmed (low, superseded)                                         | Pinned body `...push_notifications.sql:184-186` updates by token only; effective body adds `and customer_id = auth.uid()` (`20260919120000_security_audit_db_hardening.sql:179`).                                                                                                                                                                                                     |
+| F-DBM-04-008  | first   | confirmed (low, superseded)                                         | `20260712160000...:625-632` updates every `provider_ref is null or = p_provider_ref` row; the idempotency index at `:59-61` has no expiry clause, so a stale row collides. `...hardening.sql:1-10` names both defects as items 1 and 2. Read, not re-run.                                                                                                                             |
+| F-DBM-04-009  | both    | upgraded (low to medium), same defect as S004                       | Local run: expired-by-time `pending_payment` session plus a queued deletion request, `begin_checkout_session` raised `Account deletion in progress.` and the session stayed `pending_payment`. The first read's "until begin_checkout_session next runs" never comes for a customer who has asked for deletion; see S004.                                                             |
+| F-DBM-04-S004 | both    | confirmed (medium); carries 009's consequence                       | Same local run. The blocker counts status only, never `expires_at` (`index.ts:115` pinned, `:136` tip), so the request waits to the 30-day limit (`index.ts:27` pinned) and then goes to manual review. The only writers of `expired` are the stale sweep and the update-then-raise in `begin_session_attempt`. Still present at the tip (`20261019120000...sql:833-834`).            |
+| F-DBM-04-010  | both    | confirmed (low, both "likely")                                      | `claim_due_account_deletions` leaves `attempt_count` alone (`20260715120000...:208-210`); the only increment is in the processor's catch path (`index.ts:160` pinned, `:181` tip); no other bound found (`processing_started_at` is not read by the processor).                                                                                                                       |
+| F-DBM-04-S008 | both    | confirmed (low, same effect as 010)                                 | As 010.                                                                                                                                                                                                                                                                                                                                                                               |
+| F-DBM-04-011  | both    | confirmed (info; second says low)                                   | `20260716160000...sql:18-29`: both sides `coalesce(.., '')`; both callers refuse an empty header first (`account-delete-process/index.ts:45-46`, `account-delete-scheduler/handler.ts:33-34`). Same facts, one step apart on severity; no impact today, so the difference is not worth a ruling.                                                                                      |
+| F-DBM-04-S006 | both    | confirmed (low; first says info)                                    | As 011.                                                                                                                                                                                                                                                                                                                                                                               |
+| F-DBM-04-012  | both    | confirmed (info; second says low)                                   | All three comments read: `20260712160000...:574`, `20260714090000...:7`, `20260714130000...:32-36`. Different items from S009 except the push comment.                                                                                                                                                                                                                                |
+| F-DBM-04-S009 | both    | confirmed (low; first says info)                                    | All four read: `160000:80-81` ("Exactly one of" against the `or` check at `:87-88`, and finalize sets both), `push:7-8`, `scheduler_runtime:5-7` (the next file schedules the job, `scheduler_job.sql:62`), `support_contact:26-27` (no constraint on the column). The union of 012 and S009 is six distinct comment items. S009's first item is what made the cascade look harmless. |
+| F-DBM-04-S003 | second  | confirmed (high); stands under its S id                             | `...hardening.sql:164-171`: reuse by customer, key and status only, returned before any pricing. Fixed in the repository by `20261020120000_checkout_session_input_match.sql:215` (fingerprint compared) and `input_fingerprint` (`:126`). The first read looked at this very lookup for a different defect (008b) and did not test input drift.                                      |
+| F-DBM-04-S010 | second  | confirmed (info, superseded)                                        | `20260712160000...:466-471` and `...hardening.sql:197-199` pass a null key for the zero-total order and the lookup needs `pending_payment`; `20260826110000...sql:90-97` matches on `order_id` and its header states the defect.                                                                                                                                                      |
+| F-DBM-04-S011 | second  | confirmed (medium, matches PLAN 3.3 "missing test on a money path") | At the pin `grep -ln "finalize_checkout_session *(" supabase/tests/*.sql` is empty, as are the push RPCs and the secret check; the known positive `claim_due_account_deletions` finds two suites. The tip has four suites calling finalize, none for the push RPCs or the secret check.                                                                                               |
+| F-DBM-04-S012 | second  | confirmed (info, superseded)                                        | `20260715120000...:278` compares `phone_e164 = v_phone` exactly; `20260806120000_erasure_phone_normalization.sql:1-25` describes the format mismatch. Whether a deletion ran in that window is unknown to me.                                                                                                                                                                         |
+
+Findings the second read made that the first lacked, and which stand under their own ids: F-DBM-04-S003 (high), F-DBM-04-S011 (medium), and the two superseded infos F-DBM-04-S010 and F-DBM-04-S012. F-DBM-04-S004 is the second read's fuller statement of the first read's 009. First-only findings 003, 004, 007 and 008 were all confirmed.
+
+What the disagreements say. The two reads agree on the substantive high defects of the package (the erasure cascade and the loyalty clamp) and disagree only at the edges: the second read found the one high defect that sits in a function the first read read for another reason (the idempotency lookup), and the test gap; the first read found the lock bypass and the late-capture-after-erasure case that the second did not. Severity disagreements are one step (info/low, low/medium) and turn on reachability through the shipped callers, not on what the code does. The one place the first read was too gentle was 009, where it assumed the stale-session sweep would eventually run; for a customer who has asked for deletion it cannot. The package's weakness is the seam between checkout sessions and account deletion: three of the package's medium and high findings (001, 003, S004) sit on that seam, and no SQL suite covered it.
+
+Independence. The second reader says it opened the headers of three later migrations before finishing: `20261019120000` and `20261023120000` do cite first-read ids (002, and 001 and 003); `20261020120000` cites only F-X02-001, a cross-cutting id, not a DBM-04 id. So agreement on 001/S001 and 002/S002 is weaker evidence of independent discovery than the count suggests, and the second read's "fixed since" notes on S001 and S002 rest on those headers. The reproductions differ (pinned FK restored and a zero-balance snapshot, against the first read's end-to-end finalize and a cash order during a card session), which argues the discovery was its own. I did not rely on either: both defects were re-derived from the code above. S003 is not touched by that exposure and is corroborated by a separate audit stream (F-X02-001).
+
+Live-state note. The second read says online payment is off today (S001, S003, S004). The repository does not support that for late November: the ledger row for `20261020120000` records a live read showing `app_settings.online_payment_enabled = true`, and the header of `20261024120000` repeats it, citing that row. An older banner (`docs/MIGRATIONS.md:85`) says false. Neither is a live read by me; the live value is unknown to this audit, and the impact of 001, 002, 003, S003 and S004 should be read as reachable if it is on.
+
+Apply state of the fixes the second read lists, from repository documents only. This is what `docs/MIGRATIONS.md` (ledger and sections) and `CLAUDE.md` section 8 at the 2026-11-24 tip record. These records are not live reads, and I made no live read; they are the repository's own account of what its owner-approved applies did, and where a file header disagrees with the ledger the ledger is the later record.
+
+- `20261019120000_loyalty_points_reservation` (closes 002/S002): recorded as applied 2026-11-22 07:06:59 UTC on the owner's approval ("apply 20261019120000"), one call, ledger row 125, section 72. `place_order` moved by intent; `compute_order_snapshot` did not. The file's own header still says "WRITTEN, AWAITING APPROVAL. NOT APPLIED", which is stale text from before the apply; that header is what the second reader read.
+- `20261020120000_checkout_session_input_match` (closes S003 for card sessions): recorded as applied 2026-11-22 07:15:47 UTC, ledger row 127, section 74. The ledger says the app half ships only with the next EAS build.
+- `20261024120000_cash_order_input_match_expired_session_lookup` (the cash-retry and expired-session lookup half of the same family, audit ids F-D1-001 and F-D1-003): recorded as applied 2026-11-24 06:11:10 UTC, ledger row 129, section 76; `CLAUDE.md` section 8 records "nothing is outstanding" after it.
+- `20261023120000_payment_records_retention_and_limits` (closes 001/S001): recorded as applied 2026-11-22 07:23:01 UTC, ledger row 126, section 73. The ledger records the foreign key as `ON DELETE SET NULL` after the apply, and that abandoned attempt records (no order) are still deleted with their session. F-DBM-04-003 is explicitly not fixed by it (`20261023120000...sql:72-76`; `docs/MIGRATIONS.md:10706`).
+
+Not fixed in the repository at the tip, by my reading: 003, 004, 005/S005, 006/S007, 009/S004, 010/S008, 011/S006 and the comment findings. The `/home/user/SMA` working copy is at 2026-11-11 and predates all four applies, so I used the tip tree's documents.

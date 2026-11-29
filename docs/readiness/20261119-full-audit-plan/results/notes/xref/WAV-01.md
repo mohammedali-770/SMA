@@ -1,0 +1,10 @@
+# WAV-01 cross-references
+
+- **`NumericCommitField` callers**: `src/components/admin/SettingsPanel.tsx:291` (VAT percentage, `max={100}`, `disabled={isAccountant}`) and `src/components/admin/view/branches/BranchCard.tsx:148,155,162` (delivery fee, delivery minimum, ETA). F-WAV-01-001 (Escape writes the abandoned value) affects all four. The packages owning those files should not re-file it, but should note that `SettingsPanel.tsx:290` also renders a visible, unassociated `<label>` above the field, so the VAT label appears twice.
+- **Branches write path**: `supabase/migrations/20260707…_catalog.sql:17-18` (`>= 0` checks, no upper bound) and `:122-126` (`_admin_write`, `is_admin()`). The accountant `disabled` on the numeric fields is backed by the server.
+- **`AdminDashboard.tsx` (WCO-01)**: seeds and follows the URL hash through `parseTabFromHash` (`:66-68`, `:83-93`); its reset effect (`:196-206`) covers only health, alerts and integrity, so a role-gated tab (`coupons` for an accountant) renders a blank viewport (F-WAV-01-006). The coupons panel is guarded at `:343`; the data stays closed by RLS.
+- **`AdminDashboard.tsx:245-265`**: the only `PushBell` site, admin only; `adminPush.error` is passed to the bell and shown nowhere else (F-WAV-01-011).
+- **`AdminDashboard.tsx:298-305`**: the only `AdminSidebar` site; `healthAlert` comes from `deriveHealthBadge` (`:182`). The compact trigger does not show it (F-WAV-01-004).
+- **`LiveModeBadge`**: used by `AdminHeader` and by `src/components/ops/CallCentreConsole.tsx:15`; the producer type is `src/context/AppContext.tsx:223,377`.
+- **`adminTime`**: `relativeAge`/`exactTime` are re-exported by `src/components/admin/view/health/healthView.ts:80` and used by `OperationsAlertsPanel.tsx:21`, `StaffAccessPanel.tsx:12`, `CompMembersPanel.tsx:38`, `LazywaitCatalogMapping.tsx:11`. The Arabic day form in `relativeAge` (F-WAV-01-005) shows wherever it is used.
+- **`AlertRow`**: only caller `OperationsAlertsPanel.tsx:361`, which caches `[]` on a failed timeline fetch (F-WAV-01-007). The owning package should confirm that behaviour in the panel.

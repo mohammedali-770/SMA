@@ -23,12 +23,12 @@ were installed over the chain on a clone and called with seed fixtures: branch
 Coupon `AUD10` is 10 percent. Every figure below came out identically from
 both functions, and from the effective definitions on the full chain.
 
-| Order                                     | Arithmetic by hand                                                                                                                                                                                                                                         | Measured                                                                   |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1. Pickup, 2 x 32.00                      | subtotal 64.00; fee 0; total 64.00; VAT = 64.00 - 64.00/1.15 = 64.00 - 55.652 = 8.348, rounded 8.35; earned floor(64.00 x 1) = 64                                                                                                                          | 64.00 / 0.00 / 8.35 / 64.00 / earned 64                                    |
-| 2. Delivery, 2 x 32.00, asks for 100 pts  | subtotal 64.00 (above the 40.00 minimum); fee 15.00; channel gate false, so redeemed 0 and earned 0; total 79.00; VAT = 79.00 - 68.696 = 10.304, rounded 10.30                                                                                             | 64.00 / 15.00 / 10.30 / 79.00 / earned 0 / redeemed 0                      |
-| 3. Pickup, 2 x 32.00, AUD10, 100 pts      | discount 6.40; pre-loyalty 57.60; redeemed least(100, 500, floor(57.60/0.10)=576) = 100, not below the 100 floor; loyalty discount 10.00; total 47.60; VAT = 47.60 - 41.391 = 6.209, rounded 6.21; earned floor(47.60) = 47; coupon usage 0 to 1          | 6.40 / 10.00 / 6.21 / 47.60 / earned 47 / redeemed 100; usage_count 1      |
-| 4. Comp member, pickup, AUD10, 100 pts    | comp skips the coupon and redemption; total 64.00 becomes comp 64.00, total 0; VAT 0; earned floor(0) = 0                                                                                                                                                  | discount 0 / loyalty 0 / VAT 0 / total 0 / comp 64.00 / earned 0           |
+| Order                                    | Arithmetic by hand                                                                                                                                                                                                                               | Measured                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| 1. Pickup, 2 x 32.00                     | subtotal 64.00; fee 0; total 64.00; VAT = 64.00 - 64.00/1.15 = 64.00 - 55.652 = 8.348, rounded 8.35; earned floor(64.00 x 1) = 64                                                                                                                | 64.00 / 0.00 / 8.35 / 64.00 / earned 64                               |
+| 2. Delivery, 2 x 32.00, asks for 100 pts | subtotal 64.00 (above the 40.00 minimum); fee 15.00; channel gate false, so redeemed 0 and earned 0; total 79.00; VAT = 79.00 - 68.696 = 10.304, rounded 10.30                                                                                   | 64.00 / 15.00 / 10.30 / 79.00 / earned 0 / redeemed 0                 |
+| 3. Pickup, 2 x 32.00, AUD10, 100 pts     | discount 6.40; pre-loyalty 57.60; redeemed least(100, 500, floor(57.60/0.10)=576) = 100, not below the 100 floor; loyalty discount 10.00; total 47.60; VAT = 47.60 - 41.391 = 6.209, rounded 6.21; earned floor(47.60) = 47; coupon usage 0 to 1 | 6.40 / 10.00 / 6.21 / 47.60 / earned 47 / redeemed 100; usage_count 1 |
+| 4. Comp member, pickup, AUD10, 100 pts   | comp skips the coupon and redemption; total 64.00 becomes comp 64.00, total 0; VAT 0; earned floor(0) = 0                                                                                                                                        | discount 0 / loyalty 0 / VAT 0 / total 0 / comp 64.00 / earned 0      |
 
 Ledger under this file's definition, customer A: `earn 64` (balance 564),
 `redeem -100` (464), `earn 47` (511). Under the effective chain the same orders
@@ -166,3 +166,48 @@ to 400), which is the 20260918120000 change (F-DBM-22-009).
 - Whether `external_dispatch_enabled` and online payment are on in Production (both decide whether F-DBM-22-001 to -003 are reachable today).
 - The Production PostgreSQL version (decides F-DBM-22-004).
 - The live counts quoted in the three headers (8 654 points, 1 364 delivery, 6 alert states, 136 outbox rows).
+
+## Reconciliation
+
+Reconciled by a third reader who re-opened the code for every finding in
+the pinned tree and in the current tree (`auditcur3`, default-branch tip of
+2026-11-24, `50a2241`), and re-ran the executable probes on a fresh clone
+(`audit_dbm_22_r1`, dropped afterwards; every probe in a transaction rolled
+back, PostgreSQL 16.15). The first read carries no "Fixed since the pinned
+commit" lines; the current-tree status for each of its findings is given in the
+table. No severity was raised. One severity was lowered (S006, see below).
+No first-read finding was refuted.
+
+| id                                    | made by | outcome    | one-line evidence                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------- | ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-22-001 / F-DBM-22-S001 (medium) | both    | confirmed  | Scheduler `:177-179` counts `status in ('pending', 'processing')`; claim `:649-658` also takes `failed`. Re-run: a lone `failed` row, attempt 1, flag on: `invoke_operations_alert_dispatch()` returned null, `claim_operations_alert_emails(..., 20, 10, 5)` returned 1. Severity and effect agree. Still present at the tip (both files byte-identical, `cmp`).                         |
+| F-DBM-22-002 / F-DBM-22-S002 (low)    | both    | confirmed  | Claim `:648` caps every status; `release_operations_alert_email` `:751-755` leaves `attempt_count`. Re-run: `processing`, attempt 5, claimed a day ago: claim returned 0, row stayed `processing`/5, driver passed gate 2 (raised the Vault-incomplete error). Severity and effect agree. Still present at the tip (file and dispatcher unchanged).                                       |
+| F-DBM-22-003 / F-DBM-22-S003 (medium) | both    | confirmed  | Pinned `20260907120000:241` and `:306-312` (`place_order`) against `:630-635` (no expiry test, no modifier block). Current tip: `20260924120000:775-780` is the last `compute_order_snapshot` and still has neither rule; `place_order` carries the modifier block (`20261019120000:495`). Severity and effect agree. Still present.                                                      |
+| F-DBM-22-004 / F-DBM-22-S004 (low)    | both    | confirmed  | `:104` `abs(extract(epoch from (now() - v_when)))` is outside the exception block that ends at `:102`. Re-run: `'infinity'` raised `cannot subtract infinite timestamps`; `'not a time'` and `'epoch'` returned false. Severity and effect agree. Still present (file unchanged). Production version unknown.                                                                             |
+| F-DBM-22-005 / F-DBM-22-S005 (low)    | both    | confirmed  | `20260903120000:45-49` says the settings projection omits the two columns; `20260723090000:2373` is `select to_jsonb(p) - 'updated_by'`. The first read also found three further contradictions (guard count, "cannot break" wording at `:56-59`, index comment `:177`); all three re-read and present. Still present (file unchanged).                                                   |
+| F-DBM-22-006 (low)                    | first   | confirmed  | `20260907120000:665` "see the header of this migration"; lines 1-56 of that file never mention `begin_checkout_session` or `online_payment` (grep: no match). Same sentence at `20260826060000:185` and `20260924120000:809`. Still present at the tip.                                                                                                                                   |
+| F-DBM-22-007 (low)                    | first   | confirmed  | Re-computed: the §4 transform gives `f6fc27eb01a4` / `f6bdec587ec8`; the row's own transform gives `d3ea9fce042f` / `3109efb9c96a`. Partly fixed since: the tip's rows 79 and 80 carry the §4-basis values, but the sentence "because §4 names it without defining it" is still in `docs/MIGRATIONS.md` (tip line 1782) beside the §4 definition (tip line 1671).                         |
+| F-DBM-22-008 (info)                   | first   | confirmed  | `20260907120000:810-819` counts the token in `prosrc`, which includes comments; the occurrences are at `:116, 364, 369, 395, 563, 742, 747, 768`. Reading only; not executed. File unchanged at the tip.                                                                                                                                                                                  |
+| F-DBM-22-009 / F-DBM-22-S006          | both    | downgraded | Code agrees: `:395-397` sets `v_points_earned`, `:502-517` writes an `earn` row at creation; the chain's `place_order` and `insert_order_from_snapshot` now reference `earn_pending`. Severity differs: first read info, second low. Kept at info: superseded before the pinned commit, recorded in CLAUDE.md section 8, no effect on any current code. S006 is lowered from low to info. |
+
+**What the disagreements say.** There is no disagreement on substance. The two
+reads found the same six defects (001-005 and the loyalty supersession) with
+the same causes, the same effective-or-not verdicts and, apart from the one
+info/low difference above, the same severities; both ran the failing case and
+a positive control. The first read alone found three documentation-truth
+defects (006, 007, 008), all low or info and all confirmed; the second read
+alone found nothing the first lacked, so no finding stands only under an
+`F-DBM-22-S` id (S001-S006 each duplicate a first-read finding, and S006 is
+kept only as the same finding as 009). Small differences in framing are not
+errors: the first read marks 003 not effective because that definition was
+superseded, the second marks it effective because the behaviour is carried
+forward; the chain measurement and the tip both show the behaviour is live in
+the current definition, so the effect is real. The second read's remark that
+`20261019120000` "adds" the modifier check to `place_order` is loose: the
+check already existed in the pinned `place_order`; the point that
+`compute_order_snapshot` never gained it stands. Counts: both 6 (001, 002, 003, 004,
+005, 009), first only 3 (006, 007, 008), second only 0, refuted 0. No critical
+or high finding. The package is weakest where a stateful queue meets a
+reachable-today switch: 001 and 002 stay latent only while
+`external_dispatch_enabled` is off (Production state not read), and 003 only
+while online payment is off.

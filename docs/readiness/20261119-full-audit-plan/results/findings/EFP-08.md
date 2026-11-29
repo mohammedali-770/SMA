@@ -251,3 +251,51 @@ Payments lens, as far as these two files decide it:
   one RLS-free database (F-EFP-01-002), so no repository test can fail on an
   ownership regression in payment-verify; the abandon action's tests are in
   `paymentVerifyTerminal.test.ts` and `paymentWiring.test.ts`, which pass.
+
+## Reconciliation
+
+Reconciler's own reading, at the pinned tree (`auditplan`) and the current tree
+(`auditcur3`, tip `50a2241`). Both handlers were re-read in full where a
+finding rests on them; shared code was opened only at the lines cited. Nothing
+was executed against a database except read-only catalog queries on
+`sma_chain_template` (policies, `is_staff()` body). No first-read finding is
+refuted, so no "Refuted at reconciliation" line was added above. No severity
+was changed. `payment-verify/index.ts` is byte-identical in the current tree
+(`cmp`); `payment-webhook/index.ts` and `_shared/moyasarVerify.ts` changed.
+
+| id                          | made by                          | outcome   | one-line evidence                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------- | -------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F-EFP-08-001 / F-EFP-08-S003 | both (same defect, same medium) | confirmed | `payment-webhook/index.ts:164` and `:170` destructure only `{ data }`; a null `rec` reaches `:174-181` and answers 200 `unknown payment`. `_shared/supabaseClient.ts:21-24` says the client resolves with `{ error }`. Still present: current `:231-239`, `:267-281`. Fixed since: no.                                                                                    |
+| F-EFP-08-002                | first only                       | confirmed | Catalog on the template: `checkout_sessions_select_own` and `orders_select_own_or_staff` are `(customer_id = auth.uid()) OR is_staff()`; `is_staff()` is `current_app_role() in ('admin','accountant') and jwt_has_aal2()`. `abandonSession` (`payment-verify/index.ts:174-240`) has no ownership check beyond that read. Low stands. Present in the current tree (file identical, no later migration touches the policies). The second read's "no other role can" (Checked and found sound) is wrong for staff; its own premise (`is_staff()` admits admin and accountant) contradicts it. |
+| F-EFP-08-003                | first (three parts); part 2 also second as F-EFP-08-S007 | confirmed | (1) `payment-verify/index.ts:65` `json({ error: orderErr.message }, 400)` and `:107` `{ error: sErr.message, httpStatus: 400 }`; (2) `:41-43` `body = await req.json()` then `body.orderId`, and `JSON.parse("null").orderId` throws `Cannot read properties of null` (run in node); (3) `_shared/secrets.ts:29` `if (error) throw error;` with unguarded callers (`:132`, `:191`, `:268`) against the comment at `:69-70`. Low stands. Present: file and `secrets.ts` both identical in the current tree. |
+| F-EFP-08-S007               | second (part 2 of F-EFP-08-003)  | confirmed | Same null-body throw at `payment-verify/index.ts:40-43`; agrees with the first read on severity (low) and effect (500 from an unhandled `TypeError`). Present in the current tree at `:40-43`.                                                                                                                                                                         |
+| F-EFP-08-004 / F-EFP-08-S004 / F-EFP-08-S008 | both (the second split it in two) | confirmed | Pre-auth answers at `payment-webhook/index.ts:38`, `:41` (`provider is '<name>'`), `:52`, `:112-114`; wrong-token insert at `:116-120` with no limit. `grep -il "integration_sync_logs"` over the current migrations finds 15 files (known positive), `grep -il "delete from[^;]*integration_sync_logs"` finds 0, so the table has no purge. All three are low and describe the same effects. Present: current `:42-46`, `:183-188` (the current tree adds one more pre-auth answer, `webhook_secret_missing`, as S008 says). |
+| F-EFP-08-005 / F-EFP-08-S005 | both, related, different input   | confirmed | First: the envelope `live` flag reaches `checkPaymentBinding` via `liveMode: evt.live` (`payment-webhook/index.ts:201`; `moyasar.ts:950` `modeMatch`), and a mismatch writes `failed`/`verification_mismatch` (`moyasarVerify.ts:520-536`, `touch` with `.neq('status','paid')`). Second: the same write is reachable by pairing a victim invoice id with another settled payment id (`invoiceMatch` is false). Same mechanism, same precondition (a configured webhook token). Severity disagrees: first info, second low. I leave both as written: the effect is identical and token-gated, and the downstream consequence the second read states (a second invoice may open, a later genuine confirm still works because `stampPaymentRef` is status-blind at `moyasarVerify.ts:146-150`) rests on `begin_session_attempt` and `finalize_checkout_session`, which are DBM-owned and which I did not trace. Present in the current tree at `:322` and `:229-241`. |
+| F-EFP-08-S001              | second only                      | confirmed | Pinned `payment-webhook/index.ts:52` `if (!cfg.enabled) return json({ status: 'ignored', ... }, 200)`, `:112-114` and `:191-193` answer 200 for three owner-correctable states; `payment-verify/index.ts:130-135` builds its answer from `getProviderConfig` without testing `enabled`, so the app path would confirm. Medium stands. Fixed since: yes, current `:59`, `:181`, `:301` call `answerUnprocessable`, which answers 503 and writes one log row. Deployment unknown. |
+| F-EFP-08-S002              | second only (also made by both readers of EFP-04) | confirmed | Pinned `_shared/moyasarVerify.ts:402-411` and `:486-492` return `outcome: 'failed'` for any RPC error; webhook retries only `stamp_failed`/`readback_failed` (`payment-webhook/index.ts:204-206`); `moyasar.ts:1137-1144` maps `failed` to a terminal status. Medium stands. Fixed since: yes, current `moyasarVerify.ts:440-441`, `:522-523` return pending `finalize_unknown`/`confirm_unknown`, and `payment-webhook/index.ts:325` retries via `isRetryableConfirmReason` (`moyasar.ts:1055`). The code sits in EFP-04's file; it stands here because the handler's 200 answer is half of the effect. |
+| F-EFP-08-S006              | second only                      | confirmed | `mapMoyasarPaymentStatus` maps `initiated`/`authorized` to `pending` (`moyasar.ts:479-482`), so `closedInvoiceOutcome` (`:565-577`) ignores them and `invoiceCancelConfirmed` (`:615-618`) returns true for a cancelled invoice that carries one, while its comment says "nothing settled or in flight". `docs/PAYMENTS.md:555` repeats "nothing in flight". Low, suspected: whether Moyasar lets such a payment settle is open question Q6, not checkable offline. Present: identical bodies in the current tree (`moyasar.ts:565`, `:602`). |
+| F-EFP-08-S009              | second only                      | confirmed | `payment-verify/index.ts:271-294` awaits one Moyasar call per older invoice, `OLDER_INVOICE_LIMIT = 5` at `:243` region, and `moyasarVerify.ts:51` `FETCH_TIMEOUT_MS = 12_000`; no deadline or per-caller limit in either file. Low stands; the platform wall-clock limit is not verifiable offline. Present: file identical. |
+| F-EFP-08-S010              | second only                      | confirmed | The legacy order-id branch at `payment-verify/index.ts:58-73` is reachable by any authenticated caller; the only app invocations are `apps/mobile/src/services/api.ts:491` and `:499`, both with `checkoutSessionId` (the grep also finds the session call, so it works). Info stands. Present: file identical. |
+
+Counts: findings made by both readers: 4 (001/S003, the null body in
+003/S007, 004/S004/S008, 005/S005); first only: 2 (002, and parts 1 and 3 of
+003); second only: 5 (S001, S002, S006, S009, S010); refuted: 0; severity
+changes: 0. Severity disagreement worth recording: 005 (info) against S005
+(low), left as written for the reason in its row.
+
+What the disagreements say about the package. The two reads agree on every
+defect that is visible inside the two handler files: the discarded lookup
+error, the pre-auth disclosure and log write, the null body, the token-holder
+write. They differ at the edge where the handlers hand off to shared code and
+to policy. The first read scoped `_shared/moyasarVerify.ts` as another
+package's and so missed the two most consequential findings, which are both
+the same fault seen from outside: the handler answers 200 for a state it
+cannot yet judge (S001 for configuration, S002 for a transient RPC error) and
+Moyasar stops redelivering. Both are medium and both were fixed after the
+pinned commit, which is why the second read, which also compared against the
+current tree, could say so. The second read in turn waved the ownership gate
+through as sound while its own premise (`is_staff()` admits admin and
+accountant) makes F-EFP-08-002 true. Every second-only finding stands under
+its F-EFP-08-S id. The one finding that is still open in both trees and is
+money-relevant is 001/S003: a failed `payment_records` read acknowledges a
+paid webhook as unknown. Nothing here is critical or high.

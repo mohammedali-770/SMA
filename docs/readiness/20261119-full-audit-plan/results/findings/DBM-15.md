@@ -154,3 +154,62 @@ Money path: this file defines no money-path object, so no worked orders apply.
 - Production state (cron jobs actually scheduled live, live function body): not read, by rule.
 - Whether any console view outside `operations_health_snapshot_internal` lists pending refunds with zero attempts (F-DBM-15-001 impact).
 - Whether the template has `.github/sql-ci/harness.sql` applied. This does not matter for this function, which has no role gate and is service-role only.
+
+## Reconciliation
+
+Reconciled by a third reader against the pinned tree and the current tip
+`50a2241` (`/tmp/.../wt/auditcur3`). No severity was changed. The first reader's
+F-DBM-15-001 stays **medium** although the second reader rated the same gap
+low (see below). Nothing was refuted. One local clone (`audit_dbm_15_rec`) was
+used to re-run the second reader's S001 case and was dropped afterwards.
+
+| id                                                            | made by                                                    | outcome                | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-15-001 / F-DBM-15-S005                                  | both (first medium, second low)                            | confirmed, medium kept | Allowlist is six rows at `:196-204` and at `20261016120000:1328-1335`; clone `cron.job` holds 12 jobs; `grep "cron.schedule("` over the current tree finds 12 schedule calls. The two reads agree on the effect and differ only in severity (see paragraph).                                                                                                                                                                                                                                                                                                          |
+| F-DBM-15-002 / F-DBM-15-S002                                  | both (low, low)                                            | confirmed              | `20260820111000:122-130` `exception when others then update ... set status = 'failed'` with no re-raise, so pg_cron records `succeeded`. Closed by the `branch_availability` card of `20260820160000`.                                                                                                                                                                                                                                                                                                                                                                |
+| F-DBM-15-003                                                  | first (second's S006 item 3 touches the SQL comments only) | confirmed              | `:70` and `:930` read "(evaluator + digest)"; still at `20261016120000:1180` and `:2247`. `healthView.ts:143-146` in the current tree reads "(alerts evaluator / daily digest)". The second reader did not see the console copy.                                                                                                                                                                                                                                                                                                                                      |
+| F-DBM-15-004                                                  | first only                                                 | confirmed              | Six hand-kept rows in the fallback array at `20261016120000:1435-1460` beside six in the `expected` CTE at `:1330-1335`. No suite names the exception path: the only test file that mentions the unavailable-jobs code, `operations_automation_cron_health_test.sql`, seeds `cron.job_run_details` and asserts `SCHEDULED_JOBS_FAILING`. Mutants not re-run. Note the code is built as `'SCHEDULED_JOBS_'\|\|upper(...)` (`:2242`), so the first reader's literal grep for `SCHEDULED_JOBS_UNAVAILABLE` could never match; the conclusion stands on reading the test. |
+| F-DBM-15-005 / F-DBM-15-S003                                  | both (low, low)                                            | confirmed              | Footer `:998-1003` points at the `20260807150000` body; both reads measured 10 to 9 systems and 6 to 5 jobs on re-apply. `docs/MIGRATIONS.md:3900` warns about the `20260723140000` footer only; this file's footer has no such note in the current tree. Not fixed.                                                                                                                                                                                                                                                                                                  |
+| F-DBM-15-006 / F-DBM-15-S006 item 1                           | both (info, info)                                          | confirmed              | My `diff` of `20260807150000:119-1046` against `:53-988` gives 16 `>` lines and hunks `136c136`, `137a138,142`, `145c150,151`, `268a275,279`, `797c808`, `800c811`, `802c813`, `926,928d`. The header's "16 added, 5 changed" counts changed lines twice (11 net additions, 5 replacements); the first reader's reading is the exact one.                                                                                                                                                                                                                             |
+| F-DBM-15-007                                                  | first only                                                 | confirmed              | `:403-419` trims with `E' \t\n\r\f\v'`; `select nullif(btrim(E' ', E' \t\n\r\f\v'),'') is not null` returns `t`; `tap.ts:252-254` at `0abfcdd` uses `.trim()`. Fixed since: yes, the effective Moyasar rule trims with `js_ws.chars` (`20261016120000:1546-1566`) and `tap.ts` no longer exists.                                                                                                                                                                                                                                                                      |
+| F-DBM-15-S001                                                 | second only                                                | confirmed, medium kept | `:713` `where c > 0`, `:721` `when coalesce(v_of_baseline,0) < 1 then 'idle'`, `:723` `when v_of_recent = 0 then 'failing'`. Re-run on a clone with one order in each of weeks 1, 2 and 3 and none now: order_flow `failing`, attention `ORDER_FLOW_FAILING` severity `critical`. Same lines in the current tree at `20261016120000:1899`, `:1907`, `:1909`; `order_flow_health_card_test.sql:222-228` already calls the arm dead code. Effective: yes. Fixed since: no.                                                                                              |
+| F-DBM-15-S004                                                 | second only                                                | confirmed              | `cron.job_run_details` carries only `job_run_details_pkey` on the clone; three lateral look-ups per job at `:240-260`, unchanged at `20261016120000:1372-1392`. `20261001120000:20-30` records the live cost (0.16 s to 13.29 s weekly average) and bounds the table by pruning. Timing not re-run. Fixed since: partly.                                                                                                                                                                                                                                              |
+| F-DBM-15-S006 items 2 and 4 (items 1, 3 overlap F-006, F-003) | second only (items 2, 4)                                   | confirmed              | Item 2: `:51` reads "NOT APPLIED TO PRODUCTION by this change" and `docs/MIGRATIONS.md:4337` records row 12 applied as `20260821201911`. Item 4: `grep` for `do $$`, `raise exception`, `assert` over the file finds nothing (the same grep finds `raise exception 'VERIFY R18` in `20261016120000:2642`, a known positive). Info only.                                                                                                                                                                                                                               |
+
+Counts: both 4 (001/S005, 002/S002, 005/S003, 006/S006 item 1), first only 3
+(003, 004, 007), second only 3 (S001, S004, S006 items 2 and 4), refuted 0.
+
+**Real second-read findings the first read lacked.** They stand under their own
+ids: **F-DBM-15-S001** (medium; the order-flow card goes critical `failing` on
+history as thin as one order in each of three prior weeks, because `where c > 0`
+makes the `baseline < 1` guard unreachable; live in the effective body),
+**F-DBM-15-S004** (low; three unindexed `cron.job_run_details` look-ups per job)
+and the two uncovered items inside **F-DBM-15-S006** (stale "NOT APPLIED" line,
+no verification block). S005 duplicates F-DBM-15-001 and S002 duplicates
+F-DBM-15-002, so neither is a separate finding.
+
+**What the disagreements say.** The two reads agree on every effect they share
+and no finding was refuted, so the package's shared findings are solid. The one
+severity split, F-DBM-15-001 against S005, comes from weighting: the second
+reader discounted the missing refund-worker card because refunds are frozen
+(CLAUDE.md section 6) and did not check other surfaces; the first reader weighted
+the money path. I kept medium: the file's own header names this defect class
+("invisible rather than alarming"), the gap covers six of twelve jobs including
+the alert mailer, and the payment freeze is a reason it is quiet today, not a
+control. The reads covered different ground in the one function that mattered
+most: the first read concentrated on the cron allowlist (the part this file
+changes) and the comment truth around it, while the second also read the
+inherited order-flow arm and found the only finding with a live false-critical
+path. The file changes only the cron arm, but its full body is the effective
+snapshot for every card, so inherited arms deserve a line pass in whichever
+package owns the last redefinition as well. Both reads rely on one executed
+fact, that the effective function still carries every cited line, which the
+current tree confirms. The second reader's grep exposure of two lines from the
+first reader's file concerned only the recorded md5 claim, which each reader recomputed
+separately (I did not recompute it); every second-read finding cites its own
+executed evidence, and S001 reproduced independently here, so the leak does not
+undermine the findings.
+
+Could not verify: live volume per hour (S001 impact), whether another console
+view lists never-attempted refunds (F-DBM-15-001 impact), and the 660,000-row
+timing of S004 (not re-run).

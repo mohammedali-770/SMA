@@ -1,0 +1,141 @@
+path	line	verdict	findings
+src/lib/staleAssetRecovery.test.ts	17	clean	
+src/lib/staleAssetRecovery.test.ts	18	clean	
+src/lib/staleAssetRecovery.test.ts	31	clean	
+src/lib/staleAssetRecovery.test.ts	37	clean	
+src/lib/staleAssetRecovery.test.ts	44	clean	
+src/lib/staleAssetRecovery.test.ts	46	clean	
+src/lib/staleAssetRecovery.test.ts	50	clean	
+src/lib/staleAssetRecovery.test.ts	54	clean	
+src/lib/staleAssetRecovery.test.ts	59	clean	
+src/lib/staleAssetRecovery.test.ts	85	clean	
+src/lib/staleAssetRecovery.test.ts	95	clean	
+src/lib/staleAssetRecovery.test.ts	104	clean	
+src/lib/staleAssetRecovery.test.ts	111	clean	
+src/lib/staleAssetRecovery.test.ts	120	clean	
+src/lib/staleAssetRecovery.test.ts	127	clean	
+src/lib/staleAssetRecovery.test.ts	137	clean	
+src/lib/staleAssetRecovery.test.ts	146	clean	
+src/lib/staleAssetRecovery.test.ts	169	clean	
+src/lib/staleAssetRecovery.test.ts	170	clean	
+src/lib/staleAssetRecovery.ts	36	clean	
+src/lib/staleAssetRecovery.ts	38	clean	
+src/lib/staleAssetRecovery.ts	40	clean	
+src/lib/staleAssetRecovery.ts	42	clean	
+src/lib/staleAssetRecovery.ts	56	clean	
+src/lib/staleAssetRecovery.ts	77	clean	
+src/lib/staleAssetRecovery.ts	90	clean	
+src/lib/staleAssetRecovery.ts	99	clean	
+src/lib/staleAssetRecovery.ts	106	clean	
+src/lib/staleAssetRecovery.ts	147	clean	
+src/lib/supabase.ts	13	findings	F-WLB-08-002
+src/lib/supabase.ts	26	findings	F-WLB-08-002
+src/lib/supabaseKey.test.ts	17	clean	
+src/lib/supabaseKey.test.ts	20	clean	
+src/lib/supabaseKey.test.ts	25	clean	
+src/lib/supabaseKey.test.ts	32	clean	
+src/lib/supabaseKey.test.ts	38	clean	
+src/lib/supabaseKey.test.ts	42	clean	
+src/lib/supabaseKey.test.ts	47	clean	
+src/lib/supabaseKey.test.ts	48	clean	
+src/lib/supabaseKey.test.ts	57	clean	
+src/lib/supabaseKey.test.ts	65	clean	
+src/lib/supabaseKey.test.ts	76	clean	
+src/lib/supabaseKey.test.ts	84	clean	
+src/lib/supabaseKey.test.ts	87	clean	
+src/lib/supabaseKey.test.ts	93	clean	
+src/lib/supabaseKey.test.ts	106	clean	
+src/lib/supabaseKey.test.ts	109	clean	
+src/lib/supabaseKey.test.ts	115	clean	
+src/lib/supabaseKey.test.ts	119	clean	
+src/lib/supabaseKey.test.ts	123	clean	
+src/lib/supabaseKey.test.ts	129	clean	
+src/lib/supabaseKey.test.ts	135	clean	
+src/lib/supabaseKey.test.ts	143	clean	
+src/lib/supabaseKey.test.ts	147	clean	
+src/lib/supabaseKey.test.ts	156	clean	
+src/lib/supabaseKey.test.ts	157	clean	
+src/lib/supabaseKey.ts	22	clean	
+src/lib/supabaseKey.ts	27	clean	
+src/lib/supabaseKey.ts	29	clean	
+src/lib/supabaseKey.ts	35	clean	
+src/lib/supabaseKey.ts	49	clean	
+src/lib/supabaseKey.ts	70	clean	
+src/lib/supabaseKey.ts	94	clean	
+src/lib/supportContact.test.ts	8	clean	
+src/lib/supportContact.test.ts	18	clean	
+src/lib/supportContact.test.ts	19	clean	
+src/lib/supportContact.test.ts	27	clean	
+src/lib/supportContact.test.ts	33	clean	
+src/lib/supportContact.test.ts	34	clean	
+src/lib/supportContact.test.ts	39	clean	
+src/lib/supportContact.test.ts	47	clean	
+src/lib/supportContact.test.ts	56	clean	
+src/lib/supportContact.test.ts	64	clean	
+src/lib/supportContact.test.ts	68	clean	
+src/lib/supportContact.test.ts	73	clean	
+src/lib/supportContact.test.ts	80	clean	
+src/lib/supportContact.test.ts	81	clean	
+src/lib/supportContact.test.ts	88	clean	
+src/lib/supportContact.test.ts	92	clean	
+src/lib/supportContact.test.ts	97	clean	
+src/lib/supportContact.test.ts	103	findings	F-WLB-08-001
+src/lib/supportContact.test.ts	104	clean	
+src/lib/supportContact.test.ts	109	clean	
+src/lib/supportContact.ts	28	clean	
+src/lib/supportContact.ts	42	findings	F-WLB-08-001
+src/lib/supportContact.ts	53	clean	
+src/lib/supportContact.ts	69	clean	
+src/lib/supportContact.ts	99	clean	
+src/lib/supportContact.ts	105	findings	F-WLB-08-005
+src/lib/supportContact.ts	112	clean	
+src/lib/supportContact.ts	114	clean	
+src/lib/supportContact.ts	126	clean	
+src/lib/supportContact.ts	139	findings	F-WLB-08-001
+src/lib/supportContact.ts	146	findings	F-WLB-08-001
+src/lib/theme.ts	2	findings	F-WLB-08-004
+src/lib/theme.ts	3	findings	F-WLB-08-004
+src/lib/theme.ts	5	findings	F-WLB-08-004
+src/lib/theme.ts	7	findings	F-WLB-08-004
+src/lib/theme.ts	11	findings	F-WLB-08-004
+src/lib/theme.ts	15	findings	F-WLB-08-004
+src/lib/theme.ts	19	findings	F-WLB-08-004
+src/lib/theme.ts	27	findings	F-WLB-08-004
+src/lib/theme.ts	35	findings	F-WLB-08-004
+src/lib/useOnline.ts	19	findings	F-WLB-08-004
+src/lib/vercelConfig.test.ts	30	clean	
+src/lib/vercelConfig.test.ts	33	clean	
+src/lib/vercelConfig.test.ts	36	clean	
+src/lib/vercelConfig.test.ts	47	clean	
+src/lib/vercelConfig.test.ts	64	clean	
+src/lib/vercelConfig.test.ts	79	clean	
+src/lib/vercelConfig.test.ts	101	clean	
+src/lib/vercelConfig.test.ts	102	clean	
+src/lib/vercelConfig.test.ts	107	clean	
+src/lib/vercelConfig.test.ts	108	clean	
+src/lib/vercelConfig.test.ts	116	clean	
+src/lib/vercelConfig.test.ts	126	clean	
+src/lib/vercelConfig.test.ts	134	clean	
+src/lib/vercelConfig.test.ts	138	clean	
+src/lib/vercelConfig.test.ts	151	clean	
+src/lib/vercelConfig.test.ts	154	clean	
+src/lib/vercelConfig.test.ts	160	clean	
+src/lib/vercelConfig.test.ts	164	clean	
+src/lib/vercelConfig.test.ts	178	clean	
+src/lib/vercelConfig.test.ts	187	clean	
+src/lib/vercelConfig.test.ts	195	clean	
+src/lib/vercelConfig.test.ts	213	clean	
+src/lib/vercelConfig.test.ts	218	clean	
+src/lib/vercelConfig.test.ts	223	clean	
+src/lib/webBudget.test.ts	24	clean	
+src/lib/webBudget.test.ts	48	clean	
+src/lib/webBudget.test.ts	49	clean	
+src/lib/webBudget.test.ts	61	clean	
+src/lib/webBudget.test.ts	62	clean	
+src/lib/webBudget.test.ts	69	clean	
+src/lib/webBudget.test.ts	74	clean	
+src/lib/webBudget.test.ts	84	clean	
+src/lib/webBudget.test.ts	94	clean	
+src/lib/webBudget.test.ts	103	clean	
+src/lib/webBudget.test.ts	119	clean	
+src/lib/webBudget.test.ts	120	clean	

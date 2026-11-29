@@ -19,6 +19,7 @@ arithmetic and every recorded hash recomputed.
 No critical or high finding.
 
 ### F-DBM-19-001 The comp columns were added to orders without the customer column grant, breaking every customer order read for three weeks
+
 - Severity: medium
 - Aspect: authorization, failure, tests
 - Where: supabase/migrations/20260826090000_comp_members.sql:125-129 (`alter table public.orders add column ... is_comped`, `... comp_discount_amount`); the allowlist it had to extend is supabase/migrations/20260724200000_order_read_contracts.sql:53-68; fixed by supabase/migrations/20260922120000_orders_comp_columns_customer_grant.sql:59.
@@ -32,6 +33,7 @@ No critical or high finding.
 - Live step implied: none (fix applied 2026-09-16 per docs/MIGRATIONS.md row 96).
 
 ### F-DBM-19-002 The add-on importer ignores Lazywait's active and show-online flags for groups, and show-online for add-ons
+
 - Severity: low
 - Aspect: correctness, inputs, truth of comments
 - Where: supabase/migrations/20260826080000_import_lazywait_addon_groups.sql:123-156 (group loop and upsert, `public.import_lazywait_addon_groups`), :189 and :197 (`is_active = coalesce(a.active, true)`), :218-225 (link insert).
@@ -45,6 +47,7 @@ No critical or high finding.
 - Live step implied: a migration apply, then a catalog import.
 
 ### F-DBM-19-003 The importer accepts group shapes no order can satisfy, leaving an orderable-looking product that every checkout refuses
+
 - Severity: low
 - Aspect: correctness, inputs, failure
 - Where: supabase/migrations/20260826080000_import_lazywait_addon_groups.sql:135-139 (`v_min`, `v_max`, `v_required`), :160-172 (missing add-ons skipped), :218-225 (link insert), all in `public.import_lazywait_addon_groups`.
@@ -58,6 +61,7 @@ No critical or high finding.
 - Live step implied: a migration apply; a console change for the counts.
 
 ### F-DBM-19-004 The three money-path bodies re-emit F-DBM-18-001, -002 and -003 unchanged
+
 - Severity: info
 - Aspect: money path parity, failure, truth of comments
 - Where: supabase/migrations/20260826100000_comp_order_totals.sql:613-620 and :670-686 (`compute_order_snapshot`: product check without `snoozed_until`, no `branch_modifier_availability` check) against :226-234 and :296-304 (`place_order`); :420-423 (`place_order` unique-violation handler); :856-867 (`insert_order_from_snapshot` loyalty clamp and conditional correction).
@@ -71,6 +75,7 @@ No critical or high finding.
 - Live step implied: as there.
 
 ### F-DBM-19-005 A comped order records zero VAT; whether a free supply to staff, family and investors is VAT-free in Saudi Arabia is not established
+
 - Severity: info
 - Aspect: money, data
 - Where: supabase/migrations/20260826100000_comp_order_totals.sql:372-377 (`place_order`), :739-743 (`compute_order_snapshot`).
@@ -84,6 +89,7 @@ No critical or high finding.
 - Live step implied: an owner decision.
 
 ### F-DBM-19-006 Comments and mirror claims that the code does not meet
+
 - Severity: low
 - Aspect: truth of comments, concurrency, dead code
 - Where: supabase/migrations/20260826100000_comp_order_totals.sql:645-648; supabase/migrations/20260826090000_comp_members.sql:137-139 and :174-196 (`public.admin_set_comp_member`), :32-35, :44-45.
@@ -97,6 +103,7 @@ No critical or high finding.
 - Live step implied: a migration apply for the index; none for comments.
 
 ### F-DBM-19-007 An administrator can comp their own customer account with no second approval
+
 - Severity: info
 - Aspect: authorization, money
 - Where: supabase/migrations/20260826090000_comp_members.sql:155-196 (`public.admin_set_comp_member`); effective 20260827100000:279-412.
@@ -108,3 +115,69 @@ No critical or high finding.
 - Confidence: confirmed (executed locally on the effective function).
 - Suggested fix: an owner decision: refuse self-comp, or surface self-changes in the alert digest.
 - Live step implied: an owner decision.
+
+## Reconciliation
+
+Reconciled by the third reader on 2026-11-26. The three files are byte-identical
+at the pinned tree and at the current tip `50a2241` (`cmp` on all three: same),
+so every "still present" answer for a defect inside them is "yes"; only code in
+later migrations differs. Executed on a throw-away clone of
+`sma_chain_template` (current-tree chain; dropped afterwards). Nothing was
+refuted. One severity pointer is explained below, and two statements inside
+findings are corrected.
+
+| id            | made by                                | outcome                                              | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------- | -------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-19-001  | first                                  | confirmed                                            | `20260826090000:125-129` adds `is_comped`, `comp_discount_amount`; the file's `grant` lines (:67, :110, :206, :238, :269) are none on `orders`; `20260724200000:53` revokes table SELECT then grants a column list; fixed by `20260922120000:59`, and on the clone `has_column_privilege('authenticated','public.orders','is_comped','SELECT')` is true. Fixed at the tip: yes                                                                             |
+| F-DBM-19-002  | first                                  | confirmed                                            | helper reads only `a.active` (:189, :197); `g.active`, `g.show_online`, `a.show_online` absent while the catalog function uses both flags (:352-353, :407-408, :461); file identical at the tip, so still present                                                                                                                                                                                                                                          |
+| F-DBM-19-003  | both (second: S006)                    | confirmed, severity agrees (low)                     | `v_min`/`v_max` copied at :135-139 with no `min <= max` or option-count check; `LazywaitImportResult` (`src/lib/api.ts:289-293`) has no `addons`; both reads executed the same three shapes; present at the tip                                                                                                                                                                                                                                            |
+| F-DBM-19-004  | both (second: S001, S002, S005)        | confirmed as a pointer; severity differs, see below  | `:613-620` has no `snoozed_until`, `:670-686` no `branch_modifier_availability`, `:420-423` bare `unique_violation`, `:856-867` clamp; present, the three defects carried by DBM-18                                                                                                                                                                                                                                                                        |
+| F-DBM-19-005  | first                                  | confirmed                                            | `:372-377` zeroes `v_total` before `v_vat`; the same two lines remain at `20260924120000:478-479` and `20261019120000:608-609`; no document at the tip states a tax position (searched `docs` for the wording, known positive `docs/OWNER_ACTIONS.md:1360` for "comped")                                                                                                                                                                                   |
+| F-DBM-19-006  | first (part b also second: S009)       | confirmed; part (b) corrected, see below             | (a) `:645-648` cites a header that is silent on `begin_checkout_session` (header :1-53 mentions it only as a precedent, :38); (c) `:32-33` against `on delete cascade` at :35; (d) clone lists `comp_members_active_idx` beside `comp_members_profile_uidx`                                                                                                                                                                                                |
+| F-DBM-19-007  | first                                  | confirmed                                            | on the clone as an admin, `admin_set_comp_member(<own id>, true, 'self comp', null)` returned `is_active: true`; audit row `target_user_id = changed_by` is true; no self check in `20260827100000:279-412`                                                                                                                                                                                                                                                |
+| F-DBM-19-S001 | second (first covers it as F-004)      | confirmed, high retained                             | `:857` `v_redeemed := least(v_redeemed, v_bal_start);` with the snapshot's `loyalty_discount_amount` already written at :796-806; `:866` update does not refresh `v_order`, which :875 returns. Fixed since the pinned commit: yes, `20261019120000_loyalty_points_reservation.sql` (header closes F-DBM-18-001) was applied 2026-11-22 per `docs/MIGRATIONS.md` row 125; a shortfall is now recorded rather than prevented (:80-83)                       |
+| F-DBM-19-S002 | second (first covers it as F-004)      | confirmed, medium retained, one claim corrected      | on the clone, a branch-closed modifier: `compute_order_snapshot` priced it (total 13.00 for a 12.00 product plus a 1.00 option); `place_order` refuses at `20261019120000:495-505`. Fixed at the tip: no. Correction: S002 says the later copy has the product lazy-expiry clause; `20260924120000:774-779` has none, as F-DBM-18-002 records, so the snooze half is also still present                                                                    |
+| F-DBM-19-S003 | second                                 | confirmed, medium retained                           | clone: cart with no option from a required min 1 / max 1 group priced 12.00; three options from it priced 15.00; `20260810132000:53-55` returns early unless cash. Fixed at the tip: no (reachable only with online payment on, which is frozen)                                                                                                                                                                                                           |
+| F-DBM-19-S004 | second                                 | confirmed, medium retained                           | `:126-132` returns the stored order on a key match with no comparison; the mobile cart holds one key for the cart's life (`CartProvider.tsx:31`), so an edited cart retried after a lost reply reuses it. Fixed since: yes, `20261024120000` (`place_customer_order`, header :8, lines :347-348) applied 2026-11-24 per `docs/MIGRATIONS.md` row 129                                                                                                       |
+| F-DBM-19-S005 | second (first covers it as F-004)      | confirmed, low                                       | `:420-424` re-selects by key and returns `v_existing` whatever was found; the same handler is at `20261019120000:690-694`. Fixed at the tip: no                                                                                                                                                                                                                                                                                                            |
+| F-DBM-19-S006 | second (first: F-003)                  | confirmed, low                                       | see F-003                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| F-DBM-19-S007 | second                                 | confirmed server-side; effect narrowed, low retained | `:555-587` deactivates every product and category outside the cache with no empty-cache guard (the helper has one at :246); clone: `import_lazywait_catalog()` on an empty cache returned products 4 and categories 3 deactivated, 0 active afterwards. Narrowing: the console disables Import when its loaded cache has no rows (`LazywaitCatalogMapping.tsx:236`), so the harm needs a direct call, a stale screen or a cache holding only non-item rows |
+| F-DBM-19-S008 | second                                 | confirmed, low                                       | no suite calls the parent and reads `addons`, none checks the helper's ACL; the only suite reading the parent's source checks `earns_loyalty_points` (`loyalty_item_exclusion_test.sql:370-381`); the apply-time check at `20261124130000:105` is not in CI                                                                                                                                                                                                |
+| F-DBM-19-S009 | both (second: S009; first: F-006 b, c) | confirmed; stands under its own id                   | `:176-196` unlocked read then upsert overwriting `note` and `added_by`. Executed on the clone against the effective function: two sessions deactivating one existing member both succeeded and wrote two `true to false` audit rows (ids 3 and 4). Fixed at the tip: no                                                                                                                                                                                    |
+| F-DBM-19-S010 | second                                 | confirmed, low                                       | `20260826100000` holds three `create or replace function` statements and no top-level `do` block (the other two files have none either); the bodies read `comp_members` and the new `orders` columns                                                                                                                                                                                                                                                       |
+| F-DBM-19-S011 | second                                 | confirmed, info                                      | clone: `has_sequence_privilege('anon', 'public.comp_member_audit_id_seq', 'USAGE')` true and `('authenticated', ..., 'UPDATE')` true; table SELECT only for `authenticated`                                                                                                                                                                                                                                                                                |
+
+Disagreements, in detail.
+
+1. F-004 against S001, S002 and S005. The first read recorded the three
+   money-path defects as one info pointer to F-DBM-18-001, -002 and -003; the
+   second read stated each in full. The severities of the underlying defects are
+   the DBM-18 ones (high, medium, low) and are carried by S001, S002 and S005,
+   which stand under those ids. F-004 stays info because it is only a pointer.
+2. F-006 part (b). It says the effective `admin_set_comp_member` "fails the
+   second caller" and is "confirmed safe". That holds only for a first-time add
+   (the partial unique index at `20260827100000:92-93` stops the second
+   insert). For an existing member the update path takes no lock before reading
+   `was_active`, and the clone run above wrote two audit rows. S009 is right
+   and stands; the "safe" wording in F-006 is withdrawn, its severity (low)
+   unchanged.
+3. S002's remark that the later `compute_order_snapshot` has the product
+   lazy-expiry clause is wrong (see the table); the finding itself stands.
+4. S001's "fixed since" says the live state of the reservation file is unknown;
+   `docs/MIGRATIONS.md` row 125 records it applied on 2026-11-22.
+
+Real findings the first read lacked, which stand under their F-DBM-19-S ids: S001
+(high, fixed at the tip), S002, S003, S004 (fixed), S005, S007, S008, S009,
+S010 and S011. Findings the second read lacked: F-001 (the missing column
+grant on `orders`, the one customer-facing outage in the package), F-002 (the
+importer ignoring the active and show-online flags), F-005 (VAT on comped
+orders) and F-007 (self-comp).
+
+What this says about the package: the two reads agree on the arithmetic (every
+worked order matched hand figures in both) and disagree on what sits around it.
+The first read found the changes this file made to its neighbours and to
+policy (a missed grant, a flag the importer skips, tax and self-approval); the
+second found where this file copies a rule that lives elsewhere (cash against
+online, snapshot against settlement, idempotency, importer against its console).
+Neither alone was enough. The high finding is the second read's, and it comes
+from a defect the first read had only cross-referenced.

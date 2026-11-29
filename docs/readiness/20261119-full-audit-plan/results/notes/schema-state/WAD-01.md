@@ -1,0 +1,25 @@
+# WAD-01 schema state read for this package
+
+Read from the pinned tree's migration files only. The local database was not running, so nothing here was queried or executed; Production was not read.
+
+## Tables and policies the panels write
+
+| Object                                           | State read                                                                                                                                                                                     | Source                                                      |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `homepage_banners`                               | RLS on; select for anon and authenticated limited to active rows in window; staff select all; insert, update and delete only `is_admin()`                                                      | `20260712…_homepage_banners.sql:46-85`                 |
+| `storage.objects` for bucket `banner-images`     | insert, update, delete only `is_admin()`; public bucket, 5 MB limit, jpeg, png, webp only                                                                                                      | `20260712…_homepage_banners.sql:88-118`                |
+| `homepage_banners.action_value`, `image_url`     | no check in the pinned tree; current tree adds two checks in `20261124…_catalog_image_url_checks.sql:174-187` (apply state unknown)                                                       | pinned: absence by reading the table definition at `:19-33` |
+| `homepage_banners` ends-after-starts             | no check constraint                                                                                                                                                                            | `20260712…_homepage_banners.sql:19-33`                 |
+| `branches` writes                                | all writes through the `_admin_write` policy, `is_admin()`; `delivery_fee` and `min_delivery_order` are `numeric(10,2)` with `>= 0` checks; latitude and longitude are bare `double precision` | `20260707…_catalog.sql:9-22,120-129`                   |
+| `admin_upsert_branch_working_hours(uuid, jsonb)` | `security definer`, `is_admin()` gate, upserts each submitted day, `on conflict (branch_id, day_of_week) do update`; granted to `authenticated`, revoked from public and anon                  | `20260820…_branch_delivery_rpcs.sql:178-234,324,333`   |
+| `admin_add_delivery_area(uuid, text, text)`      | `security definer`, `is_admin()` gate, always inserts (no unique key), next `sort_order` from `max + 1`                                                                                        | `20260820…_branch_delivery_rpcs.sql:236-266,325,334`   |
+| `branch_working_hours`                           | comment: advisory only, no order path reads it                                                                                                                                                 | `20260820…_branch_delivery_control.sql:96`             |
+| `normalize_branch_delivery_pause` trigger        | clears `delivery_closed_until` when the pause is off; a write of `true` over `true` changes nothing                                                                                            | `20260820…_branch_delivery_control.sql:171-195`        |
+
+## Foreign keys to `branches` (the delete cascade, F-WAD-01-005)
+
+`on delete cascade`: `branch_product_availability` (`20260707…_catalog.sql:91`), `branch_delivery_zones` (`20260710…_delivery_zones.sql:32`), `campaigns` (`20260728…_discounts_campaigns.sql:52`), `staff_branch_assignments` (`20260820…_ops_branch_scoping.sql:40`), `branch_availability_events` (`20260820…_branch_availability_snooze.sql:80`), `branch_delivery_areas`, `branch_working_hours` and `branch_delivery_events` (`20260820…_branch_delivery_control.sql:63,85,101`), `branch_modifier_availability` (`20260820…_branch_modifier_availability.sql:23`), `loyalty_multipliers` (`20260910…_loyalty_multipliers.sql:87`), `branch_delivery_requests` (`20260916…_branch_delivery_requests.sql:43`), `branch_reference_entries` and `branch_reference_reveals` (`20260917…_branch_reference_entries.sql:49,82`), `branch_variant_availability` (`20260923…_branch_variant_availability.sql:52`).
+
+`restrict` or no action: `orders` (`20260707…_orders.sql:18`), `checkout_sessions` (`20260712…_checkout_sessions.sql:35`). `set null`: the admin push table (`20260928…_admin_push_closure_notifications.sql:106`).
+
+No `before delete` or `after delete` trigger on `branches` was found in the pinned or current migrations (searched for the pattern; the known insert/update triggers on `branches` were found by the same pattern as a positive). The Vault secret behind a reference entry is deleted only inside the entry-delete function (`20260917…_branch_reference_entries.sql:301-305`).

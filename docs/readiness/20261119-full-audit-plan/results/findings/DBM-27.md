@@ -115,3 +115,53 @@ chain (detail in `results/notes/claims/DBM-27.md`). The §5.2 worked orders for
 - Confidence: confirmed.
 - Suggested fix: none needed; name it `v_withheld_leak` if the pattern is copied.
 - Live step implied: none.
+
+## Reconciliation
+
+Reconciled by reading the pinned files and the current tip
+(`auditcur3`, `50a2241`) myself. All three package migrations, and the paired
+suite `supabase/tests/branch_variant_availability_test.sql`, are byte-identical
+in both trees (`cmp` clean). Nothing was refuted. One severity changed:
+F-DBM-27-003 is raised from low to medium (second read's F-DBM-27-S002),
+because PLAN 3.3 lists "a missing test on a money or access path" as medium
+and this one guards the call-centre exclusion on an authorization gate.
+
+| id                                     | made by     | outcome                 | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------- | ----------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-27-001 / F-DBM-27-S001           | both        | confirmed, high (agree) | 20260921120000:129 reads `v_redeemed` from the snapshot, :158 inserts it into the order, :197 clamps it, :206-213 corrects the row only `if v_redeemed > 0`; 20260918120000:665 (`v_redeemed := greatest(0, coalesce(v_order.loyalty_points_redeemed, 0))`) and :707-708 refund the order column. Both describe the same effect; the first adds the card-plus-cash route through `finalize_checkout_session`, the second a direct call with the balance zeroed. Fixed since the pinned commit: yes, partly (see below).                |
+| F-DBM-27-002 / F-DBM-27-S006 (check 7) | both        | confirmed, low (agree)  | 20260923120000:592-609: `position(t in (select p.prosrc ...))` is NULL when the function is missing, so no token is collected; `rows_pruned` also sits in assignments at :485 and :497, `c_retention` in the declaration at :384, so deleting the prune block still passes. S006 also lists checks 1, 6 and file 1's check d; those are latent weaknesses, none a present defect. Fixed: no (unchanged file).                                                                                                                          |
+| F-DBM-27-003 / F-DBM-27-S002           | both        | upgraded, low to medium | The migration says the call-centre exclusion is "asserted by the paired SQL suite" (:564-566); `grep -n -i "call.cent\|call_center\|anon\|branch_availability_events\|ops_change"` on the suite returns only the comment at :284 (the same pattern finds `is_call_center` in `branch_delivery_requests_test.sql`). Both gates in the code are correct today (`is_admin() or is_branch_operator(...)`, :277 and :337). Fixed: no (suite identical at the tip).                                                                          |
+| F-DBM-27-004 / F-DBM-27-S007(a)        | both        | confirmed, low (agree)  | File 1 :30 names `complete_checkout_session`; the only hits are that line, the suite header :19, `docs/MIGRATIONS.md` and `docs/LOYALTY.md`; the tip's docs still say it (`docs/LOYALTY.md:991`, `docs/MIGRATIONS.md:797`). The real caller is `finalize_checkout_session` (20260712170000). Fixed: no.                                                                                                                                                                                                                                |
+| F-DBM-27-005                           | first only  | confirmed, low          | `loyalty_safe_reason` (20260724130000:79-99) gives neutral text only to `earn` and `redeem`; the trigger at 20260724190000:50 passes every type through it, so `earn_pending` text from 20260921120000:219-220 falls to `regexp_replace(... '[order]')`. Customers can read their rows (policy `loyalty_tx_select_own_or_staff`, 20260707120900:50). No later migration redefines the function. Fixed: no.                                                                                                                             |
+| F-DBM-27-006                           | first only  | confirmed, info         | 20260923120000:156-161 keeps `source` through a reopen (`coalesce(new.source, 'manual')`), the sweeper update at :447-455 sets only `is_available`, and both event triggers are `after insert or update` (:224-227, :248-251). Fixed: no.                                                                                                                                                                                                                                                                                              |
+| F-DBM-27-007 / F-DBM-27-S007(c)        | both        | confirmed, info (agree) | 20260922120000:66 `v_anon_leak` holds the `authenticated` leak list; the second read grades it with the other comment defects as low, the first as info. The effect is none. Info kept.                                                                                                                                                                                                                                                                                                                                                |
+| F-DBM-27-S003                          | second only | confirmed, low          | `set_variant_snooze` upserts (:312-319) and `clear_variant_snooze` updates (:348-352, `where is_available = false`) with no check that the row is an untimed admin closure; the sweeper only skips `snoozed_until is null` (:447-455; 20260822090000:195 states the untimed rule). Both writers stamp `source = 'manual'`. Fixed: no.                                                                                                                                                                                                  |
+| F-DBM-27-S004                          | second only | confirmed, low          | `set_variant_snooze` trims the note (:276) and never tests its length; `branch_availability_events.reason_note` has `length(reason_note) <= 500` (20260820110000:89); the product RPC raises 22023 first (20260820110500:69-70). The tip's file has no `length(v_note)`. Fixed: no.                                                                                                                                                                                                                                                    |
+| F-DBM-27-S005                          | second only | confirmed, low          | :99 `grant select on public.branch_variant_availability to anon, authenticated` (table-wide) with policy `using (true)` (:104-107), against the comment "carries nothing sensitive" (:101-103), while the table holds `reason_code` and `source`. Same shape as the sibling tables. Fixed: no.                                                                                                                                                                                                                                         |
+| F-DBM-27-S007 (b), (d), (e)            | second only | confirmed, low          | (b) 20260922120000:14-15 says comp_order_totals "added" the columns; `add column` is at 20260826090000:126,128 and comp_order_totals only references them; (d) 20260923120000 redefines the sweeper but sets no `comment on function`, so the stored text is still 20260822090000:194-195; (e) `loyalty_awarded_at` is still stamped at creation (file 1 :143, :159), and the app only lists it in `orderSelect.ts:110`, never consumes it. (e) is naming only; one test (`loyalty_pickup_only_test.sql:195`) does read it. Fixed: no. |
+
+Fixed-since details for the high finding. The tip's last definition of
+`insert_order_from_snapshot` is `20261019120000_loyalty_points_reservation.sql:905`.
+It settles the redemption first under the profile lock (:944-962), keeps the
+snapshot figure apart as `v_snap_redeemed` (:931), writes the debited figure
+to the order row, and drops the follow-up update (:1060-1061 comment). A
+charged order is still never refused, so a shortfall remains a recorded
+discount without points (:964-968), but the cancellation mint is gone because
+the order column now equals the debit. Whether that migration is applied in
+Production, and whether `online_payment_enabled` is true there, I could not
+verify; nothing live was read.
+
+What the disagreements say. The two readers agreed on the one high finding,
+its mechanism and its effect, found independently and by execution, so it
+stands as F-DBM-27-001 (the second read's F-DBM-27-S001 is the same defect).
+The disagreement was in the quiet part of the package: the self-verification
+and test claims in 20260923120000. Each reader found a different slice of
+that, and each slice was real, so the other read's findings do stand: the
+second read's F-DBM-27-S003, F-DBM-27-S004 and F-DBM-27-S005 and the
+(b), (d), (e) parts of F-DBM-27-S007 are real findings the first read lacked,
+and the first read's F-DBM-27-005 and F-DBM-27-006 are real findings the
+second lacked. All of them stand under their own ids. The one real
+disagreement on severity (F-DBM-27-003 against F-DBM-27-S002) was a matter of
+grading a test gap and is settled at medium by PLAN 3.3. The package's code is
+sound apart from the clamp; its weakness is that its self-checks and its
+paired suite claim more than they assert.

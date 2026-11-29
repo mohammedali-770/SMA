@@ -211,3 +211,59 @@ passed in by the caller and present in both languages (`strings.ts:424-426`,
   device was not tested.
 - Whether Android maps apps handle the label that `directionsUrl` builds is
   MLB-01's F-MLB-01-009, not re-tested here.
+
+## Reconciliation
+
+Reconciled against the pinned tree (`fe53628`) and the current tree
+(`auditcur3`, `50a2241`). Every package file under `apps/mobile/src/lib`, and
+`supabase/functions/_shared/whatsapp.ts`, is byte-identical between the two
+trees (`cmp`), so every finding below is still present at the current tip at
+the same path and line ("Effective" and "Fixed since: no" for all of them).
+Each finding was checked against the code, not against the other reader's
+account of it. Executed here: the phone functions and the route templater
+imported from the real files in a scratch directory, and a throwaway clone of
+the chain template (`audit_mlb_03_r1`, dropped) for the `order_items` grants.
+
+| id                  | made by                   | outcome                             | evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------- | ------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-MLB-03-001        | first                     | confirmed                           | `secureSessionStorage.ts:38` `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`; the only keystore deletes are `:44` (sign-out path) and the legacy adoption in `chunkedSecureStorage.ts:176-198`; grep for an install marker finds only `maps.ts:39` in both trees. Not run on a device.                                                                                                                                                                                           |
+| F-MLB-03-002 / S003 | both                      | confirmed (both low, agree)         | `ORDER_CONTEXT_STORAGE_KEY` is referenced only at `storageKeys.ts:15` and `storageKeys.test.ts:3,19`; six keys live elsewhere (`consentNoticeStore.ts:17`, `firstRunStore.ts:14-15`, `lastPaymentMethodStore.ts:14`, `pendingSession.ts:20`, `ThemeProvider.tsx:10`).                                                                                                                                                                                                  |
+| F-MLB-03-003 / S006 | both                      | upgraded: first info to low         | Same defect: `openDirections.ts:20` returns false off iOS, `:54` returns, so the `Alert` at `:74` is unreachable. The plan (§3.3) lists dead code under low. The first read's "Effective: no" is right; the second's title ("Android Alert branch") misplaces it.                                                                                                                                                                                                      |
+| F-MLB-03-004 / S009 | both                      | confirmed (both info, agree)        | Run: `/legal/terms_conditions` gives `/legal/[id]`, `/receipt/SM-2026-000057` and `/u/a1b2c3d4` pass through. The second read adds two more shapes, also run: `/x/[secret123]` passes (`webRoutes.ts:18`) and `//evil.com/orders/42` keeps its host. No real route is hit.                                                                                                                                                                                             |
+| F-MLB-03-005 / S005 | both                      | S005 downgraded: second low to info | Timer cleared at headers (`readTimeoutFetch.ts:84-101`). The first read's narrowing holds: React Native's `fetch` is the whatwg polyfill, which resolves at `xhr.onload` after the body (`fetch.umd.js:546-561`), so only the web build is exposed. Web deploys on merge, not an EAS build, so S005's "customer build" step is wrong.                                                                                                                                  |
+| F-MLB-03-006        | first                     | confirmed                           | `paymentDisplayState` and `paymentMethodLabel` diff empty against `src/lib/payment.ts`; no mobile test names either (the console's `payment.test.ts:4` is the known positive); `outageMode` has no reader outside type, mapper, default and fixtures; `mirrorParity.test.ts` lists no payment pair.                                                                                                                                                                    |
+| F-MLB-03-007        | first                     | confirmed                           | Run on the real file: the test number written with a leading U+061C mark gives `toSaudiE164` null; the same number written as `0` + `966` + national part gives null and the sanitizer returns `966` plus the first six national digits (wrong); U+200F and `+966` forms are fine. The server copy (`whatsapp.ts:20-24`) has the same mark list, so both fail alike.                                                                                                   |
+| F-MLB-03-008 / S001 | both (S001 covers part 1) | confirmed (both low, agree)         | Part 1: `is_comped` is added at `20260826090000_comp_members.sql:126`, `comp_discount_amount` at `:128`, not by the 100000 file. Parts 2, 4: `orderSelect.ts:43-47` and `supabase.ts:20-21` read as quoted; `env.ts:25` accepts only `sb_publishable_`. Part 3: in the chain clone `authenticated` holds table-level SELECT on `order_items` and the two `variant_name_*` columns exist, so no column grant is needed. Parts 2-4 are the first read's alone and stand. |
+| F-MLB-03-009 / S002 | both                      | upgraded: first info to low         | `orderSelectGrantParity.test.ts:147-158` read a frozen migration, and `:157` `toMatch(/relrowsecurity/)` is satisfied by a comment; the marker at migration `:16` is a comment, the real block is at `:68`, and the first `array[` after it is `:83`. A check a comment can satisfy is PLAN §3.2's pattern; the live checks are in the migration `do` block (`:118`) and the SQL suite, so no exposure.                                                                |
+| F-MLB-03-010 / S010 | both                      | confirmed (both info, agree)        | Only `orderSelect.ts:141` is long, one deliberate string literal (comment `:137-140`).                                                                                                                                                                                                                                                                                                                                                                                 |
+| F-MLB-03-S004       | second                    | confirmed                           | `CartProvider.tsx:43-48` hydrates and writes `spicymeal.cart` with no user in the key; `AuthProvider.signOut` (`:149-157`) and `DeleteAccountScreen.finish` only sign out; the only `cart.clear()` calls follow an order or return. `suggestionStore.ts` has no removal. Cart lines carry free-text `note`. Low, shared phone.                                                                                                                                         |
+| F-MLB-03-S007       | second                    | confirmed                           | `orderability.ts:34` `requiredCount` says it is "the one place it is written down"; `suggestionScoring.ts:140` writes `Math.max(g.minSelection ?? 0, g.isRequired ? 1 : 0)`. Equivalent today, no test ties them.                                                                                                                                                                                                                                                      |
+| F-MLB-03-S008       | second                    | confirmed                           | `phone.ts:57-61` and `whatsapp.ts:46-50` are line-for-line the same algorithm, both say "keep in sync", and only `whatsapp.test.ts` imports the server copy. No drift today; this does not conflict with 007, whose edge cases fail identically on both sides. The IDD-then-nine-digits acceptance (`00` followed directly by the nine-digit national part is accepted) is real and symmetric.                                                                         |
+
+Counts: 7 findings made by both readers (002/S003, 003/S006, 004/S009,
+005/S005, 008/S001, 009/S002, 010/S010), 3 by the first only (001, 006, 007),
+3 by the second only (S004, S007, S008), 0 refuted. Severity changes: 003
+info to low, 009 info to low, S005 low to info (merged with 005, which stays
+info). No critical, high or medium finding in either read, and none after
+reconciliation.
+
+Real second-read findings the first lacked, which stand under their own ids:
+F-MLB-03-S004 (cart and suggestion profile are not cleared on sign-out or
+account deletion), F-MLB-03-S007 (the required-group rule is written twice)
+and F-MLB-03-S008 (no cross-test between the client and server phone
+normalizers). F-MLB-03-S001, S002, S003, S005, S006, S009 and S010 duplicate
+first-read findings and are recorded under the merged ids above.
+
+What the disagreements say about the package. The two readers found the same
+core of small defects (comments that misstate history, an inert registry, dead
+code, a templater that guesses from shape), so the package is well covered and
+holds nothing serious. The differences are of kind, not of correctness: the
+first read followed calls out to the dependency and the database (the
+whatwg-fetch resolution point, the table-level grant, the phone edge cases run
+against the real file) and so scoped its findings tightly; the second read
+looked outward to consumers (cart persistence, the duplicate rule in the
+suggestion scorer) and caught the one finding with a privacy angle. Where the
+severities differed, the lower reading was the one that had measured the
+effect (005), and the higher reading was the one that applied the plan's
+table (003, 009). Nothing here needs a live step; the cart and keychain items
+need a customer build.

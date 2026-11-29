@@ -1,0 +1,50 @@
+path	line	verdict	findings
+design-system/buttonState.ts	12	clean	
+design-system/buttonState.ts	13	clean	
+design-system/buttonState.ts	15	clean	
+design-system/buttonState.ts	22	clean	
+design-system/buttonState.ts	45	clean	
+design-system/buttonState.ts	75	clean	
+design-system/fieldState.ts	12	clean	
+design-system/fieldState.ts	14	clean	
+design-system/fieldState.ts	24	clean	
+design-system/fieldState.ts	44	clean	
+design-system/fieldState.ts	75	clean	
+design-system/fieldState.ts	83	findings	F-E2E-01-008
+design-system/fieldState.ts	97	findings	F-E2E-01-004
+design-system/fieldState.ts	111	findings	F-E2E-01-008
+design-system/money.ts	13	clean	
+design-system/money.ts	16	findings	F-E2E-01-008
+design-system/money.ts	25	findings	F-E2E-01-008
+design-system/money.ts	29	clean	
+design-system/money.ts	52	findings	F-E2E-01-001
+design-system/money.ts	71	findings	F-E2E-01-008
+design-system/money.ts	79	findings	F-E2E-01-001
+design-system/money.ts	97	findings	F-E2E-01-008
+design-system/money.ts	119	findings	F-E2E-01-002
+design-system/money.ts	124	findings	F-E2E-01-002
+design-system/tokens.ts	26	clean	
+design-system/tokens.ts	163	clean	
+design-system/tokens.ts	184	findings	F-E2E-01-008
+design-system/tokens.ts	191	clean	
+design-system/tokens.ts	194	clean	
+design-system/tokens.ts	197	clean	
+design-system/tokens.ts	208	clean	
+design-system/tokens.ts	214	clean	
+design-system/tokens.ts	227	clean	
+design-system/tokens.ts	228	clean	
+design-system/tokens.ts	229	clean	
+design-system/tokens.ts	230	clean	
+e2e/guest-journey.spec.ts	53	clean	
+e2e/guest-journey.spec.ts	63	findings	F-E2E-01-005
+e2e/guest-journey.spec.ts	147	clean	
+e2e/guest-journey.spec.ts	150	clean	
+e2e/guest-journey.spec.ts	169	findings	F-E2E-01-005
+e2e/serve-dist.mjs	37	clean	
+e2e/serve-dist.mjs	70	clean	
+e2e/serve-dist.mjs	101	clean	
+e2e/serve-dist.mjs	109	clean	
+e2e/serve-dist.mjs	125	clean	
+e2e/serve-dist.mjs	153	clean	
+public/sw.js	53	clean	
+public/sw.js	66	clean	

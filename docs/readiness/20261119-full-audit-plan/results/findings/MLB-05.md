@@ -271,3 +271,63 @@ paid order; `legal_documents.document_type` is unique, so `maybeSingle()` at
 - Suggested fix: report the swallowed error to telemetry, and assert the
   select argument in the test.
 - Live step implied: none.
+
+## Reconciliation
+
+Third step of PLAN section 4, Phase 4. Reconciler: a session that had read both
+finding files and both coverage files, then opened the code itself. Pinned tree
+`fe53628`; current tree `auditcur3` at `50a2241`. Nothing outside `results/` was
+changed and nothing live was touched. Executed locally only: a probe of the
+mobile lockfile's auth-js 2.119.0 (in-memory storage, a `fetch` that throws
+`TypeError('Network request failed')`), `pg_policies`, `pg_proc` and
+`information_schema` reads on `sma_chain_template`, and one rolled-back
+transaction on a clone (`audit_mlb_05_r2`, dropped afterwards). No refutations,
+so no "Refuted at reconciliation" line was added above.
+
+Line numbers below are the pinned tree's unless a `tip` path is given. At the
+tip `api.ts` is six lines longer in the region after `signOut`.
+
+| id            | made by                                                      | outcome                          | one-line evidence                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------- | ------------------------------------------------------------ | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-MLB-05-001  | both (same defect as S002)                                   | confirmed, medium both           | `api.ts:93-95` is `await supabase.auth.signOut();`. The probe on auth-js 2.119.0 returned `signOut err AuthRetryableFetchError stored true`. Fixed at tip: `api.ts:98-101` throws on error and both callers catch (`ProfileScreen.tsx:88-99`, `DeleteAccountScreen.tsx:148-158`).                                                                                                              |
+| F-MLB-05-002  | first only                                                   | confirmed, low                   | `pg_policies`: `orders_select_own_or_staff`, `addresses_staff_read`, `account_deletion_requests_staff_read` all admit `is_staff()`. Clone: user A sees 0 addresses, then with `test.is_admin` sees 1 owned by B. Neither Supabase client sets `storageKey` (`src/lib/supabase.ts:26-28`, `apps/mobile/src/lib/supabase.ts:41-53`). Shared browser session not run. Present at tip (`api.ts:389-395`, `:644`, `:786-793`). |
+| F-MLB-05-003  | both (same as S005 a, b)                                     | confirmed, low both              | `api.ts:699-701` and `:727` quoted; `pg_proc` body of `deactivate_push_device` ends `where expo_push_token = trim(p_token) and customer_id = auth.uid();`; `registerThisDevice` is also called from `useFirstRunPermissions.ts` and `usePushDeviceSync.ts`. Present at tip (`:725`, `:753`).                                                                                                    |
+| F-MLB-05-004  | both for item 3 (S005 c); first only for items 1 and 2      | confirmed, low                   | `api.ts:9-10` says orders are created only via `place_order`; `pg_proc` search for `insert_order_from_snapshot(` returns `begin_checkout_session` and `finalize_checkout_session`. `:159-160` says "unlike the two above" while `:147` and `:154` select `*` and the tables carry `snoozed_until`. `:233` names `readLoyaltyPickupOnly`, which has no definition. All present at tip (`:9`, `:165`, `:239`). |
+| F-MLB-05-005  | both (second read covers the `invokePaymentFn` half in S004) | confirmed, info                  | `api.ts:315-322` checks `typeof body.error === 'string'`; `:475-484` checks `if (b?.error)`; `:774-786` read neither. `account-delete-request/index.ts:120` and `:134` return a `code` that the client drops. Present at tip (`:501-506`).                                                                                                                                                      |
+| F-MLB-05-006  | both (same site as S003; the test-mock half is first only)   | confirmed, info                  | `api.ts:181-187` `if (error) return [];`. The test mock is `from.mockReturnValue({ select: () => Promise.resolve(result) })` (`catalogVariantAvailability.test.ts:29`), so the column list is never asserted. The consumer effect the first read missed is S003. Test file unchanged at tip; swallow at `api.ts:191`.                                                                            |
+| F-MLB-05-S001 | second only                                                  | confirmed, medium                | Probe: `getUser {"user":null,"err":"AuthRetryableFetchError:Network request failed"}`. `api.ts:96-99` then returns `null`; `AuthProvider.tsx:75-77` dispatches `fetch_success` with `profile: null`, which `profileCache.ts` applies as authoritative, and the `catch` retry path is never reached. `CheckoutScreen.tsx:448` calls `refreshProfile` expecting the balance to be kept. Unchanged at tip (`api.ts:102-105`; `AuthProvider.tsx` and `profileCache.ts` byte-identical). |
+| F-MLB-05-S002 | both (same defect as 001)                                    | confirmed, duplicate of 001      | Same probe and same lines as 001. Count once. The sentence "the session of an account queued for deletion also stays usable" is overstated: `account-delete-request/index.ts:136-146` revokes globally first and the database lock applies at once. Only the local stored session is at stake.                                                                                                 |
+| F-MLB-05-S003 | both (same site as 006; effect described by second only)     | downgraded, medium to low        | Mechanism confirmed: `CatalogProvider.tsx:256-272` puts `catalog.variantAvailability()` inside `Promise.all`; a lone failure gives `[]`, `setVariantAvailability(next.variants)` clears closed sizes and `next` is returned as a fresh snapshot. Downgraded because the swallow is the documented, accepted direction (`api.ts:170-180`), it needs one of four requests to fail alone and per-size closing to be in use, and `place_order` still refuses. Present at tip (`CatalogProvider.tsx` identical). |
+| F-MLB-05-S004 | second only for `note` drift, duplicate shape and `DbOrder`; `invokePaymentFn` half overlaps 005 | confirmed, low                   | `PlaceOrderInput.items` (`api.ts:280`) omits `note`; `cartOrderBody.ts:9-15` and `CartProvider.tsx:21` include it; `placeAndSync` forwards `input.items` whole (`:350`), so runtime is correct. `grep -n "DbOrder\b"` returns `:32` (import) and `:327` (comment). Present at tip (`:286`, `:32`).                                                                                          |
+| F-MLB-05-S005 | both for a, b, c (= 003, 004 item 3); second only for d      | confirmed, low                   | Item d: `api.ts:578` says `refreshAvailability` is "a few lines earlier in the same function"; `grep -n refreshAvailability api.ts` returns only that comment, and the function is in `CatalogProvider.tsx`. Present at tip (`:604`).                                                                                                                                                         |
+| F-MLB-05-S006 | second only                                                  | confirmed, low, scope narrowed   | `information_schema.columns`: `branch_product_availability` and `branch_modifier_availability` carry `reason_code`, `changed_at`, `source`; `anon` holds SELECT and the policies are `using (true)`. `product_modifier_groups` has only `product_id`, `group_id`, `sort_order`, so the third table leaks nothing today. Reads at `api.ts:147` and `:154` (the report's `:153` is the tip numbering). Present at tip (`:151`, `:153`, `:160`). |
+
+Counts. Distinct defects: 11. Made by both readers: 5 (sign-out, push comments,
+the `:233` comment, the error-convention duplication, the `variantAvailability`
+swallow). First read only: 2 (F-MLB-05-002, and comment items 1 and 2 of
+F-MLB-05-004). Second read only: 4 (S001, the S004 type drift and unused import,
+S005 item d, S006). Refuted: 0. Severity changed: 1 (S003, medium to low).
+
+Findings the second read made that the first lacked, which stand under their
+S ids: **F-MLB-05-S001** (medium), **F-MLB-05-S003** (now low), **F-MLB-05-S004**
+(low), **F-MLB-05-S006** (low), and item d of **F-MLB-05-S005** (low). S002 is
+the first read's 001 and is not a new finding. No critical or high finding
+exists in this package after reconciliation.
+
+What the disagreements say. The two reads agree on every defect they both
+reached and disagree on none of the facts; the only judgement difference is the
+`variantAvailability` swallow, which the first read rated info as a diagnosis
+gap and the second rated medium for its effect on the foreground refresh. The
+second is the better read of that site, and the middle rating (low) fits the
+code's own stated fail-open direction. The first read went deeper on
+authorization (F-MLB-05-002, a whole class of unfiltered own-row reads that the
+second read never raised). The second
+read went deeper on consumers: it followed `myProfile` into `AuthProvider` and
+`variantAvailability` into `CatalogProvider`, and found the two defects that
+only show in the caller, which is where a data-layer file hides most of its
+risk. Neither read alone was complete, so a package of this shape needs both
+the callee view and the caller view. Both found the same fixed-since defect
+(sign-out), and it is the only one fixed at the tip; the other ten are present
+there. Unverified: the shared-browser session in F-MLB-05-002 and the on-device
+symptoms in S001 and 001 were not run in a browser or on a device. The
+harness stubs `jwt_has_aal2()` to true, so the AAL claim itself was not exercised.

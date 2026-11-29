@@ -1,0 +1,8 @@
+# WAV-03 cross-references
+
+- **Database package for `20260918120000_loyalty_earn_on_settlement.sql`** (`admin_set_order_status`): `ready` allows `out_for_delivery` and `delivered` whatever the order type, and `delivered` is terminal. The console mirrors this in `ORDER_STATUS_TRANSITIONS` (`src/context/AppContext.tsx:256-263`) and offers both from one `<select>` with no confirmation (F-WAV-03-001, F-WAV-03-011; server half already F-DBM-12).
+- **Database package for `20260721170000_order_integrity_watchdog.sql`** (`order_integrity_suppress_incident`, lines 921-947): no upper bound on `p_until`; executed locally (F-WAV-03-007). Suppressed incidents still count in `order_integrity_health_summary` (`20260810113000…:74-79`, `status <> 'resolved'`).
+- **Console panel package for `src/components/admin/OrderIntegrityPanel.tsx`**: `toggleTimeline` (lines 92-97) does not discard a stale response (F-WAV-03-008); `health` stays null after a failed first load, which `IntegritySummary` renders as healthy (F-WAV-03-006).
+- **Console panel package for `src/components/admin/OperationsHealthPanel.tsx`** (lines 157-158) and **`src/lib/operationsHealthApi.ts:235`**: the summary is cast, not validated, and every server system is rendered; an unknown id crashes `HealthSystemCard` (F-WAV-03-003).
+- **Snapshot body `operations_health_snapshot_internal`** (latest in `20261016120000_refund_retry_backoff.sql:2025-2185`): `branch_availability` emits `paused_branches`, `disabled_areas`, `untimed_closures`, which no console card renders (F-WAV-03-005).
+- **`src/lib/confirmCopy.ts`** (current tree only): the cancel prompt fix for F-WAV-03-002 lives there.

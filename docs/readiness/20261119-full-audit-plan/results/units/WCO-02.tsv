@@ -1,0 +1,57 @@
+path	line	verdict	findings
+src/components/Price.tsx	17	findings	F-WCO-02-002
+src/components/PriceMigration.test.tsx	27	clean	
+src/components/PriceMigration.test.tsx	28	clean	
+src/components/PriceMigration.test.tsx	33	clean	
+src/components/PriceMigration.test.tsx	39	clean	
+src/components/PriceMigration.test.tsx	47	clean	
+src/components/PriceMigration.test.tsx	57	clean	
+src/components/PriceMigration.test.tsx	64	clean	
+src/components/PriceMigration.test.tsx	65	clean	
+src/components/PriceMigration.test.tsx	72	findings	F-WCO-02-002
+src/components/PriceMigration.test.tsx	78	clean	
+src/components/PriceMigration.test.tsx	86	clean	
+src/components/PriceMigration.test.tsx	92	clean	
+src/components/PriceMigration.test.tsx	101	clean	
+src/components/SaudiRiyalSymbol.tsx	11	findings	F-WCO-02-002,F-WCO-02-007
+src/components/StaffMfaGate.test.tsx	50	clean	
+src/components/StaffMfaGate.test.tsx	54	clean	
+src/components/StaffMfaGate.test.tsx	73	clean	
+src/components/StaffMfaGate.test.tsx	74	clean	
+src/components/StaffMfaGate.test.tsx	83	clean	
+src/components/StaffMfaGate.test.tsx	102	clean	
+src/components/StaffMfaGate.test.tsx	134	findings	F-WCO-02-004
+src/components/StaffMfaGate.test.tsx	152	clean	
+src/components/StaffMfaGate.test.tsx	168	clean	
+src/components/StaffMfaGate.test.tsx	184	clean	
+src/components/StaffMfaGate.test.tsx	195	clean	
+src/components/StaffMfaGate.test.tsx	209	clean	
+src/components/StaffMfaGate.test.tsx	226	clean	
+src/components/StaffMfaGate.test.tsx	245	clean	
+src/components/StaffMfaGate.tsx	11	clean	
+src/components/StaffMfaGate.tsx	13	clean	
+src/components/StaffMfaGate.tsx	19	clean	
+src/components/StaffMfaGate.tsx	27	findings	F-WCO-02-003,F-WCO-02-004
+src/components/ThemeProvider.tsx	14	clean	
+src/components/ThemeProvider.tsx	23	findings	F-WCO-02-005
+src/components/ThemeProvider.tsx	55	clean	
+src/components/mobile/LocationPicker.tsx	10	clean	
+src/components/mobile/LocationPicker.tsx	24	findings	F-WCO-02-001
+src/context/AppContext.test.ts	7	findings	F-WCO-02-006
+src/context/AppContext.test.ts	8	clean	
+src/context/AppContext.test.ts	13	clean	
+src/context/AppContext.test.ts	21	findings	F-WCO-02-006
+src/context/AppContext.test.ts	22	clean	
+src/context/AppContext.test.ts	30	clean	
+src/context/AppContext.test.ts	37	clean	
+src/context/AppContext.test.ts	44	clean	
+src/context/AppContext.test.ts	50	clean	
+src/context/AppContext.test.ts	56	clean	
+src/context/AppContext.test.ts	64	clean	
+src/context/AppContext.test.ts	77	clean	
+src/context/AppContext.test.ts	82	clean	
+src/context/AppContext.test.ts	88	clean	
+src/context/AppContext.test.ts	101	clean	
+src/context/AppContext.test.ts	112	clean	
+src/context/AppContext.test.ts	119	clean	
+src/context/AppContext.test.ts	120	findings	F-WCO-02-006

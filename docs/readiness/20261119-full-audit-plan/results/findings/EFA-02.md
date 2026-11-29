@@ -172,3 +172,62 @@ number can reach the log line` asserts only
 - Suggested fix: cap the honoured `Retry-After` (for example at the 30 s
   back-off cap), as a visible change with its own test.
 - Live step implied: an `order-intake` deploy, if a fix is made.
+
+## Reconciliation
+
+Reconciled by a third reader who opened the code for every finding, ran the
+mutants and probes below in scratch copies outside the repository, and
+compared with the current tip (`auditcur3`, `50a2241`). All eleven package
+files are byte-identical at the current tip (`cmp` on each), and so are the
+files the findings point into (`order-intake/index.ts`,
+`whatsapp-webhook/index.ts`, `lazywait-webhook/index.ts`, `syncLog.ts`,
+`apiKeys.ts`, `adminPush.ts`, `operations-alert-dispatch/index.ts`), so every
+finding is still present there, at the same line numbers ("Effective: yes";
+"Fixed since the pinned commit: no") except where the table says otherwise.
+`smtpTarget.ts`, `email-test-config/index.ts` and `lazywait-sync/index.ts`
+changed since the pinned commit, but the lines S007 relies on moved only
+(`smtpTarget.ts:136-137` and `:163` now carry the same `isAllowedHost` call
+and `SMTP_ALLOWED_HOSTS` is still read raw at `email-test-config/index.ts:30`
+and `operations-alert-dispatch/index.ts:103`). No finding is refuted. No
+critical or high finding exists in either read or in this reconciliation.
+
+| id            | made by | outcome                      | one-line evidence                                                                                                                                                                                                                                                                                                                                                            |
+| ------------- | ------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-EFA-02-001  | first   | confirmed (low)              | Reran the mutant: adding `, st?.recipient_id` to the `console.error` at `whatsapp-webhook/index.ts:76` leaves `webhookReliabilityWiring.test.ts` at 11 of 11 passing (baseline 11 of 11). It overlaps S005 only on the `:69` regex.                                                                                                                                          |
+| F-EFA-02-002  | first   | confirmed (low)              | `rest.test.ts:220` says "retry describe above"; the describe is at `:350`. `supabaseClient.ts:26` points to "the two webhook defects recorded in `syncLog.ts`"; `grep` of `syncLog.ts` for webhook finds only `lazywait-webhook` (line 4).                                                                                                                                   |
+| F-EFA-02-003  | first   | confirmed (info)             | `TEXT_FILE` (`legacyKeyGuard.test.ts:58-59`) against `git ls-files`: nine non-binary text files and five skill symlinks are unscanned (the audit plan's own files aside); the full legacy payload `grep -F` over every tracked file finds nothing, the first half finds only the guard file (known positive).                                                                |
+| F-EFA-02-004  | both    | upgraded (info to low)       | Same behaviour as S001, confirmed at `rest.ts:383-386`. First read said info, second said low. Raised to **low**: the comment at `rest.ts:290-299` names this exact outcome (a failed response for an order that exists) as what the retry exists to avoid, and the only cap in the file (`:304`) skips the header path. The effect text agrees; only the severity differed. |
+| F-EFA-02-S001 | both    | confirmed (low)              | Same as 004. Adds that an HTTP-date `Retry-After` parses to NaN then 0, so three retries fire at once; the expression at `rest.ts:385` evaluates to 0 ms for `Wed, 21 Oct 2026 07:28:00 GMT` (run under Node). Counted once with 004.                                                                                                                                        |
+| F-EFA-02-S002 | second  | confirmed (low), with caveat | `rest.ts:322` options hold no signal and `:345-354` passes none; `order-intake/index.ts:383` is the only bounded hop. Caveat: "an observable loss versus postgrest-js" is overstated, because no function in `supabase/functions` has ever called `.abortSignal(` (`git grep` empty). The missing timeout and the misleading comment stand.                                  |
+| F-EFA-02-S003 | second  | confirmed (low)              | `order-intake/index.ts:324` `if (error) return json({ error: error.message }, 400);`. On a clone of the chain database as `authenticated`, `place_customer_order` with `"quantity":"x"` raised `22P02 invalid input syntax for type integer: "x"`. PostgREST's relay of `message` not run, so likely rather than confirmed end to end.                                       |
+| F-EFA-02-S004 | second  | confirmed (low)              | Scratch tree: baseline 6 of 6; planted read and planted payload each fail the guard (controls). With `CODE_FILE = /^$/` and a planted read, 6 of 6 pass; with one character of the payload constant changed and the real payload planted, 6 of 6 pass. `:155-157` is a tautology because `:67-68` builds the prefix from the payload.                                        |
+| F-EFA-02-S005 | second  | confirmed (low)              | Mutants: `return json({ error: 'x' }, 500);` inside `if (rpcError)` in `whatsapp-webhook`, and `from('integration_sync_logs')` changed to another table in `lazywait-webhook`; each leaves 11 of 11 passing. Partly overlaps 001 (the `:69` alternation), but the 200-after-failure and wrong-table gaps are new.                                                            |
+| F-EFA-02-S006 | second  | confirmed (low)              | Five mutants of `rest.ts` (`RETRYABLE_STATUS` without 520; `\|\| 0` removed; non-JSON 2xx body returned as data; `!url` dropped from `requireEnv`; non-JSON error body blanked) each leave `rest.test.ts` at 42 of 42. The test at `:399` uses status 500 under a "503/520" title.                                                                                           |
+| F-EFA-02-S007 | second  | confirmed (low)              | `isPublicHostname(normalizeHost(h))` returns true for `localhost.localdomain`, `host.lan`, `mail.corp`, `foo.home`, `x.test`, `x.onion` and `10.0.0.5.sslip.io`; `isAllowedHost(host, '')` is true (`publicHost.ts:75-77`). The header documents the empty-allowlist rule and the sslip.io limit, so the new part is the unlisted suffixes. Live setting unknown.            |
+| F-EFA-02-S008 | second  | confirmed (low, latent)      | `new URL(base + '/rest/v1/rpc/../../../auth/v1/admin/users')` resolves to `/auth/v1/admin/users`, and a `?` in `table` starts the query string. The only callers (`order-intake/index.ts:308`, `:421`, `rest.ts:526`) pass constants, so Effective is no.                                                                                                                    |
+| F-EFA-02-S009 | second  | confirmed (info)             | (a) `functionRegion.ts:21` has no slash strip while `rest.ts:144` does; (b) `functionRegion.test.ts:22-26` only finds the string in `docs/PAYMENTS.md` (line 323); (d) `rest.ts:327` `target.authorization ? ... : {}` drops an empty header; (e) `restNoSupabaseJs.test.ts:141-152` pins supabase-js. Item (c) is a nit: "This named" reads as the comment naming the RPC.  |
+
+Counts: findings both read made 1 (004 with S001); first read only 3 (001,
+002, 003); second read only 8 (S002 to S009); refuted 0; severity changed 1
+(004 info to low). S005 shares one sub-point with 001 and is kept separate
+because it names two properties 001 does not.
+
+What the disagreements say about the package. The first read looked hard at
+whether the guard tests tell the truth and found it in one file (the webhook
+tripwire) and in the legacy-key scope; it did not apply the same mutation
+question to `legacyKeyGuard.test.ts`'s own checks or to `rest.test.ts`'s retry
+and parse paths, where the second read found five surviving mutants and three
+disabled halves. Conversely the second read missed the two misdirecting
+comments (002) and the nine files outside the guard's filter (003), which are
+reading and enumeration findings rather than execution ones. The two reads
+agree on the one behaviour of the transport that matters, the uncapped
+`Retry-After`, and on its mechanics; they differ by one level on its severity,
+settled as low above. The overall picture is a package with no defect that
+reaches money or data today: the weaknesses are in what its tests would catch
+(S004, S005, S006, 001), in operability on the customer path (S001, S002,
+S003), and in latent input-handling gaps (S007, S008). All eight second-read
+findings the first read lacked are real and stand under their `F-EFA-02-S`
+ids. Nothing in this section could be checked live: the region of the project,
+the production value of `SMTP_ALLOWED_HOSTS` (S007), the `Retry-After` values
+the gateway sends (004, S001) and PostgREST's relay of the error `message`
+(S003) remain unknown.

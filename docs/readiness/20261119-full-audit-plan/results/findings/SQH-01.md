@@ -310,3 +310,68 @@ Nothing live was read or written. No critical or high findings.
 - A full suite-to-migration map and the list of functions no suite exercises
   (§5.3). That spans every `DBT-*` package and has no note topic in this
   package; it is left to the DBT packages and X-audits.
+
+## Reconciliation
+
+Reconciled by a third reader who opened the code and re-ran the executable
+claims in fresh clones of `sma_chain_template` (`audit_sqh_01_r1` to `_r4`,
+dropped afterwards). The package files are byte-identical between the pinned
+tree and the tip at `50a2241` except `run.sh`; the two quarantined suites,
+`server_input_bounds_test.sql` and `staff_mfa_aal2_test.sql` are also identical
+there, so everything below that is "still present" is read against the same
+bytes.
+
+Executed here, not taken from either reader:
+
+- `pg_get_viewdef('vault.decrypted_secrets')` returns `secret AS decrypted_secret`;
+  all six columns report `is_updatable = YES`; an `UPDATE` of `decrypted_secret`
+  in a rolled-back transaction returns `UPDATE 0` (no error). The suite then
+  stops at `lazywait_sync_scheduler_test.sql:280: READONLY FAILED`. With guard
+  lines 113-117 deleted in a scratch copy it stops at `CASE 6 FAILED: secret altered -> [<NULL>]`.
+  A four-argument `net.http_post` next to bootstrap's five-argument one makes the
+  named-argument call `Could not choose a best candidate function`. With the guard
+  removed and bootstrap's overload dropped, the suite completes with no error.
+- `lazywait_mapping_test.sql` on the template: `count(*) from products` is 4, and
+  the suite stops at `STATUS products.total`. After deleting the product rows in a
+  clone it prints `ALL MAPPING RPC CASES PASSED`. The token-leak assertion sits at
+  `lazywait_mapping_test.sql:106-110`, after the failing line 100.
+- `lazywait_presend_concurrency_test.sql` without `test.dblink_conninfo`: exit 0,
+  stderr `NOTICE: SKIP presend concurrency: set test.dblink_conninfo ...`.
+- `revoke maintain on table public.orders from anon` on PG 16: `unrecognized privilege type "maintain"`;
+  template `pg_default_acl` for tables is `arwdDxt`, not the `arwdDxtm` quoted at `bootstrap.sql:96`.
+- Counts: 162 migration files, 99 suites, 55 suites naming a `test.*` impersonation GUC, 8 suites
+  defining `public.jwt_has_aal2`, 73 client-callable `SECURITY DEFINER` functions whose body names
+  `is_admin()` or `is_staff()`, 299 `revoke all on function` statements of which 296 name `anon`
+  (comments stripped).
+
+| id                           | made by     | outcome                                            | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------- | ----------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-SQH-01-001 / F-SQH-01-S001 | both        | confirmed (medium, both agree)                     | View is `secret AS decrypted_secret`, updatable, suite fails at its first guard; second cause (`net.http_post` overload ambiguity) reproduced; both fixed in scratch gives a pass. Present at tip (`bootstrap.sql:478-486`, `known-failing.txt:65-69` unchanged).                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| F-SQH-01-002 / F-SQH-01-S002 | both        | confirmed (medium, both agree)                     | `products` holds 4 seed rows, suite expects 1; empty catalog passes. Present at tip (`known-failing.txt:63`, `seed.sql`, suite unchanged).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| F-SQH-01-003 / F-SQH-01-S010 | both        | confirmed; severity low vs info, kept at low       | Replay ran `psql_on "$TEMPLATE_DB" -f "$f"` at `run.sh:95` with no transaction; `whatsapp_otp` migration `:75-77` drops then re-adds the constraint. Both measured no catalog difference. Fixed at tip: `run.sh:85-97` replays on a clone `sma_chain_replay`; its comment records that the in-place replay broke unrelated suites on a later chain.                                                                                                                                                                                                                                                                                                                                                                                      |
+| F-SQH-01-004 / F-SQH-01-S004 | both        | confirmed (low, both agree)                        | `config.toml:5` 15, `sql-suites.yml:126` `16-3.4`, `BACKUP_RECOVERY.md:31` 17.6. S004's addition holds: `revoke maintain` is unparseable on PG 16 and the harness default ACL lacks `m`. Whether Production still grants `m` to the client roles on the 11 hardened tables is unknown without a live read. Present at tip.                                                                                                                                                                                                                                                                                                                                                                                                               |
+| F-SQH-01-005 / F-SQH-01-S005 | both        | confirmed (low, both agree); the two lists combine | First-only sub-claims verified: `cron.unschedule` returns false on a missing job, `cron.schedule` stores any string, no `net._http_response` in bootstrap, all call sites guarded (`activate_operations_alerts_digest_cron` migration `:175-180`). Second-only sub-claims verified: `bootstrap.sql:397` gives `anon` nothing on `storage.objects` while `server_input_bounds_test.sql:307-310` says Production does; `vault.update_secret` takes 4 arguments while the repository's own comment at the `admin_push_closure_notifications` migration `:742` records 5 live; `auth.role()`, `auth.email()` and `storage.allow_only_operation` have no caller outside bootstrap (search found 190 `auth.uid()` hits first). Present at tip. |
+| F-SQH-01-006 / F-SQH-01-S007 | both        | upgraded info to low                               | Effect agrees: `harness.sql:61-67` is `select true`, 8 suites paste the real body. S007's extra point holds: `staff_mfa_aal2_test.sql:37-42` tests wiring with `position('jwt_has_aal2' in pg_get_functiondef(...))`, which a comment inside the function text satisfies, and nothing enumerates the 73 staff-gated functions. Low, because a check that a comment can pass guards an access path. S007's policy count of 73 is not reproduced by my text match (66 policies); the function count of 73 is.                                                                                                                                                                                                                              |
+| F-SQH-01-007 / F-SQH-01-S009 | both        | confirmed (low, both agree)                        | `supabase/README.md:3,135-140` 79 files / 85 rows dated 2026-08-12 against 162 files; "26 suites" against 99; "ten suites" against 55; `seed.sql:4` "service role". S009 adds, verified: `bootstrap.sql:101-103` "85 of the 89" against 296 of 299, and `known-failing.txt:9-12` counts. Present at tip.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| F-SQH-01-008 / F-SQH-01-S008 | both        | upgraded info to low                               | Both found `server_input_bounds_test.sql` ignores the shared conninfo (5 suites read it, 6 call `dblink_connect`). S008's addition reproduced: a dblink suite run without the setting exits 0 and `run.sh:164-171` reports `ok`, so the failure mode `run.sh:152-158` describes can recur silently. Low, since no current CI run is shown to skip.                                                                                                                                                                                                                                                                                                                                                                                       |
+| F-SQH-01-S003                | second only | confirmed; downgraded medium to low                | `run.sh:216-221` and `existing-data.sh:343-345` ("information, not an assertion") confirm the report-only stage and the unasserted digest; `:89` selects added files only and `:93-96` falls back to the newest file. The invariants at `:250-287` assert no order or item value. Downgraded because both limits are stated in the script header (`existing-data.sh:44-46`) and `run.sh:200-203`; it is a smoke by design, not a control weaker than documented. I did not re-run the mutant. Present at tip (`existing-data.sh` identical, no `EXISTING_DATA` in the tip's workflows).                                                                                                                                                  |
+| F-SQH-01-S006                | second only | confirmed (low); one citation corrected            | `harness.sql` has no `schema_migrations` or database-name guard and replaces `jwt_has_aal2` with `select true`; `run.sh:57-58` does `dropdb`/`createdb` on whatever `PGHOST` names. The phrase "must never point at Production" is at `existing-data.sh:48`, not in the `run.sh` header the finding cites. Latent hazard, not reproduced against any shared system. Present at tip.                                                                                                                                                                                                                                                                                                                                                      |
+
+Refuted: none. First only: none (every first-read finding has a second-read
+counterpart). Second only: S003 and S006, both standing under their
+`F-SQH-01-S` ids; the sub-claims listed in the F-SQH-01-005, 004, 006 and 007
+rows that only one reader made also stand.
+
+What the disagreements say. The two readers agree on the substance of every
+finding: the same two quarantined suites with wrong recorded causes, the same
+version split, the same stale counts. They differ in scope and in severity of
+the soft items, not in fact, and no claim was wrong when re-run. The second read
+found two things the first did not (a report-only data stage whose invariants
+cannot see corrupted values, and no guard against pointing the harness at a real
+project) and a few extra stub divergences; the first found the stub leniencies
+the second skipped. The package is a test harness, so its real weight is in
+what it hides: three suites (`lazywait_sync_scheduler`, `lazywait_mapping`, and
+the unprotected dblink skip path) can fail or skip without turning CI red, and
+both quarantine reasons in `known-failing.txt` are wrong. Not verified: the
+Production ACL for `MAINTAIN`, whether the dblink suites connect in GitHub
+Actions, and upstream pg_cron and Vault error behaviour.

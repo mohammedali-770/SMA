@@ -1,0 +1,15 @@
+path	line	verdict	findings
+src/components/ops/useOpsChangeFeed.ts	10	clean	
+src/components/ops/useOpsChangeFeed.ts	13	clean	
+src/components/ops/useOpsChangeFeed.ts	37	findings	F-WOP-05-001,F-WOP-05-002
+src/components/ops/useOpsLang.test.ts	12	clean	
+src/components/ops/useOpsLang.test.ts	13	clean	
+src/components/ops/useOpsLang.test.ts	20	clean	
+src/components/ops/useOpsLang.test.ts	28	clean	
+src/components/ops/useOpsLang.test.ts	40	clean	
+src/components/ops/useOpsLang.test.ts	55	clean	
+src/components/ops/useOpsLang.test.ts	61	clean	
+src/components/ops/useOpsLang.test.ts	67	clean	
+src/components/ops/useOpsLang.ts	37	clean	
+src/components/ops/useOpsLang.ts	46	clean	
+src/components/ops/useOpsLang.ts	60	clean	

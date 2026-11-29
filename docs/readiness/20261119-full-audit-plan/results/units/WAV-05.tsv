@@ -1,0 +1,83 @@
+path	line	verdict	findings
+src/components/admin/view/shared/ModalShell.tsx	42	findings	F-WAV-05-007
+src/components/admin/view/shared/ModalShell.tsx	52	findings	F-WAV-05-003,F-WAV-05-007
+src/components/admin/view/shared/ToggleChip.tsx	17	findings	F-WAV-05-004,F-WAV-05-007
+src/components/admin/view/stats/BranchAvailability.tsx	27	findings	F-WAV-05-006
+src/components/admin/view/stats/BranchAvailability.tsx	99	findings	F-WAV-05-002
+src/components/admin/view/stats/BranchAvailability.tsx	137	findings	F-WAV-05-002
+src/components/admin/view/stats/BranchSalesSection.tsx	49	clean	
+src/components/admin/view/stats/BranchSalesSection.tsx	74	findings	F-WAV-05-001
+src/components/admin/view/stats/BranchSalesSection.tsx	108	findings	F-WAV-05-001,F-WAV-05-005,F-WAV-05-006
+src/components/admin/view/stats/BranchSalesTable.tsx	27	findings	F-WAV-05-002
+src/components/admin/view/stats/BranchSalesTable.tsx	39	findings	F-WAV-05-002
+src/components/admin/view/stats/BranchSalesTable.tsx	46	clean	
+src/components/admin/view/stats/BranchSalesTable.tsx	50	findings	F-WAV-05-001
+src/components/admin/view/stats/branchSales.test.ts	25	clean	
+src/components/admin/view/stats/branchSales.test.ts	32	clean	
+src/components/admin/view/stats/branchSales.test.ts	42	clean	
+src/components/admin/view/stats/branchSales.test.ts	43	findings	F-WAV-05-001
+src/components/admin/view/stats/branchSales.test.ts	56	clean	
+src/components/admin/view/stats/branchSales.test.ts	65	clean	
+src/components/admin/view/stats/branchSales.test.ts	71	clean	
+src/components/admin/view/stats/branchSales.test.ts	79	clean	
+src/components/admin/view/stats/branchSales.test.ts	91	clean	
+src/components/admin/view/stats/branchSales.test.ts	96	clean	
+src/components/admin/view/stats/branchSales.test.ts	102	clean	
+src/components/admin/view/stats/branchSales.test.ts	111	clean	
+src/components/admin/view/stats/branchSales.test.ts	112	findings	F-WAV-05-002
+src/components/admin/view/stats/branchSales.test.ts	119	clean	
+src/components/admin/view/stats/branchSales.test.ts	125	clean	
+src/components/admin/view/stats/branchSales.test.ts	130	clean	
+src/components/admin/view/stats/branchSales.test.ts	137	clean	
+src/components/admin/view/stats/branchSales.test.ts	142	clean	
+src/components/admin/view/stats/branchSales.test.ts	147	clean	
+src/components/admin/view/stats/branchSales.test.ts	153	clean	
+src/components/admin/view/stats/branchSales.test.ts	160	clean	
+src/components/admin/view/stats/branchSales.test.ts	166	clean	
+src/components/admin/view/stats/branchSales.test.ts	179	clean	
+src/components/admin/view/stats/branchSales.test.ts	184	clean	
+src/components/admin/view/stats/branchSales.test.ts	190	clean	
+src/components/admin/view/stats/branchSales.test.ts	194	clean	
+src/components/admin/view/stats/branchSales.test.ts	201	clean	
+src/components/admin/view/stats/branchSales.test.ts	208	clean	
+src/components/admin/view/stats/branchSales.test.ts	213	clean	
+src/components/admin/view/stats/branchSales.test.ts	218	clean	
+src/components/admin/view/stats/branchSales.test.ts	222	clean	
+src/components/admin/view/stats/branchSales.test.ts	228	clean	
+src/components/admin/view/stats/branchSales.test.ts	234	clean	
+src/components/admin/view/stats/branchSales.test.ts	240	clean	
+src/components/admin/view/stats/branchSales.test.ts	248	clean	
+src/components/admin/view/stats/branchSales.test.ts	249	clean	
+src/components/admin/view/stats/branchSales.test.ts	255	clean	
+src/components/admin/view/stats/branchSales.test.ts	259	clean	
+src/components/admin/view/stats/branchSales.test.ts	263	clean	
+src/components/admin/view/stats/branchSales.test.ts	269	clean	
+src/components/admin/view/stats/branchSales.test.ts	274	clean	
+src/components/admin/view/stats/branchSales.test.ts	275	clean	
+src/components/admin/view/stats/branchSales.test.ts	290	clean	
+src/components/admin/view/stats/branchSales.test.ts	301	clean	
+src/components/admin/view/stats/branchSales.test.ts	315	findings	F-WAV-05-007
+src/components/admin/view/stats/branchSales.test.ts	327	findings	F-WAV-05-007
+src/components/admin/view/stats/branchSales.test.ts	336	clean	
+src/components/admin/view/stats/branchSales.test.ts	345	clean	
+src/components/admin/view/stats/branchSales.ts	34	findings	F-WAV-05-002
+src/components/admin/view/stats/branchSales.ts	36	clean	
+src/components/admin/view/stats/branchSales.ts	48	findings	F-WAV-05-002
+src/components/admin/view/stats/branchSales.ts	54	clean	
+src/components/admin/view/stats/branchSales.ts	65	findings	F-WAV-05-001,F-WAV-05-007
+src/components/admin/view/stats/branchSales.ts	77	clean	
+src/components/admin/view/stats/branchSales.ts	91	findings	F-WAV-05-001
+src/components/admin/view/stats/branchSales.ts	113	clean	
+src/components/admin/view/stats/branchSales.ts	115	clean	
+src/components/admin/view/stats/branchSales.ts	128	findings	F-WAV-05-006
+src/components/admin/view/stats/branchSales.ts	145	clean	
+src/components/admin/view/stats/branchSales.ts	155	clean	
+src/components/admin/view/stats/branchSales.ts	165	clean	
+src/components/admin/view/stats/branchSales.ts	187	clean	
+src/components/admin/view/stats/branchSales.ts	201	clean	
+src/components/admin/view/stats/branchSales.ts	212	clean	
+src/components/admin/view/stats/branchSales.ts	217	clean	
+src/components/admin/view/stats/branchSales.ts	224	clean	
+src/components/admin/view/stats/statsCopy.ts	20	clean	
+src/components/admin/view/stats/statsCopy.ts	22	findings	F-WAV-05-002,F-WAV-05-007
+src/components/admin/view/stats/statsCopy.ts	85	findings	F-WAV-05-007

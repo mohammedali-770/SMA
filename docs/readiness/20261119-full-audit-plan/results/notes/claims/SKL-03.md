@@ -1,0 +1,15 @@
+# SKL-03 claims register entries
+
+Claims made about the vendored skill `vercel-react-native-skills` (part 1) and
+what each was checked against, in the pinned tree and at `50a2241`.
+
+| Claim                                                         | Where it is made                                  | Checked against                                                                                                      | Result                                                                                                                 |
+| ------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| The vendored guide is third-party and "not repository policy" | `AGENTS.md:14` (repository root)                  | `.claude/skills/vercel-react-native-skills` symlink; `SKILL.md:3-7` trigger text; `CLAUDE.md` (no mention of skills) | True for the compiled `AGENTS.md` it names. `SKILL.md`, which is what loads, carries no such statement (F-SKL-03-006). |
+| The folder matches the lock                                   | `skills-lock.json`, `computedHash` `2e9088a73336` | Recomputed folder hash, same algorithm that reproduces the other four skills                                         | False as tracked (`03b674ec40c1`); true once upstream `metadata.json` is added (F-SKL-03-001).                         |
+| The skill folder holds `metadata.json`                        | `README.md:12`                                    | `git ls-files` of the folder                                                                                         | Not tracked (F-SKL-03-001).                                                                                            |
+| 35+ rules across 13 categories                                | `AGENTS.md:17`                                    | The 14 entries of its own table of contents, `AGENTS.md:23-71`; 36 numbered rules                                    | Rule count holds; category count is 14 (F-SKL-03-004).                                                                 |
+| `SKILL.md` quick reference names the rules                    | `SKILL.md:44-101`                                 | Existence of `rules/<name>.md` for each of the 33 names; the reverse check over all rule files                       | All 33 exist; three rules are missing from `SKILL.md` (F-SKL-03-004).                                                  |
+| Vendored text equals upstream                                 | implicit in `skills-lock.json`                    | Public upstream folder read-only over `raw.githubusercontent.com` on 2026-11-25                                      | All 41 tracked files byte-identical; only `metadata.json` absent.                                                      |
+
+Nothing else in the six files makes a claim about this repository.

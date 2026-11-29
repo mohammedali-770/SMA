@@ -275,3 +275,119 @@ arguably by design (fetching into a non-protected local ref, `date -s`,
 - feat, Bash, deny->allow: `supabase db reset --remote=abcdefgh` (differs)
 - feat, Bash, deny->allow: `supabase db reset --project-ref abcdefgh` (differs)
 - feat, Bash, deny->allow: `supabase migration up --remote --include-all` (differs)
+
+## Reconciliation
+
+Reconciler's own run, stated plainly. I changed nothing in the repository and
+touched nothing live. Everything below was run against throwaway repositories
+I built in the session scratchpad: a local bare origin made with
+`git clone --bare` from a one-commit seed, two clones of it (one on a feature
+branch, one on `claude/project-build-ie4b56`) and a few extra clones for
+follow-through. The hook under test was a copy of
+`.claude/hooks/protect-default-branch.sh` whose git blob (`43fbcb4ef918`)
+matches the ledger and which is byte-identical to the file in the current tree
+(`cmp`, tip `50a2241`). Payloads were built with `jq -n --arg` and fed on stdin
+with `CLAUDE_PROJECT_DIR` set to a scratch clone. Where a decision was
+"allow", I then ran the command only inside the scratch clones and read the
+effect. No Supabase, Vercel, GitHub, POS or network call was made. The Supabase
+CLI is not installed here, so what the CLI does with a command the hook allows
+is **unknown** (vendor documentation only). Two of my first setup commands were
+refused by this session's own guard (a push naming the protected branch, and a
+`GIT_CONFIG_GLOBAL` export); I did not bypass it and rebuilt the fixture
+without a push or a `GIT_CONFIG*` variable.
+
+Tip comparison. `.claude/settings.json`, both test suites and the hook are
+byte-identical at the current tip (`cmp` on each), so every finding below is
+present at the same path:line there ("Fixed since the pinned commit: no" for
+all 21). I did not look at anything newer than `50a2241`, so a still later fix
+is unknown. "Effective: yes" for every finding except F-GOV-01-009 (dead
+variable, effective no).
+
+Counts by theme: both readers 5 (Supabase rule, quadratic cost, allowlist
+leaks, test coverage, tool scope), first only 4 (F-GOV-01-002, -004, -005,
+-009), second only 6 (S001, S003, S009, S010, S011, S012), refuted 0. S005 and
+S008 each overlap F-GOV-01-006 but also carry second-only items (expansion
+operators; `git remote -v <subcommand>`).
+
+| id            | made by                                      | outcome                               | one-line evidence                                                                                                                                                                                                                                                                                                                                  |
+| ------------- | -------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-GOV-01-001  | both (same defect as S002)                   | upgraded medium to high (adopts S002) | `npx -y supabase db push`, `./node_modules/.bin/supabase db push`, `supabase db --debug push` all ALLOW from the feature clone; `:456` `SUPABASE_LEAD` is a short prefix list and `:458` needs `db push` adjacent.                                                                                                                                 |
+| F-GOV-01-002  | first (S002 covers only `migration up`)      | confirmed, medium kept                | `supabase db reset --remote`, `--project-ref abcdefgh`, `migration up --remote --include-all` ALLOW; `:465-466` keys on `--linked` and `--db-url` only. Worse combined with S002's spellings. CLI semantics unknown here.                                                                                                                          |
+| F-GOV-01-003  | both (S006)                                  | confirmed, medium                     | `echo` plus padding on the feature clone: 40,000 chars 8.9 s, 100,000 chars 54 s (limit 30 s, `settings.json:10`); quadratic loops at `:275-304`, `:314-335`. That a timeout does not block is vendor documentation, not verified here.                                                                                                            |
+| F-GOV-01-004  | first                                        | confirmed, medium                     | ALLOW: xargs with a piped ref, `git rebase -x '...push...'`, a here-string into `bash`, `echo "..." \| bash`, `git submodule foreach "..."`, `watch -n1 "..."`; DENY known positives `bash -c` and `find -exec`. Push effect not executed.                                                                                                         |
+| F-GOV-01-005  | first (S009 shares the file-tool sentence)   | confirmed, low                        | From hook cwd `/tmp`: `cd <abs> && cd wtprot && git commit`, `git -C wtprot commit`, `export GIT_DIR=...; git commit`, `env GIT_WORK_TREE=... git commit`, `pushd <abs> && ...`, `cd -- <abs> && ...`, `(cd <abs> && ...)` ALLOW; `cd <abs> && git commit` and `git -C <abs> commit` DENY. Relative cases deny only if the hook cwd is the parent. |
+| F-GOV-01-006  | both (S005 abbreviation, S008 items 1, 3, 5) | confirmed, medium                     | On the protected clone `git ls-remote --upload=...` and `git grep --open=...` ALLOW and ran `touch` (files `probe_e3`, `probe_e4`); `sort -uo out f` ALLOW and wrote the file; `git checkout g.txt` ALLOW and discarded an edit; full `--upload-pack` DENY. `echo x >/dev/nullx` is ALLOW by decision only (I did not write under `/dev`).         |
+| F-GOV-01-007  | both (S007)                                  | upgraded low to medium                | Instrumented copy: both suites pass (80 and 29, 0 skipped) yet reach 23 of 81 `deny "` sites. The first reader's `grep -c` list (alias, GIT_CONFIG, send-pack, update-ref, worktree, upload-pack, --output, mirror, --git-dir) is 0 in both files; checked. 58 unpinned denials on an access path is a missing-test finding at medium (PLAN 3.3).  |
+| F-GOV-01-008  | both (S004)                                  | upgraded info to medium               | `settings.json:5` matcher has no `mcp__` entry (the GitHub push, merge and Supabase apply tools match none of the five names); `gh api -X PATCH` on a protected ref with force, and `gh api -X DELETE` on `heads/main`, ALLOW, which §11 says is denied.                                                                                           |
+| F-GOV-01-009  | first                                        | confirmed, low (effective no)         | `grep -n NORMALIZED` finds only `:632` (comment) and `:634` (assignment); nothing reads it.                                                                                                                                                                                                                                                        |
+| F-GOV-01-S001 | second                                       | confirmed, high                       | See below. ALLOW for all four shapes; the scratch origin's protected ref moved.                                                                                                                                                                                                                                                                    |
+| F-GOV-01-S002 | both (F-GOV-01-001)                          | confirmed, high                       | See below. 27 of the 35 spellings I tried ALLOW (including `migration up --linked` and the `db reset` forms of F-GOV-01-002); the 8 known positives DENY.                                                                                                                                                                                          |
+| F-GOV-01-S003 | second                                       | confirmed (decisions), medium         | ALLOW: `G=git; $G push ...`, a double-quoted command substitution holding the push, `$'\x67it' push ...`, `git-push ...`, a path-qualified `git-push`, `eval "$(printf ...)"`; DENY the unquoted `echo $(...)` and `x=$(...)`. Not executed (would evade this session's own guard); the `git-push` binary exists in git-core here.                 |
+| F-GOV-01-S004 | both (F-GOV-01-008)                          | confirmed, medium                     | Same evidence as F-GOV-01-008, plus `gh pr merge 12 --squash` ALLOW (deliberately out of scope per §11).                                                                                                                                                                                                                                           |
+| F-GOV-01-S005 | both (F-GOV-01-006)                          | confirmed, medium                     | Executed on the protected scratch clone: a `printf -v` built string expanded through `${x@P}` and through `${y[x]}` both ALLOW and created `probe1` and `probe2`; `git ls-remote --exec=...` created `probe_e1`.                                                                                                                                   |
+| F-GOV-01-S006 | both (F-GOV-01-003)                          | confirmed, medium                     | Same timings; the 140,000-byte figure was not rerun (100,000 chars already took 54 s). Harness treatment of a timeout and of a lost execute bit are unverified here.                                                                                                                                                                               |
+| F-GOV-01-S007 | both (F-GOV-01-007)                          | confirmed, medium; one overstatement  | 23 of 81 reproduced exactly. Removing the Supabase rule from a copy fails 10 feature-branch cases; only `db push is denied on a protected branch too` still passes, so that single case cannot detect removal but the suite as a whole does.                                                                                                       |
+| F-GOV-01-S008 | both (F-GOV-01-006)                          | confirmed, low                        | Executed: `git checkout g.txt` printed "Updated 1 path from the index"; `git remote -v remove origin` ALLOW and the remote was removed. Item 3 (`/dev/nullx`) is decision only; items 4 and 5 not executed.                                                                                                                                        |
+| F-GOV-01-S009 | second (F-GOV-01-005 shares one sentence)    | confirmed, low                        | `Edit` on `.claude/hooks/protect-default-branch.sh` and `Write` on `.git/refs/heads/main` ALLOW on the feature clone, DENY on the protected clone.                                                                                                                                                                                                 |
+| F-GOV-01-S010 | second                                       | confirmed, low                        | Extractors copied from the hook, fed a command that is a JSON array: jq returns the array text, python3 and node return empty (which the Bash path denies).                                                                                                                                                                                        |
+| F-GOV-01-S011 | second                                       | confirmed, low                        | `git push -u origin fix/main`, a push to `refs/heads/team/main` and `git branch -D old/main` DENY; `git push origin main-fix` ALLOW.                                                                                                                                                                                                               |
+| F-GOV-01-S012 | second                                       | confirmed, info                       | Tag push, `--tags`, tag deletion and `--delete feat/x` all ALLOW; `git check-ignore -v .claude/settings.local.json` exits 1 while `.env.local` (positive control) is ignored by `.gitignore:10`.                                                                                                                                                   |
+
+Severity changes made at reconciliation: F-GOV-01-001 medium to high (it is
+S002's defect), F-GOV-01-007 low to medium, F-GOV-01-008 info to medium. No
+finding was refuted, so no "Refuted at reconciliation" line was added above.
+
+Confirmed high findings, with what I ran (both stand under their second-read
+ids; full text is in `GOV-01.second.md`).
+
+- F-GOV-01-S001. One Bash call that switches to a protected branch and then
+  writes to it is judged as feature-branch work, because `ON_PROTECTED` is
+  read once (`:167-208`) and `:705` is `[ "$ON_PROTECTED" -eq 1 ] || allow`.
+  Run on the feature clone: checkout of the protected branch followed by
+  `git commit --allow-empty`, checkout followed by `git push origin HEAD`,
+  `git switch` followed by a bare `git push`, and `git rebase feat/x
+claude/project-build-ie4b56` all ALLOW, while `git push origin
+claude/project-build-ie4b56` alone DENIES and the same text as a second call
+  (now on the protected branch) DENIES. Followed through in scratch: after a
+  checkout of the protected branch, a fast-forward merge and `git push -q
+origin HEAD` in one call, the scratch origin's protected ref moved from
+  `e9d1d94` to `d4b8c85` and the checkout was left on it; the rebase form moved
+  the local protected ref from `d4b8c85` to `8692d89`. Severity is a
+  judgement: the trigger is an ordinary, non-adversarial one-liner and `main`
+  has no server rule, so I keep high; against the default branch the GitHub
+  ruleset should refuse the push, which I did not and could not re-read (a
+  reader who weights that heavily could argue medium).
+- F-GOV-01-S002. `SUPABASE_LEAD` (`:456`) recognises only a short prefix list.
+  Run on the feature clone, DENY: `supabase db push`, `npx supabase db push`,
+  `npx --yes supabase db push`, `cd supabase && supabase db push`,
+  `{ supabase db push; }`, `supabase db reset --linked`,
+  `supabase migration repair ...`, `supabase db reset --db-url=x`. ALLOW:
+  `npx -y supabase db push`, `npx supabase@latest db push`,
+  `./node_modules/.bin/supabase db push`, `/usr/local/bin/supabase db push`,
+  `timeout 60 ...`, `sudo -E ...`, `env FOO=1 ...`, `exec ...`, `xargs ...`,
+  `(supabase db push)`, `echo $(...)`, `x=$(...)`, `if true; then ...; fi`,
+  `for ...; do ...; done`, `! supabase db push`, `S=supabase; $S db push`,
+  `pnpm exec ...`, `npm exec supabase -- db push`, `yarn supabase ...`,
+  `supabase db --debug push`, `supabase migration --debug repair ...`,
+  `supabase migration up --linked` (also `--db-url x` and
+  `--remote --include-all`). Reachability depends on a session holding a
+  Supabase token and a linked project, which I could not check, and on the CLI
+  executing the allowed spelling, which I did not run. High under PLAN 3.3 (a
+  forbidden Production write, under an uncommon but realistic condition).
+
+What the disagreements say about the package. The two readers found the same
+five weak points from different directions and neither contradicted the other,
+which is what a reliable reading looks like for a text-scanning guard: every
+finding reproduces from the hook's own decisions. The disagreements are about
+emphasis, not facts. The first read measured many spellings of the same gap and
+capped everything at medium on the "defence in depth" argument; it missed the
+one bypass that needs no obfuscation at all (S001, a branch switch in the same
+call), and the second read missed the `db reset --remote` flag drift, the
+indirect carriers (stdin, `rebase -x`, `xargs`) and the relative `cd`
+resolution. Severity differences (001/S002, 007/S007, 008/S004) were resolved
+toward the higher rating once the evidence matched. Both readers found the same
+deeper problem: the hook is a text scanner over one tool's `command` string,
+judged against the branch at the moment it runs, so a fix to a single spelling
+leaves the class open, and only 23 of its 81 denials are pinned by tests. The
+real controls behind it (the GitHub ruleset for the default branch, nothing at
+all for `main`) were not re-read here and remain unverified.

@@ -1,0 +1,66 @@
+path	line	verdict	findings
+src/components/ops/CallCentreConsole.test.tsx	42	clean	
+src/components/ops/CallCentreConsole.test.tsx	47	clean	
+src/components/ops/CallCentreConsole.test.tsx	53	clean	
+src/components/ops/CallCentreConsole.test.tsx	74	clean	
+src/components/ops/CallCentreConsole.test.tsx	91	clean	
+src/components/ops/CallCentreConsole.test.tsx	119	clean	
+src/components/ops/CallCentreConsole.test.tsx	120	clean	
+src/components/ops/CallCentreConsole.test.tsx	128	clean	
+src/components/ops/CallCentreConsole.test.tsx	137	clean	
+src/components/ops/CallCentreConsole.test.tsx	146	clean	
+src/components/ops/CallCentreConsole.test.tsx	158	findings	F-WOP-02-010
+src/components/ops/CallCentreConsole.test.tsx	167	clean	
+src/components/ops/CallCentreConsole.test.tsx	184	clean	
+src/components/ops/CallCentreConsole.test.tsx	200	clean	
+src/components/ops/CallCentreConsole.test.tsx	216	clean	
+src/components/ops/CallCentreConsole.test.tsx	229	clean	
+src/components/ops/CallCentreConsole.test.tsx	240	clean	
+src/components/ops/CallCentreConsole.test.tsx	249	findings	F-WOP-02-010
+src/components/ops/CallCentreConsole.test.tsx	265	clean	
+src/components/ops/CallCentreConsole.test.tsx	272	clean	
+src/components/ops/CallCentreConsole.test.tsx	287	clean	
+src/components/ops/CallCentreConsole.test.tsx	298	clean	
+src/components/ops/CallCentreConsole.test.tsx	315	clean	
+src/components/ops/CallCentreConsole.test.tsx	328	clean	
+src/components/ops/CallCentreConsole.test.tsx	344	clean	
+src/components/ops/CallCentreConsole.test.tsx	356	clean	
+src/components/ops/CallCentreConsole.test.tsx	367	clean	
+src/components/ops/CallCentreConsole.test.tsx	374	clean	
+src/components/ops/CallCentreConsole.test.tsx	386	clean	
+src/components/ops/CallCentreConsole.test.tsx	398	clean	
+src/components/ops/CallCentreConsole.test.tsx	413	clean	
+src/components/ops/CallCentreConsole.test.tsx	428	clean	
+src/components/ops/CallCentreConsole.test.tsx	443	clean	
+src/components/ops/CallCentreConsole.test.tsx	456	clean	
+src/components/ops/CallCentreConsole.test.tsx	471	clean	
+src/components/ops/CallCentreConsole.test.tsx	482	clean	
+src/components/ops/CallCentreConsole.test.tsx	493	findings	F-WOP-02-010
+src/components/ops/CallCentreConsole.test.tsx	503	clean	
+src/components/ops/CallCentreConsole.test.tsx	516	clean	
+src/components/ops/CallCentreConsole.test.tsx	532	findings	F-WOP-02-010
+src/components/ops/CallCentreConsole.test.tsx	544	findings	F-WOP-02-014
+src/components/ops/CallCentreConsole.tsx	54	findings	F-WOP-02-001,F-WOP-02-002,F-WOP-02-003,F-WOP-02-004,F-WOP-02-005,F-WOP-02-006,F-WOP-02-007,F-WOP-02-010
+src/components/ops/CloseItemDialog.tsx	25	findings	F-WOP-02-004
+src/components/ops/DeliveryRequestCard.tsx	28	findings	F-WOP-02-008,F-WOP-02-014
+src/components/ops/OpsChoiceChips.tsx	19	clean	
+src/components/ops/OpsChoiceChips.tsx	24	clean	
+src/components/ops/OpsChoiceChips.tsx	31	clean	
+src/components/ops/OpsChoiceChips.tsx	39	clean	
+src/components/ops/OpsConsole.tsx	28	findings	F-WOP-02-009
+src/components/ops/PauseDeliveryDialog.tsx	28	findings	F-WOP-02-004
+src/components/ops/RequestsWaitingCard.test.tsx	39	clean	
+src/components/ops/RequestsWaitingCard.test.tsx	57	clean	
+src/components/ops/RequestsWaitingCard.test.tsx	58	clean	
+src/components/ops/RequestsWaitingCard.test.tsx	75	clean	
+src/components/ops/RequestsWaitingCard.test.tsx	93	clean	
+src/components/ops/RequestsWaitingCard.test.tsx	108	clean	
+src/components/ops/RequestsWaitingCard.test.tsx	126	clean	
+src/components/ops/RequestsWaitingCard.test.tsx	145	clean	
+src/components/ops/RequestsWaitingCard.test.tsx	165	clean	
+src/components/ops/RequestsWaitingCard.tsx	36	findings	F-WOP-02-001,F-WOP-02-007
+src/components/ops/alertSound.ts	17	findings	F-WOP-02-013
+src/components/ops/branch/BranchTabs.tsx	12	clean	
+src/components/ops/branch/BranchTabs.tsx	37	findings	F-WOP-02-012
+src/components/ops/branch/ItemTile.tsx	13	clean	
+src/components/ops/branch/ItemTile.tsx	36	findings	F-WOP-02-011

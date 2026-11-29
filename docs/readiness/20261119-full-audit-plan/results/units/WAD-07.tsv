@@ -1,0 +1,57 @@
+path	line	verdict	findings
+src/components/admin/OperationsHealthPanel.tsx	45	findings	F-WAD-07-015
+src/components/admin/OrderIntegrityPanel.tsx	38	findings	F-WAD-07-016,F-WAD-07-017,F-WAD-07-018,F-WAD-07-019,F-WAD-07-020
+src/components/admin/PushToolsPanel.test.tsx	34	findings	F-WAD-07-014
+src/components/admin/PushToolsPanel.test.tsx	35	clean	
+src/components/admin/PushToolsPanel.test.tsx	42	clean	
+src/components/admin/PushToolsPanel.tsx	31	findings	F-WAD-07-011,F-WAD-07-012,F-WAD-07-013
+src/components/admin/ReportsPanel.test.tsx	59	findings	F-WAD-07-005
+src/components/admin/ReportsPanel.test.tsx	74	findings	F-WAD-07-005
+src/components/admin/ReportsPanel.test.tsx	90	clean	
+src/components/admin/ReportsPanel.test.tsx	107	clean	
+src/components/admin/ReportsPanel.test.tsx	136	clean	
+src/components/admin/ReportsPanel.test.tsx	143	clean	
+src/components/admin/ReportsPanel.test.tsx	161	clean	
+src/components/admin/ReportsPanel.test.tsx	195	findings	F-WAD-07-002,F-WAD-07-005
+src/components/admin/ReportsPanel.test.tsx	199	findings	F-WAD-07-002
+src/components/admin/ReportsPanel.test.tsx	207	findings	F-WAD-07-002
+src/components/admin/ReportsPanel.test.tsx	216	clean	
+src/components/admin/ReportsPanel.test.tsx	225	findings	F-WAD-07-005
+src/components/admin/ReportsPanel.test.tsx	234	clean	
+src/components/admin/ReportsPanel.test.tsx	249	clean	
+src/components/admin/ReportsPanel.test.tsx	267	clean	
+src/components/admin/ReportsPanel.test.tsx	280	clean	
+src/components/admin/ReportsPanel.test.tsx	281	clean	
+src/components/admin/ReportsPanel.test.tsx	290	findings	F-WAD-07-005
+src/components/admin/ReportsPanel.test.tsx	299	clean	
+src/components/admin/ReportsPanel.test.tsx	300	clean	
+src/components/admin/ReportsPanel.test.tsx	320	clean	
+src/components/admin/ReportsPanel.test.tsx	328	clean	
+src/components/admin/ReportsPanel.test.tsx	338	clean	
+src/components/admin/ReportsPanel.test.tsx	344	clean	
+src/components/admin/ReportsPanel.test.tsx	352	clean	
+src/components/admin/ReportsPanel.test.tsx	359	clean	
+src/components/admin/ReportsPanel.test.tsx	371	clean	
+src/components/admin/ReportsPanel.test.tsx	377	clean	
+src/components/admin/ReportsPanel.test.tsx	387	clean	
+src/components/admin/ReportsPanel.test.tsx	394	clean	
+src/components/admin/ReportsPanel.test.tsx	402	clean	
+src/components/admin/ReportsPanel.test.tsx	403	clean	
+src/components/admin/ReportsPanel.test.tsx	429	clean	
+src/components/admin/ReportsPanel.tsx	39	findings	F-WAD-07-001,F-WAD-07-002,F-WAD-07-003,F-WAD-07-004,F-WAD-07-006,F-WAD-07-007,F-WAD-07-008,F-WAD-07-009,F-WAD-07-010
+src/components/admin/SettingsPanel.payments.test.tsx	35	findings	F-WAD-07-021
+src/components/admin/SettingsPanel.payments.test.tsx	57	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	85	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	92	findings	F-WAD-07-021
+src/components/admin/SettingsPanel.payments.test.tsx	100	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	101	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	112	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	123	findings	F-WAD-07-021
+src/components/admin/SettingsPanel.payments.test.tsx	124	findings	F-WAD-07-021
+src/components/admin/SettingsPanel.payments.test.tsx	139	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	151	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	158	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	172	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	173	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	187	clean	
+src/components/admin/SettingsPanel.payments.test.tsx	188	clean	

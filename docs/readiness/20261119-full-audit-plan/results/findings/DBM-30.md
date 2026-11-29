@@ -139,3 +139,69 @@ Checked and found sound (not findings):
 - Confidence: likely (grammar judgement; a native read would settle it)
 - Suggested fix: base the form on `p_minutes % 100` for values above 100.
 - Live step implied: none unless adopted
+
+## Reconciliation
+
+Reconciled by reading the pinned files and the current tip (`auditcur3`,
+`50a2241`) myself. All four package migrations are byte-identical in both trees
+(`cmp` clean), so nothing in this package has been fixed since the pinned
+commit; `supabase/functions/admin-push-dispatch/index.ts` and
+`supabase/functions/_shared/adminPush.ts` are also identical in both trees.
+Nothing was refuted. I executed the probes below on a throwaway clone of
+`sma_chain_template` (rolled back, clone dropped): `admin_push_duration_ar(105)`
+returns `لمدة 105 دقيقة`; `verify_admin_push_dispatch_signature('n','infinity','y')`
+raises `cannot subtract infinite timestamps` (`line 23 at IF`) while a malformed
+string returns `f`; the catalog comment on `invoke_admin_push_dispatch()` still
+says "raises if Vault is incomplete once there is work"; the product copy tag is
+byte-identical for one product at two branches; a `processing` row with
+`attempt_count = 3` and a ten-minute-old lease is not returned by
+`claim_admin_push_notifications` and stays `processing`; and `finalize` with the
+old token turns a `skipped` row into `sent`. One severity changed:
+F-DBM-30-001 is raised from low to medium (second read's F-DBM-30-S001), see
+the table. Critical or high findings in this package: none.
+
+| id                                      | made by     | outcome                          | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------------------- | ----------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-DBM-30-001 / F-DBM-30-S001            | both        | upgraded, low to medium          | `20260927120000:67` cascade is the only cleanup; `:168` the delete RPC needs `is_admin()`; `admin-push-dispatch/index.ts:255-257` selects every row with no role filter in both trees; no later migration names the table (grep over the tip finds only `20260927120000` and `20260928120000`). A person who lost admin cannot unsubscribe. PLAN 3.3 medium: a control weaker than documented.                                                                                                                                                           |
+| F-DBM-30-002 / F-DBM-30-S002            | both        | confirmed, medium (agree)        | `grep -rn verify_admin_push_dispatch_signature supabase src e2e .github scripts` at the tip: the handler (`index.ts:148`) and `adminPushWiring.test.ts:279` only; the known positive `claim_admin_push_notifications` is found in `admin_push_closure_notifications_test.sql`. Fixed: no.                                                                                                                                                                                                                                                                |
+| F-DBM-30-003 / F-DBM-30-S003            | both        | confirmed, low (agree)           | Clone call with `'infinity'` raises at `:585` (`abs(extract(epoch from (now() - v_when)))`), outside the guarded cast at `:581-584`; handler maps the error to 401 (`index.ts:158`). Fixed: no.                                                                                                                                                                                                                                                                                                                                                          |
+| F-DBM-30-004 / F-DBM-30-S006 (1)        | both        | confirmed, low (agree)           | `:717-718` comment "raises if Vault is incomplete"; body `:686-692` updates `last_error`, `raise warning`, `return null`. Catalog comment read back on the clone. Fixed: no.                                                                                                                                                                                                                                                                                                                                                                             |
+| F-DBM-30-005 / F-DBM-30-S009 / S006 (2) | both        | confirmed; grade settled at info | 10.3 tests only SELECT and INSERT (`:817-821`), 10.5 only existence and `not like '%admin_push%'` (`:838-860`), 10.6 `not like '%exception when others%'` (`:885`), 5.6 `position('is_admin()' in v_src)` (`subscriptions:344`). First read: info, effective no; second: low, effective yes. Settled at info: the paired suites assert the behaviour (CASE 9 breaks the composer and asserts the closure lands; `admin_push_subscriptions_test.sql` CASE 3 asserts `42501` for a customer on all three RPCs), so the apply-time block is a second layer. |
+| F-DBM-30-006 / F-DBM-30-S007 (a)        | both        | confirmed (info for (a) alone)   | Finalize fences on `claim_token` only (`:498-525`) and the expiry (`:637-641`) leaves the token; clone: `finalize` on a `skipped` row returns `t` and the row reads `sent`. First read info, second low. The low grade is carried by S007, which adds (b) below; (a) alone has negligible effect.                                                                                                                                                                                                                                                        |
+| F-DBM-30-007                            | first only  | confirmed, info                  | `admin_push_duration_ar` (`:167-182`) branches on the whole number; clone: 103, 105 and 111 all give `لمدة N دقيقة`, though 103 to 110 take the counted plural. Closure RPCs accept 1 to 1440 (`20260820110500:60`, `20260923120000:289`); the console offers only 30, 60, 180, 360 and 720 (`branchConsole.test.ts:55`). Suite CASE 6 stops at 30. Grammar is a judgement: likely, not confirmed. Fixed: no.                                                                                                                                            |
+| F-DBM-30-S004                           | second only | confirmed, low                   | `:238` `'variant:' \|\| p_variant_id::text` and `:253` `'product:' \|\| p_product_id::text` carry no branch, while the title names it and the delivery tag does (`:290`). Clone: the same product at two branches gives identical tags. The suite pins the tag shape (`:178`). Tray replacement not observed in a browser. Fixed: no.                                                                                                                                                                                                                    |
+| F-DBM-30-S005                           | second only | confirmed, low                   | `subscriptions:132-137` checks only non-blank; no scheme or length test; `:146-157` `on conflict (endpoint) do update set admin_id = excluded.admin_id` reassigns the row; save stores `trim(p_endpoint)` (`:146`) while delete compares the raw value (`:174`). The sender compensates with a host allowlist (`adminPush.ts:281-284`, `refusePushEndpoint`). Fixed: no.                                                                                                                                                                                 |
+| F-DBM-30-S006 (3)                       | second only | confirmed, info-grade            | The `20260927120000` header (`:6`) says "two columns' worth of configuration"; the file adds one column, `admin_push_vapid_public_key` (`:58`). The rest of S006 is rows 4 and 5 above. Fixed: no.                                                                                                                                                                                                                                                                                                                                                       |
+| F-DBM-30-S007 (b)                       | second only | confirmed, low                   | `claim` takes `pending` or an expired `processing` lease, and only `attempt_count < p_max_attempts` (`:447-452`); a dispatcher dying on its third attempt leaves `processing` with `attempt_count = 3`, never reclaimed (clone: claim returns 0 rows, row stays `processing`) until the two-hour expiry marks it `skipped` with "expired before dispatch". Fixed: no.                                                                                                                                                                                    |
+| F-DBM-30-S008                           | second only | confirmed, info                  | `claim_admin_push_notifications` (`:414-466`) never reads `admin_push_enabled`; grep of `supabase/functions` and `src` at the tip finds no reference (the same search for `admin_push_subscriptions` finds the handler, so it works). The column comment (`:91-92`) says it "stops queued rows being sent", true for the cron path only; the comment does also say "checked by both the enqueue triggers and the pg_cron driver". Replay of a scheduler signature within ten minutes was not run. Fixed: no.                                             |
+| F-DBM-30-S010                           | second only | confirmed, info; not effective   | `branch_id` FK at `:106` has no index in its own file; `20261017120000_advisor_fixes.sql:201` creates `admin_push_outbox_branch_id_idx`, inside the pinned tree and identical at the tip. Already fixed before the pinned commit.                                                                                                                                                                                                                                                                                                                        |
+| F-DBM-30-S011                           | second only | confirmed, info                  | `:172-173` and `:190` treat `p_minutes <= 0` as "until further notice"; the source trigger stores `greatest(0, ceil(...))` (`20260820110000:216`) and logs any window change as `closed` (`:190-194`). Zero is not reachable through the RPCs, which reject `p_minutes <= 0` (`20260820110500:60`, `20260923120000:289`), so only a direct write produces it; the re-announced extension is reachable. Fixed: no.                                                                                                                                        |
+
+Counts: findings made by both reads, 6 (F-DBM-30-001, -002, -003, -004, -005,
+-006, matched to S001, S002, S003, S006(1), S009 with S006(2), S007(a)); first
+only, 1 (F-DBM-30-007); second only, 7 (S004, S005, S006(3), S007(b), S008,
+S010, S011); refuted, 0.
+
+Real findings the first read lacked, which stand under their S ids:
+F-DBM-30-S004 (low), F-DBM-30-S005 (low), F-DBM-30-S007 (low; its part (b) is
+new), F-DBM-30-S006 (its part (3) only; parts (1) and (2) are F-DBM-30-004 and
+-005), F-DBM-30-S008, F-DBM-30-S010 and F-DBM-30-S011 (all info). The second
+read lacked F-DBM-30-007, which stands as first-read.
+
+What the disagreements say. Both readers found the same two substantive gaps
+(the subscription that outlives its owner's admin role, and the untested
+scheduler verifier) and the same two comment and self-check weaknesses, by
+execution, and agreed on their effect. The disagreements were all about grade
+or about how much of a cluster to split out, never about whether the code does
+what was claimed. The second read was wider on the queue state machine, the
+write boundary of the subscription RPC and the notification copy; the first
+read caught the Arabic count rule the second did not. The only grade I moved
+is F-DBM-30-001: the first read weighed the payload (no customer data) and
+rated it low, but the defect is that revoking admin access does not revoke this
+channel, and the person cannot remove it, which is an access-lifecycle control
+weaker than the channel's own description. The package's SQL is sound where it
+matters (grants, RLS, search_path, trigger isolation, the fenced claim): what
+it lacks is lifecycle handling of the subscriber, a test on its only
+unauthenticated gate, and verification text that claims more than it asserts.
+The two later files (`20260929120000`, `20260930120000`) were clean in both
+reads and were not re-audited here.

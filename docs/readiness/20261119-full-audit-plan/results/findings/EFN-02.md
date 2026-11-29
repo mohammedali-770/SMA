@@ -35,7 +35,7 @@ Lens §5.4 (push) items this package can answer:
   `grep -in "push_devices\|promos_enabled\|expo"` on the file finds only the
   header comment (`:32-38`), which describes the separation. Every `.from(`
   and `.rpc(` call (`:148, :174-175, :236, :256, :318, :368, :377, :389, :393,
-  :426, :445`) names one of the objects above. The same grep on
+:426, :445`) names one of the objects above. The same grep on
   `push-dispatch/index.ts` finds `push_devices` 5 times, so the search term
   works. Confirmed.
 - **Admin gate.** Role and AAL2 go through `decideAdminAuthorization`
@@ -146,3 +146,88 @@ Lens §5.4 (push) items this package can answer:
 - The Deno-runtime branch of `assertVapidKeyPair` (`webPush.ts:190`). Deno is not run here, and Node rejects a crossed key at import, as the suite records.
 - How denomailer 1.6.0 handles CR or LF in `from_name`, `from_email` and `reply_to`. These come from admin-written config and are passed through unescaped (`email-test-config/index.ts:79`, `:92-94`). The library was not fetched.
 - SMTP connect timeout. `email-test-config` sets none, and whether denomailer applies a default was not checked. A silent relay would hold the request until the Edge wall-clock limit.
+
+## Reconciliation
+
+Reconciled by a third reader against the pinned tree (`wt/auditplan`) and the
+current tree (`wt/auditcur3`, 50a2241). Both trees were opened for every row.
+Local only: a Node probe on copies of `smtpTarget.ts` and `publicHost.ts` from
+each tree, no database, no network, nothing live. Deno and denomailer 1.6.0 are
+not available here (no denomailer source anywhere on disk), so every statement
+about what denomailer does stays unverified.
+
+At the current tree, `admin-push-dispatch/index.ts`, `_shared/adminPush.ts`,
+`_shared/webPush.ts`, `_shared/webPush.test.ts` and the closure migration
+(`20260928120000_admin_push_closure_notifications.sql`) are byte-identical to
+the pinned tree (`cmp`). `_shared/smtpTarget.ts`, `_shared/smtpTarget.test.ts`
+and `email-test-config/index.ts` differ.
+
+Totals: 13 findings (6 first read, 7 second read). Made by both: 3 pairs
+(F-EFN-02-001 with S002, F-EFN-02-002 with S006, F-EFN-02-003 with S004 on the
+finalize half only). First only: 3 (004, 005, 006). Second only: 4 (S001, S003,
+S005, S007). Refuted: 0. Severity changes: none. No critical or high finding in
+either read, and none found here.
+
+| id                               | made by | outcome   | one-line evidence                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------- | ------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-EFN-02-001 (same as S002), low | both    | confirmed | Migration `:596` `v_expected := encode(extensions.hmac(p_nonce \|\| '.' \|\| p_timestamp, v_secret, 'sha256'), 'hex');`, 600-second window, no nonce store, body not signed; `index.ts:198` restricts only queue mode; `adminPush.ts:35-36` gives the scheduler scope `all`. Both read it low and describe the same effect. Not fixed: migration and handler byte-identical at the tip.                                                |
+| F-EFN-02-S002 (same as 001), low | both    | confirmed | As above. One overreach in S002: it says the SQL header lists the nonce as if it gave replay protection. The comment at migration `:549` only says the driver "sends nonce + timestamp + HMAC"; no text claims replay protection. The mechanism claim stands.                                                                                                                                                                          |
+| F-EFN-02-002 (same as S006), low | both    | confirmed | `index.ts:308-309` "A refusal is terminal for the row"; `:317-324` updates `failure_count` then `return false;`; `shouldPruneAfterFailure` is called only at `:387`. Same text and lines at the tip (`:308`). Both low, same effect.                                                                                                                                                                                                   |
+| F-EFN-02-S006 (same as 002), low | both    | confirmed | As above. S006 adds that a notice whose only subscription is refused is finalized `failed` after three attempts; consistent with 002's `delivered === 0` note and with the claim function's `p_max_attempts` default of 3 (migration `:417`).                                                                                                                                                                                          |
+| F-EFN-02-003, low                | first   | confirmed | `subscriptions` is read once (`:270`) and never mutated; `fanOut` (`:400-408`) re-iterates it for each claimed notice; `gone` deletes the row (`:377`) and `pruned += 1` runs again on the next notice. Finalize half (`:445`, result unused) is also S004. Present at the tip (`:270`, `:445`).                                                                                                                                       |
+| F-EFN-02-S004, low               | both    | confirmed | `:445` `await admin.rpc('finalize_admin_push_notification', {` has no result handling; lease is `interval '5 minutes'` (migration `:450`); response is always 200. Both low. The ignored update errors and the lease-overrun arithmetic (10 x ceil(N/6) x 10 s, `SEND_CONCURRENCY = 6`, `SEND_TIMEOUT_MS = 10_000`) are second-only and are right. Present at the tip.                                                                 |
+| F-EFN-02-004, low                | first   | confirmed | `smtpTarget.ts:40-41` names `alertDispatchWiring`; `grep -rn allowUnsecure supabase/functions` hits `smtpTarget.test.ts:316`, `emailTestConfigWiring.test.ts:126` and the comment itself, and `_shared/alertDispatchWiring.test.ts` exists and has no hit. Still present at the tip (`smtpTarget.ts:40`; pins at `smtpTarget.test.ts:377`, `emailTestConfigWiring.test.ts:129`). Impact is smaller than written: the pin exists twice. |
+| F-EFN-02-005, info               | first   | confirmed | `index.ts:84` "the four browser push services"; `adminPush.ts:260-266` lists five hosts. Still present at the tip (`index.ts:84`, same bytes).                                                                                                                                                                                                                                                                                         |
+| F-EFN-02-006, info               | first   | confirmed | `webPush.test.ts:200-209` "A SURVIVING MUTANT" block sits directly above `it('rejects a public key of the wrong length'` (`:210`); the crossed-key test is `:193-198`. File byte-identical at the tip (`:201`).                                                                                                                                                                                                                        |
+| F-EFN-02-S001, medium            | second  | confirmed | Probe on pinned `smtpTarget.ts` with CR LF in `from_name` and `from_email` returned both strings unchanged with `reason: null`; `:106-108` only `trim()`; `email-test-config/index.ts:79` and `:92-94` pass them on, and `reply_to` never goes through the guard. Fixed at the tip (see below). Medium kept.                                                                                                                           |
+| F-EFN-02-S003, low               | second  | confirmed | `index.ts:297-302` counts per notice; `CLAIM_LIMIT = 10` (`:93`); `MAX_CONSECUTIVE_FAILURES = 20` (`adminPush.ts:353`); ten failing notices per tick give ten failures per subscription, so two ticks reach 20. A throw from `buildPushRequest` is caught and set to status 0 (`:353-357`), and `encryptPayload` throws over `MAX_PLAINTEXT_BYTES`. Present at the tip.                                                                |
+| F-EFN-02-S005, low               | second  | confirmed | `email-test-config/index.ts:99` `await client.close();` inside the `try` after `send`; `:58` `getProviderConfig` rethrows a database error (`secrets.ts:29` `if (error) throw error;`) outside any `try`; `new SMTPClient({ connection: {...} })` has no timeout field. Still true at the tip (`:98`, `:58`). Whether `close()` throws after a good send is unverified.                                                                |
+| F-EFN-02-S007, info              | second  | confirmed | Probe: ports `0x1d1`, `0465`, `0b111010001` and `465` each give port 465 with `reason: null`; `1e3` gives `smtp_port_not_allowed`. Same result on the tip's `smtpTarget.ts`; the parse is still `Number(portRaw)` at `:157`.                                                                                                                                                                                                           |
+
+**Fixed since the pinned commit, and what stays open at 50a2241**
+
+- F-EFN-02-S001: fixed. Tip `smtpTarget.ts:53` `SMTP_SENDER_INVALID`, `:120-127`
+  `CONTROL_CHARS` and `senderFieldsValid`, `:149` reads `reply_to`, `:154`
+  refuses, `:165` returns `replyTo`; `email-test-config/index.ts:93` uses
+  `target.replyTo`. The same probe on the tip returns
+  `reason: "smtp_sender_invalid"`. Not re-run here: the tip's new test cases.
+- Everything else is present at the tip: F-EFN-02-001/S002, 002/S006, 003,
+  S003, S004, 004, 005, 006, S005, S007.
+
+**On S001 severity**
+
+Confirmed as written. The guard's own header says its job is containment for a
+compromised admin session or a leaked service key, and `plain trim()` on three
+sender fields plus a `reply_to` that skips the guard is a "control weaker than
+documented" (PLAN 3.3, medium). Alert recipients come from
+`operations_alerts_dispatch_recipients()` (derived from admin profiles), so a
+`Bcc:` line would be a route to an outside address that an admin at AAL2 does
+not otherwise have through this path. The denomailer half (does 1.6.0 write a
+line break in a `from` string into the header block) is not verified by anyone
+here, which is why the second read said "likely"; the severity is held at
+medium on the guard defect alone, and it is closed at the tip.
+
+**What the disagreements say about the package**
+
+Nothing was refuted, and no severity moved. The two readers overlap on the
+push dispatcher's three weak spots (scheduler replay, refused-endpoint
+handling, finalize result) and agree on severity for all of them. They split by
+file. The first read marked `email-test-config/index.ts` and
+`smtpTarget.test.ts` clean or comment-only and listed the CR and LF question
+only under "could not verify", so it saw the library question but did not look
+at what `parseSmtpTarget` itself lets through; that is why it missed the one
+medium finding and the `reply_to` bypass. The second read marked `webPush.test.ts`
+clean and did not report the three comment-truth items (004, 005, 006) or the
+stale-subscription-list double count in 003. Neither reader's "clean" verdict
+on a file with a finding in the other read holds: `email-test-config/index.ts`
+and `smtpTarget.test.ts` (first read clean or comment-only) and
+`webPush.test.ts` (second read clean) each carry a confirmed finding.
+
+The four second-read findings the first lacked (S001, S003, S005, S007) are
+real and stand under their F-EFN-02-S ids. The three first-read findings the
+second lacked (004, 005, 006) and the stale-list half of 003 are also real and
+stand under their F-EFN-02 ids. Unverified here and by both readers: the
+denomailer behaviours behind S001's exploitation, S005's `close()` throw and
+connect timeout, and whether Supabase logs the `x-admin-push-*` headers
+(decides how reachable 001/S002 is); `SMTP_ALLOWED_HOSTS` and
+`ADMIN_PUSH_ALLOWED_HOSTS` in Production.

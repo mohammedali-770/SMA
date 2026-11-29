@@ -1,0 +1,4 @@
+path	line	verdict	findings
+src/components/admin/useAdminPush.ts	23	clean	
+src/components/admin/useAdminPush.ts	31	clean	
+src/components/admin/useAdminPush.ts	41	findings	F-WAD-10-001,F-WAD-10-002,F-WAD-10-003,F-WAD-10-004,F-WAD-10-005,F-WAD-10-006,F-WAD-10-007,F-WAD-10-008

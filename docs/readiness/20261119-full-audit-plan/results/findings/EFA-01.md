@@ -130,3 +130,72 @@ Nothing live was touched. No critical or high findings.
 - The live count of cancelled unpaid online orders and of deletion requests stuck in `waiting_for_financial_process` (F-EFA-01-001): needs a read-only Production query, out of scope for a line pass.
 - The live state of the `payment-refund-worker` cron job (F-EFA-01-005).
 - `is_admin()` was performed on a local clone whose `current_app_role()` is the harness override (test settings in place of `profiles`), so the role half of the predicate was exercised through the harness, the AAL half through the real migration body.
+
+## Reconciliation
+
+Reconciled by a third reader who opened the code for every finding rather than
+accepting either report. Pinned tree `fe53628` is what was audited; the current
+tree is `auditcur3` (`50a2241`). Verification was local only: the pure helpers
+`accountDeletion.ts`, `authHook.ts` and `apiKeys.ts` were run under
+`node --experimental-strip-types` from scratch copies, and four `authHook.ts`
+mutants plus one `apiKeys.ts` mutant were run against their own test files with
+`vitest` in a scratch directory outside the repository. `payment_status` was
+read from the local chain template (`enum_range` returns `{pending,paid}`). No
+critical or high finding exists in this package; no finding was refuted.
+
+| id                                                                   | made by | outcome                                         | one-line evidence                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------------------------------------------------- | ------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-EFA-01-001 cancelled unpaid online order blocks deletion for good  | first   | confirmed (medium)                              | `account-delete-process/index.ts:112-113` counts `payment_method = 'online'` and `payment_status = 'pending'` with no status filter; the enum has only `pending`/`paid` and no migration alters it, so a cancelled unpaid order stays `pending`; `classifyBlockers` (`accountDeletion.ts:60`) returns `financial`. Current tree: same query at `index.ts:134`, not fixed.               |
+| F-EFA-01-002 unreadable count coerces to "no blocker"                | first   | confirmed (low)                                 | Probe on the pinned file: `Infinity`, `'2'` and `NaN` for `activeOrders` all return `none`; the only caller's `countOrThrow` (`index.ts:54-58`) returns `count ?? 0`, so unreachable today. `accountDeletion.ts:1-172` is byte-identical at the current tip.                                                                                                                            |
+| F-EFA-01-003 "oversized" fail-closed claim, no body bound            | first   | confirmed (low)                                 | `authHook.ts:101` says "missing/oversized/mis-shaped"; lines 103-141 never read `rawBody.length`; `auth-send-sms-whatsapp/index.ts:40` does `await req.text()` before verification at `:59`, and `config.toml:71-72` is `verify_jwt = false`. `authHook.ts` is identical at the current tip and the caller still reads the body at `:40`.                                               |
+| F-EFA-01-004 / F-EFA-01-S004 version tag and replay of `webhook-id`  | both    | confirmed, severity agrees (info, info)         | Probe with a correct HMAC: `v1`, `v2`, `x,` and bare signature all `ok: true`; hexadecimal, fractional and space-padded timestamps `ok: true`; the same id and signature accepted a second time; one hour ahead refused. The second read adds the hexadecimal and fractional timestamps; the first adds the padded one. Effect described the same way.                                  |
+| F-EFA-01-005 / F-EFA-01-S005 (a, d) README inventory and refund line | both    | confirmed, severity agrees (low, low)           | The README tables name 21 functions; `supabase/config.toml` has 24 `[functions.*]` entries and 24 folders with an `index.ts` (25 directories with `_shared`); `staff-accounts`, `operations-alert-dispatch`, `admin-push-dispatch` each count 0 in the README. Refund line: `docs/PAYMENTS.md:709` records the cron switched on 2026-11-19, so it was stale at the pin.                 |
+| F-EFA-01-006 / F-EFA-01-S005 (b, c) `adminAuth.ts` header            | both    | confirmed, severity agrees (low, low)           | `adminAuth.ts:19` names `validateAndConfirmTapCharge`, `:21` cites `index.ts:73`; the call is at `payment-test-config/index.ts:72`; the name survives only in this comment, a test that asserts its absence and a migration comment (`20260724180000_tap_reference_order_opaque.sql:27`). `adminAuth.ts` is identical at the current tip.                                               |
+| F-EFA-01-007 / F-EFA-01-S001 `lazywait-catalog` gate unpinned        | both    | upgraded: low to medium (S001 stands at medium) | `adminAuthWiring.test.ts:22-26` lists three functions; `lazywait-catalog/index.ts:36-39` is the inline `is_admin()` gate; no test file contains `admin only`, and the only test naming the function is `lazywaitBaseUrlWiring.test.ts:42` (base URL). PLAN 3.3 puts "a missing test on a money or access path" at medium. Same at the current tip.                                      |
+| F-EFA-01-S002 `sameSecret` length guard unpinned                     | second  | confirmed (medium)                              | With `apiKeys.ts:110` deleted, `apiKeys.test.ts` still passes 16 of 16; against that mutant `isServiceCall` returns true for `apikey: sb_secret_` and for a strict prefix of the configured key, and false against the real code. `apiKeys.ts` and its test are byte-identical at the current tip.                                                                                      |
+| F-EFA-01-S003 replay window and key decode unpinned                  | second  | confirmed (low)                                 | Each of four mutants alone leaves `authHook.test.ts` at 14 of 14: dropping `Math.abs`, deleting the `Number.isFinite` check, deleting the `keyBytes.length === 0` check, making a bare signature unacceptable. Kept at low: the signature still has to verify and each mutant only weakens a second line of defence. Test file identical at the current tip.                            |
+| F-EFA-01-S006 `NaN` attempt count gives a retry with a `NaN` delay   | second  | confirmed (info)                                | `decideAfterFailure(NaN)` returns `retry_scheduled` and `computeBackoffMs(NaN)` is `NaN`; the caller (`index.ts:163`, now `:184`) would then call `new Date(NaN).toISOString()` inside the `catch`. `attempt_count` is `integer not null default 0` (`20260715120000_account_deletion.sql:63`), so it cannot arise today; `isTerminal` has no non-test caller. Same at the current tip. |
+| F-EFA-01-S007 five comparers, wildcard CORS, unused `isOpaqueKey`    | second  | confirmed (info)                                | Five length-guarded XOR comparers: `apiKeys.ts:109`, `authHook.ts:58`, `moyasar.ts:159`, `whatsapp.ts:156`, `lazywait.ts:1049` (`:1090` now). `cors.ts:3` is `'Access-Control-Allow-Origin': '*'`; `isOpaqueKey` appears only in its definition and `apiKeys.test.ts`. Unchanged at the current tip.                                                                                    |
+
+Notes on the table:
+
+- Both readers' ids pair as 004 with S004, 007 with S001, and S005 covering
+  both 005 (inventory, refund line) and 006 (`adminAuth.ts` header), so there
+  are four agreements on three second-read ids plus S005 spanning two first-read
+  ids. The first read's 005 point (3), the migration-order paragraph at
+  `README.md:77`, was not made by the second reader. It reads as a standing
+  dependency note and is misleading only if taken as pending work; it stays
+  inside 005 at low and does not change that finding's severity.
+- Small errors in the reports, none of which changes a verdict: S005 says the
+  directory holds 25 function folders, which counts `_shared` (the first read's
+  24 is right); S005 (d) left the refund line as "unknown", and the pinned
+  `PAYMENTS.md:709` settles it as stale at the pin; 006 says the Tap name
+  appears nowhere else, and one migration comment still mentions it.
+- Fixed since the pinned commit: partly for the README only (the current
+  `supabase/functions/README.md:73` now says the refund cron was switched on
+  2026-11-19 and read active 2026-11-24; the three missing functions are still
+  absent and the `:77` paragraph is unchanged). Nothing else in this package has
+  changed at `50a2241`: every finding above is still present there.
+
+Counts: both 4 (004 with S004, 005 and 006 with S005, 007 with S001), first
+only 3 (001, 002, 003), second only 4 (S002, S003, S006, S007), refuted 0,
+upgraded 1 (007).
+
+What the disagreements say about the package. The two reads found almost
+disjoint sets and neither was wrong, which is the argument for reading twice.
+The first reader followed the shared helpers to their callers and the live data
+and found the one defect that changes behaviour (001), plus two overclaims in
+comments and a pure-function weakness (002, 003). The second reader mutated the
+modules and found that the shared code is correct as written but that the tests
+guarding its two most sensitive branches, the service-key comparison and the
+replay window, would not notice a change (S002, S003), and that the admin-gate
+tripwire has the same hole the first reader noted for `lazywait-catalog`. The
+first reader called `apiKeys.ts`, `apiKeys.test.ts` and `authHook.test.ts`
+clean; mutation shows they are weaker than they read. The second reader did not
+look at the account-deletion caller, so it missed 001. The remaining overlap
+(stale README and comment pointers, the lenient webhook verifier) is
+documentation and information-level and agrees on every fact. All second-read
+findings that the first lacked are real and stand under their `F-EFA-01-S` ids:
+S002, S003, S006 and S007. Not verified: the Edge runtime's own request-size
+limit (003), the live count of stuck deletion requests (001), and whether the
+refund cron was active at the pinned date beyond the repository's own record.
