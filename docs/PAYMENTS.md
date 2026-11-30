@@ -1714,15 +1714,15 @@ applied 2026-11-14):
   of sending it. It touches no payment or refund: a paid order parked this way
   is still a hand refund, as for any cancelled paid order (above).
 
-### Reconciliation sweep (built 2026-11-30, database half applied, function DEPLOYED and inert, job OFF)
+### Reconciliation sweep (built 2026-11-30, database half applied, function DEPLOYED, secret SET, job OFF)
 
 `payment-reconcile` (audit F-X09-001 and H03) is merged (#555, `48fb85e`) with its
 migration `20261202120000_payment_reconcile_sweep` (`docs/MIGRATIONS.md` §79). **The
 migration was applied 2026-11-30 06:56:09 UTC** (live `20261130065609`): the claim, the
 driver and the cron job, which was created and read **inactive**. **The function was
-deployed the same day, 07:08:38 UTC (version 1, `verify_jwt = false`), and is inert:
-its secret does not exist, so it answers 503 to every caller, and the job does not
-run.** Every remaining live step below is a separate owner approval (CLAUDE.md §5). Choices made
+deployed the same day, 07:08:38 UTC (version 1, `verify_jwt = false`). Its secret
+was generated at 07:17:10 UTC (step 4), so it now refuses a caller without the secret
+with 401, and the job is off, so nothing calls it.** Every remaining live step below is a separate owner approval (CLAUDE.md §5). Choices made
 2026-11-30 on the owner's "build the H03 sweep" with the recommended settings: a
 3-hour confirmation window, no new watchdog rule, one pull request.
 
@@ -1814,15 +1814,24 @@ it. Moyasar must be the enabled provider.
    503 `reconcile trigger secret not configured` (the function checks that the
    secret exists before it compares one, so 401 appears only once step 4 is done).
    The probes read configuration and write nothing: the cron job is still inactive
-   with no run, `reconcile_trigger_secret` does not exist, and no payment record,
+   with no run, `reconcile_trigger_secret` did not yet exist, and no payment record,
    log row or order changed. The other payment functions did not move (refund v10,
    webhook v21, verify v17, test-config v18, initiate v21). The 12 files are the
    handler and `_shared/` `cors`, `supabaseClient`, `apiKeys`, `secrets`, `moyasar`,
    `moyasarVerify`, `moyasarHttp`, `paymentTestCheckout`, `paymentSync`,
    `functionRegion` and `paymentReconcile`: **name every file in the import
    closure**, because a missing `_shared` file fails the bundle.
-4. Generate `reconcile_trigger_secret` inside Postgres, so nobody sees it
-   (`docs/OWNER_ACTIONS.md` §67).
+4. ~~Generate `reconcile_trigger_secret` inside Postgres, so nobody sees it
+   (`docs/OWNER_ACTIONS.md` §67).~~ **Done 2026-11-30 07:17:10 UTC, on the owner's word
+   "generate the reconcile trigger secret".** The statement is the one in §67, run
+   once, and it returns no rows, so the value appeared in no output. Read back by
+   length and shape only: 64 characters, `^[0-9a-f]{64}$`. The row is still the one
+   enabled Moyasar row; `refund_trigger_secret` is untouched (still 64 characters);
+   the cron job is still inactive with no run; payment records still 27 and no flag
+   row was written. Probed unauthenticated: `POST` with no secret and with a wrong
+   one now answer **401** `unauthorized` (they were 503 before the secret existed);
+   `GET` still 405. No caller holds the value: the first to send it will be the dry
+   run, or the cron driver once the job is on.
 5. Run it once by hand as a **dry run** and read the report.
 6. Activate the job (`cron.alter_job`, §67) and watch the first runs.
 
