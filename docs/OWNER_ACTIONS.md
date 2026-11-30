@@ -6372,17 +6372,17 @@ nothing was read live by this pass.
 
 **To close:** decide each, or record that it is accepted, and write the date here.
 
-## 67. The payment reconciliation sweep (H03) — merged, migration APPLIED, function NOT deployed, job OFF
+## 67. The payment reconciliation sweep (H03) — merged, migration APPLIED, function DEPLOYED (inert), job OFF
 
 `payment-reconcile` finds a captured Moyasar payment nobody confirmed and confirms it
 (inside 3 hours) or flags it (after). What it does and does not do:
-`docs/PAYMENTS.md` §12. **Steps 1 and 2 are done** (2026-11-30: #555 merged as `48fb85e`; the migration applied 06:56:09 UTC, live `20261130065609`, job read inactive). **Steps 3 to 6 have not been taken**; each is its own approval.
+`docs/PAYMENTS.md` §12. **Steps 1 to 3 are done** (2026-11-30: #555 merged as `48fb85e`; the migration applied 06:56:09 UTC, live `20261130065609`, job read inactive; the function deployed 07:08:38 UTC as version 1). **Steps 4 to 6 have not been taken**; each is its own approval. Until step 4 the function answers 503 to everyone.
 
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | ~~Merge the pull request~~ **done** | your word | the merged tree equals the reviewed head |
 | 2 | ~~Apply `20261202120000_payment_reconcile_sweep`, by version, one call~~ **done** | your word naming it | history +1; the claim and the driver exist once each; `anon` and `authenticated` cannot execute either; the job `payment-reconcile-sweep` exists and is **inactive**; the money-path functions hash as before; no row changed |
-| 3 | Deploy `payment-reconcile` (`verify_jwt = false`) | your word | the deployed files equal the repository's; an unauthenticated POST answers 401 or 503, never 200 |
+| 3 | ~~Deploy `payment-reconcile` (`verify_jwt = false`)~~ **done** | your word | the deployed files equal the repository's (**all 12 byte-identical**, read back); an unauthenticated POST answers 401 or 503, never 200 (**503**, `reconcile trigger secret not configured`, with and without a wrong secret; `GET` 405); the cron job still inactive with no run; no row changed |
 | 4 | Generate `reconcile_trigger_secret` inside Postgres | your word | `length(secret_config->>'reconcile_trigger_secret')` is 64; the value is never read |
 | 5 | One manual **dry run** | your word | the report; nothing in `payment_records`, `orders` or `integration_sync_logs` changed |
 | 6 | Activate the job | your word, after you have read the dry run | the first runs `succeeded`; the counts line in the function log |
