@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **169**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261124130000_catalog_image_url_checks.sql`.
+Migration files in the repository: **170**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261201120000_checkout_lookup_captured_attempt.sql`.
 
 ## Tables
 
@@ -134,7 +134,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `audit_admin_table_change` | 1 | `20261007120000_audit_trail.sql` |
 | `audit_order_status_change` | 1 | `20261007120000_audit_trail.sql` |
 | `audit_rows_are_append_only` | 1 | `20261007120000_audit_trail.sql` |
-| `begin_checkout_session` | 5 | `20261024120000_cash_order_input_match_expired_session_lookup.sql` |
+| `begin_checkout_session` | 6 | `20261201120000_checkout_lookup_captured_attempt.sql` |
 | `begin_lazywait_create_attempt` | 3 | `20261022120000_pos_resend_refund_guards.sql` |
 | `begin_payment_attempt` | 3 | `20261012120000_cancelled_orders_guard.sql` |
 | `begin_session_attempt` | 3 | `20261019120000_loyalty_points_reservation.sql` |
@@ -286,7 +286,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `otp_release_send` | 1 | `20260831130000_otp_login_rate_limit.sql` |
 | `otp_reserve_send` | 1 | `20260831130000_otp_login_rate_limit.sql` |
 | `payments_needing_attention_internal` | 1 | `20261013120000_payment_refund_visibility.sql` |
-| `pg_temp` | 1 | `20261024120000_cash_order_input_match_expired_session_lookup.sql` |
+| `pg_temp` | 2 | `20261201120000_checkout_lookup_captured_attempt.sql` |
 | `place_customer_order` | 4 | `20261024120000_cash_order_input_match_expired_session_lookup.sql` |
 | `place_order` | 19 | `20261019120000_loyalty_points_reservation.sql` |
 | `point_in_active_delivery_zone` | 1 | `20260710120000_delivery_zones.sql` |
