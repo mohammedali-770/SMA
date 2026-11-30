@@ -6372,6 +6372,70 @@ nothing was read live by this pass.
 
 **To close:** decide each, or record that it is accepted, and write the date here.
 
+## 67. The payment reconciliation sweep (H03) — built, merged-ready, NOT live
+
+`payment-reconcile` finds a captured Moyasar payment nobody confirmed and confirms it
+(inside 3 hours) or flags it (after). What it does and does not do:
+`docs/PAYMENTS.md` §12. Nothing below has been done; each step is its own approval.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
+| 2 | Apply `20261202120000_payment_reconcile_sweep`, by version, one call | your word naming it | history +1; the claim and the driver exist once each; `anon` and `authenticated` cannot execute either; the job `payment-reconcile-sweep` exists and is **inactive**; the money-path functions hash as before; no row changed |
+| 3 | Deploy `payment-reconcile` (`verify_jwt = false`) | your word | the deployed files equal the repository's; an unauthenticated POST answers 401 or 503, never 200 |
+| 4 | Generate `reconcile_trigger_secret` inside Postgres | your word | `length(secret_config->>'reconcile_trigger_secret')` is 64; the value is never read |
+| 5 | One manual **dry run** | your word | the report; nothing in `payment_records`, `orders` or `integration_sync_logs` changed |
+| 6 | Activate the job | your word, after you have read the dry run | the first runs `succeeded`; the counts line in the function log |
+
+Step 2 must come before step 3: the function calls `claim_payment_reconcile_batch`,
+which only the migration creates.
+
+**Step 4, the secret.** Check by length first (never by value), then generate it
+inside Postgres, the same method as the refund worker's (§28):
+
+```sql
+select length(secret_config->>'reconcile_trigger_secret')
+  from public.integration_settings where provider_type = 'payment';
+
+update public.integration_settings
+   set secret_config = coalesce(secret_config, '{}'::jsonb)
+       || jsonb_build_object('reconcile_trigger_secret',
+                             encode(extensions.gen_random_bytes(32), 'hex'))
+ where provider_type = 'payment'
+   and coalesce(btrim(secret_config->>'reconcile_trigger_secret'), '') = '';
+```
+
+Saving the payment card in the console later does not remove it: the save merges
+secret fields.
+
+**Step 5, the dry run.** The function reads and reports; a body without
+`dry_run: false` changes nothing, not even the claim's throttle. It needs the
+secret in `x-reconcile-secret`, so run it from a place that can read the row (the
+Supabase SQL editor calling `net.http_post`, or a one-off Edge Function call from
+a machine you trust), not from anywhere the secret would be typed into a shell
+history. Read `counts` and `items`: for each attempt, its age, whether a payment id
+is already on it, and what a live run would do. **Read the `confirm` lines before
+step 6**: each is a paid order the sweep would create.
+
+**Step 6, activation.**
+
+```sql
+select cron.alter_job(job_id := jobid, active := true)
+  from cron.job where jobname = 'payment-reconcile-sweep';
+```
+
+To stop it: the same call with `active := false`.
+
+**What you will see afterwards.** A payment found within 3 hours becomes an order as
+if the webhook had arrived. A payment found later appears in the console card "Paid,
+but no confirmed order" (critical, watchdog R17); open it and use Re-verify on the
+receipt to create the order, or refund the payment by hand in Moyasar's dashboard
+(`docs/PAYMENTS.md` §10). Nothing refunds automatically.
+
+**Decisions made on 2026-11-30** (recommended settings, accepted by "build the H03
+sweep"): the confirmation window is 3 hours; no new watchdog rule; one pull request.
+Each is a constant or a rule you can change in a follow-up.
+
 ## Owner-action closeout rule
 
 When an item is completed:

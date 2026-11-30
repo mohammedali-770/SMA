@@ -16,7 +16,7 @@
 import { FakeMoyasar, FakePaymentDb } from './paymentFakes.ts';
 
 export type Handler = (req: Request) => Promise<Response>;
-type Name = 'payment-initiate' | 'payment-verify' | 'payment-webhook' | 'payment-refund';
+type Name = 'payment-initiate' | 'payment-verify' | 'payment-webhook' | 'payment-refund' | 'payment-reconcile';
 
 const g = globalThis as Record<string, unknown>;
 const handlers = new Map<Name, Handler>();
@@ -64,6 +64,7 @@ async function load(name: Name): Promise<Handler> {
   if (name === 'payment-initiate') await import('../../payment-initiate/index.ts');
   else if (name === 'payment-verify') await import('../../payment-verify/index.ts');
   else if (name === 'payment-refund') await import('../../payment-refund/index.ts');
+  else if (name === 'payment-reconcile') await import('../../payment-reconcile/index.ts');
   else await import('../../payment-webhook/index.ts');
   const h = captured as Handler | null;
   if (!h) throw new Error(`${name} did not call Deno.serve`);
@@ -109,6 +110,25 @@ export async function refundRun(secret: string, limit = 5): Promise<Reply> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-refund-secret': secret },
       body: JSON.stringify({ limit }),
+    }),
+  );
+  return { status: res.status, body: await res.json() };
+}
+
+/**
+ * One run of the reconciliation sweep, as the pg_cron driver sends it, or, with
+ * the body omitted, as a person calling it by hand would: `body` is sent as is.
+ */
+export async function reconcileRun(secret: string, ...rest: [body?: unknown]): Promise<Reply> {
+  // Passing `undefined` explicitly means NO body; passing nothing means the live
+  // sweep the driver sends. A default parameter would conflate the two.
+  const body = rest.length > 0 ? rest[0] : { dry_run: false };
+  const h = await load('payment-reconcile');
+  const res = await h(
+    new Request('https://project.example/functions/v1/payment-reconcile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-reconcile-secret': secret },
+      body: body === undefined ? undefined : JSON.stringify(body),
     }),
   );
   return { status: res.status, body: await res.json() };

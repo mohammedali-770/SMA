@@ -29,6 +29,7 @@ Every Deno Edge Function in the repository, what it does, how it reaches product
 | `order-intake` | authenticated "create order + sync to POS" orchestration | by hand | service role |
 | `payment-admin-test-return` | the HTTPS page the admin's browser lands on after the isolated sandbox test in payment-test-config (`test_checkout`). The test invoice uses it as… | workflow | caller JWT |
 | `payment-initiate` | the authenticated customer starts paying for an order they already created (place_order left it payment_status='pending') | workflow | service role |
+| `payment-reconcile` | the sweep for a captured Moyasar payment nobody confirmed (audit F-X09-001 and H03; docs/PAYMENTS.md section 12) | workflow | service role |
 | `payment-refund` | the automatic refund worker for orders that were PAID but provably never reached the branch (Issue #94, step 7) | workflow | service role |
 | `payment-return` | the HTTPS URL the payment provider redirects the customer's browser to after checkout (providers require a real https redirect target; a raw app… | workflow | caller JWT |
 | `payment-test-config` | ADMIN-only (verify_jwt=true + is_admin(), role AND AAL2) | workflow | service role |
@@ -96,6 +97,10 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/paymentInitiateGuards.test.ts`
 - `_shared/paymentInitiateSingleInvoice.test.ts`
 - `_shared/paymentPosTiming.test.ts`
+- `_shared/paymentReconcile.test.ts`
+- `_shared/paymentReconcile.ts`
+- `_shared/paymentReconcileSweep.test.ts`
+- `_shared/paymentReconcileWiring.test.ts`
 - `_shared/paymentRefundQueue.test.ts`
 - `_shared/paymentRefundUnreadableLookup.test.ts`
 - `_shared/paymentSync.ts`

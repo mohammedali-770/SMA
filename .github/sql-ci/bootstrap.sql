@@ -296,6 +296,35 @@ begin
   return v_id;
 end $$;
 
+-- `cron.alter_job` with pg_cron's real signature: only the arguments that are
+-- passed change. The chain uses it to create a job INACTIVE (20261202120000),
+-- exactly as Production's pg_cron does; without it that migration could not run
+-- here, and a stub that accepted the call but ignored `active` would let a job
+-- that was never switched off pass.
+create or replace function cron.alter_job(
+  job_id   bigint,
+  schedule text    default null,
+  command  text    default null,
+  database text    default null,
+  username text    default null,
+  active   boolean default null
+)
+returns void
+language plpgsql
+as $$
+begin
+  update cron.job j
+     set schedule = coalesce(alter_job.schedule, j.schedule),
+         command  = coalesce(alter_job.command,  j.command),
+         database = coalesce(alter_job.database, j.database),
+         username = coalesce(alter_job.username, j.username),
+         active   = coalesce(alter_job.active,   j.active)
+   where j.jobid = job_id;
+  if not found then
+    raise exception 'could not find valid entry for job %', job_id;
+  end if;
+end $$;
+
 create or replace function cron.unschedule(job_name text)
 returns boolean
 language plpgsql
