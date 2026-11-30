@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**329 TypeScript test files declaring 4733 test blocks, plus 107 SQL suites.**
+**332 TypeScript test files declaring 4799 test blocks, plus 108 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -121,6 +121,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/order_refund_claim_liveness_test.sql`
 - `supabase/tests/otp_login_rate_limit_test.sql`
 - `supabase/tests/otp_retention_sweep_test.sql`
+- `supabase/tests/payment_reconcile_sweep_test.sql`
 - `supabase/tests/payment_records_retention_and_limits_test.sql`
 - `supabase/tests/payment_refund_visibility_test.sql`
 - `supabase/tests/place_order_modifier_availability_test.sql`
@@ -452,7 +453,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-62 files, 1200 declared test blocks.
+65 files, 1266 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -490,6 +491,9 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/paymentInitiateGuards.test.ts` | 11 | no invoice outlives its attempt (C1 part 4) |
 | `supabase/functions/_shared/paymentInitiateSingleInvoice.test.ts` | 14 | the loser cannot close the winner’s attempt |
 | `supabase/functions/_shared/paymentPosTiming.test.ts` | 3 | a confirmation never posts the payment to the POS |
+| `supabase/functions/_shared/paymentReconcile.test.ts` | 22 | decideReconcile |
+| `supabase/functions/_shared/paymentReconcileSweep.test.ts` | 24 | the sweep confirms a captured payment the webhook never delivered |
+| `supabase/functions/_shared/paymentReconcileWiring.test.ts` | 20 | payment-reconcile can only read from Moyasar and confirm through the existing path |
 | `supabase/functions/_shared/paymentRefundQueue.test.ts` | 8 | one stuck refund no longer takes every claim of a run |
 | `supabase/functions/_shared/paymentRefundUnreadableLookup.test.ts` | 4 | an unreadable reconciliation lookup never permits a second refund |
 | `supabase/functions/_shared/paymentSyncDisclosure.test.ts` | 8 | what the POS receives about a card payment |

@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **170**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261201120000_checkout_lookup_captured_attempt.sql`.
+Migration files in the repository: **171**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261202120000_payment_reconcile_sweep.sql`.
 
 ## Tables
 
@@ -153,6 +153,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `claim_lazywait_sync_one` | 4 | `20261012120000_cancelled_orders_guard.sql` |
 | `claim_operations_alert_emails` | 1 | `20260903120000_operations_alert_email_dispatch.sql` |
 | `claim_order_refund` | 4 | `20261022120000_pos_resend_refund_guards.sql` |
+| `claim_payment_reconcile_batch` | 1 | `20261202120000_payment_reconcile_sweep.sql` |
 | `claim_pos_sync_notification` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
 | `clear_branch_delivery_pause` | 1 | `20260820120500_branch_delivery_rpcs.sql` |
 | `clear_branch_delivery_zone` | 1 | `20260710120000_delivery_zones.sql` |
@@ -214,6 +215,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `invoke_admin_push_dispatch` | 1 | `20260928120000_admin_push_closure_notifications.sql` |
 | `invoke_lazywait_sync_processor` | 1 | `20260720120000_lazywait_sync_scheduler.sql` |
 | `invoke_operations_alert_dispatch` | 1 | `20260903130000_operations_alert_dispatch_scheduler.sql` |
+| `invoke_payment_reconcile_processor` | 1 | `20261202120000_payment_reconcile_sweep.sql` |
 | `invoke_payment_refund_processor` | 2 | `20261003120000_moyasar_only_payments.sql` |
 | `is_admin` | 2 | `20260810142000_staff_mfa_aal2.sql` |
 | `is_branch_operator` | 1 | `20260820100500_ops_branch_scoping.sql` |

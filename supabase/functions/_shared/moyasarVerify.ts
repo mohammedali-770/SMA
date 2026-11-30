@@ -143,7 +143,7 @@ type StampState =
  * another payment already holding the attempt ('other'), or no stamp at all
  * ('unknown': the write or the read failed).
  */
-async function stampPaymentRef(
+export async function stampPaymentRef(
   admin: SupabaseClient, attemptId: string, paymentId: string,
 ): Promise<StampState> {
   await admin.from('payment_records')

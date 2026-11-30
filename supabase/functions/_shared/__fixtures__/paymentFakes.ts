@@ -664,6 +664,39 @@ const RPCS: Record<string, (db: FakePaymentDb, a: Row) => unknown> = {
     return true;
   },
 
+  // 20261202120000: the attempts payment-reconcile examines. A dry run reads and
+  // writes nothing; otherwise the claimed rows are touched (last_verified_at),
+  // which is the throttle. SKIP LOCKED has nothing to skip in a single-threaded fake.
+  claim_payment_reconcile_batch(db, a) {
+    const limit = Math.max(1, Math.min(20, Number(a.p_limit ?? 20)));
+    const mode = a.p_mode == null ? null : String(a.p_mode);
+    const dry = a.p_dry_run == null ? true : Boolean(a.p_dry_run);
+    const now = Date.now();
+    const MIN = 60_000;
+    const picked = db
+      .rows('payment_records')
+      .filter((r) => {
+        if (r.provider !== 'moyasar' || r.status !== 'initiated' || r.provider_checkout_ref == null) return false;
+        if (r.failure_code === 'duplicate_payment') return false;
+        if (mode != null && r.mode !== mode) return false;
+        const created = Date.parse(String(r.created_at));
+        if (!(created < now - 5 * MIN)) return false;
+        if (r.provider_ref == null && created < now - 24 * 60 * MIN) return false;
+        const gap = created < now - 180 * MIN ? 60 * MIN : 5 * MIN;
+        if (r.last_verified_at != null && Date.parse(String(r.last_verified_at)) >= now - gap) return false;
+        return true;
+      })
+      .sort((x, y) => Number(y.provider_ref != null) - Number(x.provider_ref != null) || byText(x.created_at, y.created_at))
+      .slice(0, limit);
+    if (!dry) for (const r of picked) db.updateRow('payment_records', r, { last_verified_at: new Date().toISOString() });
+    return picked.map((r) => ({
+      id: r.id, order_id: r.order_id, checkout_session_id: r.checkout_session_id, provider_ref: r.provider_ref,
+      provider_checkout_ref: r.provider_checkout_ref, reference_transaction: r.reference_transaction,
+      reference_order: r.reference_order, amount: r.amount, currency: r.currency, mode: r.mode,
+      status: r.status, created_at: r.created_at,
+    }));
+  },
+
   begin_session_attempt(db, a) {
     if (!String(a.p_provider ?? '').trim()) throw new PgError('A payment provider is required');
     const s = db.rows('checkout_sessions').find((r) => r.id === a.p_session_id);

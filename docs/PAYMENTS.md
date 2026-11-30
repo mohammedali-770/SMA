@@ -1649,11 +1649,10 @@ Recorded by the changes on `feat/moyasar-only-20261111` and their review.
   with no payment id, exactly like an abandoned checkout. No watchdog rule and,
   since `20261013120000`, no health state reads it; the payment card shows it
   only inside the figure "Open unverified 24h", which counts abandoned
-  checkouts too and does not move the state. **Open, not built:** a sweep that
-  asks Moyasar about each attempt still open after its invoice expired, and
-  confirms or flags the ones that were paid. That is a new scheduled job and a
-  deploy, so it is its own change; the design is under "Reconciliation sweep
-  (designed, not built)" below. Since 2026-11-24 the webhook asks Moyasar to
+  checkouts too and does not move the state. **Built, not live (2026-11-30):** a sweep that
+  asks Moyasar about each such attempt, and confirms or flags the ones that were
+  paid. It is a new scheduled job and a deploy, so every live step is its own
+  approval; see "Reconciliation sweep (built 2026-11-30, NOT live)" below. Since 2026-11-24 the webhook asks Moyasar to
   redeliver when it cannot process an event for a reason the owner can fix (§2,
   "What the webhook answers"), which narrows this gap without closing it.
 - **The Online Payment guard is console-only** (§3).
@@ -1715,80 +1714,103 @@ applied 2026-11-14):
   of sending it. It touches no payment or refund: a paid order parked this way
   is still a hand refund, as for any cancelled paid order (above).
 
-### Reconciliation sweep (designed, not built)
+### Reconciliation sweep (built 2026-11-30, NOT live)
 
-Written for the owner to decide on (audit F-X09-001). **Nothing here exists.** No
-function, no migration, no cron job. Building it is a code change through a pull
-request; turning it on is a sequence of owner approvals under CLAUDE.md §5.
+`payment-reconcile` (audit F-X09-001 and H03) is merged-ready code with its
+migration `20261202120000_payment_reconcile_sweep` (`docs/MIGRATIONS.md` §79). It is
+**not deployed, its migration is not applied, and its cron job does not run**:
+every live step below is a separate owner approval (CLAUDE.md §5). Choices made
+2026-11-30 on the owner's "build the H03 sweep" with the recommended settings: a
+3-hour confirmation window, no new watchdog rule, one pull request.
 
 **The gap.** Confirming a captured payment needs an outside trigger: Moyasar's
 webhook, the customer's app calling `payment-verify`, or an administrator's
 Re-verify. If the customer pays and closes the app, and the webhook is not
 delivered (or its ladder, about 3.7 hours, runs out during an outage), the
-attempt stays `initiated` with no `provider_ref`. It reads exactly like an
-abandoned checkout, no watchdog rule sees it, and nobody is told that money was
-taken with no order.
+attempt stays `initiated`. With no payment id it reads exactly like an abandoned
+checkout and no watchdog rule sees it. With one (the webhook stamped it, then
+`finalize_checkout_session` failed), it is a captured, unfinalised payment, and
+since `20261201120000` it also holds its cart's checkout key, so the customer who
+paid cannot retry that cart.
 
-**What it would query.** Attempts that could hold a payment nobody confirmed:
+**What the sweep does.** A pg_cron job calls the function every 5 minutes. The
+function claims up to 20 attempts (`claim_payment_reconcile_batch`), reads each
+invoice from Moyasar with a `GET`, and decides one of five things
+(`_shared/paymentReconcile.ts`, `decideReconcile`):
 
-- `payment_records` with `provider = 'moyasar'`, `status = 'initiated'`,
-  `provider_checkout_ref` not null (an invoice exists), `failure_code` null, and
-  not a recorded duplicate (`NOT_A_DUPLICATE_FILTER`);
-- created more than 5 minutes ago, so a payment in flight is left to the normal
-  paths, and still inside a lookback window (24 hours would match the figure
-  `open_unverified_24h` already shows);
-- not looked at in the last 5 minutes (`last_verified_at`), oldest first, at most
-  20 per run.
+| Moyasar says | Attempt age | The sweep |
+| --- | --- | --- |
+| a settled payment (`paid` / `captured`) | up to 3 hours | **confirms** it, through `verifyMoyasarAttempt`, the call `payment-verify` and the console's Re-verify make |
+| a settled payment | over 3 hours, or an age it cannot read | **flags** it (below) and confirms nothing |
+| the invoice expired or cancelled, nothing settled | any | **closes** the attempt (`failed`, `invoice_expired` / `invoice_canceled`), as Re-verify would |
+| the invoice open, no settled payment | any | leaves it (`wait`) |
+| the invoice could not be read | any | leaves it (`unreadable`); unknown is never "nothing" |
 
-**Which function and schedule.** A new Edge Function, `payment-reconcile`,
-following the refund worker's shape: `verify_jwt = false`, a trigger secret in
-the `x-reconcile-secret` header compared timing-safe against a value held in the
-payment settings row, a bounded batch, and a fail-closed preflight (Moyasar is
-the configured, enabled provider; the key for the attempt's mode exists). For
-each attempt it would call the **existing** `verifyMoyasarAttempt()`, which
-fetches the invoice, closes it when Moyasar has expired or cancelled it, and
-otherwise runs the same `validateAndConfirmMoyasarPayment` every other path runs.
-No new confirmation logic. It would be driven by a `pg_cron` job every 5
-minutes through an `invoke_payment_reconcile_processor()` function modelled on
-`invoke_payment_refund_processor()` (`20260729090000`), created **inactive**.
+**It adds no confirmation rule.** Confirmation is the existing path: the same
+binding checks, the same TEST-mode guard, the same idempotent
+`finalize_checkout_session`. The function never calls an order or session RPC of its
+own, never refunds, and never creates or cancels an invoice; a source tripwire
+(`paymentReconcileWiring.test.ts`) pins that.
 
-**What it would write.** Only what the existing path writes: `payment_records`
-(`last_verified_at`, `raw`, and `status` / `failure_code` when an invoice closes
-or a payment settles), the order or checkout-session RPCs' own effects on a
-confirmed payment, and the existing `finalize_failed` / `confirm_failed` log rows
-when a confirmation fails, which R17 already turns into an incident. It adds no
-table. It would add one summary log line per run (counts only, no ids). A paid
-payment it finds is confirmed exactly as the webhook would have confirmed it.
+**Why it never confirms an old payment.** Confirming creates a PAID ORDER, and a
+paid order goes to the kitchen. A payment found hours after the customer paid and
+gave up would put food on a ticket nobody is waiting for. The 3-hour window
+matches the webhook's own redelivery ladder: inside it the sweep stands in for a
+webhook that did not arrive, beyond it a person decides.
 
-**What it would not do.** It does not refund anything. A payment on an invoice
-nobody stored (the sibling-invoice case, §2) is outside its query; the
-webhook's own sibling lookup is the only path for that. It does not touch
-TEST attempts when the gateway runs LIVE, and the confirmation guard still
-refuses a TEST attempt that is not on the tester allowlist.
+**What "flags" means.** It writes the row the console already reads: an
+`integration_sync_logs` row with `error = 'finalize_failed'` (session flow) or
+`'confirm_failed'` (order flow) and the payment id in `request`, which watchdog
+rule R17 turns into one critical incident per payment and the console card lists
+under "Paid, but no confirmed order". Then it stamps the payment id on the attempt.
+The log row is written first, so a stamp is never invisible. The administrator
+chooses Re-verify (an order is created) or a refund by hand, exactly as §10
+describes; the cart's checkout key stays held until then, which is the safe side.
+No new watchdog rule was added.
 
-**Cost.** At most 20 invoice reads per run, serial, through the same proxy and
-Allowed-IPs path as every Moyasar call (§8.1), so it adds nothing to the
-IP-allowlist work and fails closed with the same `moyasar_proxy_unsupported`
-message if the proxy is unavailable.
+**Dry run is the default.** A call that does not say `dry_run: false` reads and
+reports and changes nothing at all, not even the claim's throttle. The pg_cron
+driver sends `dry_run: false` explicitly. The first manual call is therefore safe.
 
-**Live steps it would need, each a separate owner approval.**
+**Which attempts.** Moyasar, `initiated`, with an invoice, not a recorded
+duplicate, opened in the gateway's CURRENT mode (a TEST attempt on a live gateway
+is the confirmation guard's business), older than 5 minutes, and either carrying a
+payment id (any age) or under 24 hours old. An attempt is looked at again after 5
+minutes, or after 1 hour once it is over 3 hours old, so a flagged payment is not
+asked about every run. Stamped attempts come first.
 
-1. Merge the pull request that adds the function, its tests and the migration.
-2. Apply the migration (the `invoke_payment_reconcile_processor()` function, the
-   inactive cron job, and a partial index on the query above), named by version,
-   one call, verified afterwards; the money-path hashes are unaffected.
-3. Deploy `payment-reconcile` (`verify_jwt = false`) and set its trigger secret
-   without it crossing the wire (generated inside Postgres, as the refund and
-   alert-dispatch secrets were).
-4. Run it once by hand and read the result before the cron is activated.
-5. Activate the cron job.
+**Authentication.** `verify_jwt = false`; the caller sends `x-reconcile-secret`,
+compared in constant time against `reconcile_trigger_secret` in the payment row's
+`secret_config`. No secret configured: 503. The refund worker's secret does not open
+it. Moyasar must be the enabled provider.
 
-**Decisions the owner would make first.** The lookback window; whether an
-attempt still `initiated` after the sweep has confirmed nothing should open a
-watchdog incident of its own (a `PAYMENT_UNVERIFIED` rule, which would be a
-second migration); and whether a payment found after its invoice expired should
-be confirmed automatically or left for an administrator (§11 Q6 is the open
-question about late 3-D Secure completions).
+**What it does not cover, stated.**
+- An attempt `begin_session_attempt` already closed as `failed` / `expired`
+  (the customer started a new payment) is not examined. A late 3-D Secure
+  completion on it is §11 Q6 and is not decided here.
+- An unstamped attempt older than 24 hours is not examined; a stamped one always is.
+- No index was added: `payment_records` is a few hundred rows, and an unused index
+  would be advisor noise. Revisit if the table grows.
+- The claim reads one invoice at a time, at most 20 a run, and stops starting
+  attempts after 75 seconds, so a slow Moyasar delays the tail, not the run.
+- Today (read 2026-11-30) one Moyasar attempt is `initiated` with an invoice and is
+  over 24 hours old; the first dry run will classify it.
+
+**Live steps, each its own owner approval, in this order.**
+
+1. Merge the pull request (code, tests, docs; nothing live follows from it).
+2. Apply `20261202120000_payment_reconcile_sweep` **by version, one call**. It must
+   go before the deploy, so the function never calls an RPC that is not there. It
+   changes no row and creates the cron job **inactive**.
+3. Deploy `payment-reconcile` (`verify_jwt = false`) with every `_shared` file it
+   imports, and read the deployed bundle back against the repository.
+4. Generate `reconcile_trigger_secret` inside Postgres, so nobody sees it
+   (`docs/OWNER_ACTIONS.md` §67).
+5. Run it once by hand as a **dry run** and read the report.
+6. Activate the job (`cron.alter_job`, §67) and watch the first runs.
+
+Roll back by deactivating the job, then deleting the function. Nothing it did is
+undone by that: a confirmed payment stays confirmed.
 
 ---
 

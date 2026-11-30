@@ -106,6 +106,15 @@ verify_jwt = false
 [functions.payment-refund]
 verify_jwt = false
 
+# Reconciliation sweep for a captured payment nobody confirmed (audit H03,
+# docs/PAYMENTS.md section 12). No user JWT because it is a scheduled path; it
+# fails closed behind `reconcile_trigger_secret` in the payment row, and a body
+# without `dry_run: false` changes nothing. Its pg_cron job
+# (payment-reconcile-sweep) is created INACTIVE and stays off until the owner
+# turns it on.
+[functions.payment-reconcile]
+verify_jwt = false
+
 # Admin-only (AAL2) Moyasar status, connection test, re-verify and sandbox test
 # invoice; secret values remain server-side.
 [functions.payment-test-config]
