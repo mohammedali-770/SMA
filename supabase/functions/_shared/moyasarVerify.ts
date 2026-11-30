@@ -751,10 +751,30 @@ export async function findInvoiceByReference(
  *
  *  - `found`: adopt `attempt` for this payment;
  *  - `admin_test`: the console's sandbox invoice, recognised by its metadata;
- *  - `retry`: the invoice could not be read now (no answer, or a 5xx), so the
- *    caller asks Moyasar to deliver again rather than acknowledging;
+ *  - `retry`: the invoice could not be read now (no answer, a 5xx, a 401, 403,
+ *    408 or 429, anything but a 404), so the caller asks Moyasar to deliver
+ *    again rather than acknowledging;
  *  - `none`: nothing matches.
  */
+/**
+ * What a FAILED read of a sibling invoice means (audit F-DELTA-07-001).
+ *
+ * Only a 404 says "there is no such invoice": Moyasar documents it as "the
+ * requested resource doesn't exist", so nothing can be adopted and the delivery
+ * is acknowledged as an unknown payment. EVERY other failure is "we could not
+ * find out" and must make the webhook answer 503 so Moyasar delivers again:
+ * no answer (status 0), 5xx, 408, 429, and the refusals 401 and 403, which is
+ * exactly how Moyasar's Allowed IPs list turns a call away
+ * (`isMoyasarIpNotAllowed`). Acknowledging those told Moyasar the delivery
+ * succeeded, so a customer who had paid a sibling invoice was charged with no
+ * order while the egress address was off the allow list or Moyasar was rate
+ * limiting. The payment read that follows in the same handler already answers
+ * 503 for any not-ok result; the two reads of one API now agree.
+ */
+export function siblingInvoiceReadFailure(status: number): 'retry' | 'none' {
+  return status === 404 ? 'none' : 'retry';
+}
+
 export type SiblingInvoiceResult =
   | { kind: 'found'; attempt: MoyasarAttempt }
   | { kind: 'admin_test' }
@@ -771,7 +791,9 @@ export async function findAttemptForSiblingInvoice(
   if (!secretKey || !invoiceId) return { kind: 'none', why: 'no_key_or_invoice' };
   const got = await retrieveMoyasarInvoice(secretKey, invoiceId);
   if (!got.ok) {
-    return got.status === 0 || got.status >= 500 ? { kind: 'retry' } : { kind: 'none', why: 'invoice_not_found' };
+    return siblingInvoiceReadFailure(got.status) === 'retry'
+      ? { kind: 'retry' }
+      : { kind: 'none', why: 'invoice_not_found' };
   }
   const invoice = got.body;
   if (String(invoice.id ?? '') !== invoiceId) return { kind: 'none', why: 'invoice_id_mismatch' };

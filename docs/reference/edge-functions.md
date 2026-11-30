@@ -105,6 +105,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/paymentTestCheckout.ts`
 - `_shared/paymentVerifyTerminal.test.ts`
 - `_shared/paymentWebhookDeferral.test.ts`
+- `_shared/paymentWebhookSiblingInvoiceRead.test.ts`
 - `_shared/paymentWiring.test.ts`
 - `_shared/posPaidFlag.test.ts`
 - `_shared/posPaidFlag.ts`

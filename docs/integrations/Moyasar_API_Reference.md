@@ -538,6 +538,20 @@ taken only if its stored mode is the key's mode and the invoice's amount and
 currency are the attempt's; the payment is then bound against THAT invoice by
 the table above, field by field. Only a settled payment is acted on.
 
+**A failed read of that invoice means "could not find out", except for a 404
+(2026-11-30, audit F-DELTA-07-001).** If the invoice read comes back with no
+answer, a 5xx, a 401 (which is how the Allowed IPs list refuses a call, §1.0), a
+403, a 408 or a 429, `payment-webhook` answers **503 `retry`** and Moyasar
+delivers again; nothing is written. Only a **404** ("the requested resource
+doesn't exist") is read as "no such invoice" and acknowledged as an unknown
+payment. Before the change every status below 500 except no-answer was read as
+"no such invoice", so a customer who had paid a sibling invoice while the egress
+address was off the allow list, or while Moyasar rate-limited, was charged with
+no order and Moyasar stopped redelivering. The rule is
+`siblingInvoiceReadFailure()` in `_shared/moyasarVerify.ts`; the five refusals
+that follow it (invoice id, reference, one attempt per reference, currency,
+amount, mode) are each pinned by `paymentWebhookSiblingInvoiceRead.test.ts`.
+
 **Mode is bound by construction.** Test and live key spaces are disjoint, and the
 secret key is always resolved from the **attempt's stored mode**, so a live
 payment cannot be fetched with the test key that opened a test attempt. The
