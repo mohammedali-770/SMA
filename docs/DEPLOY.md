@@ -305,7 +305,7 @@ Nothing below grants one.
 | `payment-webhook` | **false** | Moyasar; authenticated by the webhook secret token |
 | `payment-return` | **false** | the customer's browser, after Moyasar's page |
 | `payment-refund` | **false** | the `payment-refund-worker` cron job, with `refund_trigger_secret` |
-| `payment-reconcile` | **false** | the `payment-reconcile-sweep` cron job, with `reconcile_trigger_secret`; **added 2026-11-30, deployed 2026-11-30 07:08:38 UTC as version 1; its secret was set 07:17:10 UTC and the cron job is off, so nothing calls it** (`PAYMENTS.md` §12, `OWNER_ACTIONS.md` §67) |
+| `payment-reconcile` | **false** | the `payment-reconcile-sweep` cron job, with `reconcile_trigger_secret`; **added 2026-11-30, deployed 2026-11-30 07:08:38 UTC as version 1; its secret was set 07:17:10 UTC and the cron job is off, so nothing calls it on a schedule (one manual dry run, 07:24:45 UTC, claimed 0)** (`PAYMENTS.md` §12, `OWNER_ACTIONS.md` §67) |
 | `payment-test-config` | true | an administrator at AAL2, from the console |
 | `payment-admin-test-return` | **false** | the browser, after the console's sandbox test |
 

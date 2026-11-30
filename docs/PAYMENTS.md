@@ -1714,7 +1714,7 @@ applied 2026-11-14):
   of sending it. It touches no payment or refund: a paid order parked this way
   is still a hand refund, as for any cancelled paid order (above).
 
-### Reconciliation sweep (built 2026-11-30, database half applied, function DEPLOYED, secret SET, job OFF)
+### Reconciliation sweep (built 2026-11-30, database half applied, function DEPLOYED, secret SET, dry run DONE, job OFF)
 
 `payment-reconcile` (audit F-X09-001 and H03) is merged (#555, `48fb85e`) with its
 migration `20261202120000_payment_reconcile_sweep` (`docs/MIGRATIONS.md` §79). **The
@@ -1722,7 +1722,8 @@ migration was applied 2026-11-30 06:56:09 UTC** (live `20261130065609`): the cla
 driver and the cron job, which was created and read **inactive**. **The function was
 deployed the same day, 07:08:38 UTC (version 1, `verify_jwt = false`). Its secret
 was generated at 07:17:10 UTC (step 4), so it now refuses a caller without the secret
-with 401, and the job is off, so nothing calls it.** Every remaining live step below is a separate owner approval (CLAUDE.md §5). Choices made
+with 401. One manual dry run at 07:24:45 UTC (step 5) claimed 0 attempts and
+changed nothing; the job is off, so nothing else calls it.** Every remaining live step below is a separate owner approval (CLAUDE.md §5). Choices made
 2026-11-30 on the owner's "build the H03 sweep" with the recommended settings: a
 3-hour confirmation window, no new watchdog rule, one pull request.
 
@@ -1796,8 +1797,11 @@ it. Moyasar must be the enabled provider.
   would be advisor noise. Revisit if the table grows.
 - The claim reads one invoice at a time, at most 20 a run, and stops starting
   attempts after 75 seconds, so a slow Moyasar delays the tail, not the run.
-- Today (read 2026-11-30) one Moyasar attempt is `initiated` with an invoice and is
-  over 24 hours old; the first dry run will classify it.
+- Today (read 2026-11-30) one Moyasar attempt is `initiated` with an invoice but no
+  payment id, in test mode, about 265 hours old. The claim does not examine it (the
+  rule above), and the first dry run confirmed that: it claimed 0. **This line used to
+  say the first dry run would classify it. That was wrong:** an unstamped attempt older
+  than 24 hours is an abandoned checkout, and the sweep leaves it alone on purpose.
 
 **Live steps, each its own owner approval, in this order.**
 
@@ -1832,7 +1836,20 @@ it. Moyasar must be the enabled provider.
    one now answer **401** `unauthorized` (they were 503 before the secret existed);
    `GET` still 405. No caller holds the value: the first to send it will be the dry
    run, or the cron driver once the job is on.
-5. Run it once by hand as a **dry run** and read the report.
+5. ~~Run it once by hand as a **dry run** and read the report.~~ **Done 2026-11-30
+   07:24:45 UTC, on the owner's word "run the reconcile dry run".** Sent from inside
+   Postgres with `pg_net`, the secret read from the row in the same statement, so it
+   appeared in no command, output or shell history (§67 has the method). Body
+   `{"dry_run": true, "limit": 20}`. Response **200**:
+   `{"status":"ok","dry_run":true,"counts":{"claimed":0,"confirm":0,"close":0,"flag_late":0,"wait":0,"unreadable":0,"skipped":0},"items":[]}`.
+   Nothing changed, snapshotted before and after: 27 payment records and an unchanged
+   latest `last_verified_at` (so no attempt was touched), 104 orders, 27 checkout
+   sessions, 140 sync-log rows, the cron job inactive with no run. **What it proved:**
+   the secret gate, the claim and the response path work end to end, in dry mode.
+   **What it did not:** the Moyasar fetch, `decideReconcile`, and the confirm, flag and
+   close paths did not run, because nothing was claimed. They run for the first time
+   on the first real unconfirmed attempt, which is the reason to read the function log
+   after activation.
 6. Activate the job (`cron.alter_job`, §67) and watch the first runs.
 
 Roll back by deactivating the job, then deleting the function. Nothing it did is

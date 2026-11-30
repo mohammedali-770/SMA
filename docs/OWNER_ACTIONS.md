@@ -6376,7 +6376,7 @@ nothing was read live by this pass.
 
 `payment-reconcile` finds a captured Moyasar payment nobody confirmed and confirms it
 (inside 3 hours) or flags it (after). What it does and does not do:
-`docs/PAYMENTS.md` §12. **Steps 1 to 4 are done** (2026-11-30: #555 merged as `48fb85e`; the migration applied 06:56:09 UTC, live `20261130065609`, job read inactive; the function deployed 07:08:38 UTC as version 1; the secret generated 07:17:10 UTC). **Steps 5 and 6 have not been taken**; each is its own approval. The function now answers 401 to a caller without the secret, and the job is off, so nothing calls it.
+`docs/PAYMENTS.md` §12. **Steps 1 to 5 are done** (2026-11-30: #555 merged as `48fb85e`; the migration applied 06:56:09 UTC, live `20261130065609`, job read inactive; the function deployed 07:08:38 UTC as version 1; the secret generated 07:17:10 UTC; the dry run 07:24:45 UTC, which claimed 0 attempts). **Step 6 has not been taken**; it is its own approval. The function answers 401 to a caller without the secret, and the job is off, so nothing calls it on a schedule.
 
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
@@ -6384,7 +6384,7 @@ nothing was read live by this pass.
 | 2 | ~~Apply `20261202120000_payment_reconcile_sweep`, by version, one call~~ **done** | your word naming it | history +1; the claim and the driver exist once each; `anon` and `authenticated` cannot execute either; the job `payment-reconcile-sweep` exists and is **inactive**; the money-path functions hash as before; no row changed |
 | 3 | ~~Deploy `payment-reconcile` (`verify_jwt = false`)~~ **done** | your word | the deployed files equal the repository's (**all 12 byte-identical**, read back); an unauthenticated POST answers 401 or 503, never 200 (**503**, `reconcile trigger secret not configured`, with and without a wrong secret; `GET` 405); the cron job still inactive with no run; no row changed |
 | 4 | ~~Generate `reconcile_trigger_secret` inside Postgres~~ **done** | your word | `length(secret_config->>'reconcile_trigger_secret')` is 64 and it matches `^[0-9a-f]{64}$`; the value is never read (**both read back**; the statement returned no rows); `refund_trigger_secret` unchanged at 64; an unauthenticated POST now answers **401**, with and without a wrong secret; the cron job still inactive with no run; payment records still 27 |
-| 5 | One manual **dry run** | your word | the report; nothing in `payment_records`, `orders` or `integration_sync_logs` changed |
+| 5 | ~~One manual **dry run**~~ **done** | your word | the report (**200, `claimed: 0`, `items: []`**); nothing in `payment_records`, `orders` or `integration_sync_logs` changed (**snapshotted before and after, identical**); the cron job still inactive with no run |
 | 6 | Activate the job | your word, after you have read the dry run | the first runs `succeeded`; the counts line in the function log |
 
 Step 2 must come before step 3: the function calls `claim_payment_reconcile_batch`,
@@ -6408,12 +6408,12 @@ update public.integration_settings
 Saving the payment card in the console later does not remove it: the save merges
 secret fields.
 
-**Step 5, the dry run.** The function reads and reports; a body without
+**Step 5, the dry run (done 2026-11-30 07:24:45 UTC: it claimed 0 attempts, because the only candidate is an unstamped attempt older than 24 hours, which the claim leaves alone).** The function reads and reports; a body without
 `dry_run: false` changes nothing, not even the claim's throttle. It needs the
 secret in `x-reconcile-secret`, so run it from a place that can read the row (the
 Supabase SQL editor calling `net.http_post`, or a one-off Edge Function call from
 a machine you trust), not from anywhere the secret would be typed into a shell
-history. Read `counts` and `items`: for each attempt, its age, whether a payment id
+history. The method used, which keeps the secret inside Postgres: a `select net.http_post(url := '…/functions/v1/payment-reconcile', headers := jsonb_build_object('Content-Type', 'application/json', 'x-reconcile-secret', (select secret_config->>'reconcile_trigger_secret' from public.integration_settings where provider_type = 'payment')), body := '{"dry_run": true, "limit": 20}'::jsonb, timeout_milliseconds := 100000)`, which returns only a request id; then `select status_code, content from net._http_response where id = <that id>`. Read `counts` and `items`: for each attempt, its age, whether a payment id
 is already on it, and what a live run would do. **Read the `confirm` lines before
 step 6**: each is a paid order the sweep would create.
 
