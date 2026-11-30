@@ -1649,10 +1649,10 @@ Recorded by the changes on `feat/moyasar-only-20261111` and their review.
   with no payment id, exactly like an abandoned checkout. No watchdog rule and,
   since `20261013120000`, no health state reads it; the payment card shows it
   only inside the figure "Open unverified 24h", which counts abandoned
-  checkouts too and does not move the state. **Built, not live (2026-11-30):** a sweep that
+  checkouts too and does not move the state. **Live since 2026-11-30 (07:36:45 UTC):** a sweep that
   asks Moyasar about each such attempt, and confirms or flags the ones that were
-  paid. It is a new scheduled job and a deploy, so every live step is its own
-  approval; see "Reconciliation sweep (built 2026-11-30, NOT live)" below. Since 2026-11-24 the webhook asks Moyasar to
+  paid. It has not yet met a real unconfirmed attempt (its first tick found
+  nothing to examine); see "Reconciliation sweep" below. Since 2026-11-24 the webhook asks Moyasar to
   redeliver when it cannot process an event for a reason the owner can fix (§2,
   "What the webhook answers"), which narrows this gap without closing it.
 - **The Online Payment guard is console-only** (§3).
@@ -1714,7 +1714,7 @@ applied 2026-11-14):
   of sending it. It touches no payment or refund: a paid order parked this way
   is still a hand refund, as for any cancelled paid order (above).
 
-### Reconciliation sweep (built 2026-11-30, database half applied, function DEPLOYED, secret SET, dry run DONE, job OFF)
+### Reconciliation sweep (built 2026-11-30, database half applied, function DEPLOYED, secret SET, dry run DONE, job ON and idle)
 
 `payment-reconcile` (audit F-X09-001 and H03) is merged (#555, `48fb85e`) with its
 migration `20261202120000_payment_reconcile_sweep` (`docs/MIGRATIONS.md` §79). **The
@@ -1723,7 +1723,10 @@ driver and the cron job, which was created and read **inactive**. **The function
 deployed the same day, 07:08:38 UTC (version 1, `verify_jwt = false`). Its secret
 was generated at 07:17:10 UTC (step 4), so it now refuses a caller without the secret
 with 401. One manual dry run at 07:24:45 UTC (step 5) claimed 0 attempts and
-changed nothing; the job is off, so nothing else calls it.** Every remaining live step below is a separate owner approval (CLAUDE.md §5). Choices made
+changed nothing. The owner activated the cron job at 07:36:45 UTC (step 6); its first
+live tick, 07:40:00 UTC, succeeded and returned 200 with `dry_run: false` and every
+count at 0, so it is switched on and has had nothing to do.** No live step remains;
+what is left is watching for the first real attempt (below). Choices made
 2026-11-30 on the owner's "build the H03 sweep" with the recommended settings: a
 3-hour confirmation window, no new watchdog rule, one pull request.
 
@@ -1850,9 +1853,28 @@ it. Moyasar must be the enabled provider.
    close paths did not run, because nothing was claimed. They run for the first time
    on the first real unconfirmed attempt, which is the reason to read the function log
    after activation.
-6. Activate the job (`cron.alter_job`, §67) and watch the first runs.
+6. ~~Activate the job (`cron.alter_job`, §67) and watch the first runs.~~ **Done
+   2026-11-30 07:36:45 UTC, on the owner's word "activate the reconcile cron job".**
+   Before switching it on: the driver's Vault URL (`lazywait_sync_project_url`) exists
+   and points at this project, there is exactly one enabled Moyasar payment row, and
+   its secret is 64 characters, so the driver could not have returned NULL silently.
+   `cron.alter_job(job_id := jobid, active := true)` on job 13 (`*/5 * * * *`), and the
+   job reads **active**. **The first tick, 07:40:00 UTC, `succeeded`:** the driver
+   returned a request id, and the response was **200** with
+   `{"status":"ok","dry_run":false,"counts":{"claimed":0,"confirm":0,"close":0,"flag_late":0,"wait":0,"unreadable":0,"skipped":0},"items":[]}`.
+   A live claim writes `last_verified_at` on what it takes, so "nothing changed" is
+   checkable: 27 payment records, 104 orders, 140 sync-log rows and the latest
+   `last_verified_at` (2026-11-19) are unchanged, and no flag row was written. The
+   refund job (`payment-refund-worker`) is untouched and still active.
+   **What is still unproven, said plainly:** the one candidate attempt is an unstamped
+   one about 265 hours old, so the claim skips it. The Moyasar fetch,
+   `decideReconcile`, and the confirm, flag and close paths have still **not run on a
+   real attempt**; the first time they do, read the function log
+   (`payment_reconcile_run`, counts only) and the console's "Paid, but no confirmed
+   order" card.
 
-Roll back by deactivating the job, then deleting the function. Nothing it did is
+Roll back by deactivating the job (`cron.alter_job(job_id := jobid, active := false)`
+on `payment-reconcile-sweep`), then deleting the function. Nothing it did is
 undone by that: a confirmed payment stays confirmed.
 
 ---

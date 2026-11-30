@@ -6372,11 +6372,11 @@ nothing was read live by this pass.
 
 **To close:** decide each, or record that it is accepted, and write the date here.
 
-## 67. The payment reconciliation sweep (H03) — merged, migration APPLIED, function DEPLOYED, secret SET, job OFF
+## 67. The payment reconciliation sweep (H03) — merged, migration APPLIED, function DEPLOYED, secret SET, job ON
 
 `payment-reconcile` finds a captured Moyasar payment nobody confirmed and confirms it
 (inside 3 hours) or flags it (after). What it does and does not do:
-`docs/PAYMENTS.md` §12. **Steps 1 to 5 are done** (2026-11-30: #555 merged as `48fb85e`; the migration applied 06:56:09 UTC, live `20261130065609`, job read inactive; the function deployed 07:08:38 UTC as version 1; the secret generated 07:17:10 UTC; the dry run 07:24:45 UTC, which claimed 0 attempts). **Step 6 has not been taken**; it is its own approval. The function answers 401 to a caller without the secret, and the job is off, so nothing calls it on a schedule.
+`docs/PAYMENTS.md` §12. **All six steps are done** (2026-11-30: #555 merged as `48fb85e`; the migration applied 06:56:09 UTC, live `20261130065609`, job read inactive; the function deployed 07:08:38 UTC as version 1; the secret generated 07:17:10 UTC; the dry run 07:24:45 UTC, which claimed 0 attempts; the job activated 07:36:45 UTC). **The job is ON** and runs every 5 minutes; its first live tick, 07:40:00 UTC, succeeded with 200 and every count at 0. The function answers 401 to a caller without the secret. **The Moyasar fetch and the confirm, flag and close paths have not yet run on a real attempt.**
 
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
@@ -6385,7 +6385,7 @@ nothing was read live by this pass.
 | 3 | ~~Deploy `payment-reconcile` (`verify_jwt = false`)~~ **done** | your word | the deployed files equal the repository's (**all 12 byte-identical**, read back); an unauthenticated POST answers 401 or 503, never 200 (**503**, `reconcile trigger secret not configured`, with and without a wrong secret; `GET` 405); the cron job still inactive with no run; no row changed |
 | 4 | ~~Generate `reconcile_trigger_secret` inside Postgres~~ **done** | your word | `length(secret_config->>'reconcile_trigger_secret')` is 64 and it matches `^[0-9a-f]{64}$`; the value is never read (**both read back**; the statement returned no rows); `refund_trigger_secret` unchanged at 64; an unauthenticated POST now answers **401**, with and without a wrong secret; the cron job still inactive with no run; payment records still 27 |
 | 5 | ~~One manual **dry run**~~ **done** | your word | the report (**200, `claimed: 0`, `items: []`**); nothing in `payment_records`, `orders` or `integration_sync_logs` changed (**snapshotted before and after, identical**); the cron job still inactive with no run |
-| 6 | Activate the job | your word, after you have read the dry run | the first runs `succeeded`; the counts line in the function log |
+| 6 | ~~Activate the job~~ **done** | your word, after you have read the dry run | the first runs `succeeded` (**07:40:00 UTC: `succeeded`, 200, `dry_run:false`, all counts 0**); nothing changed (**27 payment records, 104 orders, 140 sync-log rows, latest `last_verified_at` unchanged, no flag row**); the refund job untouched; the counts line in the function log still to be read on the first real attempt |
 
 Step 2 must come before step 3: the function calls `claim_payment_reconcile_batch`,
 which only the migration creates.
@@ -6417,7 +6417,7 @@ history. The method used, which keeps the secret inside Postgres: a `select net.
 is already on it, and what a live run would do. **Read the `confirm` lines before
 step 6**: each is a paid order the sweep would create.
 
-**Step 6, activation.**
+**Step 6, activation (done 2026-11-30 07:36:45 UTC with exactly this statement; check first that the driver can reach the function: the Vault secret `lazywait_sync_project_url` exists and points at this project, one enabled Moyasar row, a 64-character secret).**
 
 ```sql
 select cron.alter_job(job_id := jobid, active := true)
