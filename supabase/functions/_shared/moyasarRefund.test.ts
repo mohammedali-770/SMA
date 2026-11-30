@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   buildMoyasarRefundBody, classifyMoyasarRefundResponse, decideAfterReconcile, decideRefundLogging,
   moyasarPaymentUrl, moyasarRefundUrl, mustReconcileBeforePost, needsHumanReview,
-  refundFinalStatus, refundRequestIsValid, resolveRefundFromPayment, safeMessage,
+  reconcileFromLookupBody, refundFinalStatus, refundRequestIsValid, resolveRefundFromPayment, safeMessage,
   pendingReleaseDetail, releaseReasonWithoutPosting,
 } from './moyasarRefund.ts';
 
@@ -163,6 +163,69 @@ describe('resolveRefundFromPayment', () => {
   it('never throws on a malformed payment', () => {
     expect(() => resolveRefundFromPayment({}, 4550)).not.toThrow();
     expect(resolveRefundFromPayment({}, 4550).outcome).toBe('pending');
+  });
+});
+
+/**
+ * H02 (audit 2026-11-19): the worker used to turn an unreadable lookup body into
+ * `{}`, which resolveRefundFromPayment reads as "nothing refunded" — and that is
+ * the one answer that lets a second refund be POSTed. Only a body that is
+ * positive evidence about THIS payment may reach the resolver.
+ */
+describe('reconcileFromLookupBody', () => {
+  const paid = { id: 'pay_1', status: 'paid', refunded: 0, refunded_at: null };
+
+  it('accepts a real payment object and resolves it', () => {
+    expect(reconcileFromLookupBody(paid, 'pay_1', 4550)).toMatchObject({ outcome: 'pending', failureCode: null });
+    expect(reconcileFromLookupBody({ ...paid, status: 'refunded' }, 'pay_1', 4550)?.outcome).toBe('succeeded');
+    expect(reconcileFromLookupBody({ ...paid, refunded: 4550, refunded_at: 'x' }, 'pay_1', 4550)?.outcome)
+      .toBe('succeeded');
+    expect(reconcileFromLookupBody({ ...paid, status: 'voided' }, 'pay_1', 4550)?.outcome).toBe('failed');
+  });
+
+  it('treats an empty, non-object or unreadable body as unknown, never as "nothing refunded"', () => {
+    for (const body of [{}, null, undefined, '', 'ok', 0, 42, true, [], [paid]]) {
+      expect(reconcileFromLookupBody(body, 'pay_1', 4550)).toBeNull();
+    }
+  });
+
+  it('treats an error-shaped object as unknown', () => {
+    expect(reconcileFromLookupBody({ type: 'authentication_error', message: 'x' }, 'pay_1', 4550)).toBeNull();
+    expect(reconcileFromLookupBody({ type: 'api_error', message: 'x', errors: {} }, 'pay_1', 4550)).toBeNull();
+  });
+
+  it('treats a body about another payment, or without an id or status, as unknown', () => {
+    expect(reconcileFromLookupBody({ ...paid, id: 'pay_2' }, 'pay_1', 4550)).toBeNull();
+    expect(reconcileFromLookupBody({ ...paid, id: 1 }, 'pay_1', 4550)).toBeNull();
+    expect(reconcileFromLookupBody({ ...paid, id: undefined }, 'pay_1', 4550)).toBeNull();
+    expect(reconcileFromLookupBody({ ...paid, status: '' }, 'pay_1', 4550)).toBeNull();
+    expect(reconcileFromLookupBody({ ...paid, status: undefined }, 'pay_1', 4550)).toBeNull();
+    expect(reconcileFromLookupBody({ ...paid, status: 7 }, 'pay_1', 4550)).toBeNull();
+    expect(reconcileFromLookupBody(paid, '', 4550)).toBeNull();
+    // An empty expected id must not match an empty body id.
+    expect(reconcileFromLookupBody({ id: '', status: 'paid' }, '', 4550)).toBeNull();
+    // An array carrying payment-shaped properties is still not a payment object.
+    expect(reconcileFromLookupBody(Object.assign([], { id: 'pay_1', status: 'paid' }), 'pay_1', 4550)).toBeNull();
+  });
+
+  it('treats unreadable refund fields as unknown rather than as zero', () => {
+    for (const refunded of ['4550', 'abc', NaN, Infinity, -1, {}, []]) {
+      expect(reconcileFromLookupBody({ ...paid, refunded }, 'pay_1', 4550)).toBeNull();
+    }
+    for (const refunded_at of [12, {}, true]) {
+      expect(reconcileFromLookupBody({ ...paid, refunded_at }, 'pay_1', 4550)).toBeNull();
+    }
+  });
+
+  it('lets a payment that omits the refund fields through, as Moyasar may', () => {
+    expect(reconcileFromLookupBody({ id: 'pay_1', status: 'paid' }, 'pay_1', 4550)?.outcome).toBe('pending');
+  });
+
+  /** The property end to end: no unreadable body can produce a POST decision. */
+  it('can never yield a post decision from an unreadable body', () => {
+    for (const body of [{}, null, '', [], { type: 'authentication_error' }, { id: 'pay_9', status: 'paid' }]) {
+      expect(decideAfterReconcile(reconcileFromLookupBody(body, 'pay_1', 4550)).action).toBe('release');
+    }
   });
 });
 

@@ -420,6 +420,10 @@ rather than re-POSTing blind. A refund whose timestamp is set but whose amount
 does not reconcile resolves to `refund_ambiguous_needs_review` and is parked for
 a person — never retried, because a retry is the one action that could send the
 money twice.
+A lookup that answers 2xx with a body that is not that payment (empty, not JSON,
+an error object, another payment) is treated as *unknown*, not as "nothing
+refunded": `reconcileFromLookupBody()` returns `null` and the worker releases the
+row untouched (audit finding H02, fixed 2026-11-29).
 
 The missing invoice idempotency is handled the same way, one step earlier: the
 initiate path never retries a failed invoice create. It looks the invoice up by

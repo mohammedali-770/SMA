@@ -328,6 +328,7 @@ the worker runs it before any retry rather than re-POSTing blind:
 | `refunded_at` set and no usable `refunded` amount (not above 0) | **parked** — written `failed` with `refund_ambiguous_needs_review`, never retried |
 | some `refunded` above 0 but below the amount we sent (with or without `refunded_at`) | **pending** — a later attempt asks again and retries; it is NOT parked. *Corrected 2026-11-26: this row used to read "`refunded_at` set but the amount does not reconcile — parked". `resolveRefundFromPayment` parks only the no-amount case, and `moyasarRefund.test.ts` pins the partial case as `pending`. Moyasar caps total refunds at the payment amount, so a retry's exposure is bounded, but it is a retry.* |
 | `status` `failed` / `voided` | **failed** |
+| a 2xx whose body is **not this payment** — empty, not JSON, `null`, `{}`, an error object, an array, another payment's id, no `status`, or an unreadable `refunded` / `refunded_at` | **unknown** — the row is released untouched and nothing is posted. *Added 2026-11-29 (audit H02): `reconcileFromLookupBody()` is what the worker calls. Before it, the body was parsed with a `{}` fallback, `resolveRefundFromPayment({})` defaulted every field to "nothing refunded", and a refund that had in fact landed could be POSTed a second time.* |
 
 **The ordering is what makes this safe, and it is the part worth reviewing.** The
 reconciliation runs *before* the POST on every re-attempt, not only after an

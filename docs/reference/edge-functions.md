@@ -97,6 +97,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/paymentInitiateSingleInvoice.test.ts`
 - `_shared/paymentPosTiming.test.ts`
 - `_shared/paymentRefundQueue.test.ts`
+- `_shared/paymentRefundUnreadableLookup.test.ts`
 - `_shared/paymentSync.ts`
 - `_shared/paymentSyncDisclosure.test.ts`
 - `_shared/paymentSyncKick.test.ts`

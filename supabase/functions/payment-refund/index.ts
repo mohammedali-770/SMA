@@ -6,7 +6,7 @@ import { moyasarFetch } from '../_shared/moyasarHttp.ts';
 import {
   buildMoyasarRefundBody, classifyMoyasarRefundResponse, decideAfterReconcile, decideRefundLogging,
   moyasarPaymentUrl, moyasarRefundUrl, mustReconcileBeforePost, needsHumanReview, pendingReleaseDetail,
-  refundFinalStatus, refundRequestIsValid, releaseReasonWithoutPosting, resolveRefundFromPayment,
+  reconcileFromLookupBody, refundFinalStatus, refundRequestIsValid, releaseReasonWithoutPosting,
   type RefundClassification,
 } from '../_shared/moyasarRefund.ts';
 
@@ -188,7 +188,7 @@ Deno.serve(async (req: Request) => {
     /**
      * Ask Moyasar what actually happened to this refund, without sending one.
      * GET /v1/payments/:id carries `status`, the cumulative `refunded` amount
-     * and `refunded_at`; resolveRefundFromPayment reads exactly those.
+     * and `refunded_at`; reconcileFromLookupBody (via resolveRefundFromPayment) reads exactly those.
      * Returns null when the lookup itself could not be completed — which is
      * NOT the same as "nothing was refunded" and must never be treated as
      * permission to POST.
@@ -201,8 +201,9 @@ Deno.serve(async (req: Request) => {
           signal: AbortSignal.timeout(REFUND_TIMEOUT_MS),
         });
         if (!lookup.ok) return null;
-        const payment = await lookup.json().catch(() => ({})) as Record<string, unknown>;
-        return resolveRefundFromPayment(payment, expectedMinor);
+        // An unreadable body is UNKNOWN, not "nothing refunded": null releases the row.
+        const payment: unknown = await lookup.json().catch(() => null);
+        return reconcileFromLookupBody(payment, moyasarRequest.paymentId, expectedMinor);
       } catch {
         return null;
       }

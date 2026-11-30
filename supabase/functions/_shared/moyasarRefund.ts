@@ -200,6 +200,42 @@ export function resolveRefundFromPayment(
 }
 
 /**
+ * Turn the body of a `GET /v1/payments/:id` reconciliation lookup into a
+ * verdict, or `null` when the body is not positive evidence about THIS payment.
+ *
+ * `null` means "the lookup could not be completed", which `decideAfterReconcile`
+ * answers by releasing the row — never by posting. That matters because
+ * `resolveRefundFromPayment` defaults every field it cannot read, so an empty
+ * object, a non-JSON body, a truncated read or an error-shaped object such as
+ * `{ type: 'authentication_error' }` would otherwise resolve to "pending:
+ * nothing refunded", which is exactly the answer that permits a second refund.
+ *
+ * Only a body that is a payment object — a plain object whose `id` is the id we
+ * asked about and whose `status` is a non-empty string — is accepted, and when
+ * `refunded` / `refunded_at` are present they must be of a readable type
+ * (a non-negative finite number, a string or null). Anything else is unknown.
+ */
+export function reconcileFromLookupBody(
+  body: unknown,
+  expectedPaymentId: string,
+  expectedMinorUnits: number,
+): RefundClassification | null {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) return null;
+  const payment = body as Record<string, unknown>;
+  const wantId = String(expectedPaymentId ?? '').trim();
+  if (wantId === '') return null;
+  if (typeof payment.id !== 'string' || payment.id.trim() !== wantId) return null;
+  if (typeof payment.status !== 'string' || payment.status.trim() === '') return null;
+  const refunded = payment.refunded;
+  if (refunded !== undefined && refunded !== null) {
+    if (typeof refunded !== 'number' || !Number.isFinite(refunded) || refunded < 0) return null;
+  }
+  const refundedAt = payment.refunded_at;
+  if (refundedAt !== undefined && refundedAt !== null && typeof refundedAt !== 'string') return null;
+  return resolveRefundFromPayment(payment, expectedMinorUnits);
+}
+
+/**
  * True when an ambiguous outcome must NOT be retried automatically and belongs
  * in front of a human instead. The refund worker uses this to keep a refund
  * claimed-and-visible rather than looping.
