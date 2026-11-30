@@ -528,6 +528,15 @@ effect on every merge, because the web build deploys with every merge
 
 ### The testing-phase switch: `PAYMENT_ALLOW_TEST_CHECKOUT`
 
+**ON IN PRODUCTION since 2026-11-30, and proven by one paid test order** (`OWNER_ACTIONS.md` §60, "Switched on 2026-11-30").
+Both secrets were set by the owner in the dashboard that morning, for two accounts: the
+one admin profile and the owner's everyday test account (a customer profile). The ids
+are not written here, for the reason above. **Order SM-2026-000115** (pickup, 13.00 SAR)
+was then paid at 10:02-10:03 UTC with the test Visa ending 1111: `payment-initiate`
+logged `payment_test_mode_allowed`, the confirmation logged it again, Moyasar's webhook
+confirmed it, and the POS ticket synced. **Both secrets are still set and must be
+deleted before card payments go live.**
+
 **For the testing phase only. It MUST be unset (or deleted) before card
 payments go live.** Added 2026-11-18 at the owner's request, so test orders can
 be paid in the mobile app with Moyasar's test cards (`OWNER_ACTIONS.md` §60).
