@@ -305,16 +305,18 @@ Nothing below grants one.
 | `payment-webhook` | **false** | Moyasar; authenticated by the webhook secret token |
 | `payment-return` | **false** | the customer's browser, after Moyasar's page |
 | `payment-refund` | **false** | the `payment-refund-worker` cron job, with `refund_trigger_secret` |
-| `payment-reconcile` | **false** | the `payment-reconcile-sweep` cron job, with `reconcile_trigger_secret`; **added 2026-11-30, deployed 2026-11-30 07:08:38 UTC as version 1 and inert until its secret exists** (`PAYMENTS.md` §12, `OWNER_ACTIONS.md` §67) |
+| `payment-reconcile` | **false** | the `payment-reconcile-sweep` cron job, with `reconcile_trigger_secret`; **added 2026-11-30, deployed 2026-11-30 07:08:38 UTC as version 1; its secret was set 07:17:10 UTC and the cron job is off, so nothing calls it** (`PAYMENTS.md` §12, `OWNER_ACTIONS.md` §67) |
 | `payment-test-config` | true | an administrator at AAL2, from the console |
 | `payment-admin-test-return` | **false** | the browser, after the console's sandbox test |
 
 The values are those in `supabase/config.toml` on 2026-11-12, plus
 `payment-reconcile`, added 2026-11-30. The workflow's `all` preset now names eight
 functions; the table's title and the "seven" below describe the set deployed on
-2026-11-13, which `payment-reconcile` joined later. **It is inert until its
-secret exists** (its migration `20261202120000` was applied 2026-11-30), so deploying
-it with the set changes nothing: with no `reconcile_trigger_secret` it answers 503.
+2026-11-13, which `payment-reconcile` joined later. **It does nothing until a caller
+sends its secret** (its migration `20261202120000` was applied 2026-11-30, and its
+secret was set at 07:17:10 UTC): the cron job is off, so deploying it with the set
+changes nothing. A caller without `reconcile_trigger_secret` gets 401, or 503 if the
+secret were ever absent.
 It was deployed on its own on 2026-11-30, not through the workflow, as version 1 with
 the 12-file closure listed in `PAYMENTS.md` §12; a later `all` run redeploys it
 identically.
