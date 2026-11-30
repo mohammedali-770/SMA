@@ -13,8 +13,11 @@
 > **Current position, derived 2026-11-26 at default-branch tip `7b101e0` — read
 > this block first; every dated banner below it is history.**
 >
-> - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **169**.
-> - **Frozen or unapplied files: none.** `20260824100000_moyasar_payment_provider`
+> - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
+>   (169 when this block was derived; `20261201120000` was written 2026-11-30).
+> - **Unapplied files: ONE, `20261201120000_checkout_lookup_captured_attempt`**
+>   (written 2026-11-30, awaiting approval; ledger row 131, §78). **No file is
+>   frozen.** `20260824100000_moyasar_payment_provider`
 >   was the one deliberately unapplied file for most of this record; it was
 >   **applied 2026-11-13 17:19:42 UTC** (live `20261113171942`, ledger row 114),
 >   and the banner of that night is the record. Do not read the older banners'
@@ -82,6 +85,8 @@ to Production.**
 > **Applied is not delivered:** the app halves (checkout key and total check,
 > the refusal copy and its Arabic) reach customers only with the next EAS
 > build, and #513's payment functions are merged but not deployed.
+
+> **Updated 2026-11-30 — `20261201120000_checkout_lookup_captured_attempt` is WRITTEN and awaiting approval: ONE file is outstanding, and it is not Moyasar.** Audit finding F-DELTA-04-001 (medium): `begin_checkout_session` stopped seeing a session once its attempt's window lapsed, even when the attempt already carried a captured payment, so the same cart key opened a second session and a second invoice (reproduced on the local chain: two orders, two paid payments for one cart). The file adds one disjunct, `or pr.provider_ref is not null`, to the `'initiated'` arm of that lookup (ledger row 131, §78). 170 repository files / 175 live history rows / **1 unapplied**. **Name the target by version**; it redefines `begin_checkout_session` only (post-image `f8634751…`, pre-image `6bbcfb65…`), and the money-path pair does not move (`place_order` `7078c7dd…`, `compute_order_snapshot` `22e2d429…`). Applying it changes no row.
 
 > **Updated 2026-11-24 (later) — `20261124130000_catalog_image_url_checks` is APPLIED, and NOTHING IS STILL OUTSTANDING.** Live `20261124102105` at 10:21:05 UTC, on the owner's approval ("apply 20261124130000", named by version), one call (row 130, §77). Live history **174 → 175**; 169 repository files = 166 exact-name matches + 1 applied under a longer name (row 15) + 2 superseded (rows 8-9) + **0 unapplied**. The money-path pair is unchanged (`place_order` `7078c7dd…`, `compute_order_snapshot` `22e2d429…`); no row was written.
 
@@ -1974,6 +1979,7 @@ production.
 | 128 | 20261022120000 | pos_resend_refund_guards | `21229514999b` | 20261122064937 | pos_resend_refund_guards | = | B | ✔ verified live | CONFIRMED | none | high if `db push` | **Applied 2026-11-22 06:49:37 UTC** on explicit owner approval ("apply 20261022120000", named by version), via MCP `apply_migration`, **one call**; it returned `{"success":true}`. History **168 → 169**. §75. Merged in #516 as `a7a7e10`. The SQL sent is the whole merged file (sha256 `21229514999b…`, 890 lines / 49 914 bytes), comments included. **Before, read live:** the four prerequisites present by name (`20261114172737`, `20261118045145`, `20261118055554`, `20261119051739`), all five pre-images exact (the four replaced bodies and `set_order_refund_enrollment`'s markers), one `claim_order_refund`, no guard function or trigger, money-path pair `12b6816d…` / `22e2d429…`. **After, read live:** all five stored bodies equal hashes pre-computed from the merged file BEFORE sending (`begin_lazywait_create_attempt` `73b44b2c…` / 3 144, `claim_order_refund` `782e584c…` / 1 731, `guard_order_progress_refund` `6f1511e5…` / 1 039, `request_customer_pos_resend` `6a1bc2be…` / 4 212, `requeue_lazywait_order` `3cf675f3…` / 2 627), one overload each; `set_orders_refund_progress_guard` enabled; anon cannot execute any, authenticated only the two client RPCs; the file's rolled-back probe left 0 orders and 0 branches; money-path pair unchanged. **No refund was pending or processing on any order** at the time, so nothing was held back. Text outside the stored bodies cannot be verified after the fact. Original description follows. **WRITTEN 2026-11-22, UNAPPLIED.** §75. Audit findings F-X04-001, F-X03-002, F-X04-002 (high, confirmed). `begin_lazywait_create_attempt` refuses and parks an order with any refund lifecycle (`refund_started`) or one already ready, out for delivery or delivered (`order_progressed`); `request_customer_pos_resend` refuses an order whose status left `received` (`order_in_progress`); `requeue_lazywait_order` refuses any refund lifecycle and any status but `received`; `claim_order_refund` takes a refund only while its order is `received` or `cancelled`; new BEFORE trigger `set_orders_refund_progress_guard` undoes the POS-failure enrolment on a progressed order and refuses any status change but cancelling while a refund is pending, processing or refunded. No signature, no row written, no grant widened. No deploy implied. **MONEY PATH UNTOUCHED** (asserted). Replace this row when the file is applied. |
 | 129 | 20261024120000 | cash_order_input_match_expired_session_lookup | `27b7e98e878b` | 20261124061110 | cash_order_input_match_expired_session_lookup | = | B | ✔ verified live | CONFIRMED | none | high if `db push` | **Applied 2026-11-24 06:11:10 UTC** on explicit owner approval ("apply 20261024120000", named by version), via MCP `apply_migration`, **one call**; it returned `{"success":true}`. History **173 → 174**. §76. Merged in #528 as `860418f`, tree identical to the reviewed head `f123f1b`. The SQL sent is the whole merged file (sha256 `27b7e98e…`, 1 097 lines / 62 268 bytes), comments included. **Before, read live:** history 173, latest `20261122072301`, no row of this name; one overload each of `begin_checkout_session` (`5e274a8d…`) and `place_customer_order` (`971aa034…`), both EXACTLY the pre-images the file expects, which settles the live `place_customer_order` pre-image the PR could not read; no `checkout_input_fingerprint`, no `order_input_fingerprints`; money-path `place_order` `7078c7dd…` / `compute_order_snapshot` `22e2d429…`. **After, read live:** `begin_checkout_session` `6bbcfb65…`, `place_customer_order` `4a0a4acc…` and `checkout_input_fingerprint` `f3639416…`, each equal to the value measured on the local chain and recorded in the PR; `place_order`, `compute_order_snapshot` and `insert_order_from_snapshot` (`da9e57fe…`) unchanged; one overload each; the helper executable by `service_role` only; `anon` cannot execute either replaced function and `authenticated` can; `order_input_fingerprints` has RLS on, no policy, no `anon`/`authenticated` privilege, and 0 rows; 104 orders, unchanged; the payment row is still `moyasar`, enabled. The file's own verification block (reverse-edit hashes, 25 statement clauses, both functions called through to their refusals, the six unmoved hashes) ran in the same call and passed. Text outside the stored bodies (the header comments) cannot be verified after the fact. Nothing is left to deliver: no function, app or deploy change goes with it, and every installed build already maps both refusal sentences. Original description follows. **WRITTEN 2026-11-24, UNAPPLIED.** §76. Audit F-D1-001 and F-D1-003 (both medium). F-D1-001: a cash retry under the same idempotency key with DIFFERENT inputs was answered with the old order; `place_customer_order` now compares a stored fingerprint (`order_input_fingerprints`, new, closed to clients) and refuses with `checkout_session_mismatch: order_placed`, replaying only an identical retry or an order that has no fingerprint. F-D1-003: `begin_checkout_session` skipped an EXPIRED session whose attempt could still be paid, so the same inputs opened a second invoice; its lookup now finds such a session and raises `checkout_session_mismatch: payment_open`. New function `checkout_input_fingerprint` (the 20261020 expression, shared by cash and card). Redefines `begin_checkout_session` and `place_customer_order` only; **MONEY PATH UNTOUCHED** (`place_order` `7078c7dd…`, `compute_order_snapshot` `22e2d429…`, `insert_order_from_snapshot`, `finalize_checkout_session`, `begin_session_attempt` asserted unmoved). No row written, no deploy implied. |
 | 130 | 20261124130000 | catalog_image_url_checks | `eee2bdf06fae` | 20261124102105 | catalog_image_url_checks | = | B | ✔ verified live | CONFIRMED | none | high if `db push` | **Applied 2026-11-24 10:21:05 UTC** on explicit owner approval ("apply 20261124130000", named by version), via MCP `apply_migration`, **one call**; it returned `{"success":true}`. History **174 → 175**. §77. Merged in #536 as `780e5bc`, tree identical to the reviewed head `d891f3e`; the merged file was re-hashed before sending (sha256 `eee2bdf0…`, 658 lines / 34 340 bytes). **The SQL sent** is the file's statements and function bodies verbatim with the header comments outside the bodies trimmed for transport, so the applied text is not byte-identical to the repository file even though both stored bodies are. **Before, read live:** history 174, latest `20261124061110`, no row of this name; `import_lazywait_catalog` one overload, md5(prosrc) `8ccdc8cf…` / 14 816 characters, the add-on-aware body carrying the OLD overwrite literal and not the new one, which is exactly the pre-image the file expects; no `is_https_image_url`, none of the three constraints; **zero offending rows in all three guards** (products 61, banners 2, counted with the file's own predicates); money-path `place_order` `7078c7dd…` / `compute_order_snapshot` `22e2d429…`; 104 orders. **After, read live:** the stored bodies hash to the values computed from the merged file BEFORE sending, not read back and rationalised: helper `bd60fcad…` / 168 characters and importer `fdd36473…` / 15 593 characters; all three constraints exist and `convalidated` is true; the importer is closed to `anon` and open to `authenticated`, unchanged; the helper is executable by `anon`, `authenticated` and `service_role`, as the file intends; the helper returns true for `https://example.test/a.jpg` and false for `javascript:alert(1)`; the money-path pair is unmoved; **no row was written**: 104 orders, 61 products (55 active), 2 banners, all as before. The file's own verification block (section 5: the helper called on 18 refused and 6 accepted values, the constraints read back with their validation state, the importer body at both edit sites, the grants, the money-path check) ran in the same call and passed. **Not exercised:** the importer was not run and no rejected value was written, either of which would be a live write; the paired suite did both on the local chain. Text outside the stored bodies (the header comments) cannot be verified after the fact. **Still to deliver:** nothing server-side. The app half (`bannerRoute.ts`) ships in the next EAS build and degrades safely before it. Original description follows. **WRITTEN 2026-11-24, UNAPPLIED.** §77. Audit finding F-X10-002 (low). Adds `public.is_https_image_url(text)` and validated CHECKs on `products.image_url` (NULL, `''` or https), `homepage_banners.image_url` (https) and `homepage_banners.action_value` (at most 200 characters; a UUID when `action_type = 'product'`), and redefines `import_lazywait_catalog` so a POS `photo` fills an EMPTY image only and a non-https photo is ignored. **The apply refuses (counts only, nothing changed) if any existing row would fail the constraints.** No row written, no grant widened. No deploy implied; the app half (`bannerRoute.ts`) ships in an EAS build and degrades safely before it. **MONEY PATH UNTOUCHED** (asserted by the file). |
+| 131 | 20261201120000 | checkout_lookup_captured_attempt | `bbd558feb2ce` | — | — | — | **B** | written, unapplied | CONFIRMED (reproduced locally) | apply by version on owner approval | high if `db push` | **WRITTEN 2026-11-30, UNAPPLIED.** §78. Audit F-DELTA-04-001 (medium). `begin_checkout_session`'s lookup of an EXPIRED session found only an attempt that could still be paid by its own window; an `initiated` attempt that already carried a `provider_ref` (a payment Moyasar has captured and `finalize_checkout_session` has not yet turned into an order) stopped holding the key when that window lapsed, so the same key and inputs opened a second session and a second invoice. The lookup's `initiated` arm is now `window not over OR provider_ref is not null`, the rule `loyalty_points_reserved` (20261019120000) already applies. A retry is refused with `checkout_session_mismatch: payment_open` until finalize runs, then handed the consumed session. Redefines `begin_checkout_session` ONLY, derived from the 20261024120000 body by one anchored statement edit (fidelity asserted by hash). Nine functions asserted unmoved, **money path untouched**. No row written, no grant moved, no deploy implied. sha256 `bbd558fe…`, 520 lines / 29 994 bytes: re-hash the MERGED copy before applying. |
 
 Reconciliation check: the rows above detail **130 repository rows, 128 of which
 carry a live version** (**recomputed 2026-11-24 from the table itself**; the figure
@@ -11864,3 +11870,89 @@ reads the constraints, the importer body and the grants back.
    read the named table read-only, fix the rows, and apply again.
 3. Read back: the three constraints (`convalidated`), the importer body, the
    money-path hashes unchanged, and the Moyasar objects and payment row unchanged.
+
+## 78. A captured payment holds its checkout key until it is finalized — WRITTEN 2026-11-30, UNAPPLIED (ledger row 131)
+
+`20261201120000_checkout_lookup_captured_attempt.sql`. Audit finding
+F-DELTA-04-001 (medium). **Awaiting the owner's approval; apply by version.**
+
+### The defect
+
+`begin_checkout_session` finds the session a retry belongs to. Since
+`20261024120000` it also finds an EXPIRED session, but only while one of its
+attempts can still be paid: `authorized`, or `initiated` inside
+`coalesce(expires_at, created_at + 60 minutes)`. `moyasarVerify.ts` stamps
+`provider_ref` onto the attempt BEFORE it calls `finalize_checkout_session`, and
+answers `pending` (`finalize_unknown`) when finalize fails, so Moyasar
+redelivers. That row is `initiated` with a `provider_ref`: the money is
+captured and nothing has become an order. When its window passes the lookup no
+longer sees the session, the same key and inputs open a second session and a
+second invoice, and a customer who pays both is charged twice and two tickets
+reach the kitchen (the audit reproduced `sessions for key = 2`, then orders = 2
+and paid payments = 2).
+
+### The change
+
+One disjunct in one statement: the `initiated` arm is
+`window not over OR pr.provider_ref is not null`. It is the rule
+`loyalty_points_reserved` already applies to the same row. The retry is then
+refused with `checkout_session_mismatch: payment_open` (the sentence every
+installed build already maps) until finalize consumes the session, after which
+it is handed that consumed session as before. A failed or lapsed attempt that
+carries NO payment still holds nothing, and a `failed` attempt that carries a
+payment id (a recorded duplicate, a decline) still holds nothing.
+
+**Not a shared predicate, deliberately.** The audit suggested one predicate for
+this lookup, `loyalty_points_reserved` and `checkout_session_may_still_capture`.
+They answer different questions (a retry's key, held points, a catalogue delete
+with a 24-hour grace), and redefining the other two for no behavioural gain would
+move two more functions at the money path's edge. The drift risk is closed by a
+test instead: the suite asserts that `loyalty_points_reserved` and the lookup
+agree on every row.
+
+**A residual, stated.** A captured payment that is never finalized keeps its cart
+key blocked, so that customer sees the existing "an earlier payment is open"
+message on every retry of that cart. That is the safe side (they have paid), and
+the ways out already exist (webhook redelivery, the app's payment-verify
+resolve-first step, the console's re-verify). A job that finalizes a stuck
+captured payment on its own does not exist (audit H03) and is separate work.
+
+### Pre- and post-images
+
+| Function | md5(`pg_get_functiondef`) |
+| --- | --- |
+| `begin_checkout_session`, before (live per row 129) | `6bbcfb658a8573c9bc59e4258738f412` |
+| `begin_checkout_session`, after (local chain) | `f8634751d50d84219efe690287f21413` |
+| `place_order`, `compute_order_snapshot`, `insert_order_from_snapshot` (unmoved) | `7078c7dd…`, `22e2d429…`, `da9e57fe…` |
+
+The nine unmoved functions (those three plus `finalize_checkout_session`,
+`begin_session_attempt`, `checkout_session_may_still_capture`,
+`loyalty_points_reserved`, `place_customer_order`, `checkout_input_fingerprint`)
+are read before anything runs and compared after; the file refuses to land if any
+moved. The new body, with its one statement edit reversed and comments and
+whitespace normalised, hashes to the pre-image's normalised md5
+(`517105236ae4b4983eaf468a784855b7`).
+
+### Validated
+
+Local chain of 170 migration files: applies cleanly and re-applies cleanly. Paired
+suite `supabase/tests/checkout_captured_attempt_lookup_test.sql`, six cases: the
+captured payment holds the key (same inputs, different inputs), the property end
+to end (the late payment is finalized, one order and one paid payment, the retry
+is handed the consumed session), agreement with `loyalty_points_reserved` on four
+row shapes, the rows that must not change, and the key staying per customer.
+Case 1 fails against the pre-fix body. Mutants: the rule removed, inverted,
+placed outside the `initiated` arm (holds a failed attempt's payment id), made
+`true`, and the `authorized` arm dropped; each is killed by the suite AND by the
+file's own verification block.
+
+### To apply
+
+1. Re-hash the merged file; read live that `begin_checkout_session` is one
+   overload hashing `6bbcfb65…` and that the nine unmoved functions match.
+2. Apply `20261201120000` **by name**, one call. Never "the outstanding
+   migrations": name the target by version (CLAUDE.md §8).
+3. Read back: `begin_checkout_session` hashes `f8634751…`, the money-path trio is
+   unmoved, `anon` cannot execute it and `authenticated` can, orders unchanged.
+
+No function deploy and no app change follow from it.
