@@ -1714,14 +1714,15 @@ applied 2026-11-14):
   of sending it. It touches no payment or refund: a paid order parked this way
   is still a hand refund, as for any cancelled paid order (above).
 
-### Reconciliation sweep (built 2026-11-30, database half applied, function NOT deployed, job OFF)
+### Reconciliation sweep (built 2026-11-30, database half applied, function DEPLOYED and inert, job OFF)
 
 `payment-reconcile` (audit F-X09-001 and H03) is merged (#555, `48fb85e`) with its
 migration `20261202120000_payment_reconcile_sweep` (`docs/MIGRATIONS.md` §79). **The
 migration was applied 2026-11-30 06:56:09 UTC** (live `20261130065609`): the claim, the
-driver and the cron job, which was created and read **inactive**. **The function is
-not deployed, its secret does not exist and the job does not run**: every remaining
-live step below is a separate owner approval (CLAUDE.md §5). Choices made
+driver and the cron job, which was created and read **inactive**. **The function was
+deployed the same day, 07:08:38 UTC (version 1, `verify_jwt = false`), and is inert:
+its secret does not exist, so it answers 503 to every caller, and the job does not
+run.** Every remaining live step below is a separate owner approval (CLAUDE.md §5). Choices made
 2026-11-30 on the owner's "build the H03 sweep" with the recommended settings: a
 3-hour confirmation window, no new watchdog rule, one pull request.
 
@@ -1804,8 +1805,22 @@ it. Moyasar must be the enabled provider.
 2. ~~Apply `20261202120000_payment_reconcile_sweep` by version, one call~~ **Done
    2026-11-30 06:56:09 UTC.** It went before the deploy, so the function never calls an
    RPC that is not there. It changed no row and the cron job reads **inactive**.
-3. Deploy `payment-reconcile` (`verify_jwt = false`) with every `_shared` file it
-   imports, and read the deployed bundle back against the repository.
+3. ~~Deploy `payment-reconcile` (`verify_jwt = false`) with every `_shared` file it
+   imports, and read the deployed bundle back against the repository.~~ **Done
+   2026-11-30 07:08:38 UTC, on the owner's word "deploy payment-reconcile",** from the
+   merged tip `223cbcc`: version 1, ACTIVE, `verify_jwt` false, the 12 files below.
+   The bundle was read back and **all 12 are byte-identical** to the repository.
+   Probed unauthenticated: `GET` 405; `POST` with no secret, and with a wrong one,
+   503 `reconcile trigger secret not configured` (the function checks that the
+   secret exists before it compares one, so 401 appears only once step 4 is done).
+   The probes read configuration and write nothing: the cron job is still inactive
+   with no run, `reconcile_trigger_secret` does not exist, and no payment record,
+   log row or order changed. The other payment functions did not move (refund v10,
+   webhook v21, verify v17, test-config v18, initiate v21). The 12 files are the
+   handler and `_shared/` `cors`, `supabaseClient`, `apiKeys`, `secrets`, `moyasar`,
+   `moyasarVerify`, `moyasarHttp`, `paymentTestCheckout`, `paymentSync`,
+   `functionRegion` and `paymentReconcile`: **name every file in the import
+   closure**, because a missing `_shared` file fails the bundle.
 4. Generate `reconcile_trigger_secret` inside Postgres, so nobody sees it
    (`docs/OWNER_ACTIONS.md` §67).
 5. Run it once by hand as a **dry run** and read the report.
