@@ -1882,6 +1882,11 @@ it. Moyasar must be the enabled provider.
    (`payment_reconcile_run`, counts only) and the console's "Paid, but no confirmed
    order" card.
 
+**Not yet proven, by choice.** A deliberate end-to-end test of the catch path (pause
+the TEST webhook, pay a test order, let the sweep confirm it) was offered on 2026-11-30
+and **deferred by the owner**. It is kept as optional step 7 in `OWNER_ACTIONS.md` §67,
+recommended once before card payments go live.
+
 Roll back by deactivating the job (`cron.alter_job(job_id := jobid, active := false)`
 on `payment-reconcile-sweep`), then deleting the function. Nothing it did is
 undone by that: a confirmed payment stays confirmed.

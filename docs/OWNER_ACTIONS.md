@@ -6490,6 +6490,32 @@ but no confirmed order" (critical, watchdog R17); open it and use Re-verify on t
 receipt to create the order, or refund the payment by hand in Moyasar's dashboard
 (`docs/PAYMENTS.md` §10). Nothing refunds automatically.
 
+**Step 7 (optional): prove the catch path on purpose — DEFERRED 2026-11-30 on the
+owner's word "skip it for now".** Nothing was changed. Why it exists: as of that day the
+sweep had run 40+ times and claimed nothing, because the one real card payment
+(SM-2026-000115) was confirmed by the webhook within a minute. So its Moyasar fetch,
+`decideReconcile` and the confirm, flag and close paths have **never run on a real
+attempt**; the first time will otherwise be a real customer's payment during an outage.
+**Recommended once before card payments go live** (`RELEASE_CHECKLIST.md`).
+
+The runbook, kept so it can be run as written (TEST mode only; one small pickup order,
+which reaches the kitchen as a real ticket, so warn the branch):
+
+| # | Who | Action |
+| --- | --- | --- |
+| 1 | agent, read-only | Snapshot: payment records, orders, sweep run count, and that no attempt is claimable (`claim_payment_reconcile_batch`'s rules). Go only if 0. |
+| 2 | owner | Moyasar dashboard, **test** mode, Settings → Webhooks: disable the webhook, or stop it receiving `payment_paid` and `payment_captured`. Prefer that over deleting: a re-added webhook may need Moyasar's one-time verification code within 30 minutes (`docs/integrations/Moyasar_API_Reference.md` §6.3; the console shows the code). Note the time. |
+| 3 | owner | In the app, as an account listed for test checkout (§60), place one cheap pickup item, pay online with `4111114005765430`. |
+| 4 | owner | **Force-quit the app as soon as Moyasar shows success.** If it returns to the receipt, `payment-verify` confirms it and the test proves nothing about the sweep. |
+| 5 | owner | Leave the app's checkout and the console's Re-verify alone for about 12 minutes: both would confirm it first. |
+| 6 | the sweep | On the first tick after the attempt is 5 minutes old it claims it, reads the invoice, sees it paid inside the 3-hour window, and confirms it: 5-10 minutes after paying. |
+| 7 | agent, read-only | Pass when: a `payment_reconcile_run` line with `claimed: 1, confirm: 1`; the attempt `paid` and linked to a new order that is `paid` and POS `synced`; the order created minutes, not seconds, after the payment; no `payment-webhook` or `payment-verify` call for it before that tick; no flag row, no duplicate record. `claimed: 0`, `unreadable` or `flag_late` is a fail to investigate. |
+| 8 | owner | Turn the test webhook back on (or re-add it and enter its code). |
+| 9 | agent, read-only | Confirm the webhook delivers again. |
+
+If the sweep does not confirm it, the next open of checkout or a console Re-verify
+confirms the payment as normal, so no money is left unaccounted for.
+
 **Decisions made on 2026-11-30** (recommended settings, accepted by "build the H03
 sweep"): the confirmation window is 3 hours; no new watchdog rule; one pull request.
 Each is a constant or a rule you can change in a follow-up.
