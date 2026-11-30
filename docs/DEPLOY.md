@@ -305,10 +305,16 @@ Nothing below grants one.
 | `payment-webhook` | **false** | Moyasar; authenticated by the webhook secret token |
 | `payment-return` | **false** | the customer's browser, after Moyasar's page |
 | `payment-refund` | **false** | the `payment-refund-worker` cron job, with `refund_trigger_secret` |
+| `payment-reconcile` | **false** | the `payment-reconcile-sweep` cron job, with `reconcile_trigger_secret`; **added 2026-11-30, not yet deployed** (`PAYMENTS.md` §12, `OWNER_ACTIONS.md` §67) |
 | `payment-test-config` | true | an administrator at AAL2, from the console |
 | `payment-admin-test-return` | **false** | the browser, after the console's sandbox test |
 
-The values are those in `supabase/config.toml` on 2026-11-12.
+The values are those in `supabase/config.toml` on 2026-11-12, plus
+`payment-reconcile`, added 2026-11-30. The workflow's `all` preset now names eight
+functions; the table's title and the "seven" below describe the set deployed on
+2026-11-13, which `payment-reconcile` joined later. **It is inert until its
+migration `20261202120000` is applied and its secret exists**, so deploying it
+with the set changes nothing, but apply the migration first.
 
 **Deploy all seven in one run.** A new payment bundle beside an older one can
 open a Moyasar invoice that nothing confirms. `payment-admin-test-return` is new:
