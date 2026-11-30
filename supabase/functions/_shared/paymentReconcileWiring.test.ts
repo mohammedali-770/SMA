@@ -32,7 +32,9 @@ function code(src: string): string {
 const handler = code(read('../payment-reconcile/index.ts'));
 const decisions = code(read('./paymentReconcile.ts'));
 const migration = read('../../migrations/20261202120000_payment_reconcile_sweep.sql')
-  .split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
+  .split('\n')
+  .filter((l) => !/^\s*--/.test(l))
+  .join('\n');
 const config = read('../../config.toml');
 
 describe('payment-reconcile can only read from Moyasar and confirm through the existing path', () => {
@@ -106,7 +108,7 @@ describe('payment-reconcile is behind its own secret and fails closed', () => {
     expect(handler).toMatch(/!cfg \|\| !cfg\.enabled/);
   });
 
-  it('resolves the key by the attempt\'s own mode, on a configuration that resolves cleanly', () => {
+  it("resolves the key by the attempt's own mode, on a configuration that resolves cleanly", () => {
     expect(handler).toMatch(/\(rec\.mode as 'test' \| 'live'\) \?\? undefined/);
     expect(handler).toMatch(/resolved\.ok \? resolved\.secretKey : ''/);
   });
@@ -119,7 +121,7 @@ describe('a dry run is the default, and the batch is bounded', () => {
     expect(handler).toMatch(/if \(dryRun\) continue;/);
   });
 
-  it('asks the claim for the gateway\'s own mode only', () => {
+  it("asks the claim for the gateway's own mode only", () => {
     expect(handler).toMatch(/p_mode: gatewayMode/);
   });
 
@@ -156,7 +158,9 @@ describe('the migration is inert until the owner turns it on', () => {
     expect(migration).not.toMatch(/create table/i);
     expect(migration).not.toMatch(/alter table/i);
     expect(migration).not.toMatch(/create (unique )?index/i);
-    const defined = [...migration.matchAll(/create or replace function public\.(\w+)/g)].map((m) => m[1]).sort();
+    const defined = [...migration.matchAll(/create or replace function public\.(\w+)/g)]
+      .map((m) => m[1])
+      .sort();
     expect(defined).toEqual(['claim_payment_reconcile_batch', 'invoke_payment_reconcile_processor']);
   });
 

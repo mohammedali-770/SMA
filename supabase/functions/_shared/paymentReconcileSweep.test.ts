@@ -36,7 +36,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-interface Captured { session: Record<string, unknown>; attempt: Record<string, unknown>; invoiceId: string; paymentId: string }
+interface Captured {
+  session: Record<string, unknown>;
+  attempt: Record<string, unknown>;
+  invoiceId: string;
+  paymentId: string;
+}
 
 /** A checkout the customer paid at Moyasar, `ageMin` minutes ago, with no webhook and no verify. */
 async function paidAtMoyasar(ageMin: number, paymentId = 'pay_cap_1'): Promise<Captured> {
@@ -64,7 +69,8 @@ function age(attempt: Record<string, unknown>, ageMin: number) {
 const orders = () => db.rows('orders').length;
 const syncLogs = () => db.rows('integration_sync_logs');
 /** Writes to Moyasar made after `from` requests (the setup's own invoice create is before it). */
-const writesSince = (from: number) => moyasar.requests.slice(from).filter((r) => r.startsWith('POST') || r.startsWith('PUT'));
+const writesSince = (from: number) =>
+  moyasar.requests.slice(from).filter((r) => r.startsWith('POST') || r.startsWith('PUT'));
 
 describe('the sweep confirms a captured payment the webhook never delivered', () => {
   it('creates the paid order exactly as the webhook would, and the checkout key is released with it', async () => {
@@ -148,7 +154,11 @@ describe('it never confirms a payment found after the window', () => {
     const logs = syncLogs();
     expect(logs).toHaveLength(1);
     expect(logs[0]).toMatchObject({
-      provider: 'moyasar', status: 'failed', error: 'finalize_failed', direction: 'webhook', order_id: null,
+      provider: 'moyasar',
+      status: 'failed',
+      error: 'finalize_failed',
+      direction: 'webhook',
+      order_id: null,
     });
     expect((logs[0].request as Record<string, unknown>).payment_id).toBe(c.paymentId);
     // it asked Moyasar to read and nothing else: no refund, no cancel, no invoice
@@ -241,7 +251,7 @@ describe('what is left alone', () => {
     expect(orders()).toBe(0);
   });
 
-  it('an attempt opened in the other mode is not this sweep\'s business', async () => {
+  it("an attempt opened in the other mode is not this sweep's business", async () => {
     const c = await paidAtMoyasar(20);
     c.attempt.mode = 'test';
     const run = await reconcileRun(TRIGGER);
@@ -251,7 +261,10 @@ describe('what is left alone', () => {
 
   it('an attempt whose mode has no key is skipped and counted, not guessed at', async () => {
     const c = await paidAtMoyasar(20);
-    db.paymentRow(LIVE_PUBLIC, { reconcile_trigger_secret: TRIGGER, moyasar_test_secret_key: 'sk_test_fixture' });
+    db.paymentRow(LIVE_PUBLIC, {
+      reconcile_trigger_secret: TRIGGER,
+      moyasar_test_secret_key: 'sk_test_fixture',
+    });
     const run = await reconcileRun(TRIGGER);
     expect(run.body.counts).toMatchObject({ claimed: 1, skipped: 1 });
     expect(run.body.items[0].note).toBe('key_unavailable');
@@ -304,8 +317,12 @@ describe('who may run it', () => {
     expect((await reconcileRun(TRIGGER)).body.status).toBe('ignored');
   });
 
-  it('the refund worker\'s secret does not open it, with or without its own secret configured', async () => {
-    db.paymentRow(LIVE_PUBLIC, { ...SECRETS, reconcile_trigger_secret: TRIGGER, refund_trigger_secret: 'refund-secret' });
+  it("the refund worker's secret does not open it, with or without its own secret configured", async () => {
+    db.paymentRow(LIVE_PUBLIC, {
+      ...SECRETS,
+      reconcile_trigger_secret: TRIGGER,
+      refund_trigger_secret: 'refund-secret',
+    });
     expect((await reconcileRun('refund-secret')).status).toBe(401);
     // a row that has ONLY the refund secret is not configured for the sweep at all
     db.paymentRow(LIVE_PUBLIC, { ...SECRETS, refund_trigger_secret: 'refund-secret' });

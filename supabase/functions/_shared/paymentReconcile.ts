@@ -22,9 +22,7 @@
  * it the sweep stands in for a webhook that did not arrive, beyond it a human
  * decides.
  */
-import {
-  closedInvoiceOutcome, mapMoyasarPaymentStatus, selectInvoicePayment,
-} from './moyasar.ts';
+import { closedInvoiceOutcome, mapMoyasarPaymentStatus, selectInvoicePayment } from './moyasar.ts';
 
 /** An attempt this much older than its creation is flagged, never auto-confirmed. */
 export const RECONCILE_CONFIRM_WINDOW_MS = 3 * 60 * 60 * 1000;
@@ -98,7 +96,8 @@ export function decideReconcile(input: {
 export function parseReconcileBody(raw: unknown): { dryRun: boolean; limit: number } {
   const b = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const dryRun = b.dry_run !== false;
-  const asked = typeof b.limit === 'number' && Number.isFinite(b.limit) ? Math.floor(b.limit) : RECONCILE_MAX_PER_RUN;
+  const asked =
+    typeof b.limit === 'number' && Number.isFinite(b.limit) ? Math.floor(b.limit) : RECONCILE_MAX_PER_RUN;
   return { dryRun, limit: Math.max(1, Math.min(RECONCILE_MAX_PER_RUN, asked)) };
 }
 

@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  RECONCILE_CONFIRM_WINDOW_MS, RECONCILE_MAX_PER_RUN, RECONCILE_RUN_BUDGET_MS, attemptAgeMs, decideReconcile, emptyCounts,
-  parseReconcileBody, runSummaryLine,
+  RECONCILE_CONFIRM_WINDOW_MS,
+  RECONCILE_MAX_PER_RUN,
+  RECONCILE_RUN_BUDGET_MS,
+  attemptAgeMs,
+  decideReconcile,
+  emptyCounts,
+  parseReconcileBody,
+  runSummaryLine,
 } from './paymentReconcile.ts';
 
 /**
@@ -14,7 +20,11 @@ import {
 
 const MIN = 60_000;
 const payment = (id: string, status: string) => ({ id, status, amount: 6400, currency: 'SAR' });
-const invoice = (status: string, payments: Record<string, unknown>[] = []) => ({ id: 'inv_1', status, payments });
+const invoice = (status: string, payments: Record<string, unknown>[] = []) => ({
+  id: 'inv_1',
+  status,
+  payments,
+});
 const decide = (inv: Record<string, unknown> | null, ageMs: number | null, ref: string | null = null) =>
   decideReconcile({ invoice: inv, attemptProviderRef: ref, ageMs });
 
@@ -36,7 +46,8 @@ describe('decideReconcile', () => {
 
   it('never confirms a payment found after the window: it is flagged, with the payment id', () => {
     expect(decide(invoice('paid', [payment('pay_9', 'paid')]), 5 * 60 * MIN)).toEqual({
-      action: 'flag_late', paymentId: 'pay_9',
+      action: 'flag_late',
+      paymentId: 'pay_9',
     });
   });
 
@@ -138,7 +149,17 @@ describe('the run summary line carries counts and nothing else', () => {
     const counts = { ...emptyCounts(), claimed: 3, confirm: 1, wait: 2 };
     const line = JSON.parse(runSummaryLine(false, counts));
     expect(Object.keys(line).sort()).toEqual(
-      ['claimed', 'close', 'confirm', 'dry_run', 'event', 'flag_late', 'skipped', 'unreadable', 'wait'].sort(),
+      [
+        'claimed',
+        'close',
+        'confirm',
+        'dry_run',
+        'event',
+        'flag_late',
+        'skipped',
+        'unreadable',
+        'wait',
+      ].sort(),
     );
     expect(line.event).toBe('payment_reconcile_run');
     expect(line.dry_run).toBe(false);
@@ -155,7 +176,7 @@ describe('the batch and the run budget agree with the database and the driver', 
   it('asks for at most 20 attempts, the ceiling claim_payment_reconcile_batch enforces', () => {
     expect(RECONCILE_MAX_PER_RUN).toBe(20);
   });
-  it('stops starting attempts well inside the driver\'s 100 second timeout', () => {
+  it("stops starting attempts well inside the driver's 100 second timeout", () => {
     expect(RECONCILE_RUN_BUDGET_MS).toBe(75_000);
     expect(RECONCILE_RUN_BUDGET_MS).toBeLessThan(100_000);
   });

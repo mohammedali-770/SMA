@@ -33,7 +33,7 @@
 -- WHAT THIS FILE DOES NOT DO. It redefines no existing function (place_order,
 -- compute_order_snapshot and insert_order_from_snapshot are asserted unmoved at
 -- the end), writes no row, adds no table, no column and no index (payment_records
--- is a few hundred rows; an index would be unused-index advisor noise), moves no
+-- is tiny, 27 rows when read on 2026-11-30; an index would be unused-index advisor noise), moves no
 -- grant on an existing object and refunds nothing.
 --
 -- WHICH ATTEMPTS THE CLAIM RETURNS. A Moyasar attempt that is 'initiated', has an

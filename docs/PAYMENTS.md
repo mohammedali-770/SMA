@@ -1789,7 +1789,7 @@ it. Moyasar must be the enabled provider.
   (the customer started a new payment) is not examined. A late 3-D Secure
   completion on it is §11 Q6 and is not decided here.
 - An unstamped attempt older than 24 hours is not examined; a stamped one always is.
-- No index was added: `payment_records` is a few hundred rows, and an unused index
+- No index was added: `payment_records` is tiny (27 rows, read 2026-11-30), and an unused index
   would be advisor noise. Revisit if the table grows.
 - The claim reads one invoice at a time, at most 20 a run, and stops starting
   attempts after 75 seconds, so a slow Moyasar delays the tail, not the run.

@@ -3,11 +3,19 @@ import { adminClient } from '../_shared/supabaseClient.ts';
 import { getProviderConfig } from '../_shared/secrets.ts';
 import { resolveMoyasarConfig, timingSafeEqual } from '../_shared/moyasar.ts';
 import {
-  retrieveMoyasarInvoice, stampPaymentRef, verifyMoyasarAttempt, type MoyasarAttempt,
+  retrieveMoyasarInvoice,
+  stampPaymentRef,
+  verifyMoyasarAttempt,
+  type MoyasarAttempt,
 } from '../_shared/moyasarVerify.ts';
 import {
-  RECONCILE_RUN_BUDGET_MS, attemptAgeMs, decideReconcile, emptyCounts, parseReconcileBody,
-  runSummaryLine, type ReconcileAction,
+  RECONCILE_RUN_BUDGET_MS,
+  attemptAgeMs,
+  decideReconcile,
+  emptyCounts,
+  parseReconcileBody,
+  runSummaryLine,
+  type ReconcileAction,
 } from '../_shared/paymentReconcile.ts';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
@@ -93,15 +101,22 @@ Deno.serve(async (req: Request) => {
   }
 
   let raw: unknown = null;
-  try { raw = await req.json(); } catch { /* no body: the defaults apply, and the default is a dry run */ }
+  try {
+    raw = await req.json();
+  } catch {
+    /* no body: the defaults apply, and the default is a dry run */
+  }
   const { dryRun, limit } = parseReconcileBody(raw);
 
   // Only attempts opened in the gateway's CURRENT mode. A TEST attempt on a live
   // gateway is the confirmation guard's business, not this sweep's.
-  const gatewayMode: 'test' | 'live' = String(cfg.publicConfig.mode ?? 'test').toLowerCase() === 'live' ? 'live' : 'test';
+  const gatewayMode: 'test' | 'live' =
+    String(cfg.publicConfig.mode ?? 'test').toLowerCase() === 'live' ? 'live' : 'test';
 
   const { data: claimed, error: claimErr } = await admin.rpc('claim_payment_reconcile_batch', {
-    p_limit: limit, p_mode: gatewayMode, p_dry_run: dryRun,
+    p_limit: limit,
+    p_mode: gatewayMode,
+    p_dry_run: dryRun,
   });
   if (claimErr) {
     console.error('claim_payment_reconcile_batch failed', String(claimErr.message ?? '').slice(0, 200));
@@ -134,7 +149,11 @@ Deno.serve(async (req: Request) => {
     // The secret key is chosen by the ATTEMPT's stored mode, as payment-verify
     // does, and only on a configuration that resolves cleanly.
     const resolved = resolveMoyasarConfig(
-      cfg.enabled, cfg.providerName, cfg.publicConfig, cfg.secretConfig, (rec.mode as 'test' | 'live') ?? undefined,
+      cfg.enabled,
+      cfg.providerName,
+      cfg.publicConfig,
+      cfg.secretConfig,
+      (rec.mode as 'test' | 'live') ?? undefined,
     );
     const secretKey = resolved.ok ? resolved.secretKey : '';
     if (!secretKey || !rec.provider_checkout_ref) {
