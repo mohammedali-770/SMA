@@ -6078,6 +6078,61 @@ explicit word, and the secret and each deploy are separate approvals):
 and the same attempt from any other account answers `{status:'disabled',
 reason:'test_mode'}` with nothing opened.
 
+### Switched on 2026-11-30 — both secrets SET, one test order paid
+
+**State now: ON, for two accounts. Delete both secrets before card payments go live.**
+
+**Who did what.** The owner asked for a test checkout. The Supabase connector could not
+store Edge Function secrets ("Storing keys is paused … Nothing was stored"), so the owner
+set both in Supabase → Edge Functions → Secrets themselves:
+`PAYMENT_ALLOW_TEST_CHECKOUT` = `true`, and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` = two
+profile ids: the one admin profile (approved first) and the owner's everyday test account,
+a customer profile (approved second, after the first attempt below). The ids are
+deliberately not written into this repository (`PAYMENTS.md` §3). Neither secret can be
+read back through the tools this repository's agents use; that they hold these values is
+**owner-reported**, and the log lines below **prove** that the flag was `true` and the
+test account was listed when the order was paid.
+
+**Checked first, read-only:** the payment row is the one enabled Moyasar row in `test`
+mode, with a `sk_test_` secret key, a `pk_test_` publishable key and a webhook token;
+`online_payment_enabled` is true; the POS (Lazywait) is enabled, so a test order becomes a
+real kitchen ticket.
+
+**First attempt, 08:05 UTC — refused, correctly.** Placed from the owner's everyday test
+account while only the admin profile was listed. `payment-initiate` logged
+`payment_initiate_refused` with `reason: test_mode` twice (the retry), and the app showed
+`payUnavailable` («الدفع الإلكتروني غير متاح حالياً»). Nothing was paid; its checkout
+session (221.00 SAR, 17 items) expired on its own with no attempt. This is the allow-list
+working: an unlisted account cannot pay with a test card even while the flag is on.
+
+**Unrelated outage in the same window, recorded so it is not blamed on this.** From
+08:08 UTC Cloudflare took its Saudi locations down (Riyadh under maintenance from
+08:08:15, Dammam partial outage from 08:10:14, Jeddah under maintenance from 08:10:44, per
+`cloudflarestatus.com`). The phone's last request reached Supabase at 08:08:27; after that
+the app and the `/app` web build in Safari sat on loading placeholders, because their
+requests to `supabase.co` never arrived, while the same page loaded normally from outside
+Saudi Arabia. Supabase reported the project healthy throughout. It had cleared by 10:02.
+
+**The test order, 10:02-10:03 UTC — paid end to end.** **SM-2026-000115**, pickup,
+13.00 SAR, test Visa ending 1111:
+
+| UTC | What happened |
+| --- | --- |
+| 10:02:26 | checkout session opened |
+| 10:02:28 | `payment-initiate` logged `payment_test_mode_allowed` (`fn: payment-initiate`) and opened the invoice |
+| 10:03:36 | the confirmation logged `payment_test_mode_allowed` again (`fn: confirm`), the second check of the owner |
+| 10:03:37 | `payment-webhook` confirmed it: the order was created `paid`, the session `consumed` |
+| 10:03:45 | the app's `payment-verify` agreed; the POS kick ran and the order's `lazywait_sync_state` is `synced` |
+
+One payment record, `paid`, `mode = 'test'`, linked to the order and the session; no
+duplicate, no failure code. The reconciliation sweep (§67) kept ticking with nothing to
+claim, as it should when the webhook confirms within a minute.
+
+**To switch it off:** delete `PAYMENT_ALLOW_TEST_CHECKOUT` (enough on its own: the list
+admits nobody without it), and delete `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` with it. Then a
+test card is refused for everyone again. Both deletions are on
+[`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) and in `PAYMENTS.md` §9 B.
+
 ## 61. A cancelled paid card order is refunded automatically — one apply — DONE (found applied by a live read 2026-11-22)
 
 **DONE.** `20261018120000_refund_cancelled_paid_orders` is applied (live version `20261119051739`); `MIGRATIONS.md` §70 is marked APPLIED, ledger row 123 is filled in, and §47.20's first bullet is struck through and marked decided. The refund job is active (read live 2026-11-24), so **step 3 is in force: staff do not also refund a cancelled order by hand.** The apply was not recorded when it happened. **Added 2026-11-26 (document audit F-DOW-01-005):** no owner approval for it is recorded in this repository either, and this one is refund behaviour, which CLAUDE.md §5 and §6 reserve for explicit owner approval one action at a time. Whether it was approved is for the owner to say; this note neither assumes nor invents one. `MIGRATIONS.md` ledger row 123 agrees that it is applied. The steps below are the record of the plan.
@@ -6344,9 +6399,12 @@ nothing was read live by this pass.
   record is kept with its order through account deletion. Whether the live privacy
   policy, payment policy, cancellation and refund policy, terms and the store forms
   say so is not known from the repository (F-DOC-06-001, F-DOW-01-003).
-- **`PAYMENT_ALLOW_TEST_CHECKOUT` state.** Whether the secret (and
+- **`PAYMENT_ALLOW_TEST_CHECKOUT` state.** **Updated 2026-11-30: both secrets are SET
+  in Production**, for two of the owner's accounts, and a test order was paid with them
+  (§60, "Switched on 2026-11-30"). They must be deleted before card payments go live.
+  *The superseded wording, kept for the record: whether the secret (and
   `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS`) is set in Production is not known from the
-  repository; the owner should confirm the first is unset. The narrowed code itself is
+  repository; the owner should confirm the first is unset.* The narrowed code itself is
   recorded as deployed 2026-11-22 and redeployed 2026-11-24 (`CLAUDE.md` §6)
   (F-DOW-01-002, F-DOW-01-003, F-EFP-05-001).
 - **Google API key restriction.** `apps/mobile/google-services.json` carries a Google API

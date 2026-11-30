@@ -88,7 +88,8 @@ Approval for one action is not blanket approval for later actions.
 - `app_settings.online_payment_enabled` is **TRUE**. (`docs/PAYMENTS.md` §1 had already recorded a first read of `true` at 07:14 UTC on 2026-11-22.)
 - the `payment-refund-worker` cron job is **ACTIVE**. It was switched on 2026-11-19 at 04:47 UTC on the owner's approval ("do the auto refund", `docs/OWNER_ACTIONS.md` §47.16). A cancelled paid card order is therefore refunded automatically, and staff must not also refund it by hand (`docs/PAYMENTS.md` §6).
 - **19 online orders have `payment_status` paid.** Whether any of them were test-card payments under the `PAYMENT_ALLOW_TEST_CHECKOUT` exception above was not read.
-- **Not read, so not claimed here:** the payment row's mode and enabled state, whether `PAYMENT_ALLOW_TEST_CHECKOUT` and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` are set, and whether `refund_trigger_secret` is still present. Re-read them before acting on any of it.
+- **Updated 2026-11-30: `PAYMENT_ALLOW_TEST_CHECKOUT` and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` are SET**, by the owner, for two of the owner's accounts, and a test order was paid with them (SM-2026-000115, `docs/OWNER_ACTIONS.md` §60); the payment row read that day is the enabled Moyasar row in `test` mode. **Both secrets must be deleted before card payments go live.**
+- **Not read on 2026-11-24, so not claimed in that read:** the payment row's mode and enabled state, whether `PAYMENT_ALLOW_TEST_CHECKOUT` and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` are set, and whether `refund_trigger_secret` is still present. Re-read them before acting on any of it.
 - this corrects dated state facts. It does not change what needs an approval: the rules in this section and in §5 are as they were.
 
 **Live state, read-only 2026-11-13 22:37 UTC, after the sandbox (§47.7-47.9 done; card payments and the refund job as of then, superseded by the 2026-11-24 read above):**
