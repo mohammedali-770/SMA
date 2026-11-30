@@ -313,8 +313,8 @@ The values are those in `supabase/config.toml` on 2026-11-12, plus
 `payment-reconcile`, added 2026-11-30. The workflow's `all` preset now names eight
 functions; the table's title and the "seven" below describe the set deployed on
 2026-11-13, which `payment-reconcile` joined later. **It is inert until its
-migration `20261202120000` is applied and its secret exists**, so deploying it
-with the set changes nothing, but apply the migration first.
+secret exists** (its migration `20261202120000` was applied 2026-11-30), so deploying
+it with the set changes nothing: with no `reconcile_trigger_secret` it answers 503.
 
 **Deploy all seven in one run.** A new payment bundle beside an older one can
 open a Moyasar invoice that nothing confirms. `payment-admin-test-return` is new:

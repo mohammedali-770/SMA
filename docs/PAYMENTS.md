@@ -1714,12 +1714,14 @@ applied 2026-11-14):
   of sending it. It touches no payment or refund: a paid order parked this way
   is still a hand refund, as for any cancelled paid order (above).
 
-### Reconciliation sweep (built 2026-11-30, NOT live)
+### Reconciliation sweep (built 2026-11-30, database half applied, function NOT deployed, job OFF)
 
-`payment-reconcile` (audit F-X09-001 and H03) is merged-ready code with its
-migration `20261202120000_payment_reconcile_sweep` (`docs/MIGRATIONS.md` §79). It is
-**not deployed, its migration is not applied, and its cron job does not run**:
-every live step below is a separate owner approval (CLAUDE.md §5). Choices made
+`payment-reconcile` (audit F-X09-001 and H03) is merged (#555, `48fb85e`) with its
+migration `20261202120000_payment_reconcile_sweep` (`docs/MIGRATIONS.md` §79). **The
+migration was applied 2026-11-30 06:56:09 UTC** (live `20261130065609`): the claim, the
+driver and the cron job, which was created and read **inactive**. **The function is
+not deployed, its secret does not exist and the job does not run**: every remaining
+live step below is a separate owner approval (CLAUDE.md §5). Choices made
 2026-11-30 on the owner's "build the H03 sweep" with the recommended settings: a
 3-hour confirmation window, no new watchdog rule, one pull request.
 
@@ -1798,10 +1800,10 @@ it. Moyasar must be the enabled provider.
 
 **Live steps, each its own owner approval, in this order.**
 
-1. Merge the pull request (code, tests, docs; nothing live follows from it).
-2. Apply `20261202120000_payment_reconcile_sweep` **by version, one call**. It must
-   go before the deploy, so the function never calls an RPC that is not there. It
-   changes no row and creates the cron job **inactive**.
+1. ~~Merge the pull request~~ **Done 2026-11-30** (#555, `48fb85e`).
+2. ~~Apply `20261202120000_payment_reconcile_sweep` by version, one call~~ **Done
+   2026-11-30 06:56:09 UTC.** It went before the deploy, so the function never calls an
+   RPC that is not there. It changed no row and the cron job reads **inactive**.
 3. Deploy `payment-reconcile` (`verify_jwt = false`) with every `_shared` file it
    imports, and read the deployed bundle back against the repository.
 4. Generate `reconcile_trigger_secret` inside Postgres, so nobody sees it
