@@ -905,6 +905,18 @@ if [ "$TOOL_NAME" = "Bash" ]; then
   # `cd <parent> && git -C <protected-checkout> commit` were both allowed, and
   # pushd, `cd --`, a subshell `(cd …)` and GIT_DIR were not read at all. Now
   # the directory is followed segment by segment from the session's cwd.
+  #
+  # AS A SET OF CANDIDATES, NOT ONE DIRECTORY, because a flat scan cannot know
+  # shell scope: in `(cd /tmp); git -C ../x commit` the cd happens in a
+  # subshell and the parent never moves. The first version of this walk kept a
+  # single directory, let the subshell's cd replace it, and resolved ../x from
+  # the wrong place — allowing a commit the old guard denied (Codex P0 on
+  # #565). Now a cd ADDS the directories it may lead to and never removes one,
+  # and every relative target is resolved against every candidate. A target is
+  # denied if ANY reading of it lands on a protected branch, which over-checks
+  # and never under-checks. A cd whose destination is unknown (cd -, cd ~user)
+  # leaves the set as it is, and the set is capped: past the cap the guard
+  # denies rather than resolve fewer readings.
   RETARGETS=''
   check_retarget() { # <path> <kind: worktree|gitdir>
     local T="$1" TB
@@ -930,7 +942,35 @@ $T"
       *) printf '%s/%s' "$1" "$2" ;;
     esac
   }
-  WALK_CWD="${HOOK_CWD:-$PROJECT_DIR}"
+  # Expand a leading ~/ the way the shell would; ~user stays unresolvable.
+  expand_home() {
+    case "$1" in
+      '~') printf '%s' "${HOME:-}" ;;
+      '~/'*) printf '%s/%s' "${HOME:-}" "${1#\~/}" ;;
+      *) printf '%s' "$1" ;;
+    esac
+  }
+  # Check <path> (relative or absolute) against every candidate directory.
+  check_all() { # <path> <kind>
+    local P C
+    P="$(expand_home "$1")"
+    case "$P" in '~'*|'') return 0 ;; esac
+    case "$P" in
+      /*) check_retarget "$P" "$2"; return 0 ;;
+    esac
+    while IFS= read -r C; do
+      [ -n "$C" ] && check_retarget "$(resolve_from "$C" "$P")" "$2"
+    done <<EOCA
+$WALK_CANDIDATES
+EOCA
+    return 0
+  }
+  # Start from every place the command could begin: the session cwd the input
+  # reports, the project root, and the hook's own directory (what the guard
+  # resolved relative targets against before 2026-12-01, so nothing it caught
+  # then is missed now).
+  WALK_CANDIDATES="$(printf '%s\n%s\n%s\n' "$HOOK_CWD" "$PROJECT_DIR" "$PWD" | grep -v '^$' | awk '!seen[$0]++')"
+  WALK_MAX=64
   WALK_SEGS="$(printf '%s' "$SANITIZED" | tr ';|&(){}' '\n\n\n\n\n\n\n' | grep -E '(^|[[:space:]])(cd|pushd)([[:space:]]|$)|-C[[:space:]]|--git-dir|--work-tree|GIT_DIR|GIT_WORK_TREE' || true)"
   # When no segment retargets anything, nothing below can fire; skip the walk.
   if [ -n "$WALK_SEGS" ]; then
@@ -943,8 +983,8 @@ $T"
       # GIT_DIR=… / GIT_WORK_TREE=…, alone, after export, or after env
       for W in "$@"; do
         case "$W" in
-          GIT_DIR=*)       check_retarget "$(resolve_from "$WALK_CWD" "${W#GIT_DIR=}")" gitdir ;;
-          GIT_WORK_TREE=*) check_retarget "$(resolve_from "$WALK_CWD" "${W#GIT_WORK_TREE=}")" worktree ;;
+          GIT_DIR=*)       check_all "${W#GIT_DIR=}" gitdir ;;
+          GIT_WORK_TREE=*) check_all "${W#GIT_WORK_TREE=}" worktree ;;
         esac
       done
       case "$1" in
@@ -953,30 +993,39 @@ $T"
           while [ $# -gt 0 ]; do
             case "$1" in --) shift; break ;; -L|-P|-e|-@|-n) shift ;; *) break ;; esac
           done
-          if [ $# -ge 1 ]; then
-            case "$1" in
-              -|'~'*|+[0-9]*|-[0-9]*) WALK_CWD="" ;;   # unknown from here on
-              *)
-                if [ -n "$WALK_CWD" ] || [ "${1#/}" != "$1" ]; then
-                  WALK_CWD="$(resolve_from "$WALK_CWD" "$1")"
-                  check_retarget "$WALK_CWD" worktree
-                fi ;;
-            esac
-          fi
+          DEST="$(expand_home "${1:-~}")"
+          case "$DEST" in
+            ''|-|'~'*|+[0-9]*|-[0-9]*) ;;            # unknown destination: keep the set
+            *)
+              check_all "$DEST" worktree
+              NEW=''
+              case "$DEST" in
+                /*) NEW="$DEST" ;;
+                *)
+                  while IFS= read -r C; do
+                    [ -n "$C" ] && NEW="$NEW
+$(resolve_from "$C" "$DEST")"
+                  done <<EOCD
+$WALK_CANDIDATES
+EOCD
+                  ;;
+              esac
+              WALK_CANDIDATES="$(printf '%s\n%s\n' "$WALK_CANDIDATES" "$NEW" | grep -v '^$' | awk '!seen[$0]++')"
+              [ "$(printf '%s\n' "$WALK_CANDIDATES" | wc -l)" -le "$WALK_MAX" ] \
+                || deny "this command changes directory too many ways for the change-control guard to resolve every place git could run; split it into smaller calls. ${WORKFLOW_HINT}" ;;
+          esac
           continue ;;
       esac
-      # git -C <path> / --git-dir <path> / --work-tree <path>, relative to the
-      # directory the walk has reached (an unknown one stays unresolved)
+      # git -C <path> / --git-dir <path> / --work-tree <path>, relative to
+      # every directory the command could be in at this point
       TGTS="$(printf '%s' "$SEG" | grep -oE '(-C[[:space:]]+[^[:space:]]+|--git-dir[=[:space:]][^[:space:]]+|--work-tree[=[:space:]][^[:space:]]+)' || true)"
       while IFS= read -r TG; do
         [ -n "$TG" ] || continue
         KIND=worktree
         case "$TG" in --git-dir*) KIND=gitdir ;; esac
         P="$(printf '%s' "$TG" | sed -E 's/^(-C|--git-dir|--work-tree)[=[:space:]]+//')"
-        case "$P" in -*|'~'*) continue ;; esac
-        if [ -n "$WALK_CWD" ] || [ "${P#/}" != "$P" ]; then
-          check_retarget "$(resolve_from "$WALK_CWD" "$P")" "$KIND"
-        fi
+        case "$P" in -*) continue ;; esac
+        check_all "$P" "$KIND"
       done <<EOTG
 $TGTS
 EOTG

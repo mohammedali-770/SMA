@@ -354,6 +354,14 @@ expect deny  "$FEAT_REPO" Bash "cd $FEAT_PARENT && git -C $PROT_BASE commit -am 
 expect deny  "$FEAT_REPO" Bash "GIT_DIR=$PROT_REPO/.git git commit -am x"                 'a GIT_DIR assignment is caught'
 expect deny  "$FEAT_REPO" Bash "export GIT_WORK_TREE=$PROT_REPO; git commit -am x"        'an exported GIT_WORK_TREE is caught'
 expect allow "$FEAT_REPO" Bash "cd $FEAT_REPO && git commit -am x"                        'cd into a feature checkout is allowed'
+# A cd inside a subshell or a pipeline does not move the parent shell. The first
+# walk kept ONE directory and let these replace it, so ../protected resolved
+# from the wrong place and the commit was allowed (Codex P0 on #565). Every
+# reading is now checked.
+expect deny  "$FEAT_REPO" Bash "(cd /tmp); git -C ../$PROT_BASE commit --allow-empty -m x" 'a subshell cd does not move where a later relative -C resolves'
+expect deny  "$FEAT_REPO" Bash "cd /tmp | true; git -C ../$PROT_BASE commit -am x"         'a pipeline cd does not move it either'
+expect deny  "$FEAT_REPO" Bash "(cd /tmp) && cd ../$PROT_BASE && git commit -am x"        'nor for a later relative cd'
+expect allow "$FEAT_REPO" Bash "(cd /tmp && ls); git -C $FEAT_REPO status"                'a subshell cd next to a feature -C is allowed'
 expect_path deny  "$FEAT_REPO" Write "$PROT_REPO/f.txt"         'a Write into a protected checkout elsewhere is denied'
 expect_path deny  "$FEAT_REPO" Edit  "$PROT_REPO/new/dir/x.txt" 'an Edit of a new path in a protected checkout is denied'
 expect_path allow "$FEAT_REPO" Write "$FEAT_REPO/f.txt"         'a Write into the feature checkout is allowed'
