@@ -33,7 +33,7 @@
 - Where: `set_payment_settings` in `20260709xxxxxx_payment_methods.sql:64` (mutants M119, M120, M121, `results/dynamic/mutants.tsv`)
 - Effective: effective definition at 6220ee3 (last migration that redefines it), installed in the local chain database
 - What is wrong: `if not public.is_admin()` removed (M119), inverted (M120) or widened to `is_staff()` (M121) survives every suite in `supabase/tests` (named suites and a full run of the directory).
-- Evidence: No suite mentions the function. It is executable by `authenticated` and writes the payment-method switches. (Payment work is frozen by the repository rules; this finding is about the missing gate test only and implies no payment change.) Run records: `mutation-mutD.md` and `mutation-mutD.log`.
+- Evidence: No suite mentions the function. It is executable by `authenticated` and writes the payment-method switches. (This finding is about the missing gate test only and implies no payment change. (Corrected 2026-12-01: the payment freeze this assumed was lifted on 2026-11-11, CLAUDE.md §6; the original text said payment work was frozen.) Run records: `mutation-mutD.md` and `mutation-mutD.log`.
 - How to reproduce or confirm: clone `sma_chain_template`, install the mutated function from `pg_get_functiondef` with the single change, run the suites the way `.github/sql-ci/run.sh` does; all pass.
 - Impact: a regression of this gate would ship with a green CI.
 - Confidence: high that the mutant survives; the severity judgement assumes the function is reachable by `authenticated`, which was checked with `has_function_privilege`.

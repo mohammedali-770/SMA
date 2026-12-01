@@ -174,7 +174,7 @@ Each still holds in the current code; I did not file them again.
 - Impact: a customer who pays and then closes the app, while the webhook is not delivered or is acknowledged and dropped, has been charged with no order and no refund row. Nothing opens an alert; the only trace is `open_unverified_24h`, which is readable and does not move any state. R3 and R17 see only rows already marked paid or a logged confirm failure. This is the case the earlier audit chain (F-DBM-36-003, F-DBM-38-005) records as a monitoring blind spot; the missing job is the cause.
 - Confidence: confirmed in code. The live exposure is unknown.
 - Suggested fix: a scheduled sweep that lists `initiated` attempts older than a few minutes that carry an invoice id and asks Moyasar for the invoice, then runs the existing confirm path; or at minimum make the webhook return 503 for a missing secret and a disabled provider so Moyasar retries, and log the ignored cases.
-- Live step implied: a deploy of `payment-webhook` and, for a sweep, a migration apply and a scheduler (each an owner action); payment work is frozen under CLAUDE.md section 6 and needs a separate exception.
+- Live step implied: a deploy of `payment-webhook` and, for a sweep, a migration apply and a scheduler (each an owner action). The repository change itself is ordinary work under the PR workflow; no freeze exception is needed. *(Corrected 2026-12-01: the payment freeze this assumed was lifted on 2026-11-11, CLAUDE.md §6; the original text said one was.)*
 
 ### F-X09-002 `lazywait-sync` answers its early exits before it reaps or sweeps, so a disabled or misconfigured POS integration freezes the whole queue, and every deadline, until it is switched back on
 
