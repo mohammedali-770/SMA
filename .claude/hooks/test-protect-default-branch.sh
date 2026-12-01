@@ -92,10 +92,12 @@ EOF
   chmod +x "$1/$2"
 }
 
-# Commands the guard actually runs. Names such as awk/sort/find/uniq appear in
-# the guard only as literal strings inside its allowlist and deny regexes;
-# they are never invoked, so they are deliberately absent here.
-REQUIRED_TOOLS='git grep sed tr cat'
+# Commands the guard actually runs. Names such as sort/find/uniq appear in the
+# guard only as literal strings inside its allowlist and deny regexes; they are
+# never invoked, so they are deliberately absent here. awk IS invoked since
+# 2026-12-01: the command scanners run in it, and the guard denies outright
+# when it cannot run it (pinned by the "no awk" scenario below).
+REQUIRED_TOOLS='git grep sed tr cat awk'
 
 BASE_BIN="$TMP/base-bin"
 mkdir -p "$BASE_BIN"
@@ -305,6 +307,28 @@ assert_unreachable "broken-stub scenario exposes no jq and no node" "$BIN_STUBON
 assert_deny "broken python3 alone fails closed" "$P_WRITE" "$REPO_FEAT" "$BIN_STUBONLY:$BASE_PATH" 'no working JSON parser'
 assert_deny "broken python3 alone: protected-branch Write still denied" \
   "$P_WRITE" "$REPO_PROT" "$BIN_STUBONLY:$BASE_PATH" 'no working JSON parser'
+
+# No awk, or a broken one. The command scanners run in awk since 2026-12-01,
+# and without it they return nothing — so the first version of that change
+# ALLOWED a push to main here. The guard must refuse instead.
+if [ -n "$NODE_ABS" ]; then
+  BIN_NOAWK="$TMP/bin-no-awk"; mkdir -p "$BIN_NOAWK"
+  for t in $REQUIRED_TOOLS; do
+    [ "$t" = awk ] && continue
+    link_real "$BIN_NOAWK" "$t" "$(command -v "$t")"
+  done
+  link_real "$BIN_NOAWK" node "$NODE_ABS"
+  assert_unreachable "no-awk scenario really exposes no awk" "$BIN_NOAWK" awk
+  assert_deny "no awk: push to a protected ref still denied" "$P_BASH_PROT" "$REPO_FEAT" "$BIN_NOAWK" 'awk is unavailable'
+  assert_deny "no awk: even a harmless command fails closed" "$P_BASH_SAFE" "$REPO_FEAT" "$BIN_NOAWK" 'awk is unavailable'
+
+  BIN_BADAWK="$TMP/bin-bad-awk"; mkdir -p "$BIN_BADAWK"
+  cp "$BIN_NOAWK"/* "$BIN_BADAWK"/
+  printf '#!/bin/sh\nexit 0\n' > "$BIN_BADAWK/awk"; chmod +x "$BIN_BADAWK/awk"
+  assert_deny "an awk that prints nothing fails closed" "$P_BASH_PROT" "$REPO_FEAT" "$BIN_BADAWK" 'awk is unavailable'
+else
+  skip "no-awk scenarios (need node as the parser)"
+fi
 
 # --- summary ----------------------------------------------------------------
 printf -- '----\n%d passed, %d failed, %d skipped\n' "$PASS" "$FAIL" "$SKIP"

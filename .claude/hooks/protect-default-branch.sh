@@ -13,8 +13,10 @@
 #   2. From ANY branch, deny git commands that push to, update, delete or
 #      force-move a protected ref (explicit refspecs included), and the two
 #      Supabase CLI commands CLAUDE.md §8 calls permanently forbidden
-#      (`db push`, `migration repair`) plus `db reset` against a remote — none
-#      of which are git, and all of which reach Production from any branch.
+#      (`db push`, `migration repair`) plus `db reset` and `migration up/down`
+#      against a remote — none of which are git, and all of which reach
+#      Production from any branch. A command that switches to a protected
+#      branch is screened as protected-branch work from its start (2026-12-01).
 #   3. Fail CLOSED: unparseable hook input, missing tool name, unverifiable
 #      project root, or an undeterminable current branch => deny.
 #   4. Stay RECOVERABLE while failing closed. A conflicted rebase detaches
@@ -39,7 +41,10 @@
 # so the agent receives a clear, actionable reason. Allowed calls exit 0
 # with no output and fall through to the normal permission flow.
 #
-# Tests: .claude/hooks/protect-default-branch.test.sh
+# Tests (run with bash, or directly — both are executable):
+#   .claude/hooks/protect-default-branch.test.sh   behaviour, incl. the 2026-11-29
+#                                                  audit's bypasses and timing
+#   .claude/hooks/test-protect-default-branch.sh   each JSON parser, none, no awk
 # ============================================================================
 
 set -u
@@ -52,8 +57,10 @@ WORKFLOW_HINT="Create a new feature branch from origin/${DEFAULT_BRANCH} (for ex
 
 # NOTE: deny reasons are built ONLY from fixed strings in this file — never
 # from tool input — so the emitted JSON cannot be broken or injected into.
+DENY_SUFFIX=''           # fixed text, set only by this script (section 5)
+SWITCHES_TO_PROTECTED=0  # set in section 4 when a Bash command switches onto one
 deny() {
-  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$1"
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s%s"}}\n' "$1" "$DENY_SUFFIX"
   exit 0
 }
 
@@ -76,6 +83,8 @@ HOOK_INPUT="$(cat 2>/dev/null || true)"
 
 TOOL_NAME=''
 TOOL_COMMAND=''
+TOOL_FILE=''      # file_path / notebook_path of a file-writing tool
+HOOK_CWD=''       # the session's working directory, where a Bash command starts
 
 # Parser selection is CAPABILITY-PROBED, not presence-probed. `command -v` on
 # its own is not enough: on Windows, python3 commonly resolves to a 0-byte
@@ -98,15 +107,23 @@ PY_VALIDATE='import json,sys; json.load(sys.stdin)'
 PY_FIELD='
 import json, sys
 d = json.load(sys.stdin)
-if sys.argv[1] == "tool_name":
+ti = d.get("tool_input")
+ti = ti if isinstance(ti, dict) else {}
+f = sys.argv[1]
+if f == "tool_name":
     v = d.get("tool_name")
+elif f == "cwd":
+    v = d.get("cwd")
+elif f == "file_path":
+    v = ti.get("file_path")
+    if not isinstance(v, str) or not v:
+        v = ti.get("notebook_path")
 else:
-    ti = d.get("tool_input")
-    v = ti.get("command") if isinstance(ti, dict) else None
+    v = ti.get("command")
 sys.stdout.write(v if isinstance(v, str) else "")
 '
 NODE_VALIDATE='let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{JSON.parse(s)})'
-NODE_FIELD='let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const o=JSON.parse(s);let v;if(process.argv[1]==="tool_name"){v=o.tool_name}else{const t=o.tool_input;v=(t&&typeof t==="object")?t.command:undefined}process.stdout.write(typeof v==="string"?v:"")})'
+NODE_FIELD='let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const o=JSON.parse(s);const f=process.argv[1];const t=(o.tool_input&&typeof o.tool_input==="object")?o.tool_input:{};let v;if(f==="tool_name"){v=o.tool_name}else if(f==="cwd"){v=o.cwd}else if(f==="file_path"){v=(typeof t.file_path==="string"&&t.file_path)?t.file_path:t.notebook_path}else{v=t.command}process.stdout.write(typeof v==="string"?v:"")})'
 
 PARSER=''
 if command -v jq >/dev/null 2>&1 \
@@ -128,18 +145,24 @@ case "$PARSER" in
       || deny "change-control guard: unparseable PreToolUse JSON; failing closed."
     TOOL_NAME="$(printf '%s' "$HOOK_INPUT" | jq -r '.tool_name // empty' 2>/dev/null || true)"
     TOOL_COMMAND="$(printf '%s' "$HOOK_INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null || true)"
+    TOOL_FILE="$(printf '%s' "$HOOK_INPUT" | jq -r '(.tool_input.file_path // empty) as $f | if $f != "" then $f else (.tool_input.notebook_path // empty) end' 2>/dev/null || true)"
+    HOOK_CWD="$(printf '%s' "$HOOK_INPUT" | jq -r '.cwd // empty' 2>/dev/null || true)"
     ;;
   python3)
     printf '%s' "$HOOK_INPUT" | python3 -c "$PY_VALIDATE" >/dev/null 2>&1 \
       || deny "change-control guard: unparseable PreToolUse JSON; failing closed."
     TOOL_NAME="$(printf '%s' "$HOOK_INPUT" | python3 -c "$PY_FIELD" tool_name 2>/dev/null || true)"
     TOOL_COMMAND="$(printf '%s' "$HOOK_INPUT" | python3 -c "$PY_FIELD" tool_command 2>/dev/null || true)"
+    TOOL_FILE="$(printf '%s' "$HOOK_INPUT" | python3 -c "$PY_FIELD" file_path 2>/dev/null || true)"
+    HOOK_CWD="$(printf '%s' "$HOOK_INPUT" | python3 -c "$PY_FIELD" cwd 2>/dev/null || true)"
     ;;
   node)
     printf '%s' "$HOOK_INPUT" | node -e "$NODE_VALIDATE" >/dev/null 2>&1 \
       || deny "change-control guard: unparseable PreToolUse JSON; failing closed."
     TOOL_NAME="$(printf '%s' "$HOOK_INPUT" | node -e "$NODE_FIELD" tool_name 2>/dev/null || true)"
     TOOL_COMMAND="$(printf '%s' "$HOOK_INPUT" | node -e "$NODE_FIELD" tool_command 2>/dev/null || true)"
+    TOOL_FILE="$(printf '%s' "$HOOK_INPUT" | node -e "$NODE_FIELD" file_path 2>/dev/null || true)"
+    HOOK_CWD="$(printf '%s' "$HOOK_INPUT" | node -e "$NODE_FIELD" cwd 2>/dev/null || true)"
     ;;
 esac
 
@@ -161,6 +184,13 @@ PROJECT_DIR="${CLAUDE_PROJECT_DIR:-}"
   || deny "change-control guard: CLAUDE_PROJECT_DIR is unset or not a directory; cannot verify the project root; failing closed."
 command -v git >/dev/null 2>&1 \
   || deny "change-control guard: git is unavailable; cannot verify the current branch; failing closed."
+# The command scanners run in awk (section 4). Without a working awk they would
+# return NOTHING, every rule would see an empty command, and the guard would
+# allow a push to main — measured, when the per-parser suite first ran the
+# awk-based scanners on a PATH without awk. So awk is probed like the JSON
+# parsers: it must reproduce a known answer, or the guard denies.
+[ "$(printf 'a b' | LC_ALL=C awk '{ printf "%s|%d", $2, length($0) }' 2>/dev/null || true)" = 'b|3' ] \
+  || deny "change-control guard: awk is unavailable or not working; the command scanners cannot run; failing closed."
 git -C "$PROJECT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1 \
   || deny "change-control guard: CLAUDE_PROJECT_DIR is not a git work tree; failing closed."
 
@@ -272,35 +302,54 @@ str_matchesi() { printf '%s' "$1" | grep -Eqi "$2"; }
 #     command syntax and must not be scanned as such;
 #   * a backslash escapes the next character (kept literally).
 # Unterminated quotes fall through to raw text (fail toward matching).
+#
+# LINEAR, AND THAT IS A SECURITY PROPERTY (audit F-GOV-01-003). Until 2026-12-01
+# this and tokenize_words() walked the command in bash with ${s:$i:1} and
+# out="$out$ch" — quadratic, and worse in a UTF-8 locale. A 100 000-character
+# command took 53 s and a 3 000-line heredoc 124 s, past the 30 s hook timeout,
+# and a timed-out PreToolUse hook does not block the call: a long enough command
+# was simply never screened. Both now run in awk in the C locale, emitting as
+# they go and buffering only the current quoted span in an array, so the cost
+# is one pass. The C locale is safe here: every character these scanners act on
+# (quotes, backslash, space, tab) is ASCII, and no byte of a UTF-8 multibyte
+# character can equal one of them. The decisions are unchanged.
+#
+# awk reads by lines, and a newline is a character these scanners keep. So the
+# input carries a \001 sentinel after its last byte: every newline is then a
+# separator BETWEEN two records and is handed back as a character, the final
+# record's sentinel is dropped, and a trailing newline survives exactly as the
+# bash version kept it. Checked byte-for-byte against the bash originals on
+# fixed and random inputs, in the C and UTF-8 locales.
+SCAN_LINES_AWK='
+function each(s,   n, i) { n = length(s); for (i = 1; i <= n; i++) handle(substr(s, i, 1)) }
+function last() { if (NR > 0) each(substr(prev, 1, length(prev) - 1)) }
+{ if (NR > 1) { each(prev); handle("\n") } prev = $0 }
+'
+SANITIZE_AWK='
+function flush(   k) { for (k = 0; k < nb; k++) printf "%s", b[k]; nb = 0 }
+function handle(ch) {
+  if (esc) {
+    esc = 0
+    if (q == "\"") { b[nb++] = ch; if (ch ~ /[[:space:]]/) sp = 1 } else printf "%s", ch
+    return
+  }
+  if (q != "") {
+    if (ch == q) {
+      if (sp) { printf " "; nb = 0 } else flush()   # multi-word quoted arg -> mask
+      q = ""; sp = 0; return                         # single-word quoted -> dequote
+    }
+    if (ch == "\\" && q == "\"") { esc = 1; return }  # backslash escape inside dquotes
+    b[nb++] = ch; if (ch ~ /[[:space:]]/) sp = 1; return
+  }
+  if (ch == "'"'"'" || ch == "\"") { q = ch; return }
+  if (ch == "\\") { esc = 1; return }
+  printf "%s", ch
+}
+'"$SCAN_LINES_AWK"'
+END { last(); if (q != "") flush() }
+'
 sanitize() {
-  local s="$1"
-  local out='' buf='' q='' ch i=0 n
-  n=${#s}
-  while [ "$i" -lt "$n" ]; do
-    ch="${s:$i:1}"
-    if [ -n "$q" ]; then
-      if [ "$ch" = "$q" ]; then
-        case "$buf" in
-          *[[:space:]]*) out="$out " ;;   # multi-word quoted arg -> mask
-          *) out="$out$buf" ;;            # single-word quoted -> dequote
-        esac
-        q=''; buf=''
-      elif [ "$ch" = '\' ] && [ "$q" = '"' ]; then
-        i=$((i+1)); buf="$buf${s:$i:1}"   # backslash escape inside dquotes
-      else
-        buf="$buf$ch"
-      fi
-    else
-      case "$ch" in
-        "'"|'"') q="$ch" ;;
-        '\') i=$((i+1)); out="$out${s:$i:1}" ;;
-        *) out="$out$ch" ;;
-      esac
-    fi
-    i=$((i+1))
-  done
-  [ -n "$q" ] && out="$out$buf"
-  printf '%s' "$out"
+  printf '%s\001' "$1" | LC_ALL=C awk "$SANITIZE_AWK"
 }
 
 # Split a command into shell WORDS, honoring ' " and \ so a multi-word quoted
@@ -311,27 +360,27 @@ sanitize() {
 # string `bash -c "…"` sitting inside ONE quoted argument stays a single word
 # whose first token is not `bash`, so a message that merely mentions it is not
 # treated as code. One word per output line.
+# Linear for the reason given above sanitize(). Only space and tab separate
+# words; a newline stays inside the word, exactly as before.
+TOKENIZE_AWK='
+function emit(   k) { for (k = 0; k < nb; k++) printf "%s", b[k]; printf "\n"; nb = 0; inword = 0 }
+function handle(ch) {
+  if (esc) { esc = 0; b[nb++] = ch; inword = 1; return }
+  if (q != "") {
+    if (ch == q) { q = ""; inword = 1; return }
+    if (ch == "\\" && q == "\"") { esc = 1; inword = 1; return }
+    b[nb++] = ch; inword = 1; return
+  }
+  if (ch == "'"'"'" || ch == "\"") { q = ch; inword = 1; return }
+  if (ch == "\\") { esc = 1; inword = 1; return }
+  if (ch == " " || ch == "\t") { if (inword) emit(); return }
+  b[nb++] = ch; inword = 1
+}
+'"$SCAN_LINES_AWK"'
+END { last(); if (inword) emit() }
+'
 tokenize_words() {
-  local s="$1"
-  local buf='' q='' ch i=0 n inword=0
-  n=${#s}
-  while [ "$i" -lt "$n" ]; do
-    ch="${s:$i:1}"
-    if [ -n "$q" ]; then
-      if [ "$ch" = "$q" ]; then q=''; inword=1
-      elif [ "$ch" = '\' ] && [ "$q" = '"' ]; then i=$((i+1)); buf="$buf${s:$i:1}"; inword=1
-      else buf="$buf$ch"; inword=1; fi
-    else
-      case "$ch" in
-        "'"|'"') q="$ch"; inword=1 ;;
-        '\') i=$((i+1)); buf="$buf${s:$i:1}"; inword=1 ;;
-        ' '|'	') if [ "$inword" = 1 ]; then printf '%s\n' "$buf"; buf=''; inword=0; fi ;;
-        *) buf="$buf$ch"; inword=1 ;;
-      esac
-    fi
-    i=$((i+1))
-  done
-  [ "$inword" = 1 ] && printf '%s\n' "$buf"
+  printf '%s\001' "$1" | LC_ALL=C awk "$TOKENIZE_AWK"
 }
 
 # Scan interpreter code payloads (bash -c '<code>', python -c '<code>',
@@ -341,14 +390,60 @@ scan_interpreter_payloads() {
   local -a W=()
   local line
   while IFS= read -r line; do W+=("$line"); done < <(tokenize_words "$1")
-  local k j base
+  local k j base seen_rebase=0 seen_submodule=0
   for ((k=0; k<${#W[@]}; k++)); do
     base="${W[k]##*/}"
+    # COMMANDS THAT RUN A QUOTED ARGUMENT AS A COMMAND (audit F-GOV-01-004).
+    # sanitize() masks a multi-word quoted argument as data, which is right for
+    # a commit message and wrong for these: each executes its argument, so
+    # `git rebase -x 'git push origin HEAD:main'` pushed from a feature branch
+    # with nothing scanning the push. Scan the argument as a command instead —
+    # an ordinary payload (rebase -x 'npm test') still passes.
+    case "${W[k]}" in
+      rebase) seen_rebase=1 ;;
+      submodule) seen_submodule=1 ;;
+    esac
+    if [ "$seen_rebase" -eq 1 ]; then
+      case "${W[k]}" in
+        -x|--exec)
+          [ $((k+1)) -lt "${#W[@]}" ] && { scan_variant_segments "${W[k+1]}"; scan_interpreter_payloads "${W[k+1]}"; } ;;
+        --exec=?*)
+          scan_variant_segments "${W[k]#--exec=}"; scan_interpreter_payloads "${W[k]#--exec=}" ;;
+        -x?*)
+          scan_variant_segments "${W[k]#-x}"; scan_interpreter_payloads "${W[k]#-x}" ;;
+      esac
+    fi
+    if [ "$seen_submodule" -eq 1 ] && [ "${W[k]}" = "foreach" ]; then
+      j=$((k+1))
+      while [ "$j" -lt "${#W[@]}" ]; do
+        case "${W[j]}" in --recursive|-q|--quiet) j=$((j+1)) ;; *) break ;; esac
+      done
+      [ "$j" -lt "${#W[@]}" ] && { scan_variant_segments "${W[*]:$j}"; scan_interpreter_payloads "${W[*]:$j}"; }
+      break
+    fi
+    if [ "$base" = "watch" ]; then
+      j=$((k+1))
+      while [ "$j" -lt "${#W[@]}" ]; do
+        case "${W[j]}" in
+          -n|--interval|-q|--equexit|--errexit-with|-s|--shell) j=$((j+2)) ;;
+          -*) j=$((j+1)) ;;
+          *) break ;;
+        esac
+      done
+      [ "$j" -lt "${#W[@]}" ] && { scan_variant_segments "${W[*]:$j}"; scan_interpreter_payloads "${W[*]:$j}"; }
+      break
+    fi
     case "$base" in
       sh|bash|zsh|dash|ksh|ash|python|python2|python3|perl|ruby|node|deno|php)
         j=$((k+1))
         while [ "$j" -lt "${#W[@]}" ]; do
           case "${W[j]}" in
+            '<<<')
+              # here-string: the next word IS the program (bash <<< 'cmd')
+              [ $((j+1)) -lt "${#W[@]}" ] && { scan_variant_segments "${W[j+1]}"; scan_interpreter_payloads "${W[j+1]}"; }
+              break ;;
+            '<<<'?*)
+              scan_variant_segments "${W[j]#<<<}"; scan_interpreter_payloads "${W[j]#<<<}"; break ;;
             -c|-e)
               # code flag with a SEPARATE-word payload -> scan the next word
               [ $((j+1)) -lt "${#W[@]}" ] && { scan_variant_segments "${W[j+1]}"; scan_interpreter_payloads "${W[j+1]}"; }
@@ -420,6 +515,108 @@ check_fetch_config() {
   return 0
 }
 
+# Is this word the supabase binary, by any path or version spelling?
+# (supabase, ./node_modules/.bin/supabase, /usr/local/bin/supabase, supabase@2.1)
+is_supabase_word() {
+  local w="${1##*/}"
+  w="${w%%@*}"
+  [ "$w" = "supabase" ]
+}
+
+SUPABASE_WRAPPERS=' sudo doas time command builtin env nohup exec timeout nice ionice stdbuf setsid chrt taskset xargs watch npx bunx pnpm yarn npm '
+SUPABASE_KEYWORDS=' ! if then else elif do while until time { } '
+SUPABASE_REMOTE='(^|[[:space:]])--(linked|db-url|remote|project-ref)([[:space:]]|=|$)'
+
+# True when a `git rebase` segment names a protected branch as the BRANCH to
+# rebase: its second positional argument. Options that take a separate value
+# (--onto X, -s X, -X X, -x CMD, --exec CMD, …) are skipped with their value.
+rebase_branch_is_protected() {
+  local seg after=0 npos=0 skip=0 w
+  # shellcheck disable=SC2086
+  set -- $1
+  for w in "$@"; do
+    if [ "$after" -eq 0 ]; then
+      [ "$w" = "rebase" ] && after=1
+      continue
+    fi
+    if [ "$skip" -eq 1 ]; then skip=0; continue; fi
+    case "$w" in
+      --onto|-s|--strategy|-X|--strategy-option|-x|--exec|--empty|--whitespace|-C) skip=1 ;;
+      -*) ;;
+      *)
+        npos=$((npos + 1))
+        if [ "$npos" -eq 2 ]; then
+          printf '%s' "$w" | grep -Eq "^(refs/heads/|[A-Za-z0-9._-]+/)?${PROT_ALT}\$" && return 0
+          return 1
+        fi ;;
+    esac
+  done
+  return 1
+}
+
+# Apply the CLAUDE.md §8 Supabase rules to one segment (see any_branch_rules).
+supabase_rules() {
+  local SUB SUBS w first invoked
+  # a subshell, a group or a substitution starts a new command position
+  # (tr, not sed, for the split: BSD sed does not read \n in a replacement)
+  SUBS="$(printf '%s' "$1" | sed -E 's/[$][(]/(/g' | tr '`(){}' '\n\n\n\n\n')"
+  while IFS= read -r SUB; do
+    [ -n "$SUB" ] || continue
+    invoked=0
+    first=''
+    # shellcheck disable=SC2086
+    set -- $SUB
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        [A-Za-z_]*=*) shift; continue ;;                     # VAR=value
+      esac
+      case "$SUPABASE_KEYWORDS" in *" $1 "*) shift; continue ;; esac
+      first="$1"; break
+    done
+    [ -n "$first" ] || continue
+    if is_supabase_word "$first"; then
+      invoked=1
+    else
+      case "$first" in
+        '$'*) invoked=1 ;;                                   # $S db push: unvettable
+        *)
+          case "$SUPABASE_WRAPPERS" in
+            *" ${first##*/} "*)
+              shift
+              for w in "$@"; do
+                if is_supabase_word "$w"; then invoked=1; break; fi
+                case "$w" in '$'*) invoked=1; break ;; esac
+              done ;;
+          esac ;;
+      esac
+    fi
+    [ "$invoked" -eq 1 ] || continue
+    str_matches "$SUB" '(^|[[:space:]])db[[:space:]]+push([[:space:]]|$)' \
+      && deny "supabase db push is PERMANENTLY FORBIDDEN against Production (CLAUDE.md §8). Production schema changes go only through the owner-approved migration workflow in docs/MIGRATIONS.md, one file named by version."
+    str_matches "$SUB" '(^|[[:space:]])migration[[:space:]]+repair([[:space:]]|$)' \
+      && deny "supabase migration repair is PERMANENTLY FORBIDDEN against Production (CLAUDE.md §8). Never repair history to make counts match; report the discrepancy instead."
+    # `migration up` / `migration down` against a remote apply or revert
+    # migration files on that database: the same operation as db push, under
+    # another name (audit F-GOV-01-002). Local is the default and stays allowed.
+    if str_matches "$SUB" '(^|[[:space:]])migration[[:space:]]+(up|down)([[:space:]]|$)' \
+      && str_matches "$SUB" "$SUPABASE_REMOTE"; then
+      deny "supabase migration up/down against a linked or remote database applies migration files to it outside the owner-approved workflow (CLAUDE.md §8). Production migrations are applied one file at a time, named by version, per docs/MIGRATIONS.md."
+    fi
+    # `db reset` is local by default and is how the harness is rebuilt, so it is
+    # denied only when it names a REMOTE target — at which point it drops the
+    # database and replays the chain over live data. --remote and --project-ref
+    # are the current CLI's spellings; --linked and --db-url are deprecated but
+    # still work (audit F-GOV-01-002).
+    if str_matches "$SUB" '(^|[[:space:]])db[[:space:]]+reset([[:space:]]|$)' \
+      && str_matches "$SUB" "$SUPABASE_REMOTE"; then
+      deny "supabase db reset against a linked or remote database would drop and replay Production (CLAUDE.md §8, §10). Use the local SQL harness (.github/sql-ci/run.sh), which runs on a disposable database."
+    fi
+  done <<EOSUB
+$SUBS
+EOSUB
+  return 0
+}
+
 any_branch_rules() {
   local C="$1"
 
@@ -453,20 +650,18 @@ any_branch_rules() {
   # Once the segment is established as a supabase invocation, the subcommand is
   # matched ANYWHERE in it, so no arrangement of --project-ref / --db-url /
   # --workdir flags between the two tokens can hide it.
-  SUPABASE_LEAD='^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*((sudo|time|command|env|nohup)[[:space:]]+|npx[[:space:]]+(--[a-zA-Z][a-zA-Z0-9-]*[[:space:]]+)*|bunx[[:space:]]+|(pnpm|yarn)[[:space:]]+dlx[[:space:]]+)*supabase([[:space:]]|$)'
-  if str_matches "$C" "$SUPABASE_LEAD"; then
-    str_matches "$C" '(^|[[:space:]])db[[:space:]]+push([[:space:]]|$)' \
-      && deny "supabase db push is PERMANENTLY FORBIDDEN against Production (CLAUDE.md §8). Production schema changes go only through the owner-approved migration workflow in docs/MIGRATIONS.md, one file named by version."
-    str_matches "$C" '(^|[[:space:]])migration[[:space:]]+repair([[:space:]]|$)' \
-      && deny "supabase migration repair is PERMANENTLY FORBIDDEN against Production (CLAUDE.md §8). Never repair history to make counts match; report the discrepancy instead."
-    # `db reset` is local by default and is how the harness is rebuilt, so it is
-    # denied only when it names a REMOTE target — at which point it drops the
-    # database and replays the chain over live data.
-    if str_matches "$C" '(^|[[:space:]])db[[:space:]]+reset([[:space:]]|$)' \
-      && str_matches "$C" '(^|[[:space:]])(--linked|--db-url)([[:space:]]|=|$)'; then
-      deny "supabase db reset against a linked or remote database would drop and replay Production (CLAUDE.md §8, §10). Use the local SQL harness (.github/sql-ci/run.sh), which runs on a disposable database."
-    fi
-  fi
+  #
+  # THE COMMAND POSITION USED TO BE A FIXED PREFIX LIST, AND THAT WAS THE HOLE
+  # (audit HB1, F-GOV-01-S002: 27 of 35 spellings allowed). `npx -y supabase`,
+  # `./node_modules/.bin/supabase`, `timeout 60 supabase`, `(supabase …)`,
+  # `x=$(supabase …)` and `S=supabase; $S db push` all ran the forbidden
+  # command with nothing to say about it. supabase_rules() now finds the
+  # command word properly: it splits on subshells, groups and substitutions,
+  # skips assignments and shell keywords, and accepts any path or @version
+  # spelling of the binary — directly, or anywhere behind a wrapper (sudo,
+  # timeout, env, xargs, npx, pnpm exec, …). A variable in the command position
+  # cannot be vetted, so next to a database subcommand it is treated as one.
+  supabase_rules "$C"
 
   str_matches "$C" "${GIT_PRE}(fetch|pull)${WB}" && GIT_FETCH_SEEN=1
   # low-level push plumbing (send-pack, http-push) exists only to update
@@ -526,10 +721,46 @@ any_branch_rules() {
     deny "git branch delete/move targeting a protected branch (including the cuddled -Dmain form) is denied from every branch. ${WORKFLOW_HINT}"
   fi
   # -B/-C accept a cuddled name (git checkout -Bmain, git switch -Cmain), so
-  # allow zero-or-more spaces between the option and the protected name
+  # allow zero-or-more spaces between the option and the protected name.
+  # -b/-c/--orphan are covered too: they CREATE the named branch, so where
+  # `main` does not exist locally `git checkout -b main` brings the reserved
+  # name into being from a feature branch — which the guard allowed until
+  # 2026-12-01 (found writing the tests for audit item 17).
   if str_matches "$C" "${GIT_PRE}(checkout|switch)${WB}" \
-    && str_matches "$C" "(^|[[:space:]])-[BC][[:space:]]*(refs/heads/)?${PROT_ALT}${PROT_TRAIL}"; then
-    deny "git checkout -B / git switch -C onto a protected branch name (including the cuddled -Bmain form) is denied from every branch. ${WORKFLOW_HINT}"
+    && str_matches "$C" "(^|[[:space:]])(-[bBcC]|--orphan)[[:space:]=]*(refs/heads/)?${PROT_ALT}${PROT_TRAIL}"; then
+    deny "git checkout -b/-B/--orphan or git switch -c/-C creating or resetting a protected branch name (including the cuddled -Bmain form) is denied from every branch. ${WORKFLOW_HINT}"
+  fi
+  # git rebase <upstream> <branch> CHECKS OUT <branch> and rewrites it, so
+  # naming a protected branch there rewrites the protected branch locally and
+  # leaves HEAD on it (audit HB2: `git rebase feat/x claude/project-build-…`
+  # moved the local protected ref with no rule firing). `git rebase main` from
+  # a feature branch — one positional, the upstream — is the ordinary case and
+  # stays allowed.
+  if str_matches "$C" "${GIT_PRE}rebase${WB}"; then
+    rebase_branch_is_protected "$C" \
+      && deny "git rebase naming a protected branch as the branch to rebase (git rebase <upstream> <protected>) checks out and rewrites that protected branch; denied from every branch. To update a feature branch, run git rebase <upstream> from the feature branch itself. ${WORKFLOW_HINT}"
+  fi
+  # xargs supplies a command's arguments from standard input or a file, which
+  # this scanner cannot read: `printf HEAD:main | xargs git push origin` pushed
+  # to main from a feature branch (audit F-GOV-01-004). git --stdin is already
+  # denied for the same reason; a ref-moving git command behind xargs is too.
+  if str_matches "$C" '(^|[^[:alnum:]_.-])xargs([[:space:]]|$)' \
+    && str_matches "$C" "${GIT_PRE}(push|fetch|pull|update-ref|symbolic-ref|send-pack|http-push|branch|checkout|switch|worktree|rebase|reset|tag)${WB}"; then
+    deny "a ref-moving git command run through xargs takes its arguments from input the change-control guard cannot read; denied from every branch. Pass literal refs on the git command line. ${WORKFLOW_HINT}"
+  fi
+  # The GitHub REST API can move a branch without git at all: create or update
+  # a ref (git/refs), merge into a branch (merges), commit a file to one
+  # (contents), or change a branch's protection (branches/…). Any WRITE call to
+  # those endpoints that names a protected branch is denied (audit
+  # F-GOV-01-004). Reads stay allowed, and so does opening a pull request
+  # against the default branch — that is the sanctioned path, and its endpoint
+  # (pulls) is deliberately not on the list.
+  if str_matches "$C" '(^|[^[:alnum:]_.-])gh[[:space:]]+api([[:space:]]|$)' \
+    && str_matches "$C" '(/git/refs|/merges([[:space:]?]|$)|/contents/|/git/commits|/branches/)' \
+    && str_matches "$C" "$PROT_WORD" \
+    && { str_matchesi "$C" '(^|[[:space:]])(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE)([[:space:]]|$)' \
+         || str_matches "$C" '(^|[[:space:]])(-f|-F|--field|--raw-field|--input)([[:space:]=]|$)'; }; then
+    deny "a GitHub API write that creates, moves, merges into, commits to or changes the protection of a protected branch is denied from every branch. Changes reach the default branch only through a pull request merged on the owner's word. ${WORKFLOW_HINT}"
   fi
   # git worktree add -b/-B <name> also creates/resets a branch (-B force-
   # resets), so it can force-move a protected local ref from any checkout
@@ -599,9 +830,18 @@ any_branch_rules() {
 # operation in one segment is not denied because ANOTHER segment mentions a
 # protected name (example: git push origin feature && gh pr create --base
 # main must stay allowed — the push segment itself is clean)
+#
+# ONLY SEGMENTS THAT CAN MATCH A RULE ARE EVALUATED. Every rule in
+# any_branch_rules needs the word git, the word supabase, a gh call, or a
+# variable standing in for a command next to a database subcommand, and each
+# evaluation forks dozens of greps. A 3 000-line heredoc used to cost 3 000
+# evaluations; one grep now picks out the lines that could possibly match, and
+# the rest are skipped without changing any decision (audit F-GOV-01-003).
+SEGMENT_PREFILTER='git|supabase|(^|[^[:alnum:]_])gh[[:space:]]|[$].*(db|migration)'
 scan_variant_segments() {
   local V="$1" SEG SEGS
-  SEGS="$(printf '%s' "$V" | tr '|;&' '\n')"
+  SEGS="$(printf '%s' "$V" | tr '|;&' '\n' | grep -E "$SEGMENT_PREFILTER" || true)"
+  [ -n "$SEGS" ] || return 0
   while IFS= read -r SEG; do
     [ -n "$SEG" ] && any_branch_rules "$SEG"
   done <<EOSEG
@@ -640,26 +880,110 @@ if [ "$TOOL_NAME" = "Bash" ]; then
     deny "GIT_CONFIG* environment overrides (including exported assignments) point git at unvettable configuration and are denied from every branch. ${WORKFLOW_HINT}"
   fi
 
+  # Piping text into a shell runs it as a program, and the text is a quoted
+  # argument of the PREVIOUS command, which sanitize() masks as data:
+  # `echo 'git push origin HEAD:main' | bash` pushed to main from a feature
+  # branch (audit F-GOV-01-004). The guard cannot vet a program it is handed on
+  # standard input, so the form is denied from every branch. A heredoc into a
+  # shell is unaffected — its lines are scanned as commands above.
+  if str_matches "$SANITIZED" '[|][[:space:]]*([^[:space:]|;&]*/)?(sh|bash|zsh|dash|ksh|ash)([[:space:]]+-[a-zA-Z]+)*[[:space:]]*($|[;&|)])'; then
+    deny "piping text into a shell (… | bash) runs a program the change-control guard cannot read; denied from every branch. Run the commands directly, or write the script to a file and review it first. ${WORKFLOW_HINT}"
+  fi
+
   # A command can retarget git at ANOTHER working tree/repo, escaping the
   # ON_PROTECTED check (which reflects only CLAUDE_PROJECT_DIR):
   #   * git -C <path> / --git-dir <path> / --work-tree <path>
-  #   * a preceding `cd <path>` that changes the working directory before git
+  #   * a preceding `cd <path>` / `pushd <path>` that changes the directory
+  #   * GIT_DIR / GIT_WORK_TREE, assigned inline, exported or passed to env
   # Resolve every such target's checked-out branch and deny operating there
   # when it is a protected branch (git -C /wt commit, cd /wt && git commit).
   # The setup step git worktree add <path> main is already denied above.
-  GIT_TARGETS="$(printf '%s' "$SANITIZED" | grep -oE '(-C[[:space:]]+[^[:space:]]+|--git-dir[=[:space:]][^[:space:]]+|--work-tree[=[:space:]][^[:space:]]+)' | sed -E 's/^(-C|--git-dir|--work-tree)[=[:space:]]+//' || true)"
-  CD_TARGETS="$(printf '%s' "$SANITIZED" | tr ';|&' '\n' | sed -nE 's/^[[:space:]]*cd[[:space:]]+([^[:space:]]+).*/\1/p' || true)"
-  RETARGETS="$GIT_TARGETS
-$CD_TARGETS"
-  while IFS= read -r T; do
-    [ -n "$T" ] || continue
-    case "$T" in -|-*|'~'*) continue ;; esac   # cd -, options, home-relative: skip
-    TB="$(git -C "$T" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+  #
+  # RESOLVED IN ORDER, FROM WHERE THE COMMAND STARTS (audit F-GOV-01-005). The
+  # old scan read each target on its own and resolved a relative one from the
+  # hook's own directory, so `cd <parent> && cd <protected-checkout>` and
+  # `cd <parent> && git -C <protected-checkout> commit` were both allowed, and
+  # pushd, `cd --`, a subshell `(cd …)` and GIT_DIR were not read at all. Now
+  # the directory is followed segment by segment from the session's cwd.
+  RETARGETS=''
+  check_retarget() { # <path> <kind: worktree|gitdir>
+    local T="$1" TB
+    [ -n "$T" ] || return 0
+    case "$T" in
+      *'$'*|*'`'*)
+        deny "a git context (cd / pushd / -C / --git-dir / --work-tree / GIT_DIR / GIT_WORK_TREE) given through a shell expansion cannot be vetted; use a literal path. ${WORKFLOW_HINT}" ;;
+    esac
+    if [ "$2" = "gitdir" ]; then
+      TB="$(git --git-dir="$T" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+    else
+      TB="$(git -C "$T" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+    fi
     { [ -n "$TB" ] && is_protected "$TB"; } \
-      && deny "a redirected git context (-C / --git-dir / --work-tree / cd target) is on a protected branch (${TB}); operating there is denied. ${WORKFLOW_HINT}"
-  done <<EORT
-$RETARGETS
-EORT
+      && deny "a redirected git context (cd / pushd / -C / --git-dir / --work-tree / GIT_DIR / GIT_WORK_TREE) is on a protected branch (${TB}); operating there is denied. ${WORKFLOW_HINT}"
+    RETARGETS="$RETARGETS
+$T"
+    return 0
+  }
+  resolve_from() { # <cwd> <path> -> absolute path (no filesystem access)
+    case "$2" in
+      /*) printf '%s' "$2" ;;
+      *) printf '%s/%s' "$1" "$2" ;;
+    esac
+  }
+  WALK_CWD="${HOOK_CWD:-$PROJECT_DIR}"
+  WALK_SEGS="$(printf '%s' "$SANITIZED" | tr ';|&(){}' '\n\n\n\n\n\n\n' | grep -E '(^|[[:space:]])(cd|pushd)([[:space:]]|$)|-C[[:space:]]|--git-dir|--work-tree|GIT_DIR|GIT_WORK_TREE' || true)"
+  # When no segment retargets anything, nothing below can fire; skip the walk.
+  if [ -n "$WALK_SEGS" ]; then
+    WALK_SEGS="$(printf '%s' "$SANITIZED" | tr ';|&(){}' '\n\n\n\n\n\n\n')"
+    while IFS= read -r SEG; do
+      [ -n "$SEG" ] || continue
+      # shellcheck disable=SC2086
+      set -- $SEG
+      [ $# -ge 1 ] || continue
+      # GIT_DIR=… / GIT_WORK_TREE=…, alone, after export, or after env
+      for W in "$@"; do
+        case "$W" in
+          GIT_DIR=*)       check_retarget "$(resolve_from "$WALK_CWD" "${W#GIT_DIR=}")" gitdir ;;
+          GIT_WORK_TREE=*) check_retarget "$(resolve_from "$WALK_CWD" "${W#GIT_WORK_TREE=}")" worktree ;;
+        esac
+      done
+      case "$1" in
+        cd|pushd)
+          shift
+          while [ $# -gt 0 ]; do
+            case "$1" in --) shift; break ;; -L|-P|-e|-@|-n) shift ;; *) break ;; esac
+          done
+          if [ $# -ge 1 ]; then
+            case "$1" in
+              -|'~'*|+[0-9]*|-[0-9]*) WALK_CWD="" ;;   # unknown from here on
+              *)
+                if [ -n "$WALK_CWD" ] || [ "${1#/}" != "$1" ]; then
+                  WALK_CWD="$(resolve_from "$WALK_CWD" "$1")"
+                  check_retarget "$WALK_CWD" worktree
+                fi ;;
+            esac
+          fi
+          continue ;;
+      esac
+      # git -C <path> / --git-dir <path> / --work-tree <path>, relative to the
+      # directory the walk has reached (an unknown one stays unresolved)
+      TGTS="$(printf '%s' "$SEG" | grep -oE '(-C[[:space:]]+[^[:space:]]+|--git-dir[=[:space:]][^[:space:]]+|--work-tree[=[:space:]][^[:space:]]+)' || true)"
+      while IFS= read -r TG; do
+        [ -n "$TG" ] || continue
+        KIND=worktree
+        case "$TG" in --git-dir*) KIND=gitdir ;; esac
+        P="$(printf '%s' "$TG" | sed -E 's/^(-C|--git-dir|--work-tree)[=[:space:]]+//')"
+        case "$P" in -*|'~'*) continue ;; esac
+        if [ -n "$WALK_CWD" ] || [ "${P#/}" != "$P" ]; then
+          check_retarget "$(resolve_from "$WALK_CWD" "$P")" "$KIND"
+        fi
+      done <<EOTG
+$TGTS
+EOTG
+    done <<EOWS
+$WALK_SEGS
+EOWS
+  fi
 
   # invoking an ALREADY-CONFIGURED git alias can hide any operation behind an
   # arbitrary name (git p behaves as git push when the p alias is configured),
@@ -695,6 +1019,53 @@ $RETARGETS"
   done <<EOCTX
 $CONFIG_CONTEXTS
 EOCTX
+
+  # A SWITCH TO A PROTECTED BRANCH CHANGES WHAT THE REST OF THE COMMAND IS
+  # (audit HB2, F-GOV-01-S001). ON_PROTECTED is read once, before the command
+  # runs, so `git checkout <protected> && git commit …` was judged as feature-
+  # branch work and allowed, and so was `… && git push origin HEAD` — the exact
+  # shape of the incident CLAUDE.md opens with. The same text as two calls was
+  # denied on the second. A command that checks out, switches to or detaches
+  # onto a protected branch is now screened as protected-branch work from the
+  # start: sections 7a-7g apply to the whole of it. That denies the commit and
+  # the push, still allows a bare switch or a switch followed by inspection,
+  # and over-denies only work placed BEFORE the switch in the same call, which
+  # can be run as its own call. Creating a new branch from a protected start
+  # point (-b/-c) and restoring files (`-- <path>`) are not switches.
+  SWITCH_SEGS="$(printf '%s' "$SANITIZED" | tr '|;&' '\n' | grep -E "${GIT_PRE}(checkout|switch)${WB}" || true)"
+  while IFS= read -r SEG; do
+    [ -n "$SEG" ] || continue
+    str_matches "$SEG" '(^|[[:space:]])(-[bBcC]|--orphan)([[:space:]=]|$)' && continue
+    str_matches "$SEG" '(^|[[:space:]])--([[:space:]]|$)' && continue
+    str_matches "$SEG" "$PROT_WORD" && SWITCHES_TO_PROTECTED=1
+  done <<EOSW
+$SWITCH_SEGS
+EOSW
+fi
+
+# ---------------------------------------------------------------------------
+# 4b. File tools writing into ANOTHER checkout (audit F-GOV-01-005). Sections
+#     5-7 judge the branch of CLAUDE_PROJECT_DIR only, so a Write whose path is
+#     inside a different working tree — the main clone, while the session works
+#     in a worktree — was allowed onto a protected branch. Resolve the
+#     repository that holds the target path (its nearest existing ancestor,
+#     since a new file's directory may not exist yet) and deny when that
+#     repository has a protected branch checked out.
+# ---------------------------------------------------------------------------
+
+if [ "$TOOL_NAME" != "Bash" ] && [ -n "$TOOL_FILE" ]; then
+  case "$TOOL_FILE" in
+    /*) FP="$TOOL_FILE" ;;
+    *)  FP="${HOOK_CWD:-$PROJECT_DIR}/$TOOL_FILE" ;;
+  esac
+  FD="${FP%/*}"
+  while [ -n "$FD" ] && [ ! -d "$FD" ]; do FD="${FD%/*}"; done
+  [ -n "$FD" ] || FD=/
+  if git -C "$FD" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    FB="$(git -C "$FD" branch --show-current 2>/dev/null || true)"
+    { [ -n "$FB" ] && is_protected "$FB"; } \
+      && deny "the file is inside a working tree that has a protected branch (${FB}) checked out; file-writing tool calls there are denied. ${WORKFLOW_HINT}"
+  fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -702,7 +1073,12 @@ fi
 #    branch work: edits, commits, pushes of the feature branch itself).
 # ---------------------------------------------------------------------------
 
-[ "$ON_PROTECTED" -eq 1 ] || allow
+if [ "$ON_PROTECTED" -eq 0 ]; then
+  [ "$SWITCHES_TO_PROTECTED" -eq 1 ] || allow
+  # Falls through to section 7 with every restriction on. Say why in the deny.
+  CURRENT_BRANCH='(switched to within this command)'
+  DENY_SUFFIX=' This command switches to a protected branch, so all of it is screened as protected-branch work; run the switch as a call of its own.'
+fi
 
 # ---------------------------------------------------------------------------
 # 5b. UNKNOWN branch state: a detached HEAD that no rebase state explains.
@@ -876,6 +1252,8 @@ REFISH='^[A-Za-z0-9][A-Za-z0-9._/-]*$'
 
 check_git_checkout_args() {
   local create_flag="$1"; shift
+  # -q only silences output; skipping it changes no decision below
+  while [ $# -ge 1 ] && { [ "$1" = "-q" ] || [ "$1" = "--quiet" ]; }; do shift; done
   [ $# -ge 1 ] || deny "protected branch: bare git checkout/switch is denied. ${WORKFLOW_HINT}"
   if [ "$1" = "$create_flag" ]; then
     # creating and moving to a NEW (non-protected) feature branch is the

@@ -2122,12 +2122,44 @@ The hook is intended to:
 - deny, from any branch, the Supabase CLI commands §8 calls **permanently forbidden** — `supabase db push` and `supabase migration repair` — plus `supabase db reset` against a linked or remote database. **Added 2026-09-14**, because until then every rule here keyed on `git`, and a session on a feature branch — where the hook allows everything — could have rewritten the Production schema with this guard having nothing to say. The danger is which *database* the command reaches, not which branch is checked out. A PR merge or a function deploy is deliberately **not** on this list: the owner legitimately asks for those, a hook cannot tell an approved one from an unapproved one, and denying them would only teach the next session to route around the guard. The rule anchors to a **command position**, so writing *about* these commands — a document, a commit message, a test — is not denied as running them;
 - fail closed on malformed input/unknown branch state/unverifiable repository root.
 
+**Hardened 2026-12-01 (audit items 17 and 18; `docs/readiness/20261119-full-audit-plan/results/REPORT.md` HB1, HB2).** The audit found that the guard allowed, from a feature branch:
+- 27 of 35 spellings of the forbidden Supabase commands;
+- `git checkout <protected> && git commit` and `… && git push origin HEAD` in one call;
+- pushes whose ref came from `xargs`, `rebase -x`, a pipe into `bash` or the GitHub API;
+- git retargeted by `pushd`, a relative `cd` or `GIT_DIR`, and Write calls into another checkout on a protected branch.
+
+It also let any command long enough to outrun the 30-second timeout through unscreened: a timed-out hook does not block. Now:
+- **Supabase.** The guard finds the `supabase` binary behind any wrapper or path, in subshells and substitutions, and treats a variable in the command position as unvettable. It also denies `migration up`/`down` and `db reset` against `--remote`, `--linked`, `--db-url` or `--project-ref`.
+- **Switching to a protected branch.** A command that switches to a protected branch is screened as protected-branch work from its start.
+- **Branch names and rebases.** `-b`/`-c`/`--orphan` onto a protected name, and `git rebase <upstream> <protected>`, are denied from every branch.
+- **Arguments the guard cannot read.** `xargs` feeding a ref-moving git command and piping text into a shell are denied. `rebase -x`, `submodule foreach`, `watch` and here-string payloads are scanned as commands.
+- **GitHub API.** A GitHub API write to `git/refs`, `merges`, `contents` or `branches` that names a protected branch is denied. Opening a pull request is not.
+- **Other checkouts.** `cd`, `pushd`, `-C`, `GIT_DIR` and `GIT_WORK_TREE` are followed in order from the session's working directory, and a Write or Edit into another checkout is judged by that checkout's branch.
+- **Long commands.** The command scanners are linear: a 100 000-character command takes about 3 s, down from 53 s. The registration sets `onFailure: "block"`, so a timeout, crash or failed start denies instead of allowing.
+- **No `awk`.** The scanners run in `awk`, so the guard refuses outright when `awk` is missing or broken.
+
+**What the guard still cannot see, stated rather than implied:**
+- a script file run by path (`bash ./x.sh`);
+- a program handed to a non-shell interpreter on standard input;
+- anything run outside these tool calls.
+
+Those remain the server ruleset's job (§12). That ruleset covers only the default branch, so a ruleset for `main` is still an owner decision (audit item 19).
+
 Those intentions are now **tested, and the tests run in CI**.
 `.claude/hooks/protect-default-branch.test.sh` is executed by
 `.github/workflows/change-control.yml`, which also asserts that the hook is still
 registered in `.claude/settings.json` and that the PreToolUse matcher still
 covers every writing tool — a guard that passes its own tests but is no longer
-wired into the harness protects nothing.
+wired into the harness protects nothing. Since 2026-12-01 that assertion is
+exact rather than a substring match (audit F-X18-001), which caught nothing
+before. It checks:
+- the command string is exactly the registered one;
+- `onFailure` is `block`;
+- the timeout is at least 10 s;
+- `disableAllHooks` is not set;
+- the hook file is executable.
+
+The behaviour suite also starts the hook directly, the way the registration does.
 
 **Since 2026-11-10 the same job also checks what code CI runs**
 (`scripts/check-workflow-pins.mjs`): every action pinned to a commit SHA, and

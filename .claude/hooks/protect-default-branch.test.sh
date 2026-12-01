@@ -75,6 +75,30 @@ expect() { # <want> <repo> <tool> <command> <label>
   fi
 }
 
+# The same, for a file-writing tool whose target path is the thing to vet.
+run_hook_path() { # <repo> <tool> <file_path>
+  local out rc
+  out="$(printf '{"tool_name":"%s","tool_input":{"file_path":"%s"}}' "$2" "$3" \
+    | CLAUDE_PROJECT_DIR="$1" bash "$HOOK" 2>/dev/null)"
+  rc=$?
+  if [ "$rc" -ne 0 ]; then printf 'error(hook exited %d)' "$rc"; return; fi
+  case "$out" in
+    *'"permissionDecision":"deny"'*) printf 'deny' ;;
+    '') printf 'allow' ;;
+    *) printf 'error(unexpected hook output)' ;;
+  esac
+}
+
+expect_path() { # <want> <repo> <tool> <file_path> <label>
+  local got
+  got="$(run_hook_path "$2" "$3" "$4")"
+  if [ "$got" = "$1" ]; then
+    PASS=$((PASS + 1)); printf '  ok    %s\n' "$5"
+  else
+    FAIL=$((FAIL + 1)); printf '  FAIL  %s\n        wanted %s, got %s\n' "$5" "$1" "$got"
+  fi
+}
+
 # --- fixtures --------------------------------------------------------------
 
 # A repository whose default branch is the protected one, with one commit.
@@ -243,6 +267,129 @@ expect deny  "$DETACHED" Bash 'git commit -m x'      'commits are still denied'
 expect allow "$DETACHED" Bash 'git status'           'inspection is still allowed'
 expect allow "$DETACHED" Bash 'git rebase --abort'   'the abort list still works'
 expect deny  "$DETACHED" Bash 'git push origin main' 'protected refs are still denied'
+
+# --- audit 2026-11-29, items 17 and 18 -------------------------------------
+# Every deny case below was ALLOWED by the guard as it stood at 6220ee3 (the
+# audit's HB1, HB2, F-GOV-01-001..005, F-GOV-01-S001/S002, F-X18-001). The allow
+# cases next to them pin what must keep working.
+
+printf '\nSupabase: any wrapper, path or position (HB1, F-GOV-01-S002)\n'
+expect deny  "$FEAT_REPO" Bash 'npx -y supabase db push'                   'npx -y does not hide db push'
+expect deny  "$FEAT_REPO" Bash 'npx supabase@latest db push'               'a version suffix does not hide it'
+expect deny  "$FEAT_REPO" Bash './node_modules/.bin/supabase db push'      'a relative path does not hide it'
+expect deny  "$FEAT_REPO" Bash '/usr/local/bin/supabase db push'           'an absolute path does not hide it'
+expect deny  "$FEAT_REPO" Bash 'timeout 60 supabase db push'               'timeout does not hide it'
+expect deny  "$FEAT_REPO" Bash 'sudo -E supabase db push'                  'sudo with a flag does not hide it'
+expect deny  "$FEAT_REPO" Bash 'env FOO=1 supabase db push'                'env with an assignment does not hide it'
+expect deny  "$FEAT_REPO" Bash 'exec supabase db push'                     'exec does not hide it'
+expect deny  "$FEAT_REPO" Bash 'xargs supabase db push'                    'xargs does not hide it'
+expect deny  "$FEAT_REPO" Bash 'nice -n 5 supabase db push'                'nice does not hide it'
+expect deny  "$FEAT_REPO" Bash 'pnpm exec supabase db push'                'pnpm exec does not hide it'
+expect deny  "$FEAT_REPO" Bash '(supabase db push)'                        'a subshell does not hide it'
+expect deny  "$FEAT_REPO" Bash '{ supabase db push; }'                     'a brace group does not hide it'
+expect deny  "$FEAT_REPO" Bash 'echo $(supabase db push)'                  'command substitution does not hide it'
+expect deny  "$FEAT_REPO" Bash 'x=$(supabase db push)'                     'an assigned substitution does not hide it'
+expect deny  "$FEAT_REPO" Bash 'echo `supabase db push`'                   'a backtick substitution does not hide it'
+expect deny  "$FEAT_REPO" Bash 'if true; then supabase db push; fi'        'an if body does not hide it'
+expect deny  "$FEAT_REPO" Bash 'for i in 1; do supabase db push; done'     'a loop body does not hide it'
+expect deny  "$FEAT_REPO" Bash '! supabase db push'                        'negation does not hide it'
+expect deny  "$FEAT_REPO" Bash 'S=supabase; $S db push'                    'a variable in the command position is denied'
+expect deny  "$FEAT_REPO" Bash 'supabase migration up --linked'            'migration up against the linked project is denied'
+expect deny  "$FEAT_REPO" Bash 'supabase migration up --db-url x'          'migration up against a URL is denied'
+expect deny  "$FEAT_REPO" Bash 'supabase migration up --remote --include-all' 'migration up --remote is denied'
+expect deny  "$FEAT_REPO" Bash 'supabase migration down --linked'          'migration down against the linked project is denied'
+expect deny  "$FEAT_REPO" Bash 'supabase db reset --remote'                'db reset --remote is denied (F-GOV-01-002)'
+expect deny  "$FEAT_REPO" Bash 'supabase db reset --remote=abc123'         'db reset --remote=REF is denied'
+expect deny  "$FEAT_REPO" Bash 'supabase db reset --project-ref abc123'    'db reset --project-ref is denied'
+expect deny  "$FEAT_REPO" Bash "watch -n1 'supabase db push'"              'a watch payload is scanned'
+expect allow "$FEAT_REPO" Bash 'supabase migration up'                     'a local migration up is allowed'
+expect allow "$FEAT_REPO" Bash 'supabase migration up --local'             'migration up --local is allowed'
+expect allow "$FEAT_REPO" Bash 'timeout 60 npm test'                       'a wrapper around anything else is allowed'
+expect allow "$FEAT_REPO" Bash 'grep -rn supabase docs && echo db push'    'the words split across commands are not an invocation'
+expect allow "$FEAT_REPO" Bash 'npx prettier --check supabase/migrations'  'a supabase path argument is not an invocation'
+
+printf '\nA branch switch and its commit or push in one call (HB2, F-GOV-01-S001)\n'
+expect deny  "$FEAT_REPO" Bash "git checkout $PROTECTED && git commit --allow-empty -m x" 'checkout then commit is denied'
+expect deny  "$FEAT_REPO" Bash "git checkout $PROTECTED && git push origin HEAD"          'checkout then push HEAD is denied'
+expect deny  "$FEAT_REPO" Bash 'git switch main && git push'                               'switch then bare push is denied'
+expect deny  "$FEAT_REPO" Bash "git checkout -q $PROTECTED; git merge --ff-only feat/y"    'checkout then merge is denied'
+expect deny  "$FEAT_REPO" Bash 'git switch --detach main && git commit -m x'               'a detached switch onto main is protected too'
+expect deny  "$FEAT_REPO" Bash "git rebase feat/x $PROTECTED"                              'rebasing a protected branch is denied'
+expect deny  "$FEAT_REPO" Bash 'git rebase --onto feat/x feat/y main'                     'rebase --onto with a protected branch argument is denied'
+expect deny  "$FEAT_REPO" Bash 'git checkout -b main'                                      'creating a branch named main is denied from any branch'
+expect deny  "$FEAT_REPO" Bash "git switch -c $PROTECTED"                                  'creating the default branch name is denied from any branch'
+expect allow "$FEAT_REPO" Bash "git checkout $PROTECTED"                                   'just switching to the protected branch is allowed'
+expect allow "$FEAT_REPO" Bash "git checkout $PROTECTED && git status"                     'switching then inspecting is allowed'
+expect allow "$FEAT_REPO" Bash "git rebase $PROTECTED"                                     'rebasing the feature branch onto main is allowed'
+expect allow "$FEAT_REPO" Bash "git rebase origin/$PROTECTED"                              'rebasing onto the remote default branch is allowed'
+expect allow "$FEAT_REPO" Bash "git checkout -b feat/z origin/$PROTECTED && git commit -m x" 'a new branch from main, then a commit, is allowed'
+expect allow "$FEAT_REPO" Bash "git checkout $PROTECTED -- f.txt && git commit -m x"        'restoring a file from main is not a switch'
+expect allow "$FEAT_REPO" Bash "git fetch origin $PROTECTED && git merge origin/$PROTECTED" 'merging main into the feature branch is allowed'
+
+printf '\nArguments the scanner cannot read (F-GOV-01-004)\n'
+expect deny  "$FEAT_REPO" Bash 'printf HEAD:main | xargs git push origin'                 'xargs feeding git push is denied'
+expect deny  "$FEAT_REPO" Bash 'xargs -a /tmp/refs.txt git push origin'                   'xargs reading a file into git push is denied'
+expect deny  "$FEAT_REPO" Bash "git rebase -x 'git push origin HEAD:main' HEAD~1"         'a rebase -x payload is scanned'
+expect deny  "$FEAT_REPO" Bash "git rebase --exec 'git push origin HEAD:main' HEAD~1"     'a rebase --exec payload is scanned'
+expect deny  "$FEAT_REPO" Bash "git submodule foreach 'git push origin HEAD:main'"        'a submodule foreach payload is scanned'
+expect deny  "$FEAT_REPO" Bash "watch -n1 'git push origin HEAD:main'"                    'a watch payload is scanned'
+expect deny  "$FEAT_REPO" Bash "bash <<< 'git push origin HEAD:main'"                     'a here-string into a shell is scanned'
+expect deny  "$FEAT_REPO" Bash "echo 'git push origin HEAD:main' | bash"                  'piping text into a shell is denied'
+expect deny  "$FEAT_REPO" Bash 'gh api -X POST repos/o/r/git/refs -f ref=refs/heads/main -f sha=abc' 'gh api creating a protected ref is denied'
+expect deny  "$FEAT_REPO" Bash "gh api -X PATCH repos/o/r/git/refs/heads/$PROTECTED -f sha=abc" 'gh api moving the default branch is denied'
+expect deny  "$FEAT_REPO" Bash 'gh api repos/o/r/merges -f base=main -f head=feat/x'      'gh api merging into main is denied'
+expect allow "$FEAT_REPO" Bash "git rebase -x 'npm test' HEAD~3"                          'an ordinary rebase -x is allowed'
+expect allow "$FEAT_REPO" Bash "gh api -X POST repos/o/r/pulls -f base=$PROTECTED -f head=feat/x" 'opening a pull request against main is allowed'
+expect allow "$FEAT_REPO" Bash 'gh api repos/o/r/git/refs/heads/main'                     'reading a protected ref through gh api is allowed'
+expect allow "$FEAT_REPO" Bash 'ls | xargs wc -l'                                          'xargs with anything but git is allowed'
+
+printf '\nRetargeted git contexts (F-GOV-01-005)\n'
+FEAT_PARENT="$(dirname "$PROT_REPO")"
+PROT_BASE="$(basename "$PROT_REPO")"
+expect deny  "$FEAT_REPO" Bash "pushd $PROT_REPO && git commit -am x"                     'pushd into a protected checkout is caught'
+expect deny  "$FEAT_REPO" Bash "cd -- $PROT_REPO && git commit -am x"                     'cd -- into a protected checkout is caught'
+expect deny  "$FEAT_REPO" Bash "(cd $PROT_REPO && git commit -am x)"                      'a subshell cd is caught'
+expect deny  "$FEAT_REPO" Bash "cd $FEAT_PARENT && cd $PROT_BASE && git commit -am x"     'a relative cd after an absolute one is resolved'
+expect deny  "$FEAT_REPO" Bash "cd $FEAT_PARENT && git -C $PROT_BASE commit -am x"        'a relative git -C after a cd is resolved'
+expect deny  "$FEAT_REPO" Bash "GIT_DIR=$PROT_REPO/.git git commit -am x"                 'a GIT_DIR assignment is caught'
+expect deny  "$FEAT_REPO" Bash "export GIT_WORK_TREE=$PROT_REPO; git commit -am x"        'an exported GIT_WORK_TREE is caught'
+expect allow "$FEAT_REPO" Bash "cd $FEAT_REPO && git commit -am x"                        'cd into a feature checkout is allowed'
+expect_path deny  "$FEAT_REPO" Write "$PROT_REPO/f.txt"         'a Write into a protected checkout elsewhere is denied'
+expect_path deny  "$FEAT_REPO" Edit  "$PROT_REPO/new/dir/x.txt" 'an Edit of a new path in a protected checkout is denied'
+expect_path allow "$FEAT_REPO" Write "$FEAT_REPO/f.txt"         'a Write into the feature checkout is allowed'
+expect_path allow "$FEAT_REPO" Write "$TMPROOT/outside.txt"     'a Write outside any repository is allowed'
+
+printf '\nThe guard starts the way settings.json starts it (F-X18-001)\n'
+if [ -x "$HOOK" ]; then
+  PASS=$((PASS + 1)); printf '  ok    %s\n' 'the hook file is executable'
+else
+  FAIL=$((FAIL + 1)); printf '  FAIL  %s\n' 'the hook file is not executable, so the registered command cannot start it'
+fi
+DIRECT_OUT="$(printf '{"tool_name":"Bash","tool_input":{"command":"git push origin main"}}' \
+  | CLAUDE_PROJECT_DIR="$FEAT_REPO" "$HOOK" 2>/dev/null)"
+case "$DIRECT_OUT" in
+  *'"permissionDecision":"deny"'*) PASS=$((PASS + 1)); printf '  ok    %s\n' 'started directly, the hook still denies' ;;
+  *) FAIL=$((FAIL + 1)); printf '  FAIL  %s\n' 'started directly, the hook did not deny' ;;
+esac
+
+printf '\nLong commands stay fast, because a timed-out hook is not a gate (F-GOV-01-003)\n'
+# settings.json also sets onFailure=block, so a timeout now DENIES — which means
+# a slow guard would block ordinary large writes. Both have to hold.
+LONG_CMD="echo $(head -c 100000 /dev/zero | tr '\0' 'a')"
+LONG_HEREDOC="cat > /dev/null <<'EOF'"$'\n'"$(for i in $(seq 1 3000); do printf 'line %d of a long heredoc body\n' "$i"; done)"$'\n'"EOF"
+for LABEL in 'a 100 000-character command' 'a 3 000-line heredoc'; do
+  case "$LABEL" in a\ 100*) CMD="$LONG_CMD" ;; *) CMD="$LONG_HEREDOC" ;; esac
+  PAYLOAD="$(printf '%s' "$CMD" | python3 -c 'import json,sys; print(json.dumps({"tool_name":"Bash","tool_input":{"command":sys.stdin.read()}}))' 2>/dev/null \
+    || printf '%s' "$CMD" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.stringify({tool_name:"Bash",tool_input:{command:s}})))')"
+  T0=$(date +%s)
+  printf '%s' "$PAYLOAD" | CLAUDE_PROJECT_DIR="$FEAT_REPO" bash "$HOOK" >/dev/null 2>&1
+  T1=$(date +%s)
+  if [ $((T1 - T0)) -le 10 ]; then
+    PASS=$((PASS + 1)); printf '  ok    %s screened in %ss\n' "$LABEL" $((T1 - T0))
+  else
+    FAIL=$((FAIL + 1)); printf '  FAIL  %s took %ss (limit 10s; the registered timeout is 30s)\n' "$LABEL" $((T1 - T0))
+  fi
+done
 
 printf '\nFail-closed basics\n'
 expect deny "$TMPROOT" Bash 'git status' 'a non-repository project root is denied'
