@@ -57,13 +57,21 @@ $$;
 -- database only, treat that impersonation as already MFA-complete so those tests
 -- continue exercising the same role contracts. The dedicated staff-MFA suite
 -- tests the pure AAL predicate separately.
+--
+-- SWITCHABLE SINCE 2026-12-01 (audit item 16). This used to be a constant
+-- `select true`, which made the AAL2 half of every admin and staff gate
+-- unkillable in CI: removing `and public.jwt_has_aal2()` from is_admin() or
+-- is_staff() changed no suite's outcome (dynamic/mutants.md, caveat 1). A suite
+-- can now set `test.aal2` to 'false' to act as a caller who has not completed
+-- the second factor. Unset, it is still true, so every existing suite sees
+-- exactly what it saw before.
 -- ---------------------------------------------------------------------------
 create or replace function public.jwt_has_aal2()
 returns boolean
 language sql stable
 set search_path = public
 as $$
-  select true;
+  select coalesce(nullif(current_setting('test.aal2', true), '')::boolean, true);
 $$;
 
 -- ---------------------------------------------------------------------------
