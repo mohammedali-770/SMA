@@ -433,7 +433,7 @@ Fail-closed basics
 > spicy-meal@0.0.0 test:e2e
 > playwright test -c e2e/playwright.config.ts
 
-[WebServer] serving <scratchpad>/wt/dyn-gates/dist as https://spicymeal-review.test:8840 (127.0.0.1), rules from /tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d3
+[WebServer] serving <scratchpad>/wt/dyn-gates/dist as https://spicymeal-review.test:8840 (127.0.0.1), rules from <scratchpad>
 
 Running 2 tests using 1 worker
 
