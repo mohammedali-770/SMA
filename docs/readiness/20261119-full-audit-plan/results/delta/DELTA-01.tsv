@@ -1,2 +1,0 @@
-path	blob	ranges	verdict	findings	note
-supabase/migrations/20261019120000_loyalty_points_reservation.sql	0f3e10a548be	1-1454	findings	F-DELTA-01-001,F-DELTA-01-002,F-DELTA-01-003	Adds loyalty_points_reserved, the shortfall table and new bodies of place_order, begin_session_attempt, insert_order_from_snapshot, admin_set_order_status. Read whole file, diffed each body against its source, ran the paired suite and a two-session race on a clone.
