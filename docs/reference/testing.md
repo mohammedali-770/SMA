@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**332 TypeScript test files declaring 4799 test blocks, plus 108 SQL suites.**
+**331 TypeScript test files declaring 4794 test blocks, plus 108 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -294,7 +294,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-152 files, 2016 declared test blocks.
+151 files, 2011 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -432,7 +432,6 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/orderIntegrityTriage.test.ts` | 7 | canTriageRole (admin-only triage) |
 | `src/lib/payment.test.ts` | 17 | checkout payment availability |
 | `src/lib/paymentGatewayApi.test.ts` | 5 | paymentGateway.testCheckoutResult |
-| `src/lib/picomatchReachability.test.ts` | 5 | GHSA-fc5q-39xc-vjpf: the bundle scan can see picomatch |
 | `src/lib/productEditMapper.test.ts` | 2 | product write mapping |
 | `src/lib/productImages.test.ts` | 21 | product image type gate |
 | `src/lib/productImagesRemove.test.ts` | 5 | productImages.removeByUrl |
