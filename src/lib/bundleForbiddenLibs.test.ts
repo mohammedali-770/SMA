@@ -108,8 +108,8 @@ const VULNERABLE_MODULES: ReadonlyArray<readonly [lib: keyof typeof FORBIDDEN_LI
   ['braces', 'braces/lib/compile'], // the advisory's named sink; one literal of its own, a debug line
   ['braces', 'braces/lib/expand'],
   ['braces', 'braces/lib/parse'],
-  // GHSA-fc5q-39xc-vjpf's extglob analysis. Every installed copy, in both trees, is covered by
-  // src/lib/picomatchReachability.test.ts; this is the hoisted mobile copy.
+  // GHSA-fc5q-39xc-vjpf's extglob analysis (exception retired 2026-12-01; the scan entry is
+  // kept). This is the hoisted mobile copy.
   ['picomatch', 'picomatch/lib/parse'],
 ];
 

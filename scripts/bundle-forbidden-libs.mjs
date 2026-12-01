@@ -4,9 +4,10 @@
  *
  *   node scripts/bundle-forbidden-libs.mjs [dir]      (default: dist)
  *
- * STATUS 2026-11-18: `picomatch` (GHSA-fc5q-39xc-vjpf) is excepted in both audit
- * gates on the argument that it never ships, and this scan is that argument's
- * proof — see its entry in FORBIDDEN_LIBS and docs/DEPENDENCY_ADVISORIES.md §3.3.
+ * STATUS 2026-12-01: the `picomatch` exception (GHSA-fc5q-39xc-vjpf), excepted in
+ * both audit gates from 2026-11-18 on the argument that it never ships, with this
+ * scan as that argument's proof, is RETIRED — and its entry here is KEPT, for the
+ * same reason as braces and node-forge below. docs/DEPENDENCY_ADVISORIES.md §4.17.
  *
  * STATUS 2026-11-09: the audit exceptions this was written to bound are RETIRED
  * (node-forge 1.4.3 fixed its advisories; the braces advisory is no longer
@@ -113,10 +114,12 @@ export const FORBIDDEN_LIBS = Object.freeze({
     // including a vendored copy, which carries the same flaw and which npm audit
     // cannot see at all.
   ]),
-  // Added 2026-11-18 for GHSA-fc5q-39xc-vjpf, which has no patched release and is
+  // Added 2026-11-18 for GHSA-fc5q-39xc-vjpf, which had no patched release and was
   // excepted in BOTH audit gates on the argument that picomatch is build/test-time
-  // only. This entry is what makes that argument checked rather than asserted:
-  // a build that ships picomatch fails. docs/DEPENDENCY_ADVISORIES.md §3.3.
+  // only. This entry made that argument checked rather than asserted: a build that
+  // ships picomatch fails. The exception was retired on 2026-12-01 and the entry is
+  // kept: a globbing library has no business in a customer bundle.
+  // docs/DEPENDENCY_ADVISORIES.md §4.17.
   //
   // picomatch has no `exports` map, so `picomatch/lib/parse` — where the advisory's
   // extglob analysis lives — can be imported alone. Two signatures come from
