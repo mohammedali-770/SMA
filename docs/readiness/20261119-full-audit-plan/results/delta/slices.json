@@ -1,0 +1,460 @@
+[
+ {
+  "id": "DELTA-01",
+  "grp": "MIG",
+  "n": 1,
+  "bytes": 76952,
+  "files": [
+   "supabase/migrations/20261019120000_loyalty_points_reservation.sql"
+  ]
+ },
+ {
+  "id": "DELTA-02",
+  "grp": "MIG",
+  "n": 2,
+  "bytes": 49596,
+  "files": [
+   "supabase/migrations/20261020120000_checkout_session_input_match.sql",
+   "supabase/migrations/20261021120000_catalog_delete_open_checkout_guard.sql"
+  ]
+ },
+ {
+  "id": "DELTA-03",
+  "grp": "MIG",
+  "n": 2,
+  "bytes": 88251,
+  "files": [
+   "supabase/migrations/20261022120000_pos_resend_refund_guards.sql",
+   "supabase/migrations/20261023120000_payment_records_retention_and_limits.sql"
+  ]
+ },
+ {
+  "id": "DELTA-04",
+  "grp": "MIG",
+  "n": 2,
+  "bytes": 98979,
+  "files": [
+   "supabase/migrations/20261024120000_cash_order_input_match_expired_session_lookup.sql",
+   "supabase/migrations/20261124130000_catalog_image_url_checks.sql"
+  ]
+ },
+ {
+  "id": "DELTA-05",
+  "grp": "SQLT",
+  "n": 7,
+  "bytes": 97555,
+  "files": [
+   "supabase/tests/advisor_fixes_test.sql",
+   "supabase/tests/cancelled_order_followups_test.sql",
+   "supabase/tests/cancelled_orders_guard_test.sql",
+   "supabase/tests/cash_order_input_match_test.sql",
+   "supabase/tests/catalog_delete_open_checkout_guard_test.sql",
+   "supabase/tests/catalog_image_url_checks_test.sql",
+   "supabase/tests/checkout_session_input_match_test.sql"
+  ]
+ },
+ {
+  "id": "DELTA-06",
+  "grp": "SQLT",
+  "n": 7,
+  "bytes": 89409,
+  "files": [
+   "supabase/tests/loyalty_points_reservation_test.sql",
+   "supabase/tests/order_cancellation_integrity_test.sql",
+   "supabase/tests/payment_records_retention_and_limits_test.sql",
+   "supabase/tests/payment_refund_visibility_test.sql",
+   "supabase/tests/pos_resend_refund_guards_test.sql",
+   "supabase/tests/refund_cancelled_paid_orders_test.sql",
+   "supabase/tests/refund_retry_backoff_test.sql"
+  ]
+ },
+ {
+  "id": "DELTA-07",
+  "grp": "EF",
+  "n": 19,
+  "bytes": 93601,
+  "files": [
+   "supabase/functions/_shared/__fixtures__/paymentFakes.ts",
+   "supabase/functions/_shared/accountDeletion.test.ts",
+   "supabase/functions/_shared/accountDeletion.ts",
+   "supabase/functions/_shared/accountDeletionStaffWiring.test.ts",
+   "supabase/functions/_shared/auditTrailWiring.test.ts",
+   "supabase/functions/_shared/emailTestConfigWiring.test.ts",
+   "supabase/functions/_shared/lazywait.test.ts",
+   "supabase/functions/_shared/lazywait.ts",
+   "supabase/functions/_shared/lazywaitApi.ts",
+   "supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts",
+   "supabase/functions/_shared/lazywaitCancelledGate.test.ts",
+   "supabase/functions/_shared/lazywaitConnectFailure.test.ts",
+   "supabase/functions/_shared/lazywaitPaidLookupDeferral.test.ts",
+   "supabase/functions/_shared/lazywaitSweepsWiring.test.ts",
+   "supabase/functions/_shared/moyasar.ts",
+   "supabase/functions/_shared/moyasarBindingMismatch.test.ts",
+   "supabase/functions/_shared/moyasarDuplicatePayment.test.ts",
+   "supabase/functions/_shared/moyasarVerify.ts",
+   "supabase/functions/_shared/orderIntakeSyncWiring.test.ts"
+  ]
+ },
+ {
+  "id": "DELTA-08",
+  "grp": "EF",
+  "n": 14,
+  "bytes": 99135,
+  "files": [
+   "supabase/functions/_shared/paymentInitiateSingleInvoice.test.ts",
+   "supabase/functions/_shared/paymentSyncDisclosure.test.ts",
+   "supabase/functions/_shared/paymentTestCheckout.test.ts",
+   "supabase/functions/_shared/paymentTestCheckout.ts",
+   "supabase/functions/_shared/paymentVerifyTerminal.test.ts",
+   "supabase/functions/_shared/paymentWebhookDeferral.test.ts",
+   "supabase/functions/_shared/paymentWiring.test.ts",
+   "supabase/functions/_shared/posPaidFlag.test.ts",
+   "supabase/functions/_shared/posPaidFlag.ts",
+   "supabase/functions/_shared/pushAdminGateBehaviour.test.ts",
+   "supabase/functions/_shared/pushStaleAudienceCopy.test.ts",
+   "supabase/functions/_shared/smtpTarget.test.ts",
+   "supabase/functions/_shared/smtpTarget.ts",
+   "supabase/functions/account-delete-process/index.ts"
+  ]
+ },
+ {
+  "id": "DELTA-09",
+  "grp": "EF",
+  "n": 6,
+  "bytes": 54483,
+  "files": [
+   "supabase/functions/account-delete-request/index.ts",
+   "supabase/functions/email-test-config/index.ts",
+   "supabase/functions/lazywait-sync/index.ts",
+   "supabase/functions/payment-initiate/index.ts",
+   "supabase/functions/payment-webhook/index.ts",
+   "supabase/functions/push-dispatch/index.ts"
+  ]
+ },
+ {
+  "id": "DELTA-10",
+  "grp": "MOB",
+  "n": 25,
+  "bytes": 93085,
+  "files": [
+   "apps/mobile/src/app/payment/return.tsx",
+   "apps/mobile/src/features/account/DeleteAccountScreen.tsx",
+   "apps/mobile/src/features/checkout/CheckoutScreen.tsx",
+   "apps/mobile/src/features/checkout/checkoutSessionKey.test.ts",
+   "apps/mobile/src/features/checkout/checkoutSessionKey.ts",
+   "apps/mobile/src/features/checkout/checkoutSessionKeyWiring.test.ts",
+   "apps/mobile/src/features/checkout/pendingSession.test.ts",
+   "apps/mobile/src/features/checkout/pendingSession.ts",
+   "apps/mobile/src/features/checkout/pendingSessionPointerWiring.test.ts",
+   "apps/mobile/src/features/checkout/pendingSessionStore.test.ts",
+   "apps/mobile/src/features/checkout/pendingSessionStore.ts",
+   "apps/mobile/src/features/menu/BannerCarousel.tsx",
+   "apps/mobile/src/features/menu/bannerRoute.test.ts",
+   "apps/mobile/src/features/menu/bannerRoute.ts",
+   "apps/mobile/src/features/notifications/languageSyncWiring.test.ts",
+   "apps/mobile/src/features/notifications/notificationPolicy.test.ts",
+   "apps/mobile/src/features/notifications/notificationPolicy.ts",
+   "apps/mobile/src/features/notifications/pushRegistration.ts",
+   "apps/mobile/src/features/notifications/pushRegistration.web.ts",
+   "apps/mobile/src/features/notifications/usePushDeviceSync.ts",
+   "apps/mobile/src/features/profile/ProfileScreen.tsx",
+   "apps/mobile/src/i18n/strings.ts",
+   "apps/mobile/src/lib/errors/userMessage.test.ts",
+   "apps/mobile/src/lib/errors/userMessage.ts",
+   "apps/mobile/src/services/api.ts"
+  ]
+ },
+ {
+  "id": "DELTA-11",
+  "grp": "WADM",
+  "n": 22,
+  "bytes": 99440,
+  "files": [
+   "src/components/admin/AccountDeletionReviewPanel.test.tsx",
+   "src/components/admin/AccountDeletionReviewPanel.tsx",
+   "src/components/admin/BranchEditModal.test.tsx",
+   "src/components/admin/BranchEditModal.tsx",
+   "src/components/admin/BranchPoliciesPanel.test.tsx",
+   "src/components/admin/CouponsPanel.test.tsx",
+   "src/components/admin/CouponsPanel.tsx",
+   "src/components/admin/DeliveryZoneModal.test.tsx",
+   "src/components/admin/DeliveryZoneModal.tsx",
+   "src/components/admin/IntegrationCard.payment.test.tsx",
+   "src/components/admin/IntegrationCard.switches.test.tsx",
+   "src/components/admin/IntegrationCard.tsx",
+   "src/components/admin/IntegrationsPanel.tsx",
+   "src/components/admin/LazywaitCatalogMapping.tsx",
+   "src/components/admin/LazywaitPanel.test.tsx",
+   "src/components/admin/LegalDocumentsPanel.save.test.tsx",
+   "src/components/admin/LegalDocumentsPanel.test.tsx",
+   "src/components/admin/LegalDocumentsPanel.tsx",
+   "src/components/admin/LiveOrdersPanel.test.tsx",
+   "src/components/admin/LiveOrdersPanel.tsx",
+   "src/components/admin/LoyaltyLedgerSection.test.tsx",
+   "src/components/admin/LoyaltyLedgerSection.tsx"
+  ]
+ },
+ {
+  "id": "DELTA-12",
+  "grp": "WADM",
+  "n": 25,
+  "bytes": 99717,
+  "files": [
+   "src/components/admin/MenuManagementPanel.image.test.tsx",
+   "src/components/admin/MenuManagementPanel.test.tsx",
+   "src/components/admin/MenuManagementPanel.tsx",
+   "src/components/admin/PushToolsPanel.test.tsx",
+   "src/components/admin/PushToolsPanel.tsx",
+   "src/components/admin/ReportsPanel.tsx",
+   "src/components/admin/SettingsPanel.brand.test.tsx",
+   "src/components/admin/SettingsPanel.loyalty.test.tsx",
+   "src/components/admin/SettingsPanel.tsx",
+   "src/components/admin/StatsPanel.test.tsx",
+   "src/components/admin/StatsPanel.tsx",
+   "src/components/admin/adminLocales.ts",
+   "src/components/admin/branchDeletion.test.ts",
+   "src/components/admin/branchDeletion.ts",
+   "src/components/admin/view/AdminHeader.tsx",
+   "src/components/admin/view/NumericCommitField.test.tsx",
+   "src/components/admin/view/NumericCommitField.tsx",
+   "src/components/admin/view/PushBell.tsx",
+   "src/components/admin/view/branches/BranchCard.tsx",
+   "src/components/admin/view/consoleClock.test.tsx",
+   "src/components/admin/view/integrity/IntegritySummary.test.tsx",
+   "src/components/admin/view/integrity/IntegritySummary.tsx",
+   "src/components/admin/view/orders/OrderReceiptModal.tsx",
+   "src/components/admin/view/orders/OrdersRequiringVerificationCard.test.tsx",
+   "src/components/admin/view/orders/OrdersRequiringVerificationCard.tsx"
+  ]
+ },
+ {
+  "id": "DELTA-13",
+  "grp": "WADM",
+  "n": 6,
+  "bytes": 9973,
+  "files": [
+   "src/components/admin/view/stats/BranchSalesSection.tsx",
+   "src/components/admin/view/stats/statsCopy.ts",
+   "src/components/ops/branch/ItemTile.tsx",
+   "src/components/ops/opsStrings.ts",
+   "src/components/ops/useOpsLang.test.ts",
+   "src/components/ops/useOpsLang.ts"
+  ]
+ },
+ {
+  "id": "DELTA-14",
+  "grp": "WEB",
+  "n": 30,
+  "bytes": 99816,
+  "files": [
+   "src/App.test.tsx",
+   "src/App.tsx",
+   "src/components/AdminDashboard.tsx",
+   "src/components/AppearanceToggle.tsx",
+   "src/components/AuthScreen.tsx",
+   "src/components/DatabasePlayground.tsx",
+   "src/context/AppContext.tsx",
+   "src/context/signOutWiring.test.ts",
+   "src/data/initialData.ts",
+   "src/design-system/contrastContract.test.ts",
+   "src/design-system/ui/Field.tsx",
+   "src/design-system/ui/Text.tsx",
+   "src/design-system/ui/statusInkWiring.test.ts",
+   "src/index.css",
+   "src/lib/accountDeletionReviewApi.test.ts",
+   "src/lib/accountDeletionReviewApi.ts",
+   "src/lib/api.test.ts",
+   "src/lib/api.ts",
+   "src/lib/authSignOut.test.ts",
+   "src/lib/branchDeletion.test.ts",
+   "src/lib/branchDeletion.ts",
+   "src/lib/confirmCopy.test.ts",
+   "src/lib/confirmCopy.ts",
+   "src/lib/couponsApi.test.ts",
+   "src/lib/couponsApi.ts",
+   "src/lib/integrationsUpsertStale.test.ts",
+   "src/lib/mappers.test.ts",
+   "src/lib/mappers.ts",
+   "src/lib/productImages.test.ts",
+   "src/lib/productImages.ts"
+  ]
+ },
+ {
+  "id": "DELTA-15",
+  "grp": "WEB",
+  "n": 7,
+  "bytes": 15877,
+  "files": [
+   "src/lib/productImagesRemove.test.ts",
+   "src/lib/reports.test.ts",
+   "src/lib/reports.ts",
+   "src/theme-dark.css",
+   "src/types.ts",
+   "src/utils/calculations.test.ts",
+   "src/utils/calculations.ts"
+  ]
+ },
+ {
+  "id": "DELTA-16",
+  "grp": "OTHER",
+  "n": 1,
+  "bytes": 2581,
+  "files": [
+   ".github/sql-ci/run.sh"
+  ]
+ },
+ {
+  "id": "DELTA-17",
+  "grp": "DOC",
+  "n": 16,
+  "bytes": 106111,
+  "files": [
+   "CLAUDE.md",
+   "docs/.scheduler-deployment-checklist.md",
+   "docs/ADMIN_PUSH_NOTIFICATIONS.md",
+   "docs/APP_STORE_SUBMISSION.md",
+   "docs/ARCHITECTURE.md",
+   "docs/BACKUP_RECOVERY.md",
+   "docs/BRANCH_DELETION.md",
+   "docs/BRANCH_FEATURE_RETENTION_AUDIT.md",
+   "docs/BRANCH_ONBOARDING.md",
+   "docs/BUTTON_FIELD_INVENTORY.md",
+   "docs/CONTRIBUTING.md",
+   "docs/DEPENDENCY_ADVISORIES.md",
+   "docs/DEPLOY.md",
+   "docs/DEV_VISUAL_REVIEW.md",
+   "docs/DISCOUNTS_CAMPAIGNS.md",
+   "docs/FASTER_CARD_PAYMENT.md"
+  ]
+ },
+ {
+  "id": "DELTA-18",
+  "grp": "DOC",
+  "n": 3,
+  "bytes": 142431,
+  "files": [
+   "docs/GO_LIVE_READINESS.md",
+   "docs/INCIDENT_RESPONSE.md",
+   "docs/LAZYWAIT.md"
+  ]
+ },
+ {
+  "id": "DELTA-19",
+  "grp": "DOC",
+  "n": 4,
+  "bytes": 45367,
+  "files": [
+   "docs/LAZYWAIT_PILOT.md",
+   "docs/LEGAL_DOCUMENTS_AUDIT.md",
+   "docs/LOYALTY.md",
+   "docs/MAPS.md"
+  ]
+ },
+ {
+  "id": "DELTA-20",
+  "grp": "DOC",
+  "n": 1,
+  "bytes": 405557,
+  "files": [
+   "docs/MIGRATIONS.md"
+  ]
+ },
+ {
+  "id": "DELTA-21",
+  "grp": "DOC",
+  "n": 11,
+  "bytes": 92394,
+  "files": [
+   "docs/MIGRATION_APPLICATION_20260822.md",
+   "docs/MIGRATION_RECONCILIATION_20260812.md",
+   "docs/MIGRATION_RUNBOOK_20260801_ADDRESS_DELETE.md",
+   "docs/NODE_VERSION.md",
+   "docs/OPERATIONS_ALERTS_DIGEST.md",
+   "docs/OPERATIONS_HEALTH_CENTER.md",
+   "docs/OPERATIONS_HEALTH_CENTER_BASELINE.md",
+   "docs/OPERATIONS_HEALTH_CENTER_ROLLBACK.md",
+   "docs/ORDER_CONFIRMATION_FLOW.md",
+   "docs/ORDER_INTEGRITY_WATCHDOG.md",
+   "docs/OTP_AUTOFILL.md"
+  ]
+ },
+ {
+  "id": "DELTA-22",
+  "grp": "DOC",
+  "n": 3,
+  "bytes": 135134,
+  "files": [
+   "docs/OWNER_ACTIONS.md",
+   "docs/PAYMENTS.md",
+   "docs/PAYMENT_POSTPONEMENT.md"
+  ]
+ },
+ {
+  "id": "DELTA-23",
+  "grp": "DOC",
+  "n": 18,
+  "bytes": 143243,
+  "files": [
+   "docs/PLAY_STORE_SUBMISSION.md",
+   "docs/README.md",
+   "docs/RECORD_OF_PROCESSING.md",
+   "docs/RELEASE_CHECKLIST.md",
+   "docs/ROLLBACK.md",
+   "docs/SECURITY_REVIEW.md",
+   "docs/STAFF_MANUAL.md",
+   "docs/SUPABASE_API_KEYS.md",
+   "docs/WHATSAPP_LOGIN.md",
+   "docs/ZERO_TAP_SIGN_IN.md",
+   "docs/account-deletion-scheduler.md",
+   "docs/decisions/0001-documentation-system.md",
+   "docs/decisions/0002-consent-ledger.md",
+   "docs/decisions/README.md",
+   "docs/integrations/Lazywait_API_Reference.md",
+   "docs/integrations/Lazywait_Create_Order_Latency_20260827.md",
+   "docs/integrations/Moyasar_API_Reference.md",
+   "docs/integrations/Moyasar_Static_IP_Proxy.md"
+  ]
+ },
+ {
+  "id": "DELTA-24",
+  "grp": "DOC",
+  "n": 22,
+  "bytes": 146340,
+  "files": [
+   "docs/integrations/Saudi_Apps_Static_Egress_20261113.md",
+   "docs/lazywait-delivery-open-questions.md",
+   "docs/legal/CANCELLATION_REFUND_POLICY_CARD_PAYMENTS_DRAFT.md",
+   "docs/legal/DRAFTS_STATE_REVIEW_20261126.md",
+   "docs/legal/OFFERS_LOYALTY_TERMS_DRAFT.md",
+   "docs/legal/PAYMENT_POLICY_CARD_PAYMENTS_DRAFT.md",
+   "docs/legal/PRIVACY_POLICY_CARD_PAYMENTS_DRAFT.md",
+   "docs/legal/PRIVACY_POLICY_LOCATION_USES_CORRECTION.md",
+   "docs/legal/PRIVACY_POLICY_MAP_PROCESSOR_CORRECTION.md",
+   "docs/legal/TERMS_CONDITIONS_CARD_PAYMENTS_DRAFT.md",
+   "docs/ownership.json",
+   "docs/readiness/20260810-pr185-stranded-order-health.md",
+   "docs/readiness/20260810-server-modifier-contract.md",
+   "docs/readiness/20261111-app-hardening-checklist.md",
+   "docs/readiness/20261113-card-payments-gaps.md",
+   "docs/readiness/20261113-card-payments-reviews/cancellation_refund_policy.review.md",
+   "docs/readiness/20261113-card-payments-reviews/payment_policy.review.md",
+   "docs/readiness/20261113-card-payments-reviews/privacy_policy.review.md",
+   "docs/readiness/20261113-card-payments-reviews/store_answers.review.md",
+   "docs/store/CARD_PAYMENTS_STORE_ANSWERS_DRAFT.md",
+   "docs/store/LISTING_COPY.md",
+   "supabase/functions/README.md"
+  ]
+ },
+ {
+  "id": "DELTA-25",
+  "grp": "GEN",
+  "n": 4,
+  "bytes": 50051,
+  "files": [
+   "docs/reference/app-surface.md",
+   "docs/reference/database.md",
+   "docs/reference/edge-functions.md",
+   "docs/reference/testing.md"
+  ]
+ }
+]

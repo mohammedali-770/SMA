@@ -129,6 +129,7 @@ Useful as provenance. **Not** current-state authority, and not a work queue.
 | [Button and field inventory](BUTTON_FIELD_INVENTORY.md) | Design-system migration inventory |
 | [Health center baseline](OPERATIONS_HEALTH_CENTER_BASELINE.md) · [rollback](OPERATIONS_HEALTH_CENTER_ROLLBACK.md) | Point-in-time operational evidence |
 | [Readiness reviews](readiness/) | Dated pull-request review evidence |
+| [Full audit, 19–29 Nov 2026](readiness/20261119-full-audit-plan/results/REPORT.md) | Read-only audit of the whole repository: about 2,700 findings, no critical, 26 high issues, and a 25-item fix order. **Open items as of 1 Dec: [status](readiness/20261119-full-audit-plan/results/STATUS-20261201.md).** Plan: [PLAN.md](readiness/20261119-full-audit-plan/PLAN.md) |
 | [App-hardening checklist, 11–18 Nov 2026](readiness/20261111-app-hardening-checklist.md) | Evidence table for all 43 checklist IDs and the prioritized action list. Created 2026-11-11 and amended in place through 2026-11-18, so its layers carry their own dates |
 | [Development visual review](DEV_VISUAL_REVIEW.md) | Fixture-based review workflow |
 

@@ -1,0 +1,2 @@
+path	blob	ranges	verdict	findings	note
+.github/sql-ci/run.sh	6fc63257645b	1-262	clean		CI harness driver; delta moves the report-only idempotence replay onto a throwaway clone (sma_chain_replay) so suites clone an unmixed template. Replayed the chain locally on a clone and confirmed the mixed state the comment describes; dropped clone.
