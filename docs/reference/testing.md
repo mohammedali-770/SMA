@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**331 TypeScript test files declaring 4794 test blocks, plus 109 SQL suites.**
+**331 TypeScript test files declaring 4802 test blocks, plus 110 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -142,6 +142,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/staff_access_directory_test.sql`
 - `supabase/tests/staff_account_deletion_test.sql`
 - `supabase/tests/staff_mfa_aal2_test.sql`
+- `supabase/tests/staff_mfa_pinned_factor_test.sql`
 - `supabase/tests/staff_role_administration_test.sql`
 
 ## Edge Function handler tests (Deno)
@@ -295,7 +296,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-151 files, 2011 declared test blocks.
+151 files, 2019 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -330,7 +331,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/SettingsPanel.brand.test.tsx` | 5 | Settings -> Brand tab |
 | `src/components/admin/SettingsPanel.loyalty.test.tsx` | 7 | the rewards programme switch |
 | `src/components/admin/SettingsPanel.payments.test.tsx` | 8 | the Online Payment caption |
-| `src/components/admin/StaffAccessPanel.test.tsx` | 5 | StaffAccessPanel |
+| `src/components/admin/StaffAccessPanel.test.tsx` | 8 | StaffAccessPanel |
 | `src/components/admin/staffAccounts.test.ts` | 10 | validateNewOpsAccount |
 | `src/components/admin/StatsPanel.test.tsx` | 28 | the ranked chart |
 | `src/components/admin/view/adminNav.test.ts` | 23 | grouping is total |
@@ -370,7 +371,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/Price.contract.test.tsx` | 13 | digits render mono |
 | `src/components/Price.test.tsx` | 6 | Price (web) |
 | `src/components/PriceMigration.test.tsx` | 10 | Price migration — displayed values are byte-identical to toFixed(2) |
-| `src/components/StaffMfaGate.test.tsx` | 11 | StaffMfaGate |
+| `src/components/StaffMfaGate.test.tsx` | 16 | StaffMfaGate |
 | `src/context/AppContext.test.ts` | 14 | ORDER_STATUS_TRANSITIONS |
 | `src/context/consoleLoadWiring.test.ts` | 9 | Lazywait monitor |
 | `src/context/signOutWiring.test.ts` | 2 | sign-out only resets the screen after the session really ended |

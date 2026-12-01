@@ -15,6 +15,22 @@ export interface StaffAccount {
   role: StaffRole;
   created_at: string;
   updated_at?: string | null;
+  /**
+   * admin_list_staff only (20261203120000): whether this account's authenticator
+   * is the one another administrator confirmed. Without it the account holds
+   * the role but no authority. Absent on search results and before the
+   * migration is applied.
+   */
+  mfa_confirmed?: boolean;
+  /** admin_list_staff only: verified second factors on the account. */
+  verified_factors?: number;
+}
+
+/** What staff_mfa_status() answers for the signed-in caller. */
+export interface StaffMfaStatus {
+  role: StaffRole;
+  pinned: boolean;
+  verified_factors: number;
 }
 
 export interface RoleAuditEntry {
@@ -53,6 +69,18 @@ export const staffAccess = {
     return unwrap(await supabase.rpc('admin_set_user_role', {
       p_user_id: userId,
       p_role: role,
+      p_reason: reason,
+    }));
+  },
+
+  /**
+   * Confirm a colleague's authenticator (admin_pin_staff_factor). Server rules:
+   * the caller is a confirmed admin at AAL2, never for themselves, and the
+   * target holds exactly one verified TOTP factor.
+   */
+  async confirmAuthenticator(userId: string, reason: string): Promise<{ user_id: string; pinned: boolean }> {
+    return unwrap(await supabase.rpc('admin_pin_staff_factor', {
+      p_user_id: userId,
       p_reason: reason,
     }));
   },

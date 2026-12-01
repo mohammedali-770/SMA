@@ -303,6 +303,22 @@ select public.place_customer_order(
   null, null, null, 0, '0e100000-0000-0000-0000-0000000000c9', 'cash') ->> 'id' as smoke_order \gset
 commit;
 
+-- Since 20261203120000 an admin has authority only with the one TOTP factor
+-- another administrator confirmed. The settling admin is given exactly that,
+-- so the smoke exercises a real confirmed admin rather than an override.
+do $$
+declare v_factor uuid;
+begin
+  if to_regclass('public.staff_mfa_pins') is not null then
+    insert into auth.mfa_factors (user_id, friendly_name, factor_type, status)
+    values ('0e000000-0000-0000-0000-0000000000ad', 'smoke', 'totp', 'verified')
+    returning id into v_factor;
+    insert into public.staff_mfa_pins (user_id, factor_id)
+    values ('0e000000-0000-0000-0000-0000000000ad', v_factor)
+    on conflict (user_id) do update set factor_id = excluded.factor_id;
+  end if;
+end $$;
+
 begin;
 select set_config('request.jwt.claims',
   '{"sub":"0e000000-0000-0000-0000-0000000000ad","role":"authenticated","aal":"aal2"}', true);

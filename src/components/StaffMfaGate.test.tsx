@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   signOut: vi.fn(),
   onAuthStateChange: vi.fn(),
   unsubscribe: vi.fn(),
+  rpc: vi.fn(),
 }));
 
 /** Fires the auth event the component subscribed to, as Supabase would. */
@@ -23,6 +24,7 @@ let emitAuthEvent: (event: string) => void = () => {
 
 vi.mock('../lib/supabase', () => ({
   supabase: {
+    rpc: mocks.rpc,
     auth: {
       onAuthStateChange: mocks.onAuthStateChange,
       mfa: {
@@ -67,10 +69,58 @@ beforeEach(() => {
   mocks.verify.mockResolvedValue({ data: {}, error: null });
   mocks.reload.mockResolvedValue(undefined);
   mocks.signOut.mockResolvedValue(undefined);
+  // staff_mfa_status: a confirmed admin unless a case says otherwise
+  mocks.rpc.mockResolvedValue({ data: { role: 'admin', pinned: true, verified_factors: 1 }, error: null });
 });
 afterEach(cleanup);
 
 describe('StaffMfaGate', () => {
+  describe('authenticator confirmed by another administrator (20261203120000)', () => {
+    it('holds an unconfirmed accountant at AAL2 on a waiting screen instead of the console', async () => {
+      mocks.getAal.mockResolvedValue(aal('aal2'));
+      mocks.rpc.mockResolvedValue({ data: { role: 'accountant', pinned: false, verified_factors: 1 }, error: null });
+      render(<StaffMfaGate><div>Protected staff console</div></StaffMfaGate>);
+      expect(await screen.findByText('Waiting for an administrator to confirm your authenticator')).toBeTruthy();
+      expect(screen.queryByText('Protected staff console')).toBeNull();
+      expect(mocks.rpc).toHaveBeenCalledWith('staff_mfa_status');
+    });
+
+    it('lets the person in once confirmed, on Check again', async () => {
+      mocks.getAal.mockResolvedValue(aal('aal2'));
+      mocks.rpc.mockResolvedValueOnce({ data: { role: 'admin', pinned: false, verified_factors: 1 }, error: null });
+      render(<StaffMfaGate><div>Protected staff console</div></StaffMfaGate>);
+      await screen.findByText('Waiting for an administrator to confirm your authenticator');
+      mocks.rpc.mockResolvedValueOnce({ data: { role: 'admin', pinned: true, verified_factors: 1 }, error: null });
+      fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+      expect(await screen.findByText('Protected staff console')).toBeTruthy();
+    });
+
+    it('fails open when the status cannot be read: the database is the gate', async () => {
+      mocks.getAal.mockResolvedValue(aal('aal2'));
+      mocks.rpc.mockResolvedValue({ data: null, error: { message: 'Could not find the function public.staff_mfa_status' } });
+      render(<StaffMfaGate><div>Protected staff console</div></StaffMfaGate>);
+      expect(await screen.findByText('Protected staff console')).toBeTruthy();
+    });
+
+    it('fails open when the call throws', async () => {
+      mocks.getAal.mockResolvedValue(aal('aal2'));
+      mocks.rpc.mockRejectedValue(new Error('network'));
+      render(<StaffMfaGate><div>Protected staff console</div></StaffMfaGate>);
+      expect(await screen.findByText('Protected staff console')).toBeTruthy();
+    });
+
+    it('checks again after a successful verify, and waits if still unconfirmed', async () => {
+      mocks.getAal.mockResolvedValueOnce(aal('aal1', 'aal2')).mockResolvedValue(aal('aal2'));
+      mocks.listFactors.mockResolvedValue(factors([{ id: 'f-1', status: 'verified' }]));
+      mocks.rpc.mockResolvedValue({ data: { role: 'admin', pinned: false, verified_factors: 1 }, error: null });
+      render(<StaffMfaGate><div>Protected staff console</div></StaffMfaGate>);
+      fireEvent.change(await screen.findByLabelText('Authenticator code'), { target: { value: '123456' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
+      expect(await screen.findByText('Waiting for an administrator to confirm your authenticator')).toBeTruthy();
+      expect(screen.queryByText('Protected staff console')).toBeNull();
+    });
+  });
+
   it('renders protected staff content immediately for an existing AAL2 session', async () => {
     mocks.getAal.mockResolvedValue(aal('aal2'));
     render(<StaffMfaGate><div>Protected staff console</div></StaffMfaGate>);

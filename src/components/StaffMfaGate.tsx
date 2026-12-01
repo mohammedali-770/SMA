@@ -8,7 +8,30 @@ import { Notice } from '../design-system/ui/Notice';
 import { Text } from '../design-system/ui/Text';
 import { supabase } from '../lib/supabase';
 
-type GateMode = 'checking' | 'needs_enrollment' | 'enrolling' | 'challenge' | 'ready';
+type GateMode = 'checking' | 'needs_enrollment' | 'enrolling' | 'challenge' | 'awaiting_confirmation' | 'ready';
+
+/**
+ * After AAL2: is this account's authenticator the one another administrator
+ * confirmed (20261203120000)? An admin or accountant whose factor is not
+ * confirmed holds the role and no authority, and would otherwise see a console
+ * where every action fails.
+ *
+ * Fail-OPEN on purpose, and only here: if the question cannot be answered —
+ * the RPC is not deployed yet (the console ships on merge, the migration on a
+ * separate apply), or a network error — the console renders. is_admin() and
+ * is_staff() in the database are the boundary; this only explains a refusal.
+ */
+async function authenticatorConfirmed(): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.rpc('staff_mfa_status');
+    if (error || !data || typeof data !== 'object') return true;
+    const status = data as { role?: string; pinned?: boolean };
+    if (status.role !== 'admin' && status.role !== 'accountant') return true;
+    return status.pinned !== false;
+  } catch {
+    return true;
+  }
+}
 
 interface EnrollmentState {
   factorId: string;
@@ -40,7 +63,7 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
     const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (assurance.error) throw assurance.error;
     if (assurance.data.currentLevel === 'aal2') {
-      setMode('ready');
+      setMode((await authenticatorConfirmed()) ? 'ready' : 'awaiting_confirmation');
       return;
     }
 
@@ -203,7 +226,8 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
       // The original AAL1 bootstrap may have been denied by staff RLS/RPCs.
       // Re-read everything under the newly upgraded session before rendering.
       await reload();
-      setEnrollment(null); setCode(''); setMode('ready');
+      setEnrollment(null); setCode('');
+      setMode((await authenticatorConfirmed()) ? 'ready' : 'awaiting_confirmation');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -268,6 +292,21 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
               <Text variant="caption" tone="tertiary" as="p">Manual setup key</Text>
               <Text variant="body" numeric as="p" className="mt-1 break-all select-all">{enrollment.secret}</Text>
             </div>
+          </div>
+        ) : null}
+
+        {mode === 'awaiting_confirmation' ? (
+          <div className="space-y-3">
+            <Notice
+              title="Waiting for an administrator to confirm your authenticator"
+              action="Your authenticator works, but admin and accountant access starts only after another administrator confirms it in Settings › Staff access. Contact them directly so they can check it is you, then select Check again."
+              tone="warning"
+            />
+            <Button
+              label="Check again"
+              onClick={() => { void inspect().catch((e) => setError(e instanceof Error ? e.message : String(e))); }}
+              className="w-full"
+            />
           </div>
         ) : null}
 
