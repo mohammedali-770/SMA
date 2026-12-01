@@ -84,6 +84,37 @@ jobs:
           done
           echo "registered for: $MATCHER"
 
+          # MATCHING THE FILE NAME ANYWHERE IN THE COMMAND WAS NOT A CHECK
+          # (audit F-X18-001). A command of `….sh.disabled`, an `echo ok; true
+          # # protect-default-branch.sh`, a `"disableAllHooks": true` or a
+          # `"timeout": 0` all passed the step above while switching the guard
+          # off. Assert the exact registration instead.
+          EXPECTED='"${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-default-branch.sh"'
+          ENTRY="$(jq -c '
+            [.hooks.PreToolUse[]?.hooks[]? | select((.command // "") | test("protect-default-branch[.]sh"))]
+          ' "$SETTINGS")"
+          test "$(printf '%s' "$ENTRY" | jq 'length')" = 1 || {
+            echo "::error::$SETTINGS must register protect-default-branch.sh exactly once"; exit 1; }
+          test "$(printf '%s' "$ENTRY" | jq -r '.[0].type')" = command || {
+            echo "::error::the guard must be a command hook"; exit 1; }
+          test "$(printf '%s' "$ENTRY" | jq -r '.[0].command')" = "$EXPECTED" || {
+            echo "::error::the guard's command must be exactly $EXPECTED"; exit 1; }
+          # A PreToolUse command hook that times out, crashes or cannot start
+          # does NOT block the call unless onFailure is "block" (Claude Code
+          # hooks documentation). Without it, the guard fails OPEN.
+          test "$(printf '%s' "$ENTRY" | jq -r '.[0].onFailure // empty')" = block || {
+            echo "::error::the guard must set onFailure to block, or a timeout or crash lets every call through"; exit 1; }
+          TIMEOUT="$(printf '%s' "$ENTRY" | jq -r '.[0].timeout // 600')"
+          [ "$TIMEOUT" -ge 10 ] 2>/dev/null || {
+            echo "::error::the guard's timeout ($TIMEOUT) is too short to screen a command"; exit 1; }
+          test "$(jq -r '.disableAllHooks // false' "$SETTINGS")" = false || {
+            echo "::error::$SETTINGS sets disableAllHooks, which turns the guard off"; exit 1; }
+          # The registered command runs the file directly, not through bash, so
+          # it must be executable or the hook cannot start (exit 126).
+          test -x .claude/hooks/protect-default-branch.sh || {
+            echo "::error::.claude/hooks/protect-default-branch.sh is not executable, so the registered command cannot start it"; exit 1; }
+          echo "registration is exact: command, onFailure=block, timeout=${TIMEOUT}s, executable, hooks enabled"
+
       - name: The guard and both test suites parse
         run: |
           set -euo pipefail
