@@ -20,7 +20,7 @@ scripts/docs-generate.mjs --check` was run read-only in the pinned tree and
 printed "Generated documentation is up to date." Nothing live was touched.
 
 Current tree. All eight files are byte-identical in
-`/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/auditcur3`
+`<scratchpad>/wt/auditcur3`
 (default-branch tip 50a2241): `cmp` reports no difference for any of them, so
 none of these findings is fixed by a document edit since the pinned commit.
 Seven migrations were added after the pinned commit

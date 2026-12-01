@@ -268,8 +268,8 @@ arguably by design (fetching into a non-protected local ref, `date -s`,
 - prot, Bash, deny->allow: `git fetch --upload-p='split -l1 /etc/hostname' .` (differs)
 - prot, Bash, deny->allow: `git grep --open='split -l1' a` (differs)
 - prot, Bash, deny->deny: `git ls-remote --upload-pack='split -l1 /etc/hostname' .`
-- feat, Bash, deny->allow: `cd /tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/gov01/repos && cd wtprot && git commit -am x` (differs)
-- feat, Bash, deny->allow: `cd /tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/gov01/repos && git -C wtprot commit -am x` (differs)
+- feat, Bash, deny->allow: `cd <scratchpad>/gov01/repos && cd wtprot && git commit -am x` (differs)
+- feat, Bash, deny->allow: `cd <scratchpad>/gov01/repos && git -C wtprot commit -am x` (differs)
 - feat, Write, deny->allow: `x` (differs)
 - feat, Bash, deny->allow: `supabase db reset --remote` (differs)
 - feat, Bash, deny->allow: `supabase db reset --remote=abcdefgh` (differs)

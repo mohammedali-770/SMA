@@ -179,7 +179,7 @@ SQUASH-merges, so a blame-ignore entry takes two pull requests, not one.
 > vitest run
 
 
- RUN  v4.1.12 /tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/dyn-gates
+ RUN  v4.1.12 <scratchpad>/wt/dyn-gates
 
 Not implemented: navigation to another Document
 Not implemented: navigation to another Document
@@ -227,7 +227,7 @@ Not implemented: navigation to another Document
 
 Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
 
-/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/dyn-gates/apps/mobile/src/store/CatalogProvider.tsx:176:5
+<scratchpad>/wt/dyn-gates/apps/mobile/src/store/CatalogProvider.tsx:176:5
   174 |     priceSeq.current += 1;
   175 |     const isCurrent = () => mounted.current && seq === loadSeq.current;
 > 176 |     setLoading(true);
@@ -236,16 +236,16 @@ Calling setState synchronously within an effect body causes cascading renders th
   178 |     (async () => {
   179 |       try {  react-hooks/set-state-in-effect
 
-/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/dyn-gates/apps/mobile/src/store/OrderContextProvider.tsx
+<scratchpad>/wt/dyn-gates/apps/mobile/src/store/OrderContextProvider.tsx
   46:110  warning  React Hook useMemo has a missing dependency: 'ready'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
 
-/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/dyn-gates/apps/mobile/src/store/catalogLanguage.test.tsx
+<scratchpad>/wt/dyn-gates/apps/mobile/src/store/catalogLanguage.test.tsx
   61:1  warning  Import in body of module; reorder to top
   84:3  error    Error: Cannot reassign variables declared outside of the component/hook
 
 Variable `reloadMenu` is declared outside of the component/hook. Reassigning this value during render is a form of side effect, which can cause unpredictable behavior depending on when the component happens to re-render. If this variable is
 
-/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/dyn-gates/apps/mobile/src/store/catalogLanguage.test.tsx:84:3
+<scratchpad>/wt/dyn-gates/apps/mobile/src/store/catalogLanguage.test.tsx:84:3
   82 | function Probe() {
   83 |   const { loading, error, reload, categories } = useCatalog();
 > 84 |   reloadMenu = reload;
@@ -254,7 +254,7 @@ Variable `reloadMenu` is declared outside of the component/hook. Reassigning thi
   86 |     'div',
   87 |     null,  react-hooks/globals
 
-/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/dyn-gates/apps/mobile/src/types/react-native-webview.d.ts
+<scratchpad>/wt/dyn-gates/apps/mobile/src/types/react-native-webview.d.ts
   33:27  warning  The `{}` ("empty object") type allows any non-nullish value, including literals like `0` and `""`.
 - If that's what you want, disable this lint rule with an inline comment or configure the 'allowObjectTypes' rule option.
 - If you want a type meaning "any object", you probably want `object` instead.
@@ -433,7 +433,7 @@ Fail-closed basics
 > spicy-meal@0.0.0 test:e2e
 > playwright test -c e2e/playwright.config.ts
 
-[WebServer] serving /tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/dyn-gates/dist as https://spicymeal-review.test:8840 (127.0.0.1), rules from /tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d3
+[WebServer] serving <scratchpad>/wt/dyn-gates/dist as https://spicymeal-review.test:8840 (127.0.0.1), rules from /tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d3
 
 Running 2 tests using 1 worker
 
@@ -464,7 +464,7 @@ added 13 packages in 3s
 
 ```text
 
- RUN  v4.1.12 /tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/dyn-gates
+ RUN  v4.1.12 <scratchpad>/wt/dyn-gates
       Coverage enabled with v8
 
 Not implemented: navigation to another Document

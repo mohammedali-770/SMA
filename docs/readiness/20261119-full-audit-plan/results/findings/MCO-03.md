@@ -290,7 +290,7 @@ None of these is a finding.
 
 Reconciled against the second read (`MCO-03.second.md`) and both coverage
 files. Each row was re-checked against the pinned tree
-(`/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/auditplan`)
+(`<scratchpad>/wt/auditplan`)
 and the current tip (`.../wt/auditcur3`, 50a2241). Paths below are under
 `apps/mobile/src/` unless noted. No finding was refuted and no severity was
 changed. Neither read reported a critical or high finding, and none surfaced

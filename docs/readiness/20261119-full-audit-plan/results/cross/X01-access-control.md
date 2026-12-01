@@ -263,7 +263,7 @@ carries anyone else's work.
 **Restoring them was refused by this session's permission classifier**, so the
 working copy is dirty and `verify-coverage.mjs` will report `STALE LEDGER`
 until someone restores them. The list is in
-`/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/x01fn/clobbered.lst`
+`<scratchpad>/x01fn/clobbered.lst`
 (NUL-separated, from `git diff --name-only -z`). Restore with, from the working
 copy root: `xargs -0 git restore --worktree -- < <that file>`, then confirm
 `git status --porcelain` lists only untracked files under `results/`. None of

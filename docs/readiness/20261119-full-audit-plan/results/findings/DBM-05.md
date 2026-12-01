@@ -137,7 +137,7 @@ Reconciler: a third session. Every finding below was re-checked against the
 code, not against either reader's text. Executed on a throwaway clone of
 `sma_chain_template` (`audit_dbm_05_rc`, plus a spare, both dropped), every
 probe inside `begin ... rollback`. The current tree
-(`/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/auditcur3`, 50a2241) was compared file by file:
+(`<scratchpad>/wt/auditcur3`, 50a2241) was compared file by file:
 all four package migrations are byte-identical to the pinned tree (`cmp`), no
 later migration redefines `pos_sync_status_matches`, `claim_pos_sync_notification`,
 `reap_stale_lazywait_syncs`, `pos_next_attempt_at`, `set_pos_sync_deadline`,

@@ -1,6 +1,6 @@
 # sql: local SQL chain and suites (PLAN.md 7.1 items 4 and 7)
 
-Worktree: `/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/dyn-sql` at commit 6220ee3 (detached). Full log: `sql.log` (ANSI colour removed; runs of 9 or more digits shortened to 6 digits plus `x`, which also touches migration version stamps and a few UUID tails).
+Worktree: `<scratchpad>/wt/dyn-sql` at commit 6220ee3 (detached). Full log: `sql.log` (ANSI colour removed; runs of 9 or more digits shortened to 6 digits plus `x`, which also touches migration version stamps and a few UUID tails).
 
 ## Environment note, and a template rebuild
 
@@ -11,7 +11,7 @@ Worktree: `/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scr
 ## Command 1: the whole chain and all suites
 
 - Command: `PGHOST=127.0.0.1 PGUSER=postgres .github/sql-ci/run.sh > results/dynamic/sql.log 2>&1`
-- Working directory: `/tmp/claude-0/-home-user-SMA/48832ff8-63af-53d9-ba9e-919f6c86d312/scratchpad/wt/dyn-sql`
+- Working directory: `<scratchpad>/wt/dyn-sql`
 - Exit code: 0
 - Duration: 76 s
 - Summary lines (last of the output):
