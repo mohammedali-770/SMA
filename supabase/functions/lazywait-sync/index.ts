@@ -33,7 +33,9 @@ Deno.serve(async (req: Request) => {
   const admin = adminClient();
   const cfg = await getProviderConfig(admin, 'lazywait');
   // No integration row at all: there is no trigger secret to authenticate the
-  // caller with, so there is nothing safe to sweep on its behalf.
+  // caller with, so this internet-reachable function does no work for it. The
+  // queue is NOT left unswept: no caller sends a request in this state, and the
+  // pg_cron driver reaps in SQL instead (20261204120000, F-DELTA-07-002).
   if (!cfg) return json({ status: 'disabled', reason: 'lazywait not enabled' }, 200);
 
   // Shared-secret gate for the scheduled/server trigger — fail CLOSED. Because
@@ -45,7 +47,12 @@ Deno.serve(async (req: Request) => {
   if (!triggerSecret) {
     // A disabled integration with no secret answers exactly as it always did.
     // The sweeps below run only for an AUTHENTICATED caller, so with no secret
-    // there is no one to authenticate and nothing runs.
+    // there is no one to authenticate and nothing runs HERE. That is a decision,
+    // not a gap (F-DELTA-07-002): with a blank secret no caller invokes this
+    // function at all (the pg_cron driver and both kicks skip the call), so
+    // sweeping for an unauthenticated caller would open a write path and still
+    // sweep nothing. The driver runs reap_stale_lazywait_syncs in SQL on every
+    // tick that cannot reach this worker (20261204120000).
     if (!cfg.enabled) return json({ status: 'disabled', reason: 'lazywait not enabled' }, 200);
     return json({ error: 'sync trigger secret not configured' }, 503);
   }

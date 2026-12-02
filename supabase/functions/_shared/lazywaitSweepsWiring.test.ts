@@ -17,6 +17,13 @@ import { describe, expect, it } from 'vitest';
  *      internet-reachable, verify_jwt = false);
  *   2. the sweeps run BEFORE the disabled / base-URL / credential exits;
  *   3. NOTHING that claims an order or talks to the POS runs before those exits.
+ *
+ * THE ONE STATE THE WORKER DOES NOT SWEEP, by decision (F-DELTA-07-002): no
+ * integration row, or an integration with a BLANK trigger secret. There is no
+ * caller to authenticate, and none calls: the pg_cron driver and both kicks
+ * skip the request when the secret is blank. The queue is swept in SQL by the
+ * driver instead (migration 20261204120000; lazywaitReapWithoutWorkerWiring
+ * and supabase/tests/lazywait_reap_without_worker_test.sql pin that).
  */
 function code(): string {
   return readFileSync(new URL('../lazywait-sync/index.ts', import.meta.url), 'utf8')
@@ -99,10 +106,14 @@ describe('lazywait-sync sweeps run when the integration is off or misconfigured'
     expect(at(/lazywaitFetch\s*[<(]/)).toBeGreaterThan(lastExit);
   });
 
-  it('a disabled integration with no trigger secret still answers 200 disabled, sweeping nothing', () => {
+  it('with no trigger secret the worker sweeps nothing for anyone: 200 disabled when off, 503 when on', () => {
     const block = src.slice(at('if (!triggerSecret) {'), at('if (!triggerSecret) {') + 260);
     expect(block).toMatch(/if \(!cfg\.enabled\) return json\(\{ status: 'disabled'/);
     expect(block).toContain('sync trigger secret not configured');
+    // Both answers return before the reaper: the SQL driver owns this state.
+    expect(at("return json({ error: 'sync trigger secret not configured' }, 503)")).toBeLessThan(
+      at("rpc('reap_stale_lazywait_syncs'"),
+    );
   });
 
   it('keeps the reaper non-fatal and the deadline sweep inside the same RPC', () => {
