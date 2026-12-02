@@ -6575,7 +6575,7 @@ Removing the factor alone does not restore access. That is deliberate: it is exa
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | Merge the pull request | your word | the merged file hashes as recorded in `docs/MIGRATIONS.md` row 134 |
-| 2 | Apply `20261204120000`, named by version | your word: "apply 20261204120000" | the driver's body hashes to the derived post-image and calls `lazywait_reap_without_worker()` on exactly four paths; the helper is not client-callable; the next cron tick still invokes the worker (the live trigger secret is set), so nothing is reaped in SQL |
+| 2 | Apply `20261204120000`, named by version | your word: "apply 20261204120000" — **done 2026-12-02 05:40:24 UTC** (live `20261202054024`; the next tick still invoked the worker, 200) | the driver's body hashes to the derived post-image and calls `lazywait_reap_without_worker()` on exactly four paths; the helper is not client-callable; the next cron tick still invokes the worker (the live trigger secret is set), so nothing is reaped in SQL |
 
 **No deploy.** The worker's change is comments only; the deployed `lazywait-sync` already behaves as described.
 
