@@ -306,10 +306,15 @@ commit;
 -- Since 20261203120000 an admin has authority only with the one TOTP factor
 -- another administrator confirmed. The settling admin is given exactly that,
 -- so the smoke exercises a real confirmed admin rather than an override.
+-- existing-data.sql pins that admin already when the schema has the pin table;
+-- adding a second factor would REMOVE its authority, so this only fills in for
+-- an older existing-data.sql that does not.
 do $$
 declare v_factor uuid;
 begin
-  if to_regclass('public.staff_mfa_pins') is not null then
+  if to_regclass('public.staff_mfa_pins') is not null
+     and not exists (select 1 from public.staff_mfa_pins
+                      where user_id = '0e000000-0000-0000-0000-0000000000ad') then
     insert into auth.mfa_factors (user_id, friendly_name, factor_type, status)
     values ('0e000000-0000-0000-0000-0000000000ad', 'smoke', 'totp', 'verified')
     returning id into v_factor;
