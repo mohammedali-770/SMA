@@ -6597,6 +6597,18 @@ Removing the factor alone does not restore access. That is deliberate: it is exa
 
 **No deploy.** **Not exercised live:** every changed branch is a failure path (a collision, a deleted item, a race); triggering one in Production means a real order. The local suite covers them.
 
+## 71. Account erasure waits for a card payment that can still arrive (audit F-DBM-04-003)
+
+**What it fixes.** A customer who asked to delete their account while an old card checkout was still open, and then completed that payment, could be charged with no order and no record. The deletion job only waited for checkouts still in their 30-minute window. After this change, it also waits for an expired checkout whose payment can still be captured (up to 24 hours after its payment page closes).
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged file hashes as recorded in `docs/MIGRATIONS.md` row 136 |
+| 2 | Apply `20261206120000`, named by version | your word: "apply 20261206120000" | `account_capturable_checkout_sessions` exists, `service_role` only, returns 0 for a random id |
+| 3 | Deploy `account-delete-process` (**after step 2**) | your word | the deployed bundle read back byte-identical to the merged branch; the next scheduled run completes |
+
+Deploying before applying holds every pending deletion until the apply. That fails closed: nothing is erased.
+
 ## Owner-action closeout rule
 
 When an item is completed:
