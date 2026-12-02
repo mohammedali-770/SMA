@@ -1227,7 +1227,7 @@ outage now becomes `dead_letter` on time, with the customer told, instead of at
 re-enable.
 
 **When the worker cannot be reached at all, the cron driver reaps in SQL
-(F-DELTA-07-002, written 2026-12-02, migration `20261204120000`).** The paragraph
+(F-DELTA-07-002, migration `20261204120000`, written and applied 2026-12-02).** The paragraph
 above has one gap, and closing it inside the worker would have been wrong. With
 no integration row, or an enabled integration whose `sync_trigger_secret` is
 blank, **nothing calls the worker**: `invoke_lazywait_sync_processor()` records
@@ -1246,8 +1246,8 @@ this does not do: the customer messages the reaper queues are sent by the
 worker's drain, so while the worker is unreachable a dead-lettered order shows
 its state in the app at once and its push arrives on the next good run. Proven
 by `supabase/tests/lazywait_reap_without_worker_test.sql` (six cases).
-**Applying the migration is a separate owner approval** (`docs/OWNER_ACTIONS.md`
-§69); no deploy follows, because the worker's change is comments only.
+**Applied 2026-12-02 05:40:24 UTC** (live `20261202054024`, `docs/OWNER_ACTIONS.md`
+§69); no deploy followed, because the worker's change is comments only.
 
 **A connection that was never established is a safe retry (F-X09-003, 2026-11-24).**
 `lazywaitFetch` turned every thrown fetch error into `status: 0`, which
