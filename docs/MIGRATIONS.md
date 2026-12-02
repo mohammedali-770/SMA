@@ -16,6 +16,12 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-02 (later still): TWO unapplied files, `20261205120000_money_path_residuals`
+>   (row 135, §82) and `20261206120000_erasure_capturable_sessions` (row 136, §83)**,
+>   both written, validated and awaiting approval; 175 repository files. They are
+>   independent; each is applied on its own approval, named by version. The
+>   second needs an `account-delete-process` deploy AFTER it. The bullet below is
+>   the earlier position.
 > - **Amended 2026-12-02 (after that): ONE unapplied file, `20261205120000_money_path_residuals`**
 >   (written, validated, awaiting approval; ledger row 135, §82). 174 repository
 >   files. **It moves `place_order`'s money-path hash, by intent.** Name it by
@@ -2008,9 +2014,10 @@ production.
 | 133 | 20261203120000 | staff_mfa_pinned_factor | `5ac600670324` | 20261202045254 | staff_mfa_pinned_factor | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-02 04:52:54 UTC** (live `20261202045254`) on the owner's word "apply 20261203120000", one call, the merged file sent unchanged (sha256 re-hashed first). Afterwards: one pin, for the one admin; one `migrated` audit row; that admin answers `is_admin()`/`is_staff()` true at AAL2; money path unmoved. Written 2026-12-01. §80. Audit H01 / item 5: admin and accountant authority needs the TOTP factor another administrator confirmed (`staff_mfa_pins`); `is_admin()`/`is_staff()` gain `staff_factor_pinned()`; adds `admin_pin_staff_factor`, `staff_mfa_status`, a demotion trigger, and two keys on `admin_list_staff` rows. Pins every admin/accountant holding exactly one verified TOTP factor at apply (live 2026-12-01: the one admin) and refuses to apply if such an account is left unpinned. Branch staff and call centre unchanged; money path untouched. sha256 `5ac6006703243b6b7a6fdc8c953185dfc676b246212bd5c5c35f474739e4bb17`, 395 lines / 16 546 bytes. Steps and break-glass: `docs/OWNER_ACTIONS.md` §68. |
 | 134 | 20261204120000 | lazywait_reap_when_worker_unreachable | `adf8a4d7b6a3` | 20261202054024 | lazywait_reap_when_worker_unreachable | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-02 05:40:24 UTC** (live `20261202054024`) on the owner's word "apply 20261204120000", one call, the merged file (`0e52a36`) sent unchanged after re-hashing. Afterwards the driver hashed to the post-image `11943483…`, the helper was closed to `anon`/`authenticated` and open to `service_role`, the driver's grants and the money path were unmoved, and the first tick after the apply (05:41 UTC) still invoked the worker, which answered 200. Written 2026-12-02. §81. Audit F-DELTA-07-002 (item 2's residual): with no integration row, duplicate rows, a blank `sync_trigger_secret` or a missing `lazywait_sync_project_url` vault secret, nothing calls `lazywait-sync`, so nothing reaped the POS queue. Adds `lazywait_reap_without_worker()` (runs `reap_stale_lazywait_syncs(10, 5)`, the worker's constants, failure contained; `service_role` only) and redefines `invoke_lazywait_sync_processor()` to call it on exactly those four preflight paths, derived from 20260720120000 by four anchored insertions (pre- and post-image asserted by `md5(prosrc)`: `265d4eec…` → `11943483…`). Nothing changes while the integration is configured. Money path untouched; no table, column, client grant or row; no deploy (worker change is comments only). sha256 `adf8a4d7b6a3e9952ccbbcf5afdf902b31d164c9677bd872260c086c37d8fb34`, 285 lines / 14 418 bytes. Steps: `docs/OWNER_ACTIONS.md` §69. |
 | 135 | 20261205120000 | money_path_residuals | `2fff33dbb582` | — | — | — | **B** | ✘ not applied | — | **money path** | high if `db push` | **WRITTEN 2026-12-02, NOT APPLIED.** §82. Audit item 10: `place_order`'s unique-violation handler re-raises unless a key was given and the winner exists (H06 residual; it returned a row of NULLs); `insert_order_from_snapshot` writes NULL for a product, size or option that vanished after the snapshot instead of failing after capture (H16 residual), and in its zero-total arm answers a same-key call whose order already exists with 23505 `order_already_placed` instead of the false "held by a card payment" refusal, and tells a fallen balance apart (`loyalty_balance_changed`) (F-DELTA-01-001). The H04 shortfall stays recorded (owner decision 2026-12-02); order-number gaps are accepted (reasons in §82). Derived from the live 20261019120000 bodies by anchored edits, pre/post-image asserted. **Moves `place_order` `7078c7dd…` → `5555a23d…` (pg_get_functiondef md5, measured on the chain); `compute_order_snapshot` unchanged.** No table, column, grant or row; no deploy. sha256 `2fff33dbb58237c119ea1ebf51a896e1edefbd815240f51082e1231f5ecacc9a`, 894 lines / 46 041 bytes. Apply: "apply 20261205120000", one call (`docs/OWNER_ACTIONS.md` §70). |
+| 136 | 20261206120000 | erasure_capturable_sessions | `74266abb1763` | — | — | — | **B** | ✘ not applied | — | none | high if `db push` | **WRITTEN 2026-12-02, NOT APPLIED.** §83. Audit F-DBM-04-003 (item 10's erasure half): account deletion counted only `pending_payment` sessions as a blocker, so an expired session with an open invoice was erased with its payment record and a later capture found no session. Adds `account_capturable_checkout_sessions(uuid)` (service_role only): `pending_payment` OR `checkout_session_may_still_capture`. New function only; nothing redefined; money path untouched. **Implies an `account-delete-process` deploy, AFTER the apply.** sha256 `74266abb17631a92339fae0680fa5eb446f9828b838e878d9492d98be4095216`, 83 lines / 4 552 bytes. Apply: "apply 20261206120000", then the deploy (`docs/OWNER_ACTIONS.md` §71). |
 
-Reconciliation check: the rows above detail **135 repository rows, 132 of which
-carry a live version** (**recomputed 2026-12-02 from the table itself**, when row 135 was added unapplied; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
+Reconciliation check: the rows above detail **136 repository rows, 132 of which
+carry a live version** (**recomputed 2026-12-02 from the table itself**, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
 below that superseded was 132 / 129 while row 132 was written and unapplied, and 131 / 129 after row 131 was applied, before that 130 / 128, recomputed 2026-11-24 when row 130 was marked applied, and before that 122 / 119, recomputed 2026-11-18 when row 122 was added unapplied;
 it read 121 / 119 when row 121 was marked applied, 121 / 118 when row 121 was
 added unapplied, 120 / 118 after row 120, 119 / 117 after rows 118-119, and
@@ -12279,3 +12286,47 @@ sha256 `2fff33dbb58237c119ea1ebf51a896e1edefbd815240f51082e1231f5ecacc9a`, 894 l
   - grants `service_role` only.
 - No deploy.
 - Steps: `docs/OWNER_ACTIONS.md` §70.
+
+## 83. Account erasure waits for a session whose payment can still be captured — WRITTEN 2026-12-02, NOT APPLIED (ledger row 136)
+
+`20261206120000_erasure_capturable_sessions`. Audit F-DBM-04-003 (medium), the erasure half of item 10.
+
+### The defect
+
+`finalize_checkout_session` accepts an `expired` session on purpose: an invoice can outlive its 30-minute session, and a captured payment must never be refused. But `account-delete-process` counted only `status = 'pending_payment'` as a financial blocker, and `anonymize_account_data` deletes the customer's sessions whatever their status. An expired session with an open invoice was therefore erased, with its payment record, and a capture that arrived afterwards found no session. The customer was charged, with no order and no record.
+
+### The change
+
+- **`account_capturable_checkout_sessions(p_user_id)`** counts the customer's sessions that are `pending_payment` OR that `checkout_session_may_still_capture` (20261021120000) says can still take money: an open window, or an unsettled attempt within 24 hours of its invoice closing. `service_role` only. A `pending_payment` session past its window still counts, so the processor can only block **more** than before, never less.
+- **`account-delete-process`** blocks on that count instead of on `pending_payment` alone (`capturableSessionsOrThrow`). An RPC error throws, so the run stops at the blocker stage and deletes nothing.
+- **Unchanged:** `anonymize_account_data`, every existing function, the money path.
+
+### Order: apply, THEN deploy
+
+A processor deployed before the function exists throws at the blocker stage on every run. That fails closed (nothing is erased), but it holds every pending deletion until the apply.
+
+### Fingerprint
+
+sha256 `74266abb17631a92339fae0680fa5eb446f9828b838e878d9492d98be4095216`, 83 lines / 4 552 bytes. Re-hash the MERGED copy before applying.
+
+### Validated
+
+- **Paired suite:** `supabase/tests/erasure_capturable_sessions_test.sql`, eight cases, through the real `begin_checkout_session` and `begin_session_attempt`:
+  - no sessions;
+  - an open session;
+  - **an expired session with a live attempt, which counts 1; the old rule counted 0**;
+  - an expired session with no attempt;
+  - an attempt closed more than 24 hours ago;
+  - a past-window `pending_payment` session;
+  - isolation between customers;
+  - grants.
+- **Mutants:** the old rule (`pending_payment` only) and the helper alone are each killed by the suite (cases 3 and 6) and by the file's own block.
+- **Re-runnable:** applied twice in a row.
+- **TypeScript:** `accountDeletionCapturableWiring.test.ts` pins that the handler asks the RPC, classifies on it before `anonymize_account_data`, and throws on an error. It fails on the old handler (3 of 3).
+
+### To apply
+
+- Owner approval naming the version, then one `apply_migration` call.
+- Read back: the function exists, `service_role` only, and returns 0 for a random id.
+- **Then** deploy `account-delete-process` (a separate §5 action), and read the bundle back against the merged branch.
+- Steps: `docs/OWNER_ACTIONS.md` §71.

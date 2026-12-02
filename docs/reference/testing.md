@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**332 TypeScript test files declaring 4804 test blocks, plus 112 SQL suites.**
+**333 TypeScript test files declaring 4807 test blocks, plus 113 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -74,6 +74,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/discounts_campaigns_test.sql`
 - `supabase/tests/drop_push_devices_admin_select_test.sql`
 - `supabase/tests/drop_tap_payment_rpcs_test.sql`
+- `supabase/tests/erasure_capturable_sessions_test.sql`
 - `supabase/tests/erasure_phone_normalization_test.sql`
 - `supabase/tests/export_my_data_test.sql`
 - `supabase/tests/health_card_variant_coverage_test.sql`
@@ -456,11 +457,12 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-66 files, 1268 declared test blocks.
+67 files, 1271 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
 | `supabase/functions/_shared/accountDeletion.test.ts` | 28 | classifyBlockers — only real, prioritized states |
+| `supabase/functions/_shared/accountDeletionCapturableWiring.test.ts` | 3 | account-delete-process blocks on capturable checkout sessions |
 | `supabase/functions/_shared/accountDeletionStaffWiring.test.ts` | 6 | account-delete-request refuses staff before any verification or enqueue |
 | `supabase/functions/_shared/adminAuth.test.ts` | 9 | decideAdminAuthorization |
 | `supabase/functions/_shared/adminAuthWiring.test.ts` | 19 | staff-accounts privileged actions |

@@ -60,6 +60,25 @@ async function countOrThrow(q: PromiseLike<{ count: number | null; error: unknow
 }
 
 /**
+ * Checkout sessions that block erasure (F-DBM-04-003, migration
+ * 20261206120000): every `pending_payment` session, AND any session whose
+ * payment can still be captured, an EXPIRED one included. This used to count
+ * `pending_payment` alone, so an expired session with an open invoice was
+ * erased and a capture that arrived afterwards found no session: money taken,
+ * no order, no record. The rule is `checkout_session_may_still_capture`, the
+ * one that already guards catalogue deletes. An error throws, so the run stops
+ * at the blocker stage and deletes nothing.
+ */
+async function capturableSessionsOrThrow(
+  admin: Admin,
+  userId: string,
+): Promise<number> {
+  const { data, error } = await admin.rpc('account_capturable_checkout_sessions', { p_user_id: userId });
+  if (error) throw error;
+  return Number(data ?? 0);
+}
+
+/**
  * Fenced status transition. Throws on a DB error (handled safely by the caller);
  * returns true ONLY when the `lock_token`-guarded UPDATE matched exactly our row.
  * A false result means the lease was lost/stale — a newer processor owns the
@@ -132,8 +151,7 @@ async function processOne(admin: Admin, row: Record<string, unknown>): Promise<T
         .eq('customer_id', userId).not('status', 'in', `(${TERMINAL_ORDER_STATES.join(',')})`)),
       countOrThrow(admin.from('orders').select('id', { count: 'exact', head: true })
         .eq('customer_id', userId).eq('payment_method', 'online').eq('payment_status', 'pending')),
-      countOrThrow(admin.from('checkout_sessions').select('id', { count: 'exact', head: true })
-        .eq('customer_id', userId).eq('status', 'pending_payment')),
+      capturableSessionsOrThrow(admin, userId),
     ]);
 
     const blocker = classifyBlockers({ activeOrders, pendingOnlineOrders, pendingCheckoutSessions });

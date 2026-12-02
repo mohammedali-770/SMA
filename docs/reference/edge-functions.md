@@ -51,6 +51,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/__fixtures__/paymentRuntime.ts`
 - `_shared/accountDeletion.test.ts`
 - `_shared/accountDeletion.ts`
+- `_shared/accountDeletionCapturableWiring.test.ts`
 - `_shared/accountDeletionStaffWiring.test.ts`
 - `_shared/adminAuth.test.ts`
 - `_shared/adminAuth.ts`

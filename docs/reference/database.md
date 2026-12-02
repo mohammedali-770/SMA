@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **174**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261205120000_money_path_residuals.sql`.
+Migration files in the repository: **175**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261206120000_erasure_capturable_sessions.sql`.
 
 ## Tables
 
@@ -99,6 +99,7 @@ A function defined by more than one migration has been redefined; the last defin
 | Function | Definitions | Last defined in |
 | --- | --- | --- |
 | `aal_claim_satisfies_staff_mfa` | 1 | `20260810142000_staff_mfa_aal2.sql` |
+| `account_capturable_checkout_sessions` | 1 | `20261206120000_erasure_capturable_sessions.sql` |
 | `address_description_is_usable` | 3 | `20261005120000_server_input_bounds.sql` |
 | `adjust_loyalty_points` | 2 | `20260707120900_loyalty_audit.sql` |
 | `admin_add_delivery_area` | 1 | `20260820120500_branch_delivery_rpcs.sql` |

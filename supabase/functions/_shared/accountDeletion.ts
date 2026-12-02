@@ -32,7 +32,9 @@ export type FailureStage =
  * Live counts the processor reads from REAL business state (never invented):
  *  - activeOrders: orders whose status is not a terminal one (delivered/cancelled)
  *  - pendingOnlineOrders: online orders still awaiting payment (payment_status pending)
- *  - pendingCheckoutSessions: checkout sessions still 'pending_payment'
+ *  - pendingCheckoutSessions: checkout sessions still 'pending_payment', or whose
+ *    payment can still be captured (an expired one included; F-DBM-04-003,
+ *    account_capturable_checkout_sessions)
  */
 export interface BlockerCounts {
   activeOrders: number;
