@@ -6541,7 +6541,7 @@ Edge Functions that check `is_admin()` (for example `push-dispatch`, `payment-te
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | Merge the pull request | your word | the merged file hashes as recorded in `docs/MIGRATIONS.md` row 133 |
-| 2 | Apply `20261203120000`, named by version | your word: "apply 20261203120000" | `staff_mfa_pins` holds exactly the one admin; the file's notice reads `1 of 1 administrator(s) pinned`; you can still open the console and change a setting |
+| 2 | Apply `20261203120000`, named by version | your word: "apply 20261203120000" | **Done 2026-12-02 04:52:54 UTC** (live `20261202045254`). `staff_mfa_pins` holds exactly the one admin, and that admin answers `is_admin()` true at AAL2 (read in a rolled-back transaction). The notice line is not surfaced by the tool. **Still yours:** open the console and change a setting, to confirm end to end |
 
 **Adding an admin or accountant from now on:**
 1. Grant the role in Settings › Staff access, as today.
