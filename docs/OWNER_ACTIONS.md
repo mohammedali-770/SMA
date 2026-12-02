@@ -6581,6 +6581,22 @@ Removing the factor alone does not restore access. That is deliberate: it is exa
 
 **Not exercised live, by design:** the SQL reap itself, which only runs while the integration is misconfigured. Breaking the live configuration to watch it would leave real orders waiting. The local suite covers it.
 
+## 70. Money-path residuals (audit item 10)
+
+**Decided 2026-12-02:** a charged card order whose points balance fell for a reason the reservation does not see keeps its discount, and the shortfall is recorded for staff (`loyalty_redemption_shortfalls`). It is not refused: the payment has already been taken.
+
+**What `20261205120000` changes:**
+- a rare database collision while placing an order now raises an error, instead of returning an empty order;
+- a card order whose menu item was deleted mid-checkout is still created, with the item's name and price but no menu link. It stops at the POS step for staff, instead of leaving a paid customer with no order;
+- a customer who double-submits an order fully covered by points no longer sees a false "card payment still open" error.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged file hashes as recorded in `docs/MIGRATIONS.md` row 135 |
+| 2 | Apply `20261205120000`, named by version | your word: "apply 20261205120000" | both bodies at their recorded post-images; **`place_order`'s money-path hash moves to `5555a23d…` (expected)**; `compute_order_snapshot` unchanged; grants `service_role` only |
+
+**No deploy.** **Not exercised live:** every changed branch is a failure path (a collision, a deleted item, a race); triggering one in Production means a real order. The local suite covers them.
+
 ## Owner-action closeout rule
 
 When an item is completed:

@@ -16,6 +16,10 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-02 (after that): ONE unapplied file, `20261205120000_money_path_residuals`**
+>   (written, validated, awaiting approval; ledger row 135, §82). 174 repository
+>   files. **It moves `place_order`'s money-path hash, by intent.** Name it by
+>   version. The bullet below is the earlier position.
 > - **Amended 2026-12-02 (latest): Unapplied files: NONE.** `20261204120000_lazywait_reap_when_worker_unreachable`
 >   was **applied 2026-12-02 05:40:24 UTC** (live `20261202054024`, ledger row 134,
 >   §81). 173 repository files / 179 live history rows, reconciled by name: 170
@@ -2003,9 +2007,10 @@ production.
 | 132 | 20261202120000 | payment_reconcile_sweep | `cce4f4745f9d` | 20261130065609 | payment_reconcile_sweep | = | **B** | ✔ verified live | CONFIRMED (the gap is documented, PAYMENTS.md §12) | none | high if `db push` | **Applied 2026-11-30 06:56:09 UTC** on explicit owner approval ("apply 20261202120000", named by version), via MCP `apply_migration`, **one call**; it returned `{"success":true}`. History **176 → 177**. §79. Merged in #555 as `48fb85e`, tree identical to the reviewed head `47f1ed0`, every required check green and Codex clean; the merged file was re-hashed BEFORE sending (sha256 `cce4f474…`, 415 lines / 21 073 bytes, equal to the recorded value). **Before, read live:** history 176, latest `20261130062114`, no row of this name; neither function and no cron job of these names; both extensions installed; 27 payment records, 104 orders, 27 checkout sessions; money path `place_order` `7078c7dd…` / `compute_order_snapshot` `22e2d429…` / `insert_order_from_snapshot` `da9e57fe…`, `begin_checkout_session` `f8634751…`, `finalize_checkout_session` `61500394…`, `invoke_payment_refund_processor` `2920cd9b…`; the refund job active. **After, read live:** one overload of each function, both definer; `anon` and `authenticated` cannot execute either, `service_role` can; the stored bodies equal hashes computed from the merged file (`claim_payment_reconcile_batch` `md5(prosrc)` `7bb4b9f5…` / 2 796 characters, `invoke_payment_reconcile_processor` `8ea32f83…` / 2 227), computed from the file and compared with the live read, not read back and rationalised; the job exists once, `*/5 * * * *`, the bare call, **`active = false`**; the six functions the file asserts unmoved hash as before; **no row was written** (27 / 104 / 27); the refund job is still active and untouched; `reconcile_trigger_secret` does not exist; no sync-log row in the 15 minutes after. The file's own verification block (the job inactive on its schedule and command, one overload and grants per function, every selection rule as a statement, both functions CALLED as a read-only dry run, the six unmoved hashes) ran in the same call and passed. **Not exercised live:** a live (non-dry) claim, which writes `last_verified_at`, and the driver, which would POST; the paired suite covered both on the local chain. Text outside the stored bodies (the header comments) cannot be read back. **Still to deliver:** `payment-reconcile` was deployed later the same day (07:08:38 UTC, version 1, byte-identical read-back), and its secret was then generated (07:17:10 UTC), and a manual dry run then claimed 0 attempts and changed nothing (07:24:45 UTC), and the owner then activated the cron job (07:36:45 UTC), whose first live tick (07:40:00 UTC) returned 200 with every count at 0, so nothing remains to approve; what remains is the first real attempt (`docs/OWNER_ACTIONS.md` §67). Original description follows. **WRITTEN 2026-11-30.** §79. Audit H03 / F-X09-001. The database half of `payment-reconcile`, the sweep for a captured Moyasar payment nobody confirmed. Adds `claim_payment_reconcile_batch(integer, text, boolean)` (the attempts the sweep examines: Moyasar, `initiated`, with an invoice, not a recorded duplicate, in the gateway's current mode, older than 5 minutes, either stamped or under 24 hours old, not looked at within 5 minutes or 1 hour once over 3 hours old; stamped first; capped at 20; a dry run, the default, reads and writes nothing; otherwise `FOR UPDATE SKIP LOCKED` and `last_verified_at` is touched), `invoke_payment_reconcile_processor()` (the pg_cron driver, shaped like the refund driver: fails closed unless one enabled Moyasar payment row, a non-blank `reconcile_trigger_secret` and the project URL exist; sends `dry_run:false`) and the cron job `payment-reconcile-sweep` every 5 minutes, created **INACTIVE**. Both functions are `service_role` only (`from public, anon, authenticated`). Redefines NO existing function; six are asserted unmoved (`place_order`, `compute_order_snapshot`, `insert_order_from_snapshot`, `begin_checkout_session`, `finalize_checkout_session`, `invoke_payment_refund_processor`), **money path untouched**. No row written, no table, column or index. sha256 `cce4f4745f9d17e16e7c9ac44d717a7ef431b9d58be419157b9aa8cb9a8e4a14`, 415 lines / 21 073 bytes: re-hash the MERGED copy before applying. Self-verifying: the job exists once, on its schedule and bare command, and is inactive; one overload, definer and grants per function; every selection rule present as a statement (comments stripped); both functions CALLED (a dry run, read-only); the six unmoved hashes. Validated on the local chain (171 migrations; 108 suites run, 105 passed, 2 quarantined, and `server_input_bounds_test.sql`, which fails only when psql runs as root and passes as the `postgres` user) and by `supabase/tests/payment_reconcile_sweep_test.sql` (7 cases), with 15 SQL and 18 TypeScript mutants all killed. **Applying it deploys and activates nothing**: the function, its secret and the job's activation are separate approvals (`docs/OWNER_ACTIONS.md` §67). |
 | 133 | 20261203120000 | staff_mfa_pinned_factor | `5ac600670324` | 20261202045254 | staff_mfa_pinned_factor | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-02 04:52:54 UTC** (live `20261202045254`) on the owner's word "apply 20261203120000", one call, the merged file sent unchanged (sha256 re-hashed first). Afterwards: one pin, for the one admin; one `migrated` audit row; that admin answers `is_admin()`/`is_staff()` true at AAL2; money path unmoved. Written 2026-12-01. §80. Audit H01 / item 5: admin and accountant authority needs the TOTP factor another administrator confirmed (`staff_mfa_pins`); `is_admin()`/`is_staff()` gain `staff_factor_pinned()`; adds `admin_pin_staff_factor`, `staff_mfa_status`, a demotion trigger, and two keys on `admin_list_staff` rows. Pins every admin/accountant holding exactly one verified TOTP factor at apply (live 2026-12-01: the one admin) and refuses to apply if such an account is left unpinned. Branch staff and call centre unchanged; money path untouched. sha256 `5ac6006703243b6b7a6fdc8c953185dfc676b246212bd5c5c35f474739e4bb17`, 395 lines / 16 546 bytes. Steps and break-glass: `docs/OWNER_ACTIONS.md` §68. |
 | 134 | 20261204120000 | lazywait_reap_when_worker_unreachable | `adf8a4d7b6a3` | 20261202054024 | lazywait_reap_when_worker_unreachable | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-02 05:40:24 UTC** (live `20261202054024`) on the owner's word "apply 20261204120000", one call, the merged file (`0e52a36`) sent unchanged after re-hashing. Afterwards the driver hashed to the post-image `11943483…`, the helper was closed to `anon`/`authenticated` and open to `service_role`, the driver's grants and the money path were unmoved, and the first tick after the apply (05:41 UTC) still invoked the worker, which answered 200. Written 2026-12-02. §81. Audit F-DELTA-07-002 (item 2's residual): with no integration row, duplicate rows, a blank `sync_trigger_secret` or a missing `lazywait_sync_project_url` vault secret, nothing calls `lazywait-sync`, so nothing reaped the POS queue. Adds `lazywait_reap_without_worker()` (runs `reap_stale_lazywait_syncs(10, 5)`, the worker's constants, failure contained; `service_role` only) and redefines `invoke_lazywait_sync_processor()` to call it on exactly those four preflight paths, derived from 20260720120000 by four anchored insertions (pre- and post-image asserted by `md5(prosrc)`: `265d4eec…` → `11943483…`). Nothing changes while the integration is configured. Money path untouched; no table, column, client grant or row; no deploy (worker change is comments only). sha256 `adf8a4d7b6a3e9952ccbbcf5afdf902b31d164c9677bd872260c086c37d8fb34`, 285 lines / 14 418 bytes. Steps: `docs/OWNER_ACTIONS.md` §69. |
+| 135 | 20261205120000 | money_path_residuals | `2fff33dbb582` | — | — | — | **B** | ✘ not applied | — | **money path** | high if `db push` | **WRITTEN 2026-12-02, NOT APPLIED.** §82. Audit item 10: `place_order`'s unique-violation handler re-raises unless a key was given and the winner exists (H06 residual; it returned a row of NULLs); `insert_order_from_snapshot` writes NULL for a product, size or option that vanished after the snapshot instead of failing after capture (H16 residual), and in its zero-total arm answers a same-key call whose order already exists with 23505 `order_already_placed` instead of the false "held by a card payment" refusal, and tells a fallen balance apart (`loyalty_balance_changed`) (F-DELTA-01-001). The H04 shortfall stays recorded (owner decision 2026-12-02); order-number gaps are accepted (reasons in §82). Derived from the live 20261019120000 bodies by anchored edits, pre/post-image asserted. **Moves `place_order` `7078c7dd…` → `5555a23d…` (pg_get_functiondef md5, measured on the chain); `compute_order_snapshot` unchanged.** No table, column, grant or row; no deploy. sha256 `2fff33dbb58237c119ea1ebf51a896e1edefbd815240f51082e1231f5ecacc9a`, 894 lines / 46 041 bytes. Apply: "apply 20261205120000", one call (`docs/OWNER_ACTIONS.md` §70). |
 
-Reconciliation check: the rows above detail **134 repository rows, 132 of which
-carry a live version** (**recomputed 2026-12-02 from the table itself**, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
+Reconciliation check: the rows above detail **135 repository rows, 132 of which
+carry a live version** (**recomputed 2026-12-02 from the table itself**, when row 135 was added unapplied; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
 below that superseded was 132 / 129 while row 132 was written and unapplied, and 131 / 129 after row 131 was applied, before that 130 / 128, recomputed 2026-11-24 when row 130 was marked applied, and before that 122 / 119, recomputed 2026-11-18 when row 122 was added unapplied;
 it read 121 / 119 when row 121 was marked applied, 121 / 118 when row 121 was
 added unapplied, 120 / 118 after row 120, 119 / 117 after rows 118-119, and
@@ -12207,3 +12212,70 @@ sha256 `adf8a4d7b6a3e9952ccbbcf5afdf902b31d164c9677bd872260c086c37d8fb34`, 285 l
   - **the first tick after the apply** (05:41:00 UTC, run `194269`) invoked the worker, and pg_net recorded a 200, not timed out. With the secret set, the SQL reap correctly did not run.
 - **Not exercised live, by design:** the SQL reap itself. It runs only while the integration is misconfigured, and breaking the live configuration to watch it would leave real orders waiting. The local suite covers it.
 - **No deploy followed.** The worker's change is comments only.
+
+## 82. Money-path residuals (audit item 10) — WRITTEN 2026-12-02, NOT APPLIED (ledger row 135)
+
+`20261205120000_money_path_residuals`. Audit item 10: H06 residual, H16 residual, F-DELTA-01-001, and the owner's decision on the H04 shortfall.
+
+### What changes
+
+- **`place_order` stops returning a row of NULLs (H06 residual, F-DBM-02-001).** Its `unique_violation` handler was written for the idempotency index but caught every unique violation, and returned whatever its lookup found. An order-number collision came back as an all-NULL row with no error and no log; order-intake turned it into "Order was not created." The handler now re-raises unless a key was given and the winning order exists, the same rule `begin_checkout_session`'s handler already follows.
+- **`insert_order_from_snapshot` tolerates a vanished catalogue row (H16 residual).** It runs after the card is captured. A product, size or option deleted after the snapshot made the `order_items` insert fail its foreign key and left the payment with no order. `20261021120000` blocks those deletes during an open checkout; this is the second line. A missing row is written as NULL, which is what those `ON DELETE SET NULL` columns become when a row is deleted later. The line keeps its names and prices. Such a line has no POS mapping, so `lazywait-sync` blocks the order with `missing_item_mapping` (`_shared/lazywait.ts`, the item-mapping check) for staff to handle, rather than the payment having no order at all.
+- **The same-key race in the zero-total arm (F-DELTA-01-001).** A concurrent call with the same key woke, after the winner spent the balance, to a balance that looked short, and was refused with "held by a card payment that is still open" when no such payment existed. It now raises 23505, hint `order_already_placed`, the error the insert would have raised, so `begin_checkout_session`'s recovery hands back the settled session.
+- **A fallen balance is told apart from a reservation.** In the zero-total arm a balance that fell since the cart was priced now says "Your loyalty points balance changed. Please rebuild your order." (hint `loyalty_balance_changed`), the sentence `finalize_checkout_session` already uses. The reservation refusal keeps its text and hint, so the app's `errOrderPointsReserved` mapping still applies to it.
+
+### Decided, not changed
+
+- **The H04 shortfall: keep recording (owner decision 2026-12-02).** A CHARGED card order whose balance fell for a reason the reservation does not see keeps its discount, debits what the balance holds, and writes a `loyalty_redemption_shortfalls` row for staff. Refusing would leave a captured payment with no order.
+- **Order-number gaps are accepted.** `place_order` already answers an ordinary retry before the insert, so a retry draws no number; CASE 2 pins that. A number is still drawn:
+  - by a concurrent retry;
+  - by a refusal raised after the order row is written (an `order_items` trigger, `place_customer_order`'s online backstop);
+  - by a `BEFORE INSERT` trigger that fires after `set_orders_number` (`trg_orders_note_length`).
+
+  Since `20261023120000` widened the pad, a drawn number costs a gap and nothing else. A gapless allocator would serialise every order on one row, and renaming the trigger to fire last would be undone by a replay of `20261023120000`, which recreates it by name. Read live 2026-12-02: `order_number_seq` at 116, 106 orders, so 10 numbers have gone to gaps in total.
+
+### Known follow-up
+
+The app matches server sentences to messages, and "Your loyalty points balance changed" has no mapping. A customer on that path sees the generic apology, as they already do when `finalize_checkout_session` raises the same sentence. Mapping it needs a reviewed Arabic string and an EAS build.
+
+### Fingerprint
+
+sha256 `2fff33dbb58237c119ea1ebf51a896e1edefbd815240f51082e1231f5ecacc9a`, 894 lines / 46 041 bytes. Re-hash the MERGED copy before applying.
+
+### Money path
+
+- **`place_order`:** `md5(prosrc)` `ea2b65d4…` → `a2ca0e6b…`; `md5(pg_get_functiondef)` `7078c7dd…` → **`5555a23d…`**. Measured on the chain; it moves by intent.
+- **`insert_order_from_snapshot`:** `md5(prosrc)` `326aa584…` → `c69d9873…`.
+- **`compute_order_snapshot`:** unchanged at `22e2d429…`.
+- **Six suites that pin `place_order`'s hash** to prove *their* migrations did not move it now pin the new value: `advisor_fixes`, `cancelled_order_followups`, `cancelled_orders_guard`, `payment_refund_visibility`, `refund_cancelled_paid_orders` and `refund_retry_backoff`.
+
+### Validated
+
+- **Paired suite:** `supabase/tests/money_path_residuals_test.sql`, six cases:
+  - a collision raises 23505, with and without a key;
+  - an ordinary retry returns the order and draws no number;
+  - a vanished product, size and option are written as NULL with their names and prices, and an existing product id is kept;
+  - a same-key zero-total retry raises 23505 `order_already_placed` and writes nothing;
+  - a fallen balance raises `loyalty_balance_changed` and leaves the balance alone;
+  - a charged order with a fallen balance is created, debits what is there and records the shortfall.
+- **Six mutants**, one per edit, each killed by both the file's own block and the suite.
+- **Re-runnable:** applied twice in a row.
+- **Full local chain:** 174 migrations, 112 suites, 110 passed, 2 quarantined, **0 new failures**; existing-data stage, every check passed; the idempotency list is unchanged.
+- **Not covered by the suite:** the concurrent interleaving itself, which a single connection cannot produce (as `begin_checkout_session`'s comment says of its own recovery). The suite drives the sequential case, which takes the same branch.
+
+### Read live before writing (2026-12-02, read-only)
+
+- `place_order`: `md5(prosrc)` `ea2b65d4…` (27 419 characters); `insert_order_from_snapshot`: `326aa584…` (8 251). Both equal the 20261019120000 bodies.
+- `order_items.product_id`, `order_items.variant_id` and `order_item_modifiers.modifier_id`: nullable, `ON DELETE SET NULL`.
+- No `BEFORE INSERT` trigger on `orders` other than `set_order_number` reads `order_number`.
+
+### To apply
+
+- Owner approval naming the version, then one `apply_migration` call.
+- Read back:
+  - both bodies at their post-images;
+  - `place_order`'s `pg_get_functiondef` md5 at `5555a23d…`, recorded as the new money-path baseline;
+  - `compute_order_snapshot` unchanged;
+  - grants `service_role` only.
+- No deploy.
+- Steps: `docs/OWNER_ACTIONS.md` §70.

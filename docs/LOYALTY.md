@@ -337,8 +337,8 @@ payment path acts on.
 | --- | --- |
 | Cash order (`place_order`) | Refuses a redemption that would dip into them: P0001, hint `loyalty_points_reserved`. The customer sees `errOrderPointsReserved`, "Some of your points are held by a card payment that is still open. Turn off points for this order, or try again once that payment is finished." (Arabic engineering-drafted, needs a native read), from the next EAS build; the generic apology before it. With nothing held, nothing changes |
 | A second card payment (`begin_session_attempt`) | Refuses to open the attempt, as it already did for a live session, now also for an expired session whose attempt is still live. The app shows `payFailed`, unchanged |
-| Points-covered checkout (zero total) | Refused like a cash order |
-| The card order being paid | Never refused: the money has been taken. It debits what the balance still holds, writes **that** to `orders.loyalty_points_redeemed`, and records any difference in `loyalty_redemption_shortfalls` for an administrator to review. The discount stays as charged |
+| Points-covered checkout (zero total) | Refused like a cash order. Since `20261205120000`: a same-key retry whose order already exists gets the settled session back instead of this refusal, and a balance that fell since pricing says "Your loyalty points balance changed" (hint `loyalty_balance_changed`) rather than blaming a card payment |
+| The card order being paid | Never refused: the money has been taken. It debits what the balance still holds, writes **that** to `orders.loyalty_points_redeemed`, and records any difference in `loyalty_redemption_shortfalls` for an administrator to review. The discount stays as charged. **Confirmed as the rule by the owner on 2026-12-02** (audit item 10, H04): recorded, not refused |
 | Cancellation (`admin_set_order_status`) | Refunds what the order's `redeem` ledger rows took, less any redemption refund already made, the way the earn reversal already reads `earn` rows. It no longer reads `orders.loyalty_points_redeemed` |
 
 Because checkout sends the whole balance when points are on (§7 item 3), a
