@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **173**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261204120000_lazywait_reap_when_worker_unreachable.sql`.
+Migration files in the repository: **174**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261205120000_money_path_residuals.sql`.
 
 ## Tables
 
@@ -214,7 +214,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `has_active_account_deletion` | 1 | `20260715130000_account_deletion_lock.sql` |
 | `import_lazywait_addon_groups` | 1 | `20260826080000_import_lazywait_addon_groups.sql` |
 | `import_lazywait_catalog` | 4 | `20261124130000_catalog_image_url_checks.sql` |
-| `insert_order_from_snapshot` | 7 | `20261019120000_loyalty_points_reservation.sql` |
+| `insert_order_from_snapshot` | 8 | `20261205120000_money_path_residuals.sql` |
 | `invoke_account_deletion_processor` | 1 | `20260716180000_account_deletion_scheduler_job.sql` |
 | `invoke_admin_push_dispatch` | 1 | `20260928120000_admin_push_closure_notifications.sql` |
 | `invoke_lazywait_sync_processor` | 2 | `20261204120000_lazywait_reap_when_worker_unreachable.sql` |
@@ -295,7 +295,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `payments_needing_attention_internal` | 1 | `20261013120000_payment_refund_visibility.sql` |
 | `pg_temp` | 2 | `20261201120000_checkout_lookup_captured_attempt.sql` |
 | `place_customer_order` | 4 | `20261024120000_cash_order_input_match_expired_session_lookup.sql` |
-| `place_order` | 19 | `20261019120000_loyalty_points_reservation.sql` |
+| `place_order` | 20 | `20261205120000_money_path_residuals.sql` |
 | `point_in_active_delivery_zone` | 1 | `20260710120000_delivery_zones.sql` |
 | `pos_confirmation_channel_active` | 1 | `20260724120000_order_confirmation_state_machine.sql` |
 | `pos_next_attempt_at` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
