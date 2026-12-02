@@ -954,6 +954,27 @@ change what the parents were written against.
 **Pinned exactly, not with a caret,** so a further 7.x cannot arrive unreviewed
 through a lockfile refresh. Revisit at the next dependency pass.
 
+### 4.19 `ws` — memory exhaustion through unbounded automatic pong responses (GHSA-37g9-w4hg-h9qr) — HIGH (mobile tree) — RESOLVED 2026-12-02
+
+| Field | Value |
+| --- | --- |
+| **Package** | `ws` 7.5.13 and 8.22.2, both in the mobile tree; absent from the web tree's high records (the web gate passed) |
+| **Affected** | `>=7.0.0 <7.5.14` and `>=8.0.0 <8.23.0` |
+| **Reached through** | 7.x: `react-native`, `metro`, `@react-native/dev-middleware` (`^7.5.10`) and `react-devtools-core` (`^7`); 8.x: `@expo/cli` (`^8.12.1`). All are Node-side dev-server, bundler and CLI tooling, not bundled into the app |
+| **Fix** | Lockfile only, inside every dependent's existing range: 7.5.13 → **7.5.14** and 8.22.2 → **8.23.0** |
+
+**It turned the required `Dependency audit (high+)` check red on the default
+branch and on every pull request.** It was first seen on 2026-12-02, on #568.
+
+**Both versions are past §7's two-week rule.** 7.5.14 and 8.23.0 were both
+published on 2026-11-12. `npm update` chose 8.23.1, published on 2026-11-27, and
+that choice was deliberately walked back to 8.23.0. 8.23.0 is the first fixed 8.x
+release and already clears the advisory.
+
+No override was added, because every parent's range admits the fixed releases.
+A later lockfile refresh can only move `ws` forward within those ranges, never
+back below the fix.
+
 ## 5. Adding or extending an exception
 
 Do not silence an advisory by lowering `--audit-level`, adding `--omit`, or
