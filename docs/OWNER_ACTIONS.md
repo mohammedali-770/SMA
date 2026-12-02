@@ -6593,9 +6593,9 @@ Removing the factor alone does not restore access. That is deliberate: it is exa
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | Merge the pull request | your word | the merged file hashes as recorded in `docs/MIGRATIONS.md` row 135 |
-| 2 | Apply `20261205120000`, named by version | your word: "apply 20261205120000" | both bodies at their recorded post-images; **`place_order`'s money-path hash moves to `5555a23d…` (expected)**; `compute_order_snapshot` unchanged; grants `service_role` only |
+| 2 | Apply `20261205120000`, named by version | your word: "apply 20261205120000" — **done 2026-12-02 12:02:17 UTC** (live `20261202120217`; `place_order` now `5555a23d…`, the new baseline) | both bodies at their recorded post-images; **`place_order`'s money-path hash moves to `5555a23d…` (expected)**; `compute_order_snapshot` unchanged; grants `service_role` only |
 
-**No deploy.** **Not exercised live:** every changed branch is a failure path (a collision, a deleted item, a race); triggering one in Production means a real order. The local suite covers them.
+**No deploy.** **Done:** nothing remains in this section. **Not exercised live:** every changed branch is a failure path (a collision, a deleted item, a race); triggering one in Production means a real order. The local suite covers them.
 
 ## 71. Account erasure waits for a card payment that can still arrive (audit F-DBM-04-003)
 
@@ -6604,8 +6604,8 @@ Removing the factor alone does not restore access. That is deliberate: it is exa
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | Merge the pull request | your word | the merged file hashes as recorded in `docs/MIGRATIONS.md` row 136 |
-| 2 | Apply `20261206120000`, named by version | your word: "apply 20261206120000" | `account_capturable_checkout_sessions` exists, `service_role` only, returns 0 for a random id |
-| 3 | Deploy `account-delete-process` (**after step 2**) | your word | the deployed bundle read back byte-identical to the merged branch; the next scheduled run completes |
+| 2 | Apply `20261206120000`, named by version | your word: "apply 20261206120000" — **done 2026-12-02 12:07:21 UTC** (live `20261202120721`) | `account_capturable_checkout_sessions` exists, `service_role` only, returns 0 for a random id |
+| 3 | Deploy `account-delete-process` (**after step 2**) | your word — **done 2026-12-02 12:10:10 UTC** (version 15; read back identical; scheduled runs 200, no errors) | the deployed bundle read back byte-identical to the merged branch; the next scheduled run completes |
 
 Deploying before applying holds every pending deletion until the apply. That fails closed: nothing is erased.
 

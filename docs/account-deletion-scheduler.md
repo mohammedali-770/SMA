@@ -106,13 +106,13 @@ screen over a live session. The deletion request itself is already accepted and
 is unaffected. The Arabic of that message is engineering-drafted and joins the
 native-read list in `docs/OWNER_ACTIONS.md` section 35.
 
-## A card payment that can still arrive blocks erasure (F-DBM-04-003, written 2026-12-02)
+## A card payment that can still arrive blocks erasure (F-DBM-04-003, live 2026-12-02)
 
 The financial blocker used to count checkout sessions in `pending_payment` only. `finalize_checkout_session` also accepts an **expired** session, because an invoice can outlive its 30-minute window, and `anonymize_account_data` deletes sessions whatever their status. So a deletion could erase an expired session with an open invoice, and a payment captured afterwards found nothing: the customer was charged with no order and no record.
 
 The processor now blocks on `account_capturable_checkout_sessions(user)`: every `pending_payment` session, plus any session `checkout_session_may_still_capture` says can still take money (an open window, or an unsettled attempt within 24 hours of its invoice closing). It can only wait longer than before, never shorter, and an RPC error stops the run at the blocker stage with nothing erased. The wait ends when the attempt settles or its 24-hour grace passes; the existing over-SLA rule still sends a request that stays blocked to `manual_review`.
 
-**Deploy order:** apply `20261206120000` first, then deploy `account-delete-process` (`docs/OWNER_ACTIONS.md` §71). Proven by `supabase/tests/erasure_capturable_sessions_test.sql` and `accountDeletionCapturableWiring.test.ts`.
+**Live since 2026-12-02:** `20261206120000` applied at 12:07:21 UTC, then `account-delete-process` deployed as version 15 at 12:10:10 UTC, in that order (`docs/OWNER_ACTIONS.md` §71). A processor deployed before the function existed would have stopped every run at the blocker stage. Proven by `supabase/tests/erasure_capturable_sessions_test.sql` and `accountDeletionCapturableWiring.test.ts`.
 
 ## Staff accounts never leave through this queue (F-X05-001, 2026-11-24)
 
