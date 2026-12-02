@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**331 TypeScript test files declaring 4802 test blocks, plus 110 SQL suites.**
+**332 TypeScript test files declaring 4804 test blocks, plus 111 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -84,6 +84,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/lazywait_mapping_test.sql`
 - `supabase/tests/lazywait_presend_concurrency_test.sql`
 - `supabase/tests/lazywait_reap_test.sql`
+- `supabase/tests/lazywait_reap_without_worker_test.sql`
 - `supabase/tests/lazywait_requeue_test.sql`
 - `supabase/tests/lazywait_sync_health_summary_test.sql`
 - `supabase/tests/lazywait_sync_scheduler_test.sql`
@@ -454,7 +455,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-65 files, 1266 declared test blocks.
+66 files, 1268 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -480,6 +481,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/lazywaitGateLogWiring.test.ts` | 6 | lazywait-sync: a gate refusal that writes no row logs the order id |
 | `supabase/functions/_shared/lazywaitOrderPayments.test.ts` | 8 | a card order certain to be paid |
 | `supabase/functions/_shared/lazywaitPaidLookupDeferral.test.ts` | 7 | a card-paid order whose payment lookup fails is deferred, never sent unpaid |
+| `supabase/functions/_shared/lazywaitReapWithoutWorkerWiring.test.ts` | 2 | the SQL reap matches the worker |
 | `supabase/functions/_shared/lazywaitSweepsWiring.test.ts` | 9 | lazywait-sync sweeps run when the integration is off or misconfigured |
 | `supabase/functions/_shared/legacyKeyGuard.test.ts` | 6 | the legacy Supabase API keys stay out of the tree |
 | `supabase/functions/_shared/moyasar.test.ts` | 123 | minor units (halalas) |

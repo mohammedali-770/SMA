@@ -36,6 +36,21 @@ insert into auth.users (id, phone, phone_confirmed_at, raw_user_meta_data) value
 -- Staff onboarding has no client path for the FIRST administrator; production
 -- did this once, by hand, too.
 update public.profiles set role = 'admin' where id = '0e000000-0000-0000-0000-0000000000ad';
+-- Since 20261203120000 an admin has authority only with the one TOTP factor
+-- another administrator confirmed. Production's admin had one, pinned at that
+-- apply, so the existing admin here gets the same: one verified factor and its
+-- pin, written the way the migration's backfill writes it. Skipped on a schema
+-- that predates the pin table.
+do $$
+declare v_factor uuid;
+begin
+  if to_regclass('public.staff_mfa_pins') is not null then
+    insert into auth.mfa_factors (user_id, friendly_name, factor_type, status)
+    values ('0e000000-0000-0000-0000-0000000000ad', 'existing-data', 'totp', 'verified')
+    returning id into v_factor;
+    insert into public.staff_mfa_pins (user_id, factor_id) values ('0e000000-0000-0000-0000-0000000000ad', v_factor);
+  end if;
+end $$;
 commit;
 
 -- ---------------------------------------------------------------------------

@@ -6568,6 +6568,19 @@ Removing the factor alone does not restore access. That is deliberate: it is exa
 
 **Not decided here:** whether branch staff and the call centre should also require two-step sign-in. You chose password-only for now. It would be a separate change to `is_branch_operator()`, `is_call_center()` and `is_ops_operator()`.
 
+## 69. The POS queue is swept even when the sync worker cannot be reached (audit F-DELTA-07-002, item 2's residual)
+
+**What it fixes.** If the POS integration's trigger secret is ever blank (or the integration row is missing, or the `lazywait_sync_project_url` vault secret is missing), nothing calls `lazywait-sync`, so nothing moved a queued order past its 10-minute deadline. Customers would sit on "sending to the branch" until the configuration was fixed, and then the whole backlog failed at once. After `20261204120000` the once-a-minute database job runs the same stale-order sweep itself whenever it cannot reach the worker. Nothing changes while the integration is configured normally.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged file hashes as recorded in `docs/MIGRATIONS.md` row 134 |
+| 2 | Apply `20261204120000`, named by version | your word: "apply 20261204120000" | the driver's body hashes to the derived post-image and calls `lazywait_reap_without_worker()` on exactly four paths; the helper is not client-callable; the next cron tick still invokes the worker (the live trigger secret is set), so nothing is reaped in SQL |
+
+**No deploy.** The worker's change is comments only; the deployed `lazywait-sync` already behaves as described.
+
+**Not exercised live, by design:** the SQL reap itself, which only runs while the integration is misconfigured. Breaking the live configuration to watch it would leave real orders waiting. The local suite covers it.
+
 ## Owner-action closeout rule
 
 When an item is completed:

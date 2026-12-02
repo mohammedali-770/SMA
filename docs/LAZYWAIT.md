@@ -1226,6 +1226,29 @@ authenticate), and an order left `pending` past its 10-minute deadline during an
 outage now becomes `dead_letter` on time, with the customer told, instead of at
 re-enable.
 
+**When the worker cannot be reached at all, the cron driver reaps in SQL
+(F-DELTA-07-002, written 2026-12-02, migration `20261204120000`).** The paragraph
+above has one gap, and closing it inside the worker would have been wrong. With
+no integration row, or an enabled integration whose `sync_trigger_secret` is
+blank, **nothing calls the worker**: `invoke_lazywait_sync_processor()` records
+`preflight_failed` and returns before its HTTP request, and order-intake's kick
+and the post-payment handoff (`_shared/paymentSync.ts`) both skip the call when
+the secret is blank. So the worker's own early answers (200 `disabled`, 503) are
+kept as they are: sweeping for an unauthenticated caller would open a write
+path on an internet-reachable function and still sweep nothing. Instead, on
+every preflight path that returns without invoking the worker (no row,
+duplicate rows, blank secret, missing `lazywait_sync_project_url` vault secret),
+the driver calls `lazywait_reap_without_worker()`, which runs
+`reap_stale_lazywait_syncs(10, 5)`, the worker's own constants
+(`lazywaitReapWithoutWorkerWiring.test.ts` pins that they agree). A reaper
+failure there is contained and never changes how the tick is recorded. What
+this does not do: the customer messages the reaper queues are sent by the
+worker's drain, so while the worker is unreachable a dead-lettered order shows
+its state in the app at once and its push arrives on the next good run. Proven
+by `supabase/tests/lazywait_reap_without_worker_test.sql` (six cases).
+**Applying the migration is a separate owner approval** (`docs/OWNER_ACTIONS.md`
+§69); no deploy follows, because the worker's change is comments only.
+
 **A connection that was never established is a safe retry (F-X09-003, 2026-11-24).**
 `lazywaitFetch` turned every thrown fetch error into `status: 0`, which
 `classifyCreateOrderResult` reads as ambiguous, so a POS outage sent every order
@@ -1479,6 +1502,7 @@ no Lazywait secret or server client is importable from `src/**` or
 
 `supabase/tests/*.sql` run against a throwaway Postgres 16 (all migrations
 applied):
+- `lazywait_reap_without_worker_test.sql` — the cron driver reaps in SQL on every tick that cannot reach the worker (blank secret, missing project URL, no row), never when it does, and contains a reaper failure (20261204120000).
 - `lazywait_reap_test.sql` — the stale-'syncing' reaper (young NOT reclaimed, old
   reclaimed, `synced` never reclaimed, stale-with-ref recovered without resend,
   max-attempts → `dead_letter`, idempotency, recovery logging).

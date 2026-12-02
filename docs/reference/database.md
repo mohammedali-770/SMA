@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **172**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261203120000_staff_mfa_pinned_factor.sql`.
+Migration files in the repository: **173**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261204120000_lazywait_reap_when_worker_unreachable.sql`.
 
 ## Tables
 
@@ -217,7 +217,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `insert_order_from_snapshot` | 7 | `20261019120000_loyalty_points_reservation.sql` |
 | `invoke_account_deletion_processor` | 1 | `20260716180000_account_deletion_scheduler_job.sql` |
 | `invoke_admin_push_dispatch` | 1 | `20260928120000_admin_push_closure_notifications.sql` |
-| `invoke_lazywait_sync_processor` | 1 | `20260720120000_lazywait_sync_scheduler.sql` |
+| `invoke_lazywait_sync_processor` | 2 | `20261204120000_lazywait_reap_when_worker_unreachable.sql` |
 | `invoke_operations_alert_dispatch` | 1 | `20260903130000_operations_alert_dispatch_scheduler.sql` |
 | `invoke_payment_reconcile_processor` | 1 | `20261202120000_payment_reconcile_sweep.sql` |
 | `invoke_payment_refund_processor` | 2 | `20261003120000_moyasar_only_payments.sql` |
@@ -230,6 +230,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `jwt_has_aal2` | 1 | `20260810142000_staff_mfa_aal2.sql` |
 | `lazywait_mapping_status` | 1 | `20260708150000_lazywait_catalog_mapping.sql` |
 | `lazywait_pos_ref_is_usable` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
+| `lazywait_reap_without_worker` | 1 | `20261204120000_lazywait_reap_when_worker_unreachable.sql` |
 | `lazywait_requeue_eligibility` | 2 | `20260827120000_lazywait_delivery_sync.sql` |
 | `lazywait_sync_health_summary` | 1 | `20260721150000_lazywait_sync_health_summary.sql` |
 | `list_failed_order_refunds` | 1 | `20260724120000_order_confirmation_state_machine.sql` |
