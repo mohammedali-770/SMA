@@ -6520,6 +6520,54 @@ confirms the payment as normal, so no money is left unaccounted for.
 sweep"): the confirmation window is 3 hours; no new watchdog rule; one pull request.
 Each is a constant or a rule you can change in a follow-up.
 
+## 68. Staff two-step sign-in must be confirmed by another administrator (audit H01, item 5)
+
+**Decided 2026-12-01:** admin and accountant require two-step sign-in (TOTP), and the authenticator must be one an administrator vouched for. Branch staff and the call centre stay password-only, as now.
+
+**Why a second administrator has to confirm.** Supabase lets someone signed in with only a password enrol their *first* authenticator. So, for an admin or accountant without one, whoever learned the password first could set up their own authenticator and become a full administrator. After `20261203120000`:
+- an admin or accountant has authority only when their one verified authenticator is the one recorded for them (`staff_mfa_pins`), by another administrator or by this migration;
+- an extra authenticator on the account removes that authority until it is sorted out. An attacker's enrolment becomes a visible lockout instead of a silent takeover.
+
+**What applying it changes, measured live 2026-12-01 (read-only):**
+
+| Account | Before | After |
+| --- | --- | --- |
+| The one admin, one verified authenticator | admin | **admin**: the migration pins that authenticator, and refuses to apply if it cannot |
+| Branch staff (2) and call centre (1) | password-only | unchanged |
+| Any future admin or accountant | full authority after self-enrolling | the role, but **no authority** until another administrator confirms their authenticator |
+
+Edge Functions that check `is_admin()` (for example `push-dispatch`, `payment-test-config`, `whatsapp-test-config`) get the stricter answer with no redeploy, because they ask Postgres.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged file hashes as recorded in `docs/MIGRATIONS.md` row 133 |
+| 2 | Apply `20261203120000`, named by version | your word: "apply 20261203120000" | `staff_mfa_pins` holds exactly the one admin; the file's notice reads `1 of 1 administrator(s) pinned`; you can still open the console and change a setting |
+
+**Adding an admin or accountant from now on:**
+1. Grant the role in Settings › Staff access, as today.
+2. The person signs in and sets up an authenticator. The console then shows "Waiting for an administrator to confirm your authenticator".
+3. **Another** administrator checks with them directly (in person or by a call you trust), types a reason, and selects **Confirm authenticator** on their row.
+
+The confirming administrator cannot be the same person: nobody can vouch for their own authenticator.
+
+**While you are the only administrator,** step 3 needs a second administrator who does not exist yet. Either promote and confirm a second trusted administrator first, or add the pin by SQL as an owner action, after checking with the person, using the service role:
+
+```sql
+insert into public.staff_mfa_pins (user_id, factor_id, pinned_by)
+select f.user_id, f.id, null
+  from auth.mfa_factors f
+ where f.user_id = '<their user id>' and f.status = 'verified' and f.factor_type = 'totp';
+```
+
+**If an administrator loses their phone** (break-glass, owner action):
+1. In Supabase Auth, remove their old authenticator.
+2. They sign in and set up a new one.
+3. Another administrator confirms it. If there is no other administrator, insert the pin by SQL as above.
+
+Removing the factor alone does not restore access. That is deliberate: it is exactly what an attacker would do.
+
+**Not decided here:** whether branch staff and the call centre should also require two-step sign-in. You chose password-only for now. It would be a separate change to `is_branch_operator()`, `is_call_center()` and `is_ops_operator()`.
+
 ## Owner-action closeout rule
 
 When an item is completed:

@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   searchCandidates: vi.fn(),
   setRole: vi.fn(),
   listAudit: vi.fn(),
+  confirmAuthenticator: vi.fn(),
 }));
 
 vi.mock('../../lib/staffAccessApi', () => ({ staffAccess: api }));
@@ -86,6 +87,57 @@ describe('StaffAccessPanel', () => {
     await waitFor(() => expect(api.listStaff.mock.calls.length).toBeGreaterThanOrEqual(2));
     expect(api.searchCandidates.mock.calls.length).toBeGreaterThanOrEqual(2);
     expect(await screen.findByText('Role change saved and written to the audit trail.')).toBeTruthy();
+  });
+
+  describe('authenticator confirmation (20261203120000)', () => {
+    const colleague = {
+      id: 'acct-1', full_name: 'New Accountant', email: 'acct@example.test',
+      phone_number: null, role: 'accountant' as const,
+      created_at: '2026-12-01T00:00:00Z', updated_at: null,
+      mfa_confirmed: false, verified_factors: 1,
+    };
+
+    it('marks each staff row confirmed or not, and offers Confirm only for one enrolled factor, never on yourself', async () => {
+      api.listStaff.mockResolvedValue([
+        { ...admin, mfa_confirmed: true, verified_factors: 1 },
+        colleague,
+        { ...colleague, id: 'acct-2', full_name: 'Not Enrolled', verified_factors: 0 },
+        { ...colleague, id: 'acct-3', full_name: 'Two Factors', verified_factors: 2 },
+      ]);
+      render(<StaffAccessPanel lang="en" currentUserId="admin-1" />);
+      await screen.findByText('New Accountant');
+      expect(screen.getByText('Authenticator confirmed')).toBeTruthy();
+      expect(screen.getByText('No authenticator yet')).toBeTruthy();
+      expect(screen.getAllByText('Authenticator not confirmed')).toHaveLength(2);
+      // exactly one Confirm button: the colleague with exactly one factor
+      expect(screen.getAllByRole('button', { name: 'Confirm authenticator' })).toHaveLength(1);
+    });
+
+    it('needs a reason and a confirmation, then calls the server and refreshes', async () => {
+      api.listStaff.mockResolvedValue([{ ...admin, mfa_confirmed: true, verified_factors: 1 }, colleague]);
+      api.confirmAuthenticator.mockResolvedValue({ user_id: 'acct-1', pinned: true });
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      render(<StaffAccessPanel lang="en" currentUserId="admin-1" />);
+      await screen.findByText('New Accountant');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm authenticator' }));
+      expect(await screen.findByText(/Write a reason in the reason box first/)).toBeTruthy();
+      expect(api.confirmAuthenticator).not.toHaveBeenCalled();
+
+      fireEvent.change(screen.getByLabelText('New Accountant reason'), { target: { value: 'checked in person' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm authenticator' }));
+      await waitFor(() => expect(api.confirmAuthenticator).toHaveBeenCalledWith('acct-1', 'checked in person'));
+      expect(confirm).toHaveBeenCalled();
+      expect(await screen.findByText('Authenticator confirmed.')).toBeTruthy();
+      expect(api.listStaff.mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('shows nothing about authenticators before the migration adds the fields', async () => {
+      render(<StaffAccessPanel lang="en" currentUserId="admin-1" />);
+      await screen.findByText('Owner Admin');
+      expect(screen.queryByText('Authenticator confirmed')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Confirm authenticator' })).toBeNull();
+    });
   });
 
   it('times each audit row in Riyadh, in Latin digits, whatever the device zone', async () => {

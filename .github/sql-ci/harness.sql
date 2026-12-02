@@ -75,6 +75,27 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------
+-- Staff pinned-factor harness override (20261203120000).
+--
+-- Production is_admin() / is_staff() also require the caller's authenticator
+-- to be the one an administrator confirmed. Suites that impersonate a role
+-- with test.* or JWT claims have no factors at all, so — exactly as for
+-- jwt_has_aal2() above — the condition is switchable and defaults to true:
+-- set test.factor_pinned to 'false' to act as an unconfirmed caller. The real
+-- predicate, staff_factor_pinned_for(uuid), is NOT replaced, so a suite can
+-- restore the production body of staff_factor_pinned() and test it for real
+-- (staff_mfa_pinned_factor_test.sql does).
+-- ---------------------------------------------------------------------------
+create or replace function public.staff_factor_pinned()
+returns boolean
+language sql stable
+security definer
+set search_path = public
+as $$
+  select coalesce(nullif(current_setting('test.factor_pinned', true), '')::boolean, true);
+$$;
+
+-- ---------------------------------------------------------------------------
 -- vault.create_secret / vault.update_secret MOVED TO bootstrap.sql.
 --
 -- They used to live here, which was fine while only the SUITES called them.

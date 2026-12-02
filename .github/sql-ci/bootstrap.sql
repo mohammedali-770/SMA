@@ -162,6 +162,32 @@ create table if not exists auth.users (
   deleted_at         timestamptz
 );
 
+-- 3b. auth.mfa_factors — the columns 20261203120000_staff_mfa_pinned_factor
+--     reads, with the same types as the hosted schema (read live 2026-12-01:
+--     factor_type and status are the auth.factor_type / auth.factor_status
+--     enums). Supabase Auth owns this table; nothing in the chain writes it.
+do $$
+begin
+  if not exists (select 1 from pg_type t join pg_namespace n on n.oid = t.typnamespace
+                  where n.nspname = 'auth' and t.typname = 'factor_type') then
+    create type auth.factor_type as enum ('totp', 'webauthn', 'phone');
+  end if;
+  if not exists (select 1 from pg_type t join pg_namespace n on n.oid = t.typnamespace
+                  where n.nspname = 'auth' and t.typname = 'factor_status') then
+    create type auth.factor_status as enum ('unverified', 'verified');
+  end if;
+end $$;
+
+create table if not exists auth.mfa_factors (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references auth.users (id) on delete cascade,
+  friendly_name text,
+  factor_type   auth.factor_type not null,
+  status        auth.factor_status not null,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
 -- ---------------------------------------------------------------------------
 -- 4. auth.uid() and friends.
 --

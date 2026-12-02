@@ -125,6 +125,50 @@ export const StaffAccessPanel: React.FC<{
     }
   };
 
+  // An admin or accountant has the role but no authority until another
+  // administrator confirms their authenticator (20261203120000). The row
+  // reason box supplies the audit reason, as it does for a role change.
+  const confirmAuthenticator = async (user: StaffAccount) => {
+    const reason = (reasons[user.id] ?? '').trim();
+    setSaved(null); setError(null);
+    if (reason.length < 3) {
+      setError(isRTL
+        ? 'اكتب سبباً في خانة السبب (3 أحرف على الأقل)، مثل: تم التحقق شخصياً.'
+        : 'Write a reason in the reason box first (at least 3 characters), for example: checked in person.');
+      return;
+    }
+    const ok = window.confirm(isRTL
+      ? `تأكيد تطبيق المصادقة لـ ${displayName(user)}؟ افعل ذلك فقط بعد التحقق من الشخص مباشرة.`
+      : `Confirm ${displayName(user)}'s authenticator? Only do this after checking with them directly.`);
+    if (!ok) return;
+    setBusyId(user.id);
+    try {
+      await staffAccess.confirmAuthenticator(user.id, reason);
+      setReasons((prev) => ({ ...prev, [user.id]: '' }));
+      setSaved(isRTL ? 'تم تأكيد تطبيق المصادقة.' : 'Authenticator confirmed.');
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const mfaStatus = (user: StaffAccount) => {
+    if (user.mfa_confirmed === undefined || (user.role !== 'admin' && user.role !== 'accountant')) return null;
+    if (user.mfa_confirmed) {
+      return <StatusPill label={isRTL ? 'المصادقة مؤكدة' : 'Authenticator confirmed'} tone="success" />;
+    }
+    return (
+      <StatusPill
+        label={(user.verified_factors ?? 0) === 0
+          ? (isRTL ? 'لم يُعدّ تطبيق المصادقة' : 'No authenticator yet')
+          : (isRTL ? 'المصادقة غير مؤكدة' : 'Authenticator not confirmed')}
+        tone="warning"
+      />
+    );
+  };
+
   const resultIds = useMemo(() => new Set(results.map((r) => r.id)), [results]);
   const currentStaff = staff.filter((s) => !resultIds.has(s.id));
   const roleEditor = (user: StaffAccount) => {
@@ -140,10 +184,20 @@ export const StaffAccessPanel: React.FC<{
           <Text variant="label" as="span">{displayName(user)}</Text>
           <StatusPill label={user.role.toUpperCase()} tone={roleTone(user.role)} />
           {user.id === currentUserId ? <StatusPill label={isRTL ? 'حسابك' : 'You'} tone="success" /> : null}
+          {mfaStatus(user)}
         </div>
         <Text variant="caption" tone="tertiary" as="p" className="mt-1 break-all">
           {user.email || user.phone_number || user.id}
         </Text>
+        {user.mfa_confirmed === false && user.verified_factors === 1 && user.id !== currentUserId ? (
+          <Button
+            label={isRTL ? 'تأكيد تطبيق المصادقة' : 'Confirm authenticator'}
+            onClick={() => void confirmAuthenticator(user)}
+            disabled={busyId !== null}
+            variant="secondary"
+            className="mt-2"
+          />
+        ) : null}
       </div>
       <select
         aria-label={`${displayName(user)} role`}
