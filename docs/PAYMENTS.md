@@ -1002,6 +1002,15 @@ be refunded automatically." For a cancelled order that the branch did receive,
 the first half is not true. Changing that copy is an app change, not part of
 `20261018120000`.
 
+**Points and the coupon use come back at give-up (owner decision 2026-12-03,
+`20261208120000`).** The refund returns the money; the points and the coupon use
+the order took are returned by `return_order_give_up()` the moment the system
+gives up on the order, before the refund runs (`docs/LOYALTY.md` §3c). A 0.00
+order is given up the same way with no refund. A given-up order cannot be moved
+forward or resent. A refund written `failed` by lease expiry, whose outcome is
+unknown, now blocks forward moves like a live one (audit F-DELTA-03-002); a refund
+the provider declined still does not.
+
 **Still not automatic:**
 
 - **A duplicate payment** (§10). Nothing refunds it automatically. **Decided
