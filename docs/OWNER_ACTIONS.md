@@ -6717,7 +6717,7 @@ No coupon has a limit today, so nothing changes for anyone until one does.
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
-| 2 | Apply `20261209120000` | your word, naming the version | history +1; `begin_checkout_session` post-image `efa423dc…`; **`place_order` `389fede5…`, the new money-path baseline**; `compute_order_snapshot` unmoved (`22e2d429…`). The file checks this itself |
+| 2 | Apply `20261209120000` | your word, naming the version — **done 2026-12-03 10:27:37 UTC** (live `20261203102737`, history 183 → 184; `place_order` now `389fede5…`) | history +1; `begin_checkout_session` post-image `efa423dc…`; **`place_order` `389fede5…`, the new money-path baseline**; `compute_order_snapshot` unmoved (`22e2d429…`). The file checks this itself |
 
 No deploy and no app build.
 
