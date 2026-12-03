@@ -1822,7 +1822,8 @@ end $$;
 -- 4. Behaviour probe, rolled back
 -- ---------------------------------------------------------------------------
 -- Writes a failed evaluator run, and, where the card can read them on this
--- database, failed sign-in sends and a stale alert mail row; reads the snapshot
+-- database, failed sign-in sends (enough of them to cross the threshold beside
+-- whatever real sends the window already holds) and a stale alert mail row; reads the snapshot
 -- and the derived conditions; then undoes everything and proves it. No message
 -- is sent: these are log and queue rows nothing reads but the snapshot, and the
 -- dispatcher cannot claim inside this transaction. The OTP and email
@@ -1838,6 +1839,7 @@ declare
   v_otp_on    boolean;
   v_email_on  boolean;
   v_job       jsonb;
+  v_window    integer := 0;
   i           integer;
 begin
   v_snap := public.operations_health_snapshot_internal();
@@ -1851,9 +1853,18 @@ begin
     insert into public.operations_alert_runs (kind, status, started_at, finished_at, safe_error_code)
     values ('evaluate', 'failed', now(), now(), 'ZZPROBE');
     if v_otp_on then
-      for i in 1 .. 6 loop
+      -- Real sign-in sends may already be in the window. Add failed fixtures
+      -- until the threshold holds whatever is there: k = greatest(5, sends
+      -- already in the window) failures make failed >= 5 and failed >= half of
+      -- (existing + k), since k alone is at least the existing count. Customer
+      -- rows are only counted, never changed.
+      select count(*) into v_window
+        from public.whatsapp_message_logs
+       where message_type in ('auth_login', 'otp_send')
+         and created_at >= now() - interval '30 minutes';
+      for i in 1 .. greatest(5, v_window) loop
         insert into public.whatsapp_message_logs (phone_e164, message_type, template_name, provider_status)
-        values (null, 'auth_login', c_tag, case when i <= 5 then 'failed' else 'sent' end);
+        values (null, 'auth_login', c_tag, 'failed');
       end loop;
     end if;
     if v_email_on then
@@ -1881,7 +1892,8 @@ begin
     if v_otp_on then
       select x ->> 'state' into v_otp from jsonb_array_elements(v_snap -> 'systems') x where x ->> 'id' = 'otp';
       if v_otp is distinct from 'failing' then
-        raise exception 'VERIFY: 5 failed of 6 sign-in codes reads % (expected failing)', v_otp;
+        raise exception 'VERIFY: % probe failures beside % existing sends read % (expected failing)',
+          greatest(5, v_window), v_window, v_otp;
       end if;
       if not exists (select 1 from jsonb_array_elements(v_conds) c
                       where c ->> 'fingerprint' = 'otp:delivery' and c ->> 'severity' = 'critical') then
