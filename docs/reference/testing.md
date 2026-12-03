@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**333 TypeScript test files declaring 4841 test blocks, plus 117 SQL suites.**
+**333 TypeScript test files declaring 4848 test blocks, plus 117 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -303,7 +303,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-151 files, 2037 declared test blocks.
+151 files, 2044 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -320,7 +320,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/IntegrationCard.switches.test.tsx` | 16 | Lazywait POS |
 | `src/components/admin/IntegrationCard.test.ts` | 9 | Lazywait base_url placeholder |
 | `src/components/admin/IntegrationsPanel.test.tsx` | 1 | Integrations → Payments |
-| `src/components/admin/LazywaitPanel.test.tsx` | 7 | LazywaitPanel |
+| `src/components/admin/LazywaitPanel.test.tsx` | 13 | LazywaitPanel |
 | `src/components/admin/LegalDocumentsPanel.save.test.tsx` | 11 | Save |
 | `src/components/admin/LegalDocumentsPanel.test.tsx` | 1 | requires-acceptance control |
 | `src/components/admin/LiveOrdersPanel.test.tsx` | 25 | permission gate |
@@ -418,7 +418,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/integrationProvider.test.ts` | 4 | initialProviderName |
 | `src/lib/integrationsUpsertStale.test.ts` | 6 | integrations.upsert stale-form guard |
 | `src/lib/lazywaitMatch.test.ts` | 11 | normalizeName |
-| `src/lib/lazywaitRequeue.test.ts` | 13 | lazywaitRequeueEligibility (mirror of SQL rule) |
+| `src/lib/lazywaitRequeue.test.ts` | 14 | lazywaitRequeueEligibility (mirror of SQL rule) |
 | `src/lib/legal.test.ts` | 6 | legal document registry |
 | `src/lib/loyaltyRulesSummary.test.ts` | 14 | loyaltyRulesSummary |
 | `src/lib/loyaltyStats.test.ts` | 8 | loyaltyTiles |

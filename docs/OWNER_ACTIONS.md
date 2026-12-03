@@ -6734,7 +6734,7 @@ today, so nothing changes until an order is.
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | Merge the migration pull request (#584) | your word | the merged tree equals the reviewed head |
-| 2 | Apply `20261210120000` | your word, naming the version | history +1; post-images `1f5b6b51…` / `2c169398…` / `426726c4…`; `admin_mark_pos_handled_manually` present, `anon` cannot call it; money path unmoved (`389fede5…` / `22e2d429…`). The file checks this itself |
+| 2 | Apply `20261210120000` | your word, naming the version — **done 2026-12-03 11:16:23 UTC** (live `20261203111623`, history 184 → 185; the 11:18 watchdog run evaluated 19 rules) | history +1; post-images `1f5b6b51…` / `2c169398…` / `426726c4…`; `admin_mark_pos_handled_manually` present, `anon` cannot call it; money path unmoved (`389fede5…` / `22e2d429…`). The file checks this itself |
 | 3 | Merge the console pull request (the **Handled by hand** button) | your word, after step 2 | the button appears on stuck orders in the sync monitor |
 
 **The order is the rule, not a preference:** merging deploys the console, so

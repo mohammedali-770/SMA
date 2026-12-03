@@ -75,8 +75,8 @@ then Production evaluated 13. Rule 18 is added by
 `20261016120000_refund_retry_backoff.sql` (`MIGRATIONS.md` §68), **written
 2026-11-17, applied 2026-11-18** (05:55:54 UTC, ledger row 121); until then
 Production evaluated 17. Rule 19 is added by `20261210120000_parked_order_exits.sql`
-(`MIGRATIONS.md` §87), **written 2026-12-03, not yet applied**; until it is,
-Production evaluates 18.
+(`MIGRATIONS.md` §87), **written and applied 2026-12-03** (11:16:23 UTC, ledger
+row 140); until then Production evaluated 18.
 
 Severity `critical` = a paid customer or a money/POS-consistency problem;
 `warning` = an operational backlog worth watching. Each incident is
@@ -211,8 +211,7 @@ exclude two more parking reasons, and R7 and R13 the second of them:
   or delivered, so the branch had it without the POS. Until this file R1/R12
   reported it as critical for ever and nothing in the product could end it.
 - `handled_manually`: an administrator pressed **Handled by hand** in the
-  Lazywait sync monitor (Settings → Integrations; the button ships in its own
-  console pull request after the apply) and wrote what was done. The
+  Lazywait sync monitor (Settings → Integrations) and wrote what was done. The
   RPC behind it, `admin_mark_pos_handled_manually`, accepts an order that is
   blocked, dead-lettered or awaiting verification, refuses while the customer
   could still resend it (move it to Preparing or later first), writes the note
