@@ -213,7 +213,7 @@ describe('payment-initiate', () => {
   });
 
   it('keeps the ownership gate ahead of any service-role work in the session flow', () => {
-    const gate = handler.indexOf("if (!owned) return json({ error: 'Checkout session not found' }, 404);");
+    const gate = handler.indexOf("if (!owned) return json({ error: 'Checkout session not found', code: 'session_not_found' }, 404);");
     expect(gate).toBeGreaterThan(-1);
     expect(handler.indexOf('adminClient()')).toBeGreaterThan(gate);
   });
@@ -1005,7 +1005,7 @@ describe('the app drops a saved session only when nothing can be paid on it', ()
 
   it('clears at once for a total under the minimum, and says what to change', () => {
     const below = block(refused, 'if (refusalDropsSession(init)) {');
-    expect(below).toContain('await clearPendingSession();');
+    expect(below).toContain('await pending.clear();');
     expect(below).toContain("setError(t('payBelowMinimum'));");
   });
 
@@ -1085,8 +1085,14 @@ describe('the app asks to abandon only a checkout begun for a DIFFERENT cart', (
   it('records the cart key only when a checkout is begun, so a resume keeps its own', () => {
     // Since F-X02-001 the card checkout key is recorded alongside the cart key.
     expect(screen).toContain('await runOnlinePayment(session.id, cart.idempotencyKey, checkoutKey);');
-    expect(screen).toContain('await savePendingSession(sessionId, Date.now(), cartKey, checkoutKey);');
+    expect(screen).toContain('await pending.save(sessionId, Date.now(), cartKey, checkoutKey);');
     expect(count(screen, 'runOnlinePayment(session.id')).toBe(1);
-    expect(screen).toContain("else if (rec.kind === 'resume') { void runOnlinePayment(rec.sessionId); }");
+    // Audit item 4 (F-DELTA-08-001): the screen-entry resume reopens a saved
+    // checkout only when its total is the one on screen. It used to call
+    // runOnlinePayment unconditionally, and this test pinned that line.
+    expect(screen).not.toContain("else if (rec.kind === 'resume') { void runOnlinePayment(rec.sessionId); }");
+    expect(screen).toContain(
+      'if (sessionTotalMatchesShown(resumedTotal, shownTotalRef.current)) void runOnlinePayment(rec.sessionId);',
+    );
   });
 });

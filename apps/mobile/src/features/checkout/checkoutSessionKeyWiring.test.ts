@@ -71,7 +71,7 @@ describe('the card checkout key covers every input sent to begin_checkout_sessio
 
   it('is saved with the pending checkout it begins', () => {
     expect(placeOrder).toContain('await runOnlinePayment(session.id, cart.idempotencyKey, checkoutKey);');
-    expect(screen).toContain('await savePendingSession(sessionId, Date.now(), cartKey, checkoutKey);');
+    expect(screen).toContain('await pending.save(sessionId, Date.now(), cartKey, checkoutKey);');
   });
 });
 
@@ -95,9 +95,29 @@ describe('payment opens only for the total on screen', () => {
     expect(read).toBeGreaterThan(resume);
     expect(check).toBeGreaterThan(read);
     expect(open).toBeGreaterThan(check);
-    expect(placeOrder.slice(check, open)).toContain(
-      "setError(t(resumedTotal === null ? 'somethingWentWrong' : 'checkoutEarlierPaymentOpen'));",
+    expect(placeOrder.slice(read, check)).toContain(
+      "if (resumedTotal === null) { setError(t('somethingWentWrong')); return; }",
     );
+    // A differing total names its cause (F-DELTA-10-003): other details than
+    // the saved checkout's, or a price that moved under the same details.
+    expect(placeOrder.slice(check, open)).toContain(
+      "setError(t(otherDetails ? 'checkoutEarlierPaymentOpen' : 'checkoutTotalChanged'));",
+    );
+  });
+
+  it('compares a saved checkout on screen entry before reopening it (F-DELTA-08-001)', () => {
+    const entry = screen.slice(
+      screen.indexOf('// On entry, resolve any payment interrupted'),
+      screen.indexOf('const placeOrder = async () => {'),
+    );
+    const read = entry.indexOf('const resumedTotal = await checkout.sessionTotal(rec.sessionId);');
+    const open = entry.indexOf(
+      'if (sessionTotalMatchesShown(resumedTotal, shownTotalRef.current)) void runOnlinePayment(rec.sessionId);',
+    );
+    expect(read).toBeGreaterThan(-1);
+    expect(open).toBeGreaterThan(read);
+    expect(entry.match(/runOnlinePayment\(/g)).toHaveLength(1);
+    expect(screen).toContain('shownTotalRef.current = totals.total;');
   });
 
   it('says so in both languages', () => {

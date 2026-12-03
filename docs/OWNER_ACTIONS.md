@@ -3364,6 +3364,18 @@ is the verb: these ask before an action that is live the moment it is confirmed.
   and the average ticket still count cancelled and unpaid orders, because
   `admin_order_stats` does; changing that is a migration and an owner action.
 
+
+**Widened 2026-12-03 — two customer strings from audit item 4 (§72).** Both
+engineering-drafted, both in `apps/mobile/src/i18n/strings.ts`:
+
+- `checkoutTotalChanged`, redrafted: «تغيّر إجمالي هذا الطلب بعد تجهيز الدفع
+  بالبطاقة. يمكنك الدفع نقداً، أو تعديل الطلب، أو المحاولة بالبطاقة مرة أخرى بعد
+  30 دقيقة.» ("The total for this order changed after the card payment was
+  prepared. You can pay by cash, change the order, or try the card again in 30
+  minutes.");
+- `oc_resend_in_progress`, new: «بدأ الفرع بتحضير هذا الطلب، لذلك لم يُرسل مرة
+  أخرى.» ("The branch is already preparing this order, so it was not sent
+  again.").
 ## 36. ~~Two live promo codes~~ — BOTH DEACTIVATED 2026-09-10 (closed)
 
 > **CLOSED on explicit owner approval ("deactivate both promo codes"), 2026-09-10.**
@@ -6608,6 +6620,30 @@ Removing the factor alone does not restore access. That is deliberate: it is exa
 | 3 | Deploy `account-delete-process` (**after step 2**) | your word — **done 2026-12-02 12:10:10 UTC** (version 15; read back identical; scheduled runs 200, no errors) | the deployed bundle read back byte-identical to the merged branch; the next scheduled run completes |
 
 Deploying before applying holds every pending deletion until the apply. That fails closed: nothing is erased.
+
+## 72. A card checkout left open no longer locks another account out (audit item 4)
+
+**What it fixes.** The app saved the card checkout it was waiting on under one
+key for the whole phone, and checked it before every order, cash included. A
+customer who signed in after someone else left a card checkout open on the same
+phone could not place any order until the app's data was cleared (audit H07).
+The pointer is now one per account. Also in the same change:
+
+- opening the checkout screen no longer reopens an old card payment page by
+  itself unless its total is the one on screen (F-DELTA-08-001);
+- a card checkout whose total changed says the card can be tried again in 30
+  minutes, or paid by cash, instead of "check your details" (F-DELTA-10-003);
+- the receipt says why Resend was refused once the branch has started the order
+  (H13).
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
+| 2 | Deploy `payment-verify` and `payment-initiate` | your word | each bundle read back identical to the merged branch; a not-found answer carries `code: 'session_not_found'`. **Optional for the app to work:** the app accepts the old sentence too, so this step only removes the dependency on English text. No other behaviour changes |
+| 3 | The next EAS build carries the app half | your word for the build | the device checks in `docs/RELEASE_CHECKLIST.md` §7 for the shared phone, the screen-entry resume and the Resend refusal |
+
+The two Arabic strings join §35's native-read list. Nothing in the database
+changes; no migration.
 
 ## Owner-action closeout rule
 

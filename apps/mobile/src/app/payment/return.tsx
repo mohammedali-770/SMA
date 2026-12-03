@@ -17,7 +17,7 @@
  * decision are unchanged.
  */
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { color, space } from '../../design-system/generated/tokens';
@@ -28,10 +28,8 @@ import { payments } from '../../services/api';
 import {
   recoverPendingSession,
 } from '../../features/checkout/pendingSession';
-import {
-  clearPendingSession, loadPendingSession, savePendingSession,
-} from '../../features/checkout/pendingSessionStore';
-import { useCart } from '../../store';
+import { pendingSessionStoreFor } from '../../features/checkout/pendingSessionStore';
+import { useAuth, useCart } from '../../store';
 import { makeStyles } from '../../theme/makeStyles';
 import { useThemeColors } from '../../theme/ThemeProvider';
 
@@ -49,9 +47,18 @@ export default function PaymentReturnRoute() {
   const params = useLocalSearchParams<{ session?: string; order?: string }>();
   const { pick } = useI18n();
   const cart = useCart();
+  const { status, userId } = useAuth();
+  const handled = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
 
+  // Runs once, after the session is known: a cold start from the link renders
+  // this route before auth has loaded, and the pointer is per account (H07).
+  // `mounted` (not a per-run flag) guards the navigation, so a re-run of this
+  // effect cannot cancel the one handling that already started.
   useEffect(() => {
-    let active = true;
+    if (status === 'loading' || handled.current) return;
+    handled.current = true;
     void (async () => {
       // Legacy order-first deep link: the order already exists server-side — just
       // open its receipt (verification lives on that flow's screen, not here).
@@ -67,26 +74,28 @@ export default function PaymentReturnRoute() {
       // web page or app can open this custom-scheme link with any well-formed
       // id, and that would otherwise displace a real in-flight payment's pointer
       // (audit finding F-TA5-001).
+      // The pointer is the signed-in account's own (audit H07); with nobody
+      // signed in nothing is saved or recovered, and checkout asks for sign-in.
+      const pending = pendingSessionStoreFor(userId);
       if (sid) {
-        const existing = await loadPendingSession();
-        if (!existing || existing.sessionId === sid) await savePendingSession(sid, Date.now());
+        const existing = await pending.load();
+        if (!existing || existing.sessionId === sid) await pending.save(sid, Date.now());
       }
 
       const rec = await recoverPendingSession({
-        read: loadPendingSession,
+        read: pending.load,
         verify: (id) => payments.verifySession(id),
-        clear: clearPendingSession,
+        clear: pending.clear,
       });
-      if (!active) return;
+      if (!mounted.current) return;
       if (rec.kind === 'receipt') { cart.clear(); router.replace(`/receipt/${rec.orderId}`); return; }
       // Unresolved (resume) or terminal (cleared/none): hand back to checkout. Its
       // mount effect resumes a still-pending charge and shows a cleared/none one
       // as a normal, retryable checkout — never opening a second charge here.
       router.replace('/checkout');
     })();
-    return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [status]);
 
   return (
     <View style={styles.root}>

@@ -231,7 +231,7 @@ export const STRINGS = {
     // A card checkout's session must be for exactly what the screen shows
     // (audit F-X02-001, 20261020120000). Shown instead of opening a payment
     // page that would charge a different amount, or for a different order.
-    checkoutTotalChanged: 'The total for this order has changed. Check your order details and try again.',
+    checkoutTotalChanged: 'The total for this order changed after the card payment was prepared. You can pay by cash, change the order, or try the card again in 30 minutes.',
     checkoutEarlierPaymentOpen: 'A card payment you started earlier, for different order details, may still be in progress. Please try again in a few minutes.',
     checkoutAlreadyPlaced: 'An order was already placed from this checkout. Check your orders before ordering again.',
     payTryAgain: 'Try again',
@@ -423,6 +423,10 @@ export const STRINGS = {
     // Shown when Resend is pressed on a screen loaded before the cancellation.
     // The server's refusal message says the same in English.
     oc_resend_cancelled: 'This order was cancelled, so it was not sent to the branch.',
+    // Shown when Resend is refused because the branch has already started the
+    // order (reason order_in_progress, 20261022120000; audit H13). Sending it
+    // again would print a second ticket for food already being made.
+    oc_resend_in_progress: 'The branch is already preparing this order, so it was not sent again.',
     oc_refund_status: 'Refund status',
     oc_refund_pending: 'Refund pending',
     oc_refunded: 'Refunded',
@@ -619,8 +623,9 @@ export const STRINGS = {
     payGetHelp: 'التواصل مع الدعم',
     payBelowMinimum: 'يتطلب الدفع الإلكتروني ألا يقل الإجمالي عن 1.00 ريال. أوقف استبدال النقاط في هذا الطلب، أو ادفع نقداً.',
     // ENGINEERING-DRAFTED, NOT YET READ BY A NATIVE SPEAKER (F-X02-001,
-    // 2026-11-22). The three lines below need a native read before release.
-    checkoutTotalChanged: 'تغيّر إجمالي هذا الطلب. راجع تفاصيل طلبك ثم حاول مرة أخرى.',
+    // 2026-11-22). The three lines below need a native read before release;
+    // checkoutTotalChanged was redrafted 2026-12-03 (F-DELTA-10-003).
+    checkoutTotalChanged: 'تغيّر إجمالي هذا الطلب بعد تجهيز الدفع بالبطاقة. يمكنك الدفع نقداً، أو تعديل الطلب، أو المحاولة بالبطاقة مرة أخرى بعد 30 دقيقة.',
     checkoutEarlierPaymentOpen: 'قد تكون عملية دفع بالبطاقة بدأتها سابقاً لتفاصيل طلب مختلفة لا تزال قيد التنفيذ. يرجى المحاولة مرة أخرى بعد بضع دقائق.',
     checkoutAlreadyPlaced: 'تم تقديم طلب من عملية الدفع هذه بالفعل. راجع طلباتك قبل الطلب مرة أخرى.',
     payTryAgain: 'إعادة المحاولة',
@@ -789,6 +794,8 @@ export const STRINGS = {
     oc_cancelled_refunded_body: 'تم إلغاء طلبك واسترداد المبلغ. قد يستغرق ظهوره في بطاقتك بضعة أيام عمل.',
     oc_cancelled_refund_failed_body: 'تم إلغاء طلبك. تعذّر إتمام الاسترداد تلقائياً، وسيتولى فريقنا ذلك ويتواصل معك.',
     oc_resend_cancelled: 'تم إلغاء هذا الطلب، لذلك لم يُرسل إلى الفرع.',
+    // ENGINEERING-DRAFTED, NOT YET READ BY A NATIVE SPEAKER (audit H13, 2026-12-03).
+    oc_resend_in_progress: 'بدأ الفرع بتحضير هذا الطلب، لذلك لم يُرسل مرة أخرى.',
     oc_refund_status: 'حالة الاسترداد',
     oc_refund_pending: 'الاسترداد قيد المعالجة',
     oc_refunded: 'تم الاسترداد',

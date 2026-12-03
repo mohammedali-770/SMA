@@ -1619,12 +1619,33 @@ the web build deploys with every merge (CLAUDE.md §13).
 (`{status:'disabled', reason:'test_mode'}`), shown as "Online payment is
 unavailable right now." A TEST-mode attempt can never confirm an order.
 
-### The saved checkout pointer: who may set it, and when it is dropped (2026-11-24)
+### The saved checkout pointer: who may set it, and when it is dropped (2026-11-24, per account since 2026-12-03)
 
-The app keeps ONE pointer to the checkout it is waiting on
-(`sm.pendingCheckoutSession`, `features/checkout/pendingSession.ts`), and every
-later checkout, cash included, resolves it first. Two rules keep it from being
-steered (audit findings F-TA5-001 and F-TA5-002):
+The app keeps a pointer to the checkout it is waiting on, and every later
+checkout, cash included, resolves it first.
+
+**One pointer per account (audit H07, item 4; ships in the next EAS build).**
+The pointer used to be one key for the whole phone (`sm.pendingCheckoutSession`),
+so a checkout left open by one account was resumed by the next account to sign
+in, and that account could place no order at all. It is now stored under
+`sm.pendingCheckoutSession:<user id>` (`pendingSessionStore.ts`):
+
+- another account never reads, resumes or clears it;
+- the account that began the payment still finds it after signing out and back
+  in, so a captured payment still opens its receipt. Sign-out therefore keeps
+  it on purpose, which is safe now that no other account can read it;
+- sign-out removes the old device-wide record written by earlier builds, which
+  has no owner;
+- the first account to read an old device-wide record takes it over once. If it
+  belongs to someone else, `payment-verify` answers not-found and it is dropped,
+  as before. Dropping it unread could lose a captured payment of the account
+  that did begin it;
+- account deletion clears that account's pointer before signing out.
+
+The payment return route waits until sign-in state is known before it reads the
+pointer, because a cold start from the link renders before auth has loaded.
+
+Two rules keep it from being steered (audit findings F-TA5-001 and F-TA5-002):
 
 - **The payment return link may not replace it.** `spicymeal://payment/return?session=<id>`
   can be opened by any web page or app with any well-formed id. The route now
@@ -1633,15 +1654,41 @@ steered (audit findings F-TA5-001 and F-TA5-002):
 - **A session the signed-in customer cannot see is dropped.** `payment-verify`
   answers 404 with the sentence `Checkout session not found` for a session that
   never existed or belongs to someone else (row level security hides it). The
-  recovery now clears the pointer on exactly that sentence and reports `cleared`.
-  Any other failure (network, a server fault, a platform "function not found")
-  still keeps the pointer for a later retry, because a payment under way must
-  never be abandoned. This also frees the next account on a shared phone.
+  recovery clears the pointer and reports `cleared`. **Since item 4 the server
+  also sends `code: 'session_not_found'`** (`payment-verify` and
+  `payment-initiate`), and the app accepts the code or the sentence, so the
+  rule no longer rests on English text alone. The sentence is still accepted
+  because a function deployed before the code sends only that. Any other
+  failure (network, a server fault, a platform "function not found", which is
+  also a 404) still keeps the pointer for a later retry, because a payment under
+  way must never be abandoned.
 
 What is not changed: a payment still under way is never abandoned, and a real
 session of the customer's own is resumed exactly as before. If the link lands
 while another session is pending, that other session's payment is settled by
 the webhook and the next verify, not by the link.
+
+**Resuming on screen entry compares the total (F-DELTA-08-001).** Opening the
+checkout screen used to reopen a saved, unresolved checkout's payment page by
+itself, without the total check Place Order applies, so a checkout begun for
+pickup could charge the pickup total after the customer switched to delivery.
+It now reopens only when the saved session's total equals the total on screen.
+Otherwise, or when the total cannot be read, nothing opens, and Place Order
+resolves it with a message.
+
+**A total that differs says why (F-DELTA-10-003).** The card checkout key holds
+the order details and not the prices, so after a price, fee or setting change
+the server hands the same session back for the same details until it expires
+(30 minutes). The customer used to be told to check their details, which could
+not help. `checkoutTotalChanged` now says the card can be tried again in 30
+minutes, or the order paid by cash or changed. A resumed session that differs
+because it was begun for other details keeps `checkoutEarlierPaymentOpen`. Not
+changed: no session is retired early, which would need a database change.
+
+**The receipt names the in-progress refusal (audit H13 residual).** When Resend
+is refused because the branch has already moved the order past "received"
+(`reason: 'order_in_progress'`, `20261022120000`), the receipt now says so
+(`oc_resend_in_progress`) instead of nothing.
 
 ## 7. Channels without a branch step
 

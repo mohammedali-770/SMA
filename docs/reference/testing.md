@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**333 TypeScript test files declaring 4807 test blocks, plus 113 SQL suites.**
+**333 TypeScript test files declaring 4823 test blocks, plus 113 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -178,7 +178,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-114 files, 1508 declared test blocks.
+114 files, 1524 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -207,15 +207,15 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/checkout/checkoutGuards.test.ts` | 31 | decideQuantityChange |
 | `apps/mobile/src/features/checkout/checkoutHandoff.test.ts` | 7 | checkoutHandoff |
 | `apps/mobile/src/features/checkout/checkoutSessionKey.test.ts` | 9 | checkoutSessionKey |
-| `apps/mobile/src/features/checkout/checkoutSessionKeyWiring.test.ts` | 8 | the card checkout key covers every input sent to begin_checkout_session |
+| `apps/mobile/src/features/checkout/checkoutSessionKeyWiring.test.ts` | 9 | the card checkout key covers every input sent to begin_checkout_session |
 | `apps/mobile/src/features/checkout/checkoutTimeline.test.ts` | 6 | checkout timeline |
 | `apps/mobile/src/features/checkout/deliveryLocationWarning.test.ts` | 14 | mismatchDistanceKm — silence is the default |
 | `apps/mobile/src/features/checkout/loyaltySettingsReread.test.ts` | 25 | mapLoyaltyRedemption — a bad row is never looser than no row |
 | `apps/mobile/src/features/checkout/paymentUxWiring.test.ts` | 12 | the customer never reads raw server text after a payment error |
 | `apps/mobile/src/features/checkout/paymentWebViewWiring.test.ts` | 14 | CheckoutScreen opens the hosted page only in the in-app WebView |
-| `apps/mobile/src/features/checkout/pendingSession.test.ts` | 47 | parsePendingSession |
-| `apps/mobile/src/features/checkout/pendingSessionPointerWiring.test.ts` | 3 | the client constant is the sentence the server really sends |
-| `apps/mobile/src/features/checkout/pendingSessionStore.test.ts` | 5 | savePendingSession keeps a checkout tied to the cart it was begun for |
+| `apps/mobile/src/features/checkout/pendingSession.test.ts` | 48 | parsePendingSession |
+| `apps/mobile/src/features/checkout/pendingSessionPointerWiring.test.ts` | 9 | the client constant is the sentence the server really sends |
+| `apps/mobile/src/features/checkout/pendingSessionStore.test.ts` | 12 | savePendingSession keeps a checkout tied to the cart it was begun for |
 | `apps/mobile/src/features/checkout/previewParity.test.ts` | 8 | checkout preview matches compute_order_snapshot (PG-31) |
 | `apps/mobile/src/features/checkout/previewTotals.test.ts` | 51 | lineTotal |
 | `apps/mobile/src/features/checkout/vatLabel.test.ts` | 8 | the checkout VAT label carries the configured rate |
@@ -240,7 +240,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/order/stackedTabsWiring.test.ts` | 4 | screens opened above another route go back to it |
 | `apps/mobile/src/features/order/variantSelection.test.ts` | 13 | makeCartItemId — the tier is part of the identity |
 | `apps/mobile/src/features/orders/branchNumberCard.test.ts` | 5 | the receipt never shows a pending branch number |
-| `apps/mobile/src/features/orders/cancelledOrderWiring.test.ts` | 5 | cancelled order wiring |
+| `apps/mobile/src/features/orders/cancelledOrderWiring.test.ts` | 6 | cancelled order wiring |
 | `apps/mobile/src/features/orders/loyaltyEarnState.test.ts` | 7 | loyaltyEarnState |
 | `apps/mobile/src/features/orders/orderConfirmation.test.ts` | 26 | reference and channel safety |
 | `apps/mobile/src/features/orders/orderConfirmationSqlParity.test.ts` | 8 | customer_order_state — SQL/TS parity |

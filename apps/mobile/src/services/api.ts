@@ -498,13 +498,31 @@ export interface PaymentInitiateResult {
 // No `orderNumber`: the internal SM-… id is never returned to a customer client
 // (Issue #94). The app navigates by orderId and renders the branch's number only.
 export interface PaymentVerifyResult { status: string; messageKey?: string; orderId?: string | null; }
+/**
+ * A payment function's refusal: the server's `error` text as the message, and
+ * its machine `code` when it sent one (e.g. `session_not_found`, read by
+ * pendingSession.isSessionGoneError). The message is never shown to a customer.
+ */
+export class PaymentFnError extends Error {
+  readonly code: string | null;
+  constructor(message: string, code: string | null) {
+    super(message);
+    this.name = 'PaymentFnError';
+    this.code = code;
+  }
+}
 async function invokePaymentFn<T>(fn: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke(regionalFunction(fn), { body });
   if (error) {
     let msg = error.message;
-    const ctx = (error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
-    try { const b = ctx?.json ? await ctx.json() : null; if (b?.error) msg = b.error; } catch { /* keep msg */ }
-    throw new Error(msg);
+    let code: string | null = null;
+    const ctx = (error as { context?: { json?: () => Promise<{ error?: string; code?: unknown }> } }).context;
+    try {
+      const b = ctx?.json ? await ctx.json() : null;
+      if (b?.error) msg = b.error;
+      if (typeof b?.code === 'string') code = b.code;
+    } catch { /* keep msg */ }
+    throw new PaymentFnError(msg, code);
   }
   return data as T;
 }

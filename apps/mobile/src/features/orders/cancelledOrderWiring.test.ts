@@ -57,6 +57,19 @@ describe('cancelled order wiring', () => {
     );
   });
 
+  it('the receipt names the in-progress refusal too (audit H13 residual)', () => {
+    // The server refuses a Resend once the branch has moved the order past
+    // "received" (20261022120000); the app had no copy for that reason.
+    const { body } = latestResendDefinition();
+    expect(body).toContain("'reason','order_in_progress'");
+    const screen = read('apps/mobile/src/features/orders/ReceiptScreen.tsx');
+    expect(screen).toContain(
+      "else if (res?.reason === 'order_in_progress') setResendError(t('oc_resend_in_progress'));",
+    );
+    expect(STRINGS.en.oc_resend_in_progress.length).toBeGreaterThan(0);
+    expect(STRINGS.ar.oc_resend_in_progress.length).toBeGreaterThan(0);
+  });
+
   it('the hero and the card read the state from the whole order, status included', () => {
     expect(read('apps/mobile/src/features/orders/view/ConfirmationHero.tsx')).toContain(
       'orderConfirmationState(order)',

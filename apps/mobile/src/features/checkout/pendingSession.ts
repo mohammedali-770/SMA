@@ -16,8 +16,17 @@
 
 import { STRINGS, type StringKey } from '../../i18n/strings';
 
-/** AsyncStorage key holding the single in-flight checkout session, if any. */
-export const PENDING_SESSION_KEY = 'sm.pendingCheckoutSession';
+/**
+ * The device-wide key every build before audit H07 wrote: one in-flight
+ * checkout for the whole phone, whoever began it. Read once and moved into the
+ * signed-in account's slot (pendingSessionStore.ts), then removed.
+ */
+export const LEGACY_PENDING_SESSION_KEY = 'sm.pendingCheckoutSession';
+
+/** AsyncStorage key holding ONE account's in-flight checkout session, if any. */
+export function pendingSessionKey(userId: string): string {
+  return `${LEGACY_PENDING_SESSION_KEY}:${userId}`;
+}
 
 export interface PendingSession {
   sessionId: string;
@@ -203,16 +212,22 @@ export function refusalDropsSession(init: { status?: string | null; reason?: str
  * the checkout session: it never existed, or it belongs to somebody else (row
  * level security hides it). Either way THIS customer can never resume it, so a
  * saved pointer to it is dead weight rather than something to retry. Pinned
- * against the server's string in pendingSessionPointerWiring.test.ts.
+ * against the server in pendingSessionPointerWiring.test.ts.
  *
- * Only this exact server sentence counts. A platform "function not found" (a
- * function that is down or not deployed) carries no such sentence, so an outage
- * still keeps the pointer.
+ * The server says so with a machine code, `session_not_found` (audit H07: the
+ * check used to rest on the English sentence alone). The sentence is still
+ * accepted, because a payment-verify deployed before the code was added sends
+ * only that. A platform "function not found" (a function that is down or not
+ * deployed) carries neither, so an outage still keeps the pointer: the HTTP
+ * status alone is never enough, since that answer is a 404 too.
  */
 export const SESSION_NOT_FOUND_MESSAGE = 'Checkout session not found';
+export const SESSION_NOT_FOUND_CODE = 'session_not_found';
 
 export function isSessionGoneError(err: unknown): boolean {
-  return err instanceof Error && err.message === SESSION_NOT_FOUND_MESSAGE;
+  if (!(err instanceof Error)) return false;
+  const code = (err as { code?: unknown }).code;
+  return code === SESSION_NOT_FOUND_CODE || err.message === SESSION_NOT_FOUND_MESSAGE;
 }
 
 export type RecoverResult =
@@ -240,7 +255,9 @@ export async function recoverPendingSession(deps: {
   /**
    * The card checkout key for the details now on screen. Passed only where the
    * customer has chosen them (Place Order), never on screen entry, where the
-   * screen's defaults are not a choice.
+   * screen's defaults are not a choice. Screen entry guards a resume by total
+   * instead: it reopens a saved checkout only when its total is the one shown
+   * (CheckoutScreen, F-DELTA-08-001).
    */
   currentCheckoutKey?: string | null;
   abandon?: (sessionId: string) => Promise<VerifyOutcome>;
