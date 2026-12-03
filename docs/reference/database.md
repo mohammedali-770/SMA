@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **177**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261208120000_order_give_up_returns.sql`.
+Migration files in the repository: **178**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261209120000_card_coupon_reservation.sql`.
 
 ## Tables
 
@@ -138,7 +138,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `audit_admin_table_change` | 1 | `20261007120000_audit_trail.sql` |
 | `audit_order_status_change` | 1 | `20261007120000_audit_trail.sql` |
 | `audit_rows_are_append_only` | 1 | `20261007120000_audit_trail.sql` |
-| `begin_checkout_session` | 6 | `20261201120000_checkout_lookup_captured_attempt.sql` |
+| `begin_checkout_session` | 7 | `20261209120000_card_coupon_reservation.sql` |
 | `begin_lazywait_create_attempt` | 3 | `20261022120000_pos_resend_refund_guards.sql` |
 | `begin_payment_attempt` | 3 | `20261012120000_cancelled_orders_guard.sql` |
 | `begin_session_attempt` | 3 | `20261019120000_loyalty_points_reservation.sql` |
@@ -170,6 +170,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `compute_campaign_discount` | 2 | `20260920120000_promo_disclosure_hardening.sql` |
 | `compute_order_snapshot` | 9 | `20260924120000_place_order_variant_availability.sql` |
 | `confirm_order_payment` | 4 | `20261003120000_moyasar_only_payments.sql` |
+| `coupon_uses_reserved` | 1 | `20261209120000_card_coupon_reservation.sql` |
 | `create_account_deletion_request` | 1 | `20260715120000_account_deletion.sql` |
 | `current_app_role` | 1 | `20260707120100_profiles.sql` |
 | `current_staff_branch_id` | 1 | `20260820100500_ops_branch_scoping.sql` |
@@ -296,7 +297,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `payments_needing_attention_internal` | 1 | `20261013120000_payment_refund_visibility.sql` |
 | `pg_temp` | 2 | `20261201120000_checkout_lookup_captured_attempt.sql` |
 | `place_customer_order` | 4 | `20261024120000_cash_order_input_match_expired_session_lookup.sql` |
-| `place_order` | 20 | `20261205120000_money_path_residuals.sql` |
+| `place_order` | 21 | `20261209120000_card_coupon_reservation.sql` |
 | `point_in_active_delivery_zone` | 1 | `20260710120000_delivery_zones.sql` |
 | `pos_confirmation_channel_active` | 1 | `20260724120000_order_confirmation_state_machine.sql` |
 | `pos_next_attempt_at` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |

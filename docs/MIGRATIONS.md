@@ -16,6 +16,11 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-03 (coupon): ONE unapplied file, `20261209120000_card_coupon_reservation`**
+>   (written, validated, awaiting approval; ledger row 139, §86). It adds
+>   `coupon_uses_reserved` and redefines `begin_checkout_session` and **`place_order`
+>   — the money-path hash moves, by intent, to `389fede5…`**. No deploy. Name it by
+>   version. The bullet below is the earlier position.
 > - **Amended 2026-12-03 (latest): ONE unapplied file, `20261208120000_order_give_up_returns`**
 >   (written, validated, awaiting approval; ledger row 138, §85). 177 repository
 >   files / 182 live history rows. It adds a column and a trigger on `orders` and
@@ -2043,9 +2048,10 @@ production.
 | 136 | 20261206120000 | erasure_capturable_sessions | `74266abb1763` | 20261202120721 | erasure_capturable_sessions | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-02 12:07:21 UTC** (live `20261202120721`) on the owner's word "apply 20261206120000", one call, the merged file (`6f102e5`, sha256 `74266abb…`) sent unchanged after re-hashing. History **180 → 181**. Afterwards: one overload, `anon`/`authenticated` cannot execute it, `service_role` can; a random id returns 0; money path unmoved (`5555a23d…` / `22e2d429…`); 0 open deletion requests. **`account-delete-process` deployed after it** (version 15, 12:10:10 UTC, `verify_jwt` false, read back identical to the merged branch); every scheduled run from 12:14 UTC answered 200, `errored: 0`. Written 2026-12-02. §83. Audit F-DBM-04-003 (item 10's erasure half): account deletion counted only `pending_payment` sessions as a blocker, so an expired session with an open invoice was erased with its payment record and a later capture found no session. Adds `account_capturable_checkout_sessions(uuid)` (service_role only): `pending_payment` OR `checkout_session_may_still_capture`. New function only; nothing redefined; money path untouched. **Implies an `account-delete-process` deploy, AFTER the apply.** sha256 `74266abb17631a92339fae0680fa5eb446f9828b838e878d9492d98be4095216`, 83 lines / 4 552 bytes. Apply: "apply 20261206120000", then the deploy (`docs/OWNER_ACTIONS.md` §71). |
 | 137 | 20261207120000 | pos_failed_matches_unscheduled_failed | `23fc70e8ba52` | 20261203073515 | pos_failed_matches_unscheduled_failed | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-03 07:35:15 UTC** (live `20261203073515`) on the owner's word "apply 20261207120000", one call, the merged file (`d01bb1c`, sha256 `23fc70e8…`) sent unchanged after re-hashing. History **181 → 182**. Afterwards: one overload, normalized post-image `7e0b8433…`, `anon`/`authenticated` cannot execute it, `service_role` can; money path unmoved (`5555a23d…` / `22e2d429…`). No deploy. Written 2026-12-03. §84. Audit F-DELTA-09-001 (item 6): a POS send that never connected (or a 429) is parked by the database as `failed` with no schedule, and its customer event rewritten to `pos_failed`; `pos_sync_status_matches` accepted `pos_failed` only for `blocked`/`dead_letter`, so the claim marked it `superseded` and nobody was told. Redefines that one predicate (same signature, `language sql stable`, grants unchanged) so `pos_failed` also matches `failed` with no `sync_next_attempt_at` and no usable POS reference. Refuses to apply unless the live body's normalized md5 is the pre-image `d7de100c…` or its own post-image `7e0b8433…`. Money path untouched; **no deploy implied** (worker change is comments only). sha256 `23fc70e8ba52b5268817963d29b2a4ca9016c9b38e5fac8209aec5e55c405890`, 155 lines / 8 086 bytes. Apply: "apply 20261207120000" (`docs/OWNER_ACTIONS.md` §73). |
 | 138 | 20261208120000 | order_give_up_returns | `ec646da60f4c` | — | — | — | **B** | not applied | — | none | high if `db push` | **NOT APPLIED — written 2026-12-03, awaiting approval.** §85. Audit item 11 (F-X02-003, PG-15, PG-30, F-DELTA-03-002) and the owner's 2026-12-03 decision: when the system gives up on a paid order in `received` (the point where `order_refund_due()` holds, refund state and total set aside), the points its `redeem` rows took and its coupon use come back at once. New column `orders.give_up_returned_at`, new BEFORE UPDATE trigger `return_order_give_up()`; `admin_set_order_status` (two anchored substitutions) counts that return when cancelling; `guard_order_progress_refund` (three) refuses a forward move or a resend for a given-up order and treats a lease-expired refund as blocking. Pre-images (normalized) `777efa59…` / `09ecea16…`, read live; post-images `63641b1b…` / `2143a994…`. Money path untouched (asserted); no deploy implied. sha256 `ec646da60f4ca9934ae61fbeab30278965e9c87c516f8f4795ac091ad2dd3cbd`, 608 lines / 31 636 bytes. Apply: "apply 20261208120000" (`docs/OWNER_ACTIONS.md` §74). |
+| 139 | 20261209120000 | card_coupon_reservation | `ee95476f50e4` | — | — | — | **B** | not applied | — | **money path** | high if `db push` | **NOT APPLIED — written 2026-12-03, awaiting approval.** §86. Audit F-X02-002 (item 11): the card path reserved nothing against a coupon's `usage_limit`, so every card checkout opened while one use remained was honoured. New `coupon_uses_reserved(code, exclude)` (the `loyalty_points_reserved` "still open" rule, service_role only); `begin_checkout_session` refuses "Coupon usage limit reached" when uses made plus held reach the limit, under the coupon's row lock; `place_order` takes the same lock and counts held uses. **`place_order` moves `5555a23d…` → `389fede5…`, by intent;** `compute_order_snapshot` unchanged. Pre-images read live (`begin_checkout_session` normalized `68d8df4e…`). No deploy. sha256 `ee95476f50e44e421abc63a828af37415bfcdc5bedef70f0e2c9f92fed8b8d01`, 1 047 lines / 55 290 bytes. Apply: "apply 20261209120000" (`docs/OWNER_ACTIONS.md` §75). |
 
-Reconciliation check: the rows above detail **138 repository rows, 135 of which
-carry a live version** (**recomputed 2026-12-03 from the table itself**, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
+Reconciliation check: the rows above detail **139 repository rows, 135 of which
+carry a live version** (**recomputed 2026-12-03 from the table itself**, when row 139 was added unapplied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
 below that superseded was 132 / 129 while row 132 was written and unapplied, and 131 / 129 after row 131 was applied, before that 130 / 128, recomputed 2026-11-24 when row 130 was marked applied, and before that 122 / 119, recomputed 2026-11-18 when row 122 was added unapplied;
 it read 121 / 119 when row 121 was marked applied, 121 / 118 when row 121 was
 added unapplied, 120 / 118 after row 120, 119 / 117 after rows 118-119, and
@@ -12472,4 +12478,40 @@ One overload of each function, at the pre-images above. **0** orders with any re
 - The app's "Your payment will be refunded automatically" line for a 0.00 order (PG-30's copy half): an app string.
 - F-X02-002, the card path not reserving a coupon's limited uses: the next file.
 - F-X02-004 (reports cannot tell refunded from settled) needs no change: since `20261022120000` a refunded order cannot reach `delivered`, the only status reports count, and Production has no refunded order.
+
+## 86. A card checkout reserves a limited coupon's use — NOT APPLIED, awaiting approval (ledger row 139)
+
+`20261209120000_card_coupon_reservation`. Audit F-X02-002 (medium), the last open part of item 11.
+
+### The defect
+
+The cash path refuses the use that would pass a coupon's `usage_limit`. The card path checked the limit only through `validate_coupon` when the checkout opened (an unlocked read) and reserved nothing; the payment's finalization then adds the use with no limit test, deliberately, because the customer has already paid. So every card checkout opened while one use remained was honoured, and the count passed the limit with nothing reporting it.
+
+### The change
+
+- **`coupon_uses_reserved(p_code, p_exclude_session)`**: open card checkouts holding the coupon with a real discount, under the same "still open" rule as `loyalty_points_reserved` (no order yet; a live session, or a payment attempt that can still complete). `service_role` only.
+- **`begin_checkout_session`**: takes the coupon's row lock and refuses "Coupon usage limit reached" (P0001, the cash path's message) when uses made plus held reach the limit. A same-key resume returns before this point and is not refused by its own hold. One declaration and one anchored insertion.
+- **`place_order`**: takes the same lock, then counts held uses as taken, so a cash order cannot spend the use an open card checkout holds. One anchored substitution. **The money-path hash moves `5555a23d…` → `389fede5…`, by intent;** record it as the new baseline at apply.
+- **Unchanged:** the finalization's non-raising increment (a held use becomes a real one when the session gets its order), `compute_order_snapshot` (asserted), `validate_coupon`. The preview can still show the discount while every remaining use is held; the checkout then refuses it.
+
+### Pre-images
+
+Read live 2026-12-03, equal to the local chain: `begin_checkout_session` comment-normalized `68d8df4e82a89a1551dd84ac6dcea171`; `place_order` `md5(pg_get_functiondef)` `5555a23dde6397b81ba62058bb182112`. Post-images `efa423dc51ebea06a7bfb83136bb3c22` / `389fede58e44087478334480897b2f8e`. The file refuses anything else and accepts its own post-images.
+
+### Fingerprint
+
+sha256 `ee95476f50e44e421abc63a828af37415bfcdc5bedef70f0e2c9f92fed8b8d01`, 1 047 lines / 55 290 bytes. Re-hash the MERGED copy before applying.
+
+### Validated
+
+- **Own probe** (rolled back, rollback proven; triggers off for its own writes so no customer account is made): one held use from a live session, case ignored; none from an expired session, a zero-discount session or a consumed one; the exclusion; an expired session whose payment can still complete keeps holding.
+- **Paired suite** `supabase/tests/card_coupon_reservation_test.sql`, six cases through the real `begin_checkout_session`, `place_customer_order` and `finalize_checkout_session`. With only the counting function installed on the unpatched chain, CASE 1 fails exactly as the audit recorded: the second card checkout "answered ok".
+- **Mutants:** eight. Six killed by the suite, seven by the file's own block. **One equivalent, recorded:** dropping `s.order_id is null` changes nothing, because a session gets its order only when it becomes `consumed`, which the status filter already excludes.
+- **Re-runnable:** applied twice onto a copy of the full chain.
+- **Six suites pin the money-path baseline** (`advisor_fixes`, `cancelled_order_followups`, `cancelled_orders_guard`, `payment_refund_visibility`, `refund_cancelled_paid_orders`, `refund_retry_backoff`). They now expect `389fede5…`, as #572 updated them for `5555a23d…`. Each still asserts what it always did: that its own subject left the money path alone.
+- **Not re-runnable after this file:** `20261208120000` (applied 2026-12-03) asserts `place_order` at `5555a23d…`, so re-running it on top of this one fails its own check. That is the shape of every earlier file that pins the money path.
+
+### Read live before writing (2026-12-03, read-only)
+
+**0** coupons carry a usage limit, so applying it changes nothing a customer can see today.
 

@@ -754,7 +754,7 @@ begin
     raise exception 'CASE 9 FAILED: the one-argument claim_order_refund still exists beside the new one';
   end if;
   select md5(pg_get_functiondef('public.place_order(uuid, public.order_type, jsonb, uuid, text, text, integer, uuid, text)'::regprocedure)) into v;
-  if v <> '5555a23dde6397b81ba62058bb182112' then raise exception 'CASE 9 FAILED: place_order moved to %', v; end if;
+  if v <> '389fede58e44087478334480897b2f8e' then raise exception 'CASE 9 FAILED: place_order moved to %', v; end if;
   select md5(pg_get_functiondef('public.compute_order_snapshot(uuid, uuid, public.order_type, jsonb, uuid, text, integer)'::regprocedure)) into v;
   if v <> '22e2d42935459e7bf93abb2941b56325' then raise exception 'CASE 9 FAILED: compute_order_snapshot moved to %', v; end if;
   raise notice 'CASE 9 ok: grants unchanged, money path unchanged';
