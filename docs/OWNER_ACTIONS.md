@@ -6721,6 +6721,24 @@ No coupon has a limit today, so nothing changes for anyone until one does.
 
 No deploy and no app build.
 
+## 76. Stuck orders that need nobody stop alarming (audit item 12)
+
+**What it fixes.** An order the branch made by hand before it reached the POS
+stayed a critical alert for ever, kept the Order Integrity card red, and nothing
+in the console could end it. Now those orders are ignored automatically, an
+administrator can press **Handled by hand** (Settings → Integrations → Lazywait
+sync monitor) on any other stuck order and write what was done, and an order
+waiting on POS verification raises a warning after 15 minutes. Nothing is stuck
+today, so nothing changes until an order is.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head; the console button ships with it |
+| 2 | Apply `20261210120000` | your word, naming the version | history +1; post-images `1f5b6b51…` / `2c169398…` / `426726c4…`; `admin_mark_pos_handled_manually` present, `anon` cannot call it; money path unmoved (`389fede5…` / `22e2d429…`). The file checks this itself |
+
+**Order matters a little:** until step 2, the button answers "function not
+found". Apply first if you can. No deploy and no app build.
+
 ## Owner-action closeout rule
 
 When an item is completed:

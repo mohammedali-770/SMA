@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **178**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261209120000_card_coupon_reservation.sql`.
+Migration files in the repository: **179**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261210120000_parked_order_exits.sql`.
 
 ## Tables
 
@@ -116,6 +116,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `admin_list_role_change_audit` | 1 | `20260810141000_staff_access_directory.sql` |
 | `admin_list_staff` | 2 | `20261203120000_staff_mfa_pinned_factor.sql` |
 | `admin_loyalty_stats` | 1 | `20261008120000_admin_loyalty_stats.sql` |
+| `admin_mark_pos_handled_manually` | 1 | `20261210120000_parked_order_exits.sql` |
 | `admin_order_stats` | 1 | `20260806130000_admin_ranged_orders_and_stats.sql` |
 | `admin_pin_staff_factor` | 1 | `20261203120000_staff_mfa_pinned_factor.sql` |
 | `admin_push_availability_copy` | 1 | `20260928120000_admin_push_closure_notifications.sql` |
@@ -233,7 +234,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `lazywait_mapping_status` | 1 | `20260708150000_lazywait_catalog_mapping.sql` |
 | `lazywait_pos_ref_is_usable` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
 | `lazywait_reap_without_worker` | 1 | `20261204120000_lazywait_reap_when_worker_unreachable.sql` |
-| `lazywait_requeue_eligibility` | 2 | `20260827120000_lazywait_delivery_sync.sql` |
+| `lazywait_requeue_eligibility` | 3 | `20261210120000_parked_order_exits.sql` |
 | `lazywait_sync_health_summary` | 1 | `20260721150000_lazywait_sync_health_summary.sql` |
 | `list_failed_order_refunds` | 1 | `20260724120000_order_confirmation_state_machine.sql` |
 | `list_integration_settings` | 1 | `20260707121000_integration_settings.sql` |
@@ -279,11 +280,11 @@ A function defined by more than one migration has been redefined; the last defin
 | `operations_health_summary` | 2 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `order_integrity_acknowledge_incident` | 1 | `20260721170000_order_integrity_watchdog.sql` |
 | `order_integrity_admin_summary` | 1 | `20260721170000_order_integrity_watchdog.sql` |
-| `order_integrity_health_summary` | 2 | `20260810113000_order_integrity_stranded_orders_health.sql` |
+| `order_integrity_health_summary` | 3 | `20261210120000_parked_order_exits.sql` |
 | `order_integrity_incident_timeline` | 1 | `20260721170000_order_integrity_watchdog.sql` |
 | `order_integrity_list_incidents` | 1 | `20260721170000_order_integrity_watchdog.sql` |
 | `order_integrity_suppress_incident` | 1 | `20260721170000_order_integrity_watchdog.sql` |
-| `order_integrity_watchdog` | 5 | `20261016120000_refund_retry_backoff.sql` |
+| `order_integrity_watchdog` | 6 | `20261210120000_parked_order_exits.sql` |
 | `order_item_note_is_acceptable` | 1 | `20260821170000_order_item_notes.sql` |
 | `order_note_is_acceptable` | 1 | `20260819120000_order_note_length_limit.sql` |
 | `order_note_normalized` | 1 | `20260819120000_order_note_length_limit.sql` |

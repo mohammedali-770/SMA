@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { lazywaitRequeueEligibility, requeueEligibilityMessage, isUsablePosRef } from './lazywaitRequeue';
+import {
+  canMarkHandledManually, lazywaitRequeueEligibility, requeueEligibilityMessage, isUsablePosRef,
+} from './lazywaitRequeue';
 
 const NOW = Date.parse('2026-07-21T00:10:00.000Z');
 const future = '2026-07-21T00:15:00.000Z'; // deadline not yet passed
@@ -94,6 +96,18 @@ describe('lazywaitRequeueEligibility (mirror of SQL rule)', () => {
     }, NOW)).toBe('not_retryable');
   });
 
+  it('refuses an order an administrator marked handled by hand (20261210120000)', () => {
+    // Inside its window and budget, so only the mark refuses it.
+    expect(lazywaitRequeueEligibility({
+      lazywait_sync_state: 'dead_letter', order_type: 'pickup', sync_attempt_count: 1,
+      pos_sync_deadline_at: future, sync_blocked_reason: 'handled_manually',
+    }, NOW)).toBe('not_retryable');
+    expect(lazywaitRequeueEligibility({
+      lazywait_sync_state: 'dead_letter', order_type: 'pickup', sync_attempt_count: 1,
+      pos_sync_deadline_at: future, sync_blocked_reason: null,
+    }, NOW)).toBe('requeued');
+  });
+
   it('rejects non-retryable states', () => {
     expect(lazywaitRequeueEligibility({ lazywait_sync_state: 'syncing', order_type: 'delivery', pos_sync_deadline_at: future }, NOW))
       .toBe('not_retryable');
@@ -117,5 +131,24 @@ describe('lazywaitRequeueEligibility (mirror of SQL rule)', () => {
     for (const e of ['deadline_expired', 'confirmation_required', 'already_synced', 'ref_present_unverified', 'may_have_sent', 'attempt_limit_reached', 'not_retryable'] as const) {
       expect(requeueEligibilityMessage(e)).toBeTruthy();
     }
+  });
+});
+
+describe('canMarkHandledManually (20261210120000)', () => {
+  it.each([
+    ['blocked', 'missing_branch_mapping', true],
+    ['blocked', 'refund_started', true],
+    ['dead_letter', null, true],
+    ['confirmation_required', null, true],
+    ['blocked', 'handled_manually', false],
+    ['blocked', 'order_progressed', false],
+    ['blocked', 'delivery_schema_unconfirmed', false],
+    ['failed', null, false],
+    ['pending', null, false],
+    ['syncing', null, false],
+    ['synced', null, false],
+    [null, null, false],
+  ])('%s / %s -> %s', (state, reason, expected) => {
+    expect(canMarkHandledManually({ lazywait_sync_state: state, sync_blocked_reason: reason })).toBe(expected);
   });
 });

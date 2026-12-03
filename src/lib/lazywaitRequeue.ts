@@ -58,6 +58,9 @@ export function lazywaitRequeueEligibility(row: RequeueRow, now: number = Date.n
   // attempted and are up to a month old, with no deadline to stop them, so a
   // Retry click would print a stale ticket in a live kitchen.
   if (row.sync_blocked_reason === 'delivery_schema_unconfirmed') return 'not_retryable';
+  // An administrator marked it handled by hand (20261210120000): a resend would
+  // put a second ticket in the kitchen.
+  if (row.sync_blocked_reason === 'handled_manually') return 'not_retryable';
   // RESEND SAFETY: ANY stored ref marker (even blank/malformed) blocks an
   // automatic resend — do NOT trim here. A USABLE ref proves creation
   // (already_synced); a merely-present marker (or 'synced' without a usable ref)
@@ -71,6 +74,20 @@ export function lazywaitRequeueEligibility(row: RequeueRow, now: number = Date.n
   if ((row.sync_attempt_count ?? 0) >= POS_MAX_ATTEMPTS) return 'attempt_limit_reached';
   if (row.pos_sync_deadline_at != null && now >= Date.parse(row.pos_sync_deadline_at)) return 'deadline_expired';
   return 'requeued';
+}
+
+/**
+ * Whether the monitor offers "Handled by hand" (admin_mark_pos_handled_manually,
+ * 20261210120000): an order stuck before the POS that still raises an alert.
+ * order_progressed needs nobody already, delivery_schema_unconfirmed was never
+ * meant to reach the POS, and a handled order is done. The server is the
+ * authority: it also refuses an order the customer could still resend.
+ */
+export function canMarkHandledManually(row: RequeueRow): boolean {
+  const state = row.lazywait_sync_state ?? '';
+  if (!['blocked', 'dead_letter', 'confirmation_required'].includes(state)) return false;
+  return !['handled_manually', 'order_progressed', 'delivery_schema_unconfirmed']
+    .includes(row.sync_blocked_reason ?? '');
 }
 
 /** Short internal (admin-facing) message for an ineligible requeue; null when requeuable. */

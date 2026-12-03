@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2, PlugZap, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Loader2, PlugZap, RefreshCw } from 'lucide-react';
 
 import { Card } from '../../design-system/ui/Card';
 import { Notice } from '../../design-system/ui/Notice';
 import { StatusPill, type PillTone } from '../../design-system/ui/StatusPill';
 import { Text } from '../../design-system/ui/Text';
 import { orders as ordersApi, LazywaitMonitorRow } from '../../lib/api';
-import { lazywaitRequeueEligibility, requeueEligibilityMessage, isUsablePosRef } from '../../lib/lazywaitRequeue';
+import {
+  canMarkHandledManually, lazywaitRequeueEligibility, requeueEligibilityMessage, isUsablePosRef,
+} from '../../lib/lazywaitRequeue';
 import { LazywaitCatalogMapping } from './LazywaitCatalogMapping';
 
 /**
@@ -15,7 +17,8 @@ import { LazywaitCatalogMapping } from './LazywaitCatalogMapping';
  *  - pull the Lazywait catalog + confirm branch/category/product/group/modifier
  *    id mappings (LazywaitCatalogMapping),
  *  - see per-order sync state / ref / order number / blocked reason / last error,
- *  - re-queue a failed / blocked / dead-lettered order.
+ *  - re-queue a failed / blocked / dead-lettered order,
+ *  - mark a stuck order handled by hand, with a note (20261210120000).
  * Self-contained (loads its own data) so it drops into Settings without context wiring.
  */
 const STATE_TONE: Record<string, PillTone> = {
@@ -25,6 +28,7 @@ const STATE_TONE: Record<string, PillTone> = {
   failed: 'warning',
   blocked: 'danger',
   dead_letter: 'danger',
+  confirmation_required: 'warning',
   skipped: 'neutral',
 };
 const RETRYABLE = new Set(['failed', 'blocked', 'dead_letter', 'skipped']);
@@ -37,6 +41,11 @@ const RETRYABLE = new Set(['failed', 'blocked', 'dead_letter', 'skipped']);
  * 50 of them.
  */
 export const LAZYWAIT_MONITOR_ROWS = 50;
+
+/** The prompt for "Handled by hand". Exported so the test reads the same words. */
+export const HANDLED_PROMPT =
+  'Handled by hand / verified in POS. Say what was done (3 to 500 characters). '
+  + 'It is kept in the admin audit log, and this order will never be sent to the POS again.';
 
 const TH = 'py-1 pe-2 text-start';
 const TD = 'py-1.5 pe-2 align-top';
@@ -71,6 +80,25 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Retry failed');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const markHandled = async (id: string) => {
+    const note = window.prompt(HANDLED_PROMPT);
+    if (note === null) return;
+    setBusy(`handled:${id}`);
+    setMsg(null);
+    setError(null);
+    try {
+      const res = await ordersApi.markPosHandledManually(id, note);
+      setMsg(res.outcome === 'already_handled'
+        ? 'Already marked handled by hand'
+        : 'Marked handled by hand. Its alerts clear after the next two watchdog scans.');
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not mark the order handled');
     } finally {
       setBusy(null);
     }
@@ -183,6 +211,19 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
                             {eligMsg}
                           </Text>
                         ) : null}
+                        {!disabled && canMarkHandledManually(o) && (
+                          <button
+                            type="button"
+                            onClick={() => markHandled(o.id)}
+                            disabled={busy === `handled:${o.id}`}
+                            className="ds-motion ms-auto mt-1 inline-flex min-h-8 items-center gap-1 rounded-[var(--radius-ds-sm)] px-2 transition-colors duration-150 hover:bg-con-surface-2 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2"
+                          >
+                            {busy === `handled:${o.id}`
+                              ? <Loader2 className="size-3 animate-spin text-ember" aria-hidden="true" />
+                              : <CheckCircle2 className="size-3 text-ember" aria-hidden="true" />}
+                            <Text variant="caption" tone="ember" as="span">Handled by hand</Text>
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
@@ -196,6 +237,7 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
       <Text variant="caption" tone="tertiary" as="p">
         Delivery orders sync like pickup. The destination is sent as `delivery_address` and repeated in the ticket note; an order with no usable address is held as `missing_delivery_address`.
         Blocked = missing mapping or config; dead-letter = exhausted retries. Configure credentials in the Lazywait card above.
+        Handled by hand ends a stuck order&apos;s alerts once the branch has it (made by hand, or found in the POS); it never sends the order.
       </Text>
     </Card>
   );
