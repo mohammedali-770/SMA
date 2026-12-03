@@ -134,6 +134,8 @@ export const RULE_CODES = [
   'PAYMENT_CONFIRMATION_FAILED',
   // 20261016120000: a refund still being retried (gap PG-01).
   'REFUND_STUCK',
+  // 20261210120000: an order awaiting POS verification for 15 minutes (warning).
+  'POS_CONFIRMATION_REQUIRED',
 ];
 
 /** Short display form for a branch/order uuid. */

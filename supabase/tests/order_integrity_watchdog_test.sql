@@ -163,9 +163,15 @@ begin
   perform pg_temp.oiw_order('W-R10-RECENT','pending','pending','pickup','received',null, null, now()-interval '5m');                   -- overdue < 10m
   perform pg_temp.oiw_order('W-R11-TP','awaiting_payment','pending','pickup','received',null,null,null, now()-interval '25h');         -- R11 (after cutoff)
   perform pg_temp.oiw_order('W-R11-LEGACY','awaiting_payment','pending','pickup','received',null,null,null, now()-interval '30h');     -- legacy (before cutoff)
-  -- confirmation_required is intentionally NOT a rule (handled by the verification
-  -- feed); seed one to prove the watchdog leaves it alone.
-  perform pg_temp.oiw_order('W-CONF-REQ','confirmation_required','paid','pickup','received',null, now()-interval '20m');               -- must NOT be flagged
+  -- confirmation_required: R19 (20261210120000) warns once the order has waited
+  -- 15 minutes, counted from its first POS failure (unset here, so from
+  -- created_at). W-CONF-REQ was placed just now and must NOT be flagged;
+  -- W-CONF-OLD has waited 20 minutes and is R19's one true positive.
+  perform pg_temp.oiw_order('W-CONF-REQ','confirmation_required','paid','pickup','received',null, now()-interval '20m');               -- under 15m: not flagged
+  perform pg_temp.oiw_order('W-CONF-OLD','confirmation_required','pending','pickup','received',null, null, null, now()-interval '20m'); -- R19
+  -- A paid order the gate parked because the branch already had it
+  -- (order_progressed, 20261210120000): needs nobody, so R1 must not see it.
+  perform pg_temp.oiw_order('W-R1-PROGRESSED','blocked','paid','pickup','ready',null, now()-interval '30m', null, null,10,'order_progressed');
 
   -- R3: paid payment record whose order is NOT paid (>3m); nearest-FP at 2m; and
   -- a linked PAID order (clean). payment_records requires an owner, so each row
@@ -232,11 +238,17 @@ begin
   if (select status from public.order_integrity_runs where id=v_run) <> 'success' then
     raise exception 'MATRIX FAILED: run not success'; end if;
   -- 17 since 20261013120000 added R14-R17 (refunds and payments), 18 since
-  -- 20261016120000 added R18 (a refund still being retried); this matrix seeds
-  -- none of their events, and payment_refund_visibility_test.sql and
-  -- refund_retry_backoff_test.sql cover them.
-  if (select rules_evaluated from public.order_integrity_runs where id=v_run) <> 18 then
-    raise exception 'MATRIX FAILED: rules_evaluated <> 18'; end if;
+  -- 20261016120000 added R18 (a refund still being retried), 19 since
+  -- 20261210120000 added R19 (an order awaiting POS verification); this matrix
+  -- seeds none of R14-R18's events, and payment_refund_visibility_test.sql and
+  -- refund_retry_backoff_test.sql cover them. parked_order_exits_test.sql covers
+  -- R19 end to end.
+  if (select rules_evaluated from public.order_integrity_runs where id=v_run) <> 19 then
+    raise exception 'MATRIX FAILED: rules_evaluated <> 19'; end if;
+  if (select count(*) from public.order_integrity_incidents i join public.orders o on o.id = i.order_id
+       where i.rule_code = 'POS_CONFIRMATION_REQUIRED' and i.severity = 'warning' and o.order_number = 'W-CONF-OLD') <> 1
+     or (select count(*) from public.order_integrity_incidents where rule_code = 'POS_CONFIRMATION_REQUIRED') <> 1 then
+    raise exception 'MATRIX FAILED: R19 did not flag exactly W-CONF-OLD, at warning'; end if;
 
   -- per-rule detection counts
   if (select count(*) from public.order_integrity_incidents where rule_code='PAID_ORDER_NOT_SYNCED') <> 3 then
@@ -277,30 +289,31 @@ begin
     raise exception 'MATRIX FAILED: a single-TP rule did not produce exactly one incident'; end if;
 
   -- total detected / opened: R1 gives 3 (two originals + the paid twin), R12 gives
-  -- 2, and the other 11 rules give 1 each = 16.
-  if (select incidents_detected from public.order_integrity_runs where id=v_run) <> 16 then
-    raise exception 'MATRIX FAILED: incidents_detected <> 16 -> %', (select incidents_detected from public.order_integrity_runs where id=v_run); end if;
-  if (select incidents_opened from public.order_integrity_runs where id=v_run) <> 16 then
-    raise exception 'MATRIX FAILED: incidents_opened <> 16'; end if;
+  -- 2, and the other 11 rules give 1 each = 16; R19 (20261210120000) adds
+  -- W-CONF-OLD = 17.
+  if (select incidents_detected from public.order_integrity_runs where id=v_run) <> 17 then
+    raise exception 'MATRIX FAILED: incidents_detected <> 17 -> %', (select incidents_detected from public.order_integrity_runs where id=v_run); end if;
+  if (select incidents_opened from public.order_integrity_runs where id=v_run) <> 17 then
+    raise exception 'MATRIX FAILED: incidents_opened <> 17'; end if;
 
   -- excluded / clean / intentionally-uncovered orders produced NO incident.
   if exists (select 1 from public.order_integrity_incidents i join public.orders o on o.id=i.order_id
               where o.order_number in ('W-R1-AGE','W-R1-CANCEL','W-R1-DELVBLOCK','W-SYNCED-OK','W-EXCLUDED',
                                        'W-R10-FUTURE','W-R10-RECENT','W-R11-LEGACY','W-R4-OKORD','W-R3-OKORD','W-R3-BAD2',
-                                       'W-CONF-REQ',
+                                       'W-CONF-REQ','W-R1-PROGRESSED',
                                        'W-R12-DELVPARK','W-R12-YOUNG','W-R12-CANCEL','W-R13-CANCEL')) then
     raise exception 'MATRIX FAILED: an excluded/clean/uncovered order produced an incident'; end if;
-  -- confirmation_required is deliberately uncovered (handled by the verification feed).
+  -- An order awaiting verification for under 15 minutes is not flagged yet.
   if exists (select 1 from public.order_integrity_incidents i join public.orders o on o.id=i.order_id
               where o.order_number='W-CONF-REQ') then
-    raise exception 'MATRIX FAILED: confirmation_required was flagged (should be out of scope)'; end if;
+    raise exception 'MATRIX FAILED: confirmation_required was flagged before 15 minutes'; end if;
 
-  -- severity mapping: warning rules 10-11, everything else critical
+  -- severity mapping: warning rules 10-11 and 19, everything else critical
   if exists (select 1 from public.order_integrity_incidents
-             where rule_code in ('OVERDUE_SYNC_RETRY','ABANDONED_AWAITING_PAYMENT') and severity<>'warning') then
+             where rule_code in ('OVERDUE_SYNC_RETRY','ABANDONED_AWAITING_PAYMENT','POS_CONFIRMATION_REQUIRED') and severity<>'warning') then
     raise exception 'MATRIX FAILED: warning rule not warning'; end if;
   if exists (select 1 from public.order_integrity_incidents
-             where rule_code not in ('OVERDUE_SYNC_RETRY','ABANDONED_AWAITING_PAYMENT') and severity<>'critical') then
+             where rule_code not in ('OVERDUE_SYNC_RETRY','ABANDONED_AWAITING_PAYMENT','POS_CONFIRMATION_REQUIRED') and severity<>'critical') then
     raise exception 'MATRIX FAILED: critical rule not critical'; end if;
 
   -- NO PII leakage: the SECRET_NAME/phone on W-R1-TP (customer_name/phone) and the

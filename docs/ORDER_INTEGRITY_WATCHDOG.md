@@ -67,14 +67,16 @@ are considered safe operational identifiers and are shown.
 
 ---
 
-## 3. Rules (18 supported)
+## 3. Rules (19 supported)
 
 Rules 14-17 are added by `20261013120000_payment_refund_visibility.sql`
 (`MIGRATIONS.md` §65). **Written 2026-11-14, applied 2026-11-17;** until
 then Production evaluated 13. Rule 18 is added by
 `20261016120000_refund_retry_backoff.sql` (`MIGRATIONS.md` §68), **written
 2026-11-17, applied 2026-11-18** (05:55:54 UTC, ledger row 121); until then
-Production evaluated 17.
+Production evaluated 17. Rule 19 is added by `20261210120000_parked_order_exits.sql`
+(`MIGRATIONS.md` §87), **written 2026-12-03, not yet applied**; until it is,
+Production evaluates 18.
 
 Severity `critical` = a paid customer or a money/POS-consistency problem;
 `warning` = an operational backlog worth watching. Each incident is
@@ -100,6 +102,7 @@ fingerprinted `RULE_CODE:ENTITY_ID` (one **active** incident per fingerprint).
 | 16 | `PAYMENT_VERIFICATION_MISMATCH` | critical | a `payment_records` row `failed` with `failure_code='verification_mismatch'`: Moyasar reports it settled, but it matched no attempt, so it confirmed nothing. |
 | 17 | `PAYMENT_CONFIRMATION_FAILED` | critical | a Moyasar payment logged in `integration_sync_logs` as `failed` with `error` `finalize_failed` (no order was created) or `confirm_failed` (the order was not marked paid), while no `payment_records` row for that payment id is `paid` or `refunded`, or is a duplicate or mismatch record. One incident per **payment**, fingerprinted by `md5('moyasar:'\|\|payment id)` like R5, so the payment id itself never enters the watchdog's tables. |
 | 18 | `REFUND_STUCK` | warning, then critical | an `order_refunds` row still `pending` with `attempt_count >= 1` (the worker tried it and released it), opened (`created_at`) **more than 1 hour** ago: **warning**; **more than 24 hours** ago: **critical**. A refund never tried, or one being processed, raises nothing. One incident per **order**; its severity follows the refund's age, so the same incident turns critical in place (§5). `safe_details` carries the last failure code, attempts, amount, age and seconds until the next try, and only a yes/no for the error text. Owner thresholds, gap PG-01, 2026-11-17. |
+| 19 | `POS_CONFIRMATION_REQUIRED` | warning | an order in `confirmation_required` (the POS may or may not have the ticket; a person must check) that has waited **15 minutes**, counted from `first_pos_sync_failure_at` (`created_at` if unset). Cancelled and delivered orders are excluded; no payment filter. `safe_details` carries the order number, type, payment method, status, the stored confirmation reason and minutes waited. Ends when the order leaves the state or is marked handled by hand. Owner decision 2026-12-03 ("Warning after 15 min"), audit F-X16-003. |
 
 > ### ✅ CLOSED by R12/R13 — R1 and R7 could not see a cash order, and every real order is cash *(as measured 2026-08-27; online payment was read live as enabled on 2026-11-24, with 19 online orders paid, so "every real order is cash" is history)*
 >
@@ -199,9 +202,26 @@ the exclusion R12 matches **0** rows; without it, **4** — exactly the four
 delivery orders deliberately parked and marked `not_retryable`. Applying this
 raises nothing today.
 
-`confirmation_required` remains deliberately uncovered, for the reasons in the
-scope note inside the function: it is the designed human-verification resting
-place and already has `list_pos_confirmation_required()` and the admin feed.
+`confirmation_required` is covered by R19 since `20261210120000` (below).
+
+**Orders that need nobody (`20261210120000`, audit item 12).** R1 and R12 also
+exclude two more parking reasons, and R7 and R13 the second of them:
+
+- `order_progressed`: the gate found the order already ready, out for delivery
+  or delivered, so the branch had it without the POS. Until this file R1/R12
+  reported it as critical for ever and nothing in the product could end it.
+- `handled_manually`: an administrator pressed **Handled by hand** in the
+  Lazywait sync monitor (Settings → Integrations; the button ships in its own
+  console pull request after the apply) and wrote what was done. The
+  RPC behind it, `admin_mark_pos_handled_manually`, accepts an order that is
+  blocked, dead-lettered or awaiting verification, refuses while the customer
+  could still resend it (move it to Preparing or later first), writes the note
+  to `admin_action_audit` only, and changes nothing the customer sees. The order
+  can no longer be requeued. Its incidents resolve after the next two clean
+  scans, like any other.
+
+`refund_started` is not exempt: its refund rules carry the follow-up, and an
+administrator marks it handled when done.
 
 **R14-R17 have no threshold, on purpose.** Each fires on a definite event the
 payment code already records. Whether a person must act, and how soon, is not
@@ -265,16 +285,13 @@ The ordinals in the table above are positions in that table — the `rule_code` 
 provider captured money but nothing was ever recorded in our DB" requires a
 provider-API reconciliation job, which is a separate future deliverable.
 
-**Deliberately not a rule — `confirmation_required`:** a paid pickup order can rest
-in `lazywait_sync_state='confirmation_required'`, the *designed* human-verification
-state for ambiguous POS create outcomes (auto-retry intentionally disabled). Unlike
-`dead_letter` (a "gave up" state with no other surface, covered by the safety-net R7),
-`confirmation_required` already has a purpose-built operational surface —
-`list_pos_confirmation_required()` and the admin **Orders Requiring Verification**
-feed (migration `20260721120000`). It is therefore intentionally **not** duplicated
-as a watchdog rule in v1 (kept to the approved 11-rule scope). A warning-level rule
-for paid orders stuck in it past the POS deadline is a **documented v2 candidate**
-pending owner approval.
+**`confirmation_required` is R19 since `20261210120000`.** It was deliberately not a
+rule until then: it is the *designed* human-verification state for ambiguous POS
+create outcomes, with its own surface (`list_pos_confirmation_required()` and the
+admin **Orders Requiring Verification** card). The audit (F-X16-003) found that
+nobody is paged about that card, so an order could wait there indefinitely; the
+owner chose a warning at 15 minutes on 2026-12-03. The card stays the place to
+work the order; R19 only says it is waiting.
 
 ---
 
@@ -283,8 +300,8 @@ pending owner approval.
 All tunables live in this table as auditable data (`updated_by` / `updated_at`);
 **no Production order IDs are hard-coded in the scanner logic.**
 
-- `rule_enabled` — per-rule on/off map (all 18 supported rules default `true`;
-  a rule code missing from the map counts as enabled, which is how R12-R18
+- `rule_enabled` — per-rule on/off map (all 19 supported rules default `true`;
+  a rule code missing from the map counts as enabled, which is how R12-R19
   start enabled without a config row; corrected 2026-11-26 from "R14-R18": the seed
   holds 11 rule keys and R12 and R13 are absent from it too).
   Setting a rule to `false` freezes it: its active incidents stop being updated
@@ -295,7 +312,8 @@ All tunables live in this table as auditable data (`updated_by` / `updated_at`);
 - `excluded_order_ids` — time-bounded per-order exclusions for documented,
   authorized test orders. Shape:
   `[{"order_id":"<uuid>","until":"<ts>","reason":"<text>"}]`; honoured only
-  while `until > now()`.
+  while `until > now()`. Since `20261210120000` the health summary's stranded
+  count honours it too (before, an excluded order still turned the card red).
 
 ---
 
@@ -378,7 +396,9 @@ below (corrected 2026-11-26 from "a 15-key safe object").
 
 **Stranded orders are a `failing` cause with no incident row.** Since
 `20260810113000`, any non-cancelled blocked or dead-letter Lazywait order (other
-than the deliberate `delivery_schema_unconfirmed` gate) makes `overall_state`
+than the deliberate `delivery_schema_unconfirmed` gate; since `20261210120000`
+also `order_progressed`, `handled_manually` and any order in
+`excluded_order_ids`) makes `overall_state`
 `failing` on its own, so the card can be red over `Open Critical 0`. The summary
 therefore returns `stranded_order_count`, `stranded_dead_letter_count`,
 `stranded_missing_mapping_count` and `oldest_stranded_order_at`, and the Overall

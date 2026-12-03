@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**333 TypeScript test files declaring 4839 test blocks, plus 116 SQL suites.**
+**333 TypeScript test files declaring 4841 test blocks, plus 117 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -127,6 +127,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/order_refund_claim_liveness_test.sql`
 - `supabase/tests/otp_login_rate_limit_test.sql`
 - `supabase/tests/otp_retention_sweep_test.sql`
+- `supabase/tests/parked_order_exits_test.sql`
 - `supabase/tests/payment_reconcile_sweep_test.sql`
 - `supabase/tests/payment_records_retention_and_limits_test.sql`
 - `supabase/tests/payment_refund_visibility_test.sql`
@@ -302,7 +303,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-151 files, 2035 declared test blocks.
+151 files, 2037 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -349,7 +350,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/view/consoleClock.test.tsx` | 5 | a banner row shows its window as Riyadh calendar dates |
 | `src/components/admin/view/health/HealthSystemCard.test.tsx` | 6 | branch_availability health card |
 | `src/components/admin/view/health/healthView.test.ts` | 25 | polling contract |
-| `src/components/admin/view/integrity/integrityRuleParity.test.ts` | 6 | admin rule filter ↔ watchdog rule set |
+| `src/components/admin/view/integrity/integrityRuleParity.test.ts` | 7 | admin rule filter ↔ watchdog rule set |
 | `src/components/admin/view/integrity/IntegritySummary.test.tsx` | 3 | IntegritySummary stranded orders |
 | `src/components/admin/view/integrity/integrityView.test.ts` | 21 | ageLabel |
 | `src/components/admin/view/NumericCommitField.test.tsx` | 14 | NumericCommitField |
@@ -417,7 +418,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/integrationProvider.test.ts` | 4 | initialProviderName |
 | `src/lib/integrationsUpsertStale.test.ts` | 6 | integrations.upsert stale-form guard |
 | `src/lib/lazywaitMatch.test.ts` | 11 | normalizeName |
-| `src/lib/lazywaitRequeue.test.ts` | 12 | lazywaitRequeueEligibility (mirror of SQL rule) |
+| `src/lib/lazywaitRequeue.test.ts` | 13 | lazywaitRequeueEligibility (mirror of SQL rule) |
 | `src/lib/legal.test.ts` | 6 | legal document registry |
 | `src/lib/loyaltyRulesSummary.test.ts` | 14 | loyaltyRulesSummary |
 | `src/lib/loyaltyStats.test.ts` | 8 | loyaltyTiles |

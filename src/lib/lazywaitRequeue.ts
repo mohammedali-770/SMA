@@ -58,6 +58,9 @@ export function lazywaitRequeueEligibility(row: RequeueRow, now: number = Date.n
   // attempted and are up to a month old, with no deadline to stop them, so a
   // Retry click would print a stale ticket in a live kitchen.
   if (row.sync_blocked_reason === 'delivery_schema_unconfirmed') return 'not_retryable';
+  // An administrator marked it handled by hand (20261210120000): a resend would
+  // put a second ticket in the kitchen.
+  if (row.sync_blocked_reason === 'handled_manually') return 'not_retryable';
   // RESEND SAFETY: ANY stored ref marker (even blank/malformed) blocks an
   // automatic resend — do NOT trim here. A USABLE ref proves creation
   // (already_synced); a merely-present marker (or 'synced' without a usable ref)

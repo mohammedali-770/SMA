@@ -94,6 +94,18 @@ describe('lazywaitRequeueEligibility (mirror of SQL rule)', () => {
     }, NOW)).toBe('not_retryable');
   });
 
+  it('refuses an order an administrator marked handled by hand (20261210120000)', () => {
+    // Inside its window and budget, so only the mark refuses it.
+    expect(lazywaitRequeueEligibility({
+      lazywait_sync_state: 'dead_letter', order_type: 'pickup', sync_attempt_count: 1,
+      pos_sync_deadline_at: future, sync_blocked_reason: 'handled_manually',
+    }, NOW)).toBe('not_retryable');
+    expect(lazywaitRequeueEligibility({
+      lazywait_sync_state: 'dead_letter', order_type: 'pickup', sync_attempt_count: 1,
+      pos_sync_deadline_at: future, sync_blocked_reason: null,
+    }, NOW)).toBe('requeued');
+  });
+
   it('rejects non-retryable states', () => {
     expect(lazywaitRequeueEligibility({ lazywait_sync_state: 'syncing', order_type: 'delivery', pos_sync_deadline_at: future }, NOW))
       .toBe('not_retryable');

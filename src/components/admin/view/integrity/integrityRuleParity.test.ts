@@ -88,6 +88,12 @@ describe('admin rule filter ↔ watchdog rule set', () => {
   it('includes the stuck-refund rule of 20261016120000', () => {
     expect(RULE_CODES).toContain('REFUND_STUCK');
     expect(sqlRules).toContain('REFUND_STUCK');
-    expect(sqlRules.length).toBe(18);
+    expect(sqlRules.length).toBeGreaterThanOrEqual(18);
+  });
+
+  it('includes the awaiting-verification rule of 20261210120000', () => {
+    expect(RULE_CODES).toContain('POS_CONFIRMATION_REQUIRED');
+    expect(sqlRules).toContain('POS_CONFIRMATION_REQUIRED');
+    expect(sqlRules.length).toBe(19);
   });
 });

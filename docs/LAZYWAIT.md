@@ -1015,6 +1015,16 @@ by a printed ticket rather than by the vendor.
   did, and `20260721120000` removed that because it produced a false success):
   `lazywait_requeue_eligibility` refuses with `attempt_limit_reached` at 5
   attempts and `deadline_expired` once `pos_sync_deadline_at` has passed.
+- **Handled by hand** (`20261210120000`, audit item 12; not yet applied; the
+  button ships in its own console pull request after the apply): the
+  sync monitor offers it on an order that is `blocked`, `dead_letter` or
+  `confirmation_required` and still raises an alert. It asks what was done (3-500
+  characters, kept in `admin_action_audit`), sets `sync_blocked_reason =
+  'handled_manually'`, and never sends anything: the order's alerts clear after
+  two watchdog scans and `lazywait_requeue_eligibility` answers `not_retryable`
+  from then on. The server refuses while the customer could still press Resend
+  (`still_resendable`): move the order to Preparing or later first.
+  `order_progressed` orders need no mark; the watchdog already ignores them.
 - **A cancelled order is never claimed, and never resent by the customer**
   (`20261012120000`, gap PG-03; applied 2026-11-14, ledger row 117). Both
   claims skip it and `request_customer_pos_resend` refuses it with reason
