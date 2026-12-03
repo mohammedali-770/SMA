@@ -280,7 +280,9 @@ export function classifyLazywaitError(status: number, code?: string | null): {
  *
  *   ok         2xx + success:true + a usable order_ref  -> synced.
  *   safe_retry HTTP 429 (rate limited): the gateway rejected us before the POS
- *              saw it, so a retry cannot duplicate.       -> retry within budget.
+ *              saw it, so a resend cannot duplicate.      -> `failed`, parked for
+ *              a manual resend by the database (20260813143000), customer told
+ *              `pos_failed` (20261207120000).
  *              ALSO a connection that was provably never established
  *              (`neverConnected`: DNS failure, connection refused, TLS
  *              handshake rejected). No request byte was written, so the POS

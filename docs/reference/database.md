@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **175**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261206120000_erasure_capturable_sessions.sql`.
+Migration files in the repository: **176**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261207120000_pos_failed_matches_unscheduled_failed.sql`.
 
 ## Tables
 
@@ -300,7 +300,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `point_in_active_delivery_zone` | 1 | `20260710120000_delivery_zones.sql` |
 | `pos_confirmation_channel_active` | 1 | `20260724120000_order_confirmation_state_machine.sql` |
 | `pos_next_attempt_at` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
-| `pos_sync_status_matches` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
+| `pos_sync_status_matches` | 2 | `20261207120000_pos_failed_matches_unscheduled_failed.sql` |
 | `preview_loyalty_points` | 1 | `20260908120000_loyalty_item_exclusion.sql` |
 | `profile_name_has_control_chars` | 1 | `20261005120000_server_input_bounds.sql` |
 | `profile_name_normalized` | 1 | `20261005120000_server_input_bounds.sql` |
