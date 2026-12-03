@@ -44,7 +44,7 @@ describe('CheckoutScreen shows a verify result the way recovery reads it', () =>
 
   it('maps the result through describeVerifyResult and clears only what it calls terminal', () => {
     expect(screen).toContain('const shown = describeVerifyResult(res, { dismissed: opts?.dismissed });');
-    expect(screen).toContain('if (shown.terminal) void clearPendingSession();');
+    expect(screen).toContain('if (shown.terminal) void pending.clear();');
   });
 
   it('places no order while an online run is in flight', () => {

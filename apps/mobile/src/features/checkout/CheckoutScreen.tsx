@@ -54,8 +54,10 @@ import { useAddressBook, useAuth, useCart, useCatalog, useOrderContext } from '.
 import { availabilityLookup, validateCartForBranch } from '../order/cartValidation';
 import type { CartItem, LoyaltyRedemptionSettings, OrderType, SavedAddress } from '../../types/models';
 import { cartLineLabel } from '../../utils/format';
-import { describeVerifyResult, recoverPendingSession, refusalDropsSession } from './pendingSession';
-import { clearPendingSession, loadPendingSession, savePendingSession } from './pendingSessionStore';
+import {
+  cartChangedSince, checkoutChangedSince, describeVerifyResult, recoverPendingSession, refusalDropsSession,
+} from './pendingSession';
+import { pendingSessionStoreFor } from './pendingSessionStore';
 import { readCheckoutPageReady, startCheckoutHandoff, type CheckoutHandoffResult } from './checkoutHandoff';
 import { createCheckoutTimeline, type CheckoutOutcome, type CheckoutTimeline } from './checkoutTimeline';
 import { loadLastPaymentMethod, saveLastPaymentMethod } from './lastPaymentMethodStore';
@@ -97,6 +99,9 @@ export function CheckoutScreen() {
   const insets = useSafeAreaInsets();
   const { t, pick, lang } = useI18n();
   const { profile, refreshProfile, userId } = useAuth();
+  // The saved card-checkout pointer belongs to this account alone (audit H07):
+  // another account on the same phone never reads or resumes it.
+  const pending = useMemo(() => pendingSessionStoreFor(userId), [userId]);
   // `brand.vatPercentage` IS read now. The VAT row is still a label-only note
   // with no amount — prices are VAT-inclusive, so there is nothing to add — but
   // the copy used to hardcode "15%" while the rate is admin-configurable, so a
@@ -199,6 +204,9 @@ export function CheckoutScreen() {
   // Place Order, could push two payment WebViews and fire two verifies for the
   // same session.
   const payRunningRef = useRef(false);
+  // The total on screen at this moment, for the screen-entry resume, which runs
+  // in an effect that captured the first render (F-DELTA-08-001).
+  const shownTotalRef = useRef<number | null>(null);
   // Step timings for the current card checkout (checkoutTimeline.ts).
   const timelineRef = useRef<CheckoutTimeline | null>(null);
   // Disables Place Order while an interrupted payment is still being resolved on
@@ -318,15 +326,24 @@ export function CheckoutScreen() {
     void (async () => {
       try {
         const rec = await recoverPendingSession({
-          read: loadPendingSession,
+          read: pending.load,
           verify: (id) => payments.verifySession(id),
-          clear: clearPendingSession,
+          clear: pending.clear,
           currentCartKey: cart.idempotencyKey,
           abandon: (id) => payments.abandonSession(id),
         });
         if (!active) return;
         if (rec.kind === 'receipt') { cart.clear(); router.replace(`/receipt/${rec.orderId}`); }
-        else if (rec.kind === 'resume') { void runOnlinePayment(rec.sessionId); }
+        else if (rec.kind === 'resume') {
+          // Reopened by itself only when its total is the one on screen, the
+          // rule Place Order applies (F-DELTA-08-001): a checkout begun with
+          // other details (pickup, then delivery) would charge its own, older
+          // total. Otherwise, or when the total cannot be read, nothing opens
+          // and Place Order resolves it, with a message.
+          const resumedTotal = await checkout.sessionTotal(rec.sessionId);
+          if (!active) return;
+          if (sessionTotalMatchesShown(resumedTotal, shownTotalRef.current)) void runOnlinePayment(rec.sessionId);
+        }
       } finally {
         // Re-enable Place Order once recovery has decided (a resumed charge takes
         // over the pay flow; anything else leaves a normal, placeable checkout).
@@ -505,6 +522,7 @@ export function CheckoutScreen() {
   }), [cart.items, orderType, selectedBranch, couponDiscount, redeemingPoints,
     loyaltySettings.discountPerPoint, loyaltySettings.minPointsToRedeem, loyaltyPickupOnly, comped]);
   const totals = useMemo(() => computePreviewTotals(previewInput), [previewInput]);
+  shownTotalRef.current = totals.total;
 
   // WHAT THIS ORDER WILL EARN — fetched, never computed here.
   //
@@ -839,9 +857,9 @@ export function CheckoutScreen() {
       // be captured. Recovery is idempotent (verify is read-only; resume reopens
       // the SAME charge).
       const rec = await recoverPendingSession({
-        read: loadPendingSession,
+        read: pending.load,
         verify: (id) => payments.verifySession(id),
-        clear: clearPendingSession,
+        clear: pending.clear,
         // A checkout begun for a different cart, or for different order
         // details, is dropped, if nobody has started paying it, instead of
         // reopening the old amount.
@@ -856,8 +874,17 @@ export function CheckoutScreen() {
         // charge its own total, so it is opened only when that total is the
         // one shown; otherwise, or when it cannot be read, nothing is opened.
         const resumedTotal = await checkout.sessionTotal(rec.sessionId);
+        if (resumedTotal === null) { setError(t('somethingWentWrong')); return; }
         if (!sessionTotalMatchesShown(resumedTotal, totals.total)) {
-          setError(t(resumedTotal === null ? 'somethingWentWrong' : 'checkoutEarlierPaymentOpen'));
+          // Say which it is (F-DELTA-10-003). Begun for OTHER details, recovery
+          // already asked the server to drop it and was refused, so a payment
+          // on it may be under way. Begun for THESE details, a price, fee or
+          // setting changed since: the server hands the same session back for
+          // the same details until it expires, so a retry cannot help yet.
+          const saved = await pending.load();
+          const otherDetails = saved !== null
+            && (cartChangedSince(saved, cart.idempotencyKey) || checkoutChangedSince(saved, checkoutKey));
+          setError(t(otherDetails ? 'checkoutEarlierPaymentOpen' : 'checkoutTotalChanged'));
           return;
         }
         await runOnlinePayment(rec.sessionId);
@@ -926,6 +953,10 @@ export function CheckoutScreen() {
             op: 'session_total_mismatch',
             extra: { session: Number(session.total), shown: totals.total },
           });
+          // The checkout key holds the order details, not the prices, so a
+          // retry with the same details is handed this same session, and the
+          // same mismatch, until it expires (F-DELTA-10-003). The message says
+          // so and offers what does work now: cash, or changed details.
           setError(t('checkoutTotalChanged'));
         } else {
           // Keep the cart until payment actually succeeds — a failed/abandoned
@@ -964,17 +995,17 @@ export function CheckoutScreen() {
       // Awaited (not fire-and-forget) so the write is committed before we hand
       // off to the in-app WebView — the exact window this recovery is meant to
       // survive (see pendingSession.ts).
-      await savePendingSession(sessionId, Date.now(), cartKey, checkoutKey);
+      await pending.save(sessionId, Date.now(), cartKey, checkoutKey);
       setPayFlow({ state: 'opening', sessionId });
       const init = await payments.initiateSession(sessionId, lang === 'ar' ? 'ar' : 'en');
-      if (init.status === 'already_paid' && init.orderId) { reportTimeline('paid'); void clearPendingSession(); cart.clear(); setPayFlow(null); router.replace(`/receipt/${init.orderId}`); return; }
+      if (init.status === 'already_paid' && init.orderId) { reportTimeline('paid'); void pending.clear(); cart.clear(); setPayFlow(null); router.replace(`/receipt/${init.orderId}`); return; }
       if (init.status === 'disabled' || (!init.checkoutUrl && !init.needsVerify)) {
         if (refusalDropsSession(init)) {
           // Moyasar will not invoice a total under 1.00 SAR, so nothing can ever
           // be paid on this session (payment-initiate retires it as well). Drop
           // it, and say what to change: points off for this order, or cash.
           // Not "fewer points": the switch is all or nothing (PG-05).
-          await clearPendingSession();
+          await pending.clear();
           setPayFlow(null);
           setError(t('payBelowMinimum'));
           reportTimeline('refused');
@@ -1032,9 +1063,9 @@ export function CheckoutScreen() {
   const settleRefusedSession = async () => {
     try {
       const rec = await recoverPendingSession({
-        read: loadPendingSession,
+        read: pending.load,
         verify: (id) => payments.verifySession(id),
-        clear: clearPendingSession,
+        clear: pending.clear,
       });
       if (rec.kind === 'receipt') { cart.clear(); setPayFlow(null); router.replace(`/receipt/${rec.orderId}`); }
     } catch {
@@ -1057,7 +1088,7 @@ export function CheckoutScreen() {
     try {
       const res = await payments.verifySession(sessionId);
       timelineRef.current?.mark('verified');
-      if (res.status === 'paid' && res.orderId) { reportTimeline('paid'); void clearPendingSession(); cart.clear(); setPayFlow(null); router.replace(`/receipt/${res.orderId}`); return; }
+      if (res.status === 'paid' && res.orderId) { reportTimeline('paid'); void pending.clear(); cart.clear(); setPayFlow(null); router.replace(`/receipt/${res.orderId}`); return; }
       // Only an EXPLICITLY terminal outcome (failed/cancelled/expired/refunded)
       // clears the persisted session — the same set recovery uses, read through
       // describeVerifyResult. An 'unknown' status — and 'paid' without a resolved
@@ -1071,7 +1102,7 @@ export function CheckoutScreen() {
       // Terminal/declined states never show a raw provider error — only safe strings.
       const shown = describeVerifyResult(res, { dismissed: opts?.dismissed });
       reportTimeline(shown.state);
-      if (shown.terminal) void clearPendingSession();
+      if (shown.terminal) void pending.clear();
       setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey) });
     } catch (e) {
       // Transient verify error — KEEP the persisted session so recovery can
@@ -1127,7 +1158,7 @@ export function CheckoutScreen() {
   // dead server-side, so clear it and begin a brand-new checkout. Never reuse a
   // consumed/expired sessionId (Phase-1 requirement: expired retry = fresh session).
   const retryFresh = async () => {
-    await clearPendingSession();
+    await pending.clear();
     setPayFlow(null);
     await placeOrder();
   };

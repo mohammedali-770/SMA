@@ -94,10 +94,19 @@ type VerifyBody = Record<string, unknown> & { status: string };
 
 async function verifySession(supaUser: SupabaseClient, admin: SupabaseClient, sessionId: string): Promise<Response> {
   const answer = await sessionVerifyAnswer(supaUser, admin, sessionId);
-  return 'error' in answer ? json({ error: answer.error }, answer.httpStatus) : json(answer.body, 200);
+  return 'error' in answer ? errorResponse(answer) : json(answer.body, 200);
 }
 
-type SessionAnswer = { body: VerifyBody } | { error: string; httpStatus: number };
+/**
+ * `code` is the machine-readable reason, sent beside the English `error`. The
+ * app drops a saved checkout pointer on `session_not_found` (audit H07); before
+ * the code existed it had to match the sentence itself.
+ */
+type SessionAnswer = { body: VerifyBody } | { error: string; httpStatus: number; code?: string };
+
+function errorResponse(a: { error: string; httpStatus: number; code?: string }): Response {
+  return json(a.code ? { error: a.error, code: a.code } : { error: a.error }, a.httpStatus);
+}
 
 async function sessionVerifyAnswer(
   supaUser: SupabaseClient, admin: SupabaseClient, sessionId: string,
@@ -105,7 +114,7 @@ async function sessionVerifyAnswer(
   const { data: session, error: sErr } = await supaUser
     .from('checkout_sessions').select('id, status, order_id, expires_at').eq('id', sessionId).maybeSingle();
   if (sErr) return { error: sErr.message, httpStatus: 400 };
-  if (!session) return { error: 'Checkout session not found', httpStatus: 404 };
+  if (!session) return { error: 'Checkout session not found', httpStatus: 404, code: 'session_not_found' };
   if (session.order_id) {
     return { body: { status: 'paid', orderId: session.order_id } };
   }
@@ -173,7 +182,7 @@ async function sessionVerifyAnswer(
  */
 async function abandonSession(supaUser: SupabaseClient, admin: SupabaseClient, sessionId: string): Promise<Response> {
   const first = await sessionVerifyAnswer(supaUser, admin, sessionId);
-  if ('error' in first) return json({ error: first.error }, first.httpStatus);
+  if ('error' in first) return errorResponse(first);
   if (first.body.status !== 'pending') return json(first.body, 200);
 
   const keep = (reason: string) => {
@@ -232,7 +241,7 @@ async function abandonSession(supaUser: SupabaseClient, admin: SupabaseClient, s
   }
 
   const after = await sessionVerifyAnswer(supaUser, admin, sessionId);
-  if ('error' in after) return json({ error: after.error }, after.httpStatus);
+  if ('error' in after) return errorResponse(after);
   console.log(JSON.stringify({
     event: 'checkout_abandoned', invoices_cancelled: toCancel.length, answer: after.body.status,
   }));

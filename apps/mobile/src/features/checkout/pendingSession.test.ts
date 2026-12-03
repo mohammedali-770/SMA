@@ -5,6 +5,7 @@ import {
   checkoutChangedSince,
   decidePendingAction,
   isSessionGoneError,
+  SESSION_NOT_FOUND_CODE,
   SESSION_NOT_FOUND_MESSAGE,
   describeVerifyResult,
   parsePendingSession,
@@ -104,6 +105,15 @@ describe('recoverPendingSession', () => {
     expect(isSessionGoneError(new Error('Checkout session not found.'))).toBe(false);
     expect(isSessionGoneError(SESSION_NOT_FOUND_MESSAGE)).toBe(false);
     expect(isSessionGoneError(null)).toBe(false);
+  });
+
+  it('isSessionGoneError also matches the server code, whatever the text (audit H07)', () => {
+    const coded = Object.assign(new Error('anything'), { code: SESSION_NOT_FOUND_CODE });
+    expect(isSessionGoneError(coded)).toBe(true);
+    // A platform 404 ("function not found") carries neither: the pointer is kept.
+    const platform = Object.assign(new Error('Requested function was not found'), { code: 'NOT_FOUND' });
+    expect(isSessionGoneError(platform)).toBe(false);
+    expect(isSessionGoneError(Object.assign(new Error('x'), { code: null }))).toBe(false);
   });
 
   it('no pending session -> none (safe to begin a new checkout)', async () => {

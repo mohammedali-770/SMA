@@ -13,6 +13,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { auth } from '../services/api';
+import { clearUnownedPendingSession } from '../features/checkout/pendingSessionStore';
 import { mapProfile } from '../lib/mappers';
 import { applyProfileEvent, EMPTY_PROFILE_CACHE, profileRetryDelayMs, type ProfileCache, type ProfileEvent } from './profileCache';
 import type { UserProfile } from '../types/models';
@@ -148,6 +149,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     await auth.signOut();
+    // The old device-wide checkout pointer has no owner, so the next account to
+    // sign in would adopt it (audit H07). This account's own pointer stays: no
+    // other account reads it (pendingSessionStore.ts).
+    await clearUnownedPendingSession();
     // onChange fires and clears state, but set eagerly for snappy UI.
     fetchSeq.current += 1; // cancel any in-flight fetch/retry cycle
     clearRetry();

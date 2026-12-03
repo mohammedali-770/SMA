@@ -67,7 +67,7 @@ Deno.serve(async (req: Request) => {
     // the full row through the user's client; this is only the gate.
     const { data: owned } = await supaUser
       .from('checkout_sessions').select('id').eq('id', sessionId).maybeSingle();
-    if (!owned) return json({ error: 'Checkout session not found' }, 404);
+    if (!owned) return json({ error: 'Checkout session not found', code: 'session_not_found' }, 404);
 
     const admin0 = adminClient();
     const cfg0 = await getProviderConfig(admin0, 'payment');
@@ -579,7 +579,7 @@ async function initiateMoyasarForSession(
     .eq('id', sessionId)
     .maybeSingle();
   if (sErr) return json({ error: sErr.message }, 400);
-  if (!session) return json({ error: 'Checkout session not found' }, 404);
+  if (!session) return json({ error: 'Checkout session not found', code: 'session_not_found' }, 404);
   if (session.order_id) return json({ status: 'already_paid', orderId: session.order_id }, 200);
   if (session.status !== 'pending_payment') return json({ error: 'This checkout can no longer be paid.' }, 400);
 

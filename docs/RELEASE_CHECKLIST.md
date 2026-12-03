@@ -162,6 +162,25 @@ Before native store submission, a real device must exercise the native bundle.
 
 PR #200 completed source retention; this physical-device validation remains a separate gate.
 
+### Saved card checkout, one per account — added 2026-12-03 (audit item 4, `OWNER_ACTIONS.md` §72)
+
+The first two need online payment switched on in live mode, so they belong to
+the same small live payment as the section below; the third does not.
+
+- [ ] **Shared phone.** Account A starts a card payment, leaves the payment page
+      without paying, and signs out. Account B signs in on the same phone and
+      places a cash order: it goes through, with no "Try again" loop and no
+      payment page for A's checkout. A signs back in and opens checkout: A's
+      checkout is still found (resumed, or its receipt if it was paid).
+- [ ] **Screen-entry resume compares the total.** Start a pickup card payment,
+      leave the page without paying, switch the order to delivery, open checkout
+      again: no payment page opens by itself. Place Order shows a message rather
+      than the pickup total.
+- [ ] **Resend refused once the branch has started.** On an order the POS did
+      not receive, have the branch move it to preparing, then press Resend on a
+      receipt loaded before that: it says the branch is already preparing the
+      order, in both languages.
+
 ### Online payment (Moyasar) — added 2026-11-12
 
 Run these on the first build that carries the Moyasar-only app half, and again

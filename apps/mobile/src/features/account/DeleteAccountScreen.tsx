@@ -34,6 +34,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { OTP_RESEND_COOLDOWN_SECONDS, sanitizeOtpDigits } from '../otp/otpInput';
 import { useOtpCooldown } from '../otp/useOtpCooldown';
 import { deactivateThisDevice } from '../notifications/pushRegistration';
+import { clearPendingSession } from '../checkout/pendingSessionStore';
 import { accountDeletion } from '../../services/api';
 import { useAuth } from '../../store';
 import { makeStyles } from '../../theme/makeStyles';
@@ -51,7 +52,7 @@ export function DeleteAccountScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
   const { t, pick, lang, rtlRow } = useI18n();
-  const { signOut } = useAuth();
+  const { signOut, userId } = useAuth();
 
   const [phase, setPhase] = useState<Phase>('checking');
   const [pendingStatus, setPendingStatus] = useState<string>('queued');
@@ -147,6 +148,10 @@ export function DeleteAccountScreen() {
     // Sign-out ONLY after the request is accepted. Silence this device first so a
     // shared phone never keeps this account's push registration.
     try { await deactivateThisDevice(); } catch { /* best-effort */ }
+    // And drop this account's saved card-checkout pointer: the account is
+    // leaving, and a payment still open on it is settled server-side (erasure
+    // waits for it, account_capturable_checkout_sessions).
+    await clearPendingSession(userId);
     try {
       await signOut();
     } catch {
@@ -157,7 +162,7 @@ export function DeleteAccountScreen() {
       return;
     }
     router.replace('/(auth)/login');
-  }, [signOut, pick]);
+  }, [signOut, pick, userId]);
 
   // After acceptance, sign out AUTOMATICALLY after a brief readable moment —
   // safety must not depend on the customer pressing Done. The DB-level lock is

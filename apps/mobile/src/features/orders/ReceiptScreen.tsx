@@ -176,6 +176,10 @@ export function ReceiptScreen({ orderId }: { orderId: string }) {
       // refresh below shows it as cancelled; this line covers a refresh that
       // fails and leaves the old screen up.
       if (res?.reason === 'order_cancelled') setResendError(t('oc_resend_cancelled'));
+      // The branch moved the order past "received" after this screen loaded
+      // (audit H13): the server refuses a second ticket. The refresh below
+      // shows its real progress; this line covers a refresh that fails.
+      else if (res?.reason === 'order_in_progress') setResendError(t('oc_resend_in_progress'));
     } catch {
       // A transport failure says nothing about the order's real state; surface a
       // neutral retry hint and let the refresh below show the truth.
