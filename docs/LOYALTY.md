@@ -346,7 +346,8 @@ payment path acts on.
 | A second card payment (`begin_session_attempt`) | Refuses to open the attempt, as it already did for a live session, now also for an expired session whose attempt is still live. The app shows `payFailed`, unchanged |
 | Points-covered checkout (zero total) | Refused like a cash order. Since `20261205120000`: a same-key retry whose order already exists gets the settled session back instead of this refusal, and a balance that fell since pricing says "Your loyalty points balance changed" (hint `loyalty_balance_changed`) rather than blaming a card payment |
 | The card order being paid | Never refused: the money has been taken. It debits what the balance still holds, writes **that** to `orders.loyalty_points_redeemed`, and records any difference in `loyalty_redemption_shortfalls` for an administrator to review. The discount stays as charged. **Confirmed as the rule by the owner on 2026-12-02** (audit item 10, H04): recorded, not refused |
-| Cancellation (`admin_set_order_status`) | Refunds what the order's `redeem` ledger rows took, less any redemption refund already made, the way the earn reversal already reads `earn` rows. It no longer reads `orders.loyalty_points_redeemed` |
+| Cancellation (`admin_set_order_status`) | Refunds what the order's `redeem` ledger rows took, less any redemption refund already made, the way the earn reversal already reads `earn` rows. It no longer reads `orders.loyalty_points_redeemed`. Since `20261208120000` a give-up return counts as already made, so a given-up order that is later cancelled gets nothing twice |
+| Give-up (`return_order_give_up`, since `20261208120000`) | When the system gives up on a paid order in `received` (the branch never got it and the customer's resends are spent), the same ledger-netted figure comes back at once as one row, "Order not placed redemption refund: restored=N", and the coupon use is returned. See §3c |
 
 Because checkout sends the whole balance when points are on (§7 item 3), a
 customer with a card payment still open will usually be refused points on a
@@ -356,6 +357,35 @@ payment finishes, fails or expires.
 
 **Unchanged:** pickup-only (§2), exclusion (§3), multipliers (§5), comp members
 and the `earn_pending` promotion. Their suites run unchanged against the file.
+
+## 3c. Points come back when an order is given up — owner decision 2026-12-03 (`20261208120000`)
+
+**The decision (PG-15, PG-30).** When the system gives up on a paid order — the
+branch never received it, and the customer's three resends are spent — the
+points it spent and its coupon use come back at that moment. Before this only an
+administrator's cancellation returned them, although the terms promise spent
+points back in full. A 0.00 order paid entirely by points is covered too: it gets
+no card refund, so its points were never returned at all.
+
+**How.** A BEFORE UPDATE trigger on `orders`, `return_order_give_up()`, fires
+when the order reaches the point where `order_refund_due()` holds with the
+refund state and the total set aside. It restores what the order's `redeem`
+rows took, less any earlier restoration, gives back the coupon use once, and
+stamps `orders.give_up_returned_at`. A progressed order is left alone, because
+staff are fulfilling it by hand (its refund enrolment is undone for the same
+reason), and a cancelled order keeps its own return.
+
+**After it.** A given-up order cannot be moved forward or sent to the branch
+again (`guard_order_progress_refund`): its customer was told it was not placed
+and its points are back. Cancelling stays open and returns nothing twice. The
+pending earn is never promoted, since delivery is refused.
+
+**Not changed:** the card refund itself, the money path (`place_order`,
+`compute_order_snapshot`), and a cash order (never `paid` before delivery). The
+customer's "Your payment will be refunded automatically" line on a 0.00 order is
+an app string and is still wrong for that case.
+
+Suite: `supabase/tests/order_give_up_returns_test.sql`.
 
 ## 4. Expiry — a fixed calendar reset (`loyalty_expiry_enabled`, default OFF)
 
@@ -783,6 +813,9 @@ the previous version of this section told a reader they were still wrong:
    into the ledger reason rather than the balance going negative — and restores
    redemption **in full**. All nine live `%refund%` functions were checked and
    **none touches loyalty**, so the clause promised behaviour that has never run.
+   *(Changed by `20261208120000`: an order given up after the POS failure now
+   returns its spent points at once, §3c. Earning on a refunded order is never
+   credited, because such an order cannot reach delivery.)*
 3. **"You choose how many points to use on an order."** Found only while making
    the other two corrections, and live since 2.0. Redemption is all-or-nothing:
    `LoyaltyToggle` is a boolean, `CheckoutScreen` submits the entire available

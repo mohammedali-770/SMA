@@ -6687,6 +6687,24 @@ copy for `pos_failed` already exists in both languages. Read live before
 writing (2026-12-03): 0 orders in the affected state and 0 pending `pos_failed`
 messages, so applying changes no one's queue.
 
+## 74. A given-up order returns its points and coupon use (audit item 11, PG-15)
+
+**Your decision, 2026-12-03:** when the system gives up on a paid order (the
+branch never received it and the customer's resends are spent), its points and
+coupon use come back at that moment. That includes a 0.00 order paid by points,
+which gets no refund. Migration `20261208120000_order_give_up_returns` does it,
+and also stops staff moving on a given-up order or one whose refund outcome is
+unknown (lease expired). Cancelling stays open.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
+| 2 | Apply `20261208120000` | your word, naming the version | history +1; `orders.give_up_returned_at` exists; trigger `set_orders_refund_give_up_return` bound; post-images `63641b1b…` / `2143a994…`; money path unmoved (`5555a23d…` / `22e2d429…`). The file checks this itself |
+
+No deploy and no app build. The "Your payment will be refunded automatically"
+line a customer sees on a 0.00 order is still wrong for that case; fixing it is
+an app string for a later build.
+
 ## Owner-action closeout rule
 
 When an item is completed:

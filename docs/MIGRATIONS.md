@@ -16,6 +16,12 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-03 (latest): ONE unapplied file, `20261208120000_order_give_up_returns`**
+>   (written, validated, awaiting approval; ledger row 138, §85). 177 repository
+>   files / 182 live history rows. It adds a column and a trigger on `orders` and
+>   redefines `admin_set_order_status` and `guard_order_progress_refund`; the
+>   money path is untouched and no deploy is implied. Name it by version. The
+>   bullet below is the earlier position.
 > - **Amended 2026-12-03 (later): Unapplied files: NONE.** `20261207120000_pos_failed_matches_unscheduled_failed`
 >   was **applied 2026-12-03 07:35:15 UTC** (live `20261203073515`, ledger row 137,
 >   §84). 176 repository files / 182 live history rows, reconciled by name: 173
@@ -2036,9 +2042,10 @@ production.
 | 135 | 20261205120000 | money_path_residuals | `2fff33dbb582` | 20261202120217 | money_path_residuals | = | **B** | ✔ verified live | CONFIRMED | **money path** | high if `db push` | **APPLIED 2026-12-02 12:02:17 UTC** (live `20261202120217`) on the owner's word "apply 20261205120000", one call, the merged file (`0dbdb9a`, sha256 `2fff33db…`) sent unchanged after re-hashing. History **179 → 180**. Afterwards: both bodies at their post-images; **`place_order` `md5(pg_get_functiondef)` `5555a23d…` — the new money-path baseline, by intent**; `insert_order_from_snapshot` `b7990179…`; `compute_order_snapshot` unchanged at `22e2d429…`; both order functions `service_role` only; 106 orders and `order_number_seq` 116, as before, so nothing was written. Not exercised live: every changed branch is a failure path. Written 2026-12-02. §82. Audit item 10: `place_order`'s unique-violation handler re-raises unless a key was given and the winner exists (H06 residual; it returned a row of NULLs); `insert_order_from_snapshot` writes NULL for a product, size or option that vanished after the snapshot instead of failing after capture (H16 residual), and in its zero-total arm answers a same-key call whose order already exists with 23505 `order_already_placed` instead of the false "held by a card payment" refusal, and tells a fallen balance apart (`loyalty_balance_changed`) (F-DELTA-01-001). The H04 shortfall stays recorded (owner decision 2026-12-02); order-number gaps are accepted (reasons in §82). Derived from the live 20261019120000 bodies by anchored edits, pre/post-image asserted. **Moves `place_order` `7078c7dd…` → `5555a23d…` (pg_get_functiondef md5, measured on the chain); `compute_order_snapshot` unchanged.** No table, column, grant or row; no deploy. sha256 `2fff33dbb58237c119ea1ebf51a896e1edefbd815240f51082e1231f5ecacc9a`, 894 lines / 46 041 bytes. Apply: "apply 20261205120000", one call (`docs/OWNER_ACTIONS.md` §70). |
 | 136 | 20261206120000 | erasure_capturable_sessions | `74266abb1763` | 20261202120721 | erasure_capturable_sessions | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-02 12:07:21 UTC** (live `20261202120721`) on the owner's word "apply 20261206120000", one call, the merged file (`6f102e5`, sha256 `74266abb…`) sent unchanged after re-hashing. History **180 → 181**. Afterwards: one overload, `anon`/`authenticated` cannot execute it, `service_role` can; a random id returns 0; money path unmoved (`5555a23d…` / `22e2d429…`); 0 open deletion requests. **`account-delete-process` deployed after it** (version 15, 12:10:10 UTC, `verify_jwt` false, read back identical to the merged branch); every scheduled run from 12:14 UTC answered 200, `errored: 0`. Written 2026-12-02. §83. Audit F-DBM-04-003 (item 10's erasure half): account deletion counted only `pending_payment` sessions as a blocker, so an expired session with an open invoice was erased with its payment record and a later capture found no session. Adds `account_capturable_checkout_sessions(uuid)` (service_role only): `pending_payment` OR `checkout_session_may_still_capture`. New function only; nothing redefined; money path untouched. **Implies an `account-delete-process` deploy, AFTER the apply.** sha256 `74266abb17631a92339fae0680fa5eb446f9828b838e878d9492d98be4095216`, 83 lines / 4 552 bytes. Apply: "apply 20261206120000", then the deploy (`docs/OWNER_ACTIONS.md` §71). |
 | 137 | 20261207120000 | pos_failed_matches_unscheduled_failed | `23fc70e8ba52` | 20261203073515 | pos_failed_matches_unscheduled_failed | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-03 07:35:15 UTC** (live `20261203073515`) on the owner's word "apply 20261207120000", one call, the merged file (`d01bb1c`, sha256 `23fc70e8…`) sent unchanged after re-hashing. History **181 → 182**. Afterwards: one overload, normalized post-image `7e0b8433…`, `anon`/`authenticated` cannot execute it, `service_role` can; money path unmoved (`5555a23d…` / `22e2d429…`). No deploy. Written 2026-12-03. §84. Audit F-DELTA-09-001 (item 6): a POS send that never connected (or a 429) is parked by the database as `failed` with no schedule, and its customer event rewritten to `pos_failed`; `pos_sync_status_matches` accepted `pos_failed` only for `blocked`/`dead_letter`, so the claim marked it `superseded` and nobody was told. Redefines that one predicate (same signature, `language sql stable`, grants unchanged) so `pos_failed` also matches `failed` with no `sync_next_attempt_at` and no usable POS reference. Refuses to apply unless the live body's normalized md5 is the pre-image `d7de100c…` or its own post-image `7e0b8433…`. Money path untouched; **no deploy implied** (worker change is comments only). sha256 `23fc70e8ba52b5268817963d29b2a4ca9016c9b38e5fac8209aec5e55c405890`, 155 lines / 8 086 bytes. Apply: "apply 20261207120000" (`docs/OWNER_ACTIONS.md` §73). |
+| 138 | 20261208120000 | order_give_up_returns | `ec646da60f4c` | — | — | — | **B** | not applied | — | none | high if `db push` | **NOT APPLIED — written 2026-12-03, awaiting approval.** §85. Audit item 11 (F-X02-003, PG-15, PG-30, F-DELTA-03-002) and the owner's 2026-12-03 decision: when the system gives up on a paid order in `received` (the point where `order_refund_due()` holds, refund state and total set aside), the points its `redeem` rows took and its coupon use come back at once. New column `orders.give_up_returned_at`, new BEFORE UPDATE trigger `return_order_give_up()`; `admin_set_order_status` (two anchored substitutions) counts that return when cancelling; `guard_order_progress_refund` (three) refuses a forward move or a resend for a given-up order and treats a lease-expired refund as blocking. Pre-images (normalized) `777efa59…` / `09ecea16…`, read live; post-images `63641b1b…` / `2143a994…`. Money path untouched (asserted); no deploy implied. sha256 `ec646da60f4ca9934ae61fbeab30278965e9c87c516f8f4795ac091ad2dd3cbd`, 608 lines / 31 636 bytes. Apply: "apply 20261208120000" (`docs/OWNER_ACTIONS.md` §74). |
 
-Reconciliation check: the rows above detail **137 repository rows, 135 of which
-carry a live version** (**recomputed 2026-12-03 from the table itself**, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
+Reconciliation check: the rows above detail **138 repository rows, 135 of which
+carry a live version** (**recomputed 2026-12-03 from the table itself**, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
 below that superseded was 132 / 129 while row 132 was written and unapplied, and 131 / 129 after row 131 was applied, before that 130 / 128, recomputed 2026-11-24 when row 130 was marked applied, and before that 122 / 119, recomputed 2026-11-18 when row 122 was added unapplied;
 it read 121 / 119 when row 121 was marked applied, 121 / 118 when row 121 was
 added unapplied, 120 / 118 after row 120, 119 / 117 after rows 118-119, and
@@ -12420,4 +12427,49 @@ sha256 `23fc70e8ba52b5268817963d29b2a4ca9016c9b38e5fac8209aec5e55c405890`, 155 l
   - still 0 pending `pos_failed` messages, so no one's queue changed.
 - **Not exercised live, by design:** a real never-connected send. Breaking the POS connection to watch it would put real orders at risk; the paired suite drives that path.
 - **No deploy followed.** The worker's change is comments only.
+
+## 85. An order the system gives up on returns its points and coupon use — NOT APPLIED, awaiting approval (ledger row 138)
+
+`20261208120000_order_give_up_returns`. Audit item 11: F-X02-003 (medium), gaps PG-15 and PG-30, and F-DELTA-03-002 (low).
+
+### The decision
+
+On 2026-12-03 the owner chose to return the points and the coupon use **when the system gives up on the order**, rather than after the refund succeeds or by a staff step. That covers a 0.00 order paid entirely by points (PG-30), which never gets a refund.
+
+### The defect
+
+A paid card order that the POS never accepted after three resends is refunded automatically, but the refund path changes nothing else: the points it redeemed stayed spent and its coupon use stayed counted. Only an administrator's cancellation returned them. A 0.00 order in the same position had no refund at all. Separately, a refund that `expire_stale_order_refund_claims` wrote `failed` with `lease_expired` (outcome unknown; the provider may have paid it) did not stop the order being moved on.
+
+### The change
+
+- **`orders.give_up_returned_at`** (timestamptz, null): when the return was made.
+- **`return_order_give_up()`**, BEFORE UPDATE on `orders`, named to fire after the refund enrolment and before the progress guard. For an order in `received` that is paid and at the give-up point (`order_refund_due(..., 'none', 1)`: the refund state and total set aside), not yet returned: restores what its `redeem` rows took less any earlier restoration, as one `adjustment` row "Order not placed redemption refund: restored=N"; gives back the coupon use once (floor 0); stamps the column. Not SECURITY DEFINER; client roles cannot execute it.
+- **`admin_set_order_status`**: the cancellation return also nets give-up rows, and skips the coupon when the give-up returned it. Two anchored substitutions on the `20261019120000` body.
+- **`guard_order_progress_refund`**: a given-up order cannot move forward or go back to `pending`/`syncing` for the branch (`order_not_placed`); a lease-expired refund blocks forward moves with "may have been refunded (verify with the provider)". Three anchored substitutions on the `20261022120000` body. Cancelling stays open.
+- **Unchanged:** `place_order`, `compute_order_snapshot` (asserted), `order_refund_due`, the refund itself, cash orders.
+
+### Pre-images
+
+Comment-normalized md5, read live 2026-12-03 and equal to the local chain: `admin_set_order_status` `777efa59dd6584fe686a12722e4b3229`, `guard_order_progress_refund` `09ecea162b1b7eaf092bda0a4dead82e`. Post-images `63641b1bc581606836693ac77f4ed39a` / `2143a9940709a8f8930a781ec8db9247`. The file refuses anything else and accepts its own post-images.
+
+### Fingerprint
+
+sha256 `ec646da60f4ca9934ae61fbeab30278965e9c87c516f8f4795ac091ad2dd3cbd`, 608 lines / 31 636 bytes. Re-hash the MERGED copy before applying.
+
+### Validated
+
+- **Own probe** (rolled back, rollback proven): a 0.00 order and a card order given up, a progressed order left alone, coupon uses, no double return on a later write, forward move and resend refused, cancel allowed, lease-expired refund blocks and a declined one does not.
+- **Paired suite** `supabase/tests/order_give_up_returns_test.sql`, six cases with real customers through `compute_order_snapshot` and `insert_order_from_snapshot`. On the chain without the file (the column added by hand) CASE 1 fails: `not given up`.
+- **Mutants:** eleven (no points back, no coupon back, status ignored, repeated return, 0.00 excluded, cancel ignoring the give-up row, cancel returning the coupon again, no status block, no resend block, no lease block, every failed refund blocking). All killed.
+- **Re-runnable:** applied twice onto a copy of the full chain.
+
+### Read live before writing (2026-12-03, read-only)
+
+One overload of each function, at the pre-images above. **0** orders with any refund state, **0** at the give-up point, **0** lease-expired refunds, **0** coupons with a usage limit. Online payment is on. Applying it moves nothing.
+
+### Not done
+
+- The app's "Your payment will be refunded automatically" line for a 0.00 order (PG-30's copy half): an app string.
+- F-X02-002, the card path not reserving a coupon's limited uses: the next file.
+- F-X02-004 (reports cannot tell refunded from settled) needs no change: since `20261022120000` a refunded order cannot reach `delivered`, the only status reports count, and Production has no refunded order.
 
