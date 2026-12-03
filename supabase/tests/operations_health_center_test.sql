@@ -114,8 +114,9 @@ begin
   -- operations-alerts-evaluator and operations-digest-generator from migration
   -- 20260723140000_operations_automation_cron_health, plus
   -- branch-availability-sweep from 20260820150000_sweeper_operations_health.
-  if jsonb_typeof(jobs) <> 'array' or jsonb_array_length(jobs) <> 6 then
-    raise exception 'expected 6 allowlisted jobs, got %', jobs;
+  -- 7 since 20261211120000 added operations-alert-dispatch.
+  if jsonb_typeof(jobs) <> 'array' or jsonb_array_length(jobs) <> 7 then
+    raise exception 'expected 7 allowlisted jobs, got %', jobs;
   end if;
   if s ?& array[
     'generated_at','overall_state','critical_attention_count',

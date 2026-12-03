@@ -147,6 +147,8 @@ const JOBS: Array<{ job_name: string; subsystem: string; expected_schedule: stri
   { job_name: 'operations-alerts-evaluator', subsystem: 'operations_alerts', expected_schedule: '*/5 * * * *', critical: false },
   { job_name: 'operations-digest-generator', subsystem: 'operations_digest', expected_schedule: '0 * * * *', critical: false },
   { job_name: 'branch-availability-sweep', subsystem: 'branch_availability', expected_schedule: '* * * * *', critical: false },
+  // 20261211120000: the alert mail dispatcher's cron.
+  { job_name: 'operations-alert-dispatch', subsystem: 'operations_alert_dispatch', expected_schedule: '*/5 * * * *', critical: false },
 ];
 
 /**

@@ -139,3 +139,51 @@ describe('payment health card', () => {
     expect(screen.getByText('عمليات مفتوحة دون تحقق 24س').parentElement?.textContent).toContain('9');
   });
 });
+
+/*
+ * 20261211120000 (audit item 12). The sign-in code and alert mail cards read
+ * delivery, not only configuration. Values, not only labels, so a figure wired to
+ * the wrong payload key fails here; and the figures appear only where the card
+ * reads them, so a configuration-only card shows no invented zero.
+ */
+describe('sign-in code and alert mail health cards', () => {
+  afterEach(() => cleanup());
+
+  const otp = (details: Record<string, unknown>): OperationsHealthSystem => ({
+    id: 'otp', critical: false, state: 'failing', source: 'configuration_and_send_log', details,
+  });
+  const email = (details: Record<string, unknown>): OperationsHealthSystem => ({
+    id: 'email', critical: false, state: 'degraded', source: 'configuration_and_alert_outbox', details,
+  });
+
+  it('shows the codes sent and failed in the window, each from its own key', () => {
+    render(<HealthSystemCard system={otp({ enabled: true, configured: true, sends: 11, failed: 6, window_minutes: 30 })} lang="en" />);
+    expect(screen.getByText('Codes sent (30 min)').parentElement?.textContent).toContain('11');
+    expect(screen.getByText('Codes failed (30 min)').parentElement?.textContent).toContain('6');
+    cleanup();
+    render(<HealthSystemCard system={otp({ enabled: true, configured: true, sends: 11, failed: 6 })} lang="ar" />);
+    expect(screen.getByText('رموز فاشلة (30 د)').parentElement?.textContent).toContain('6');
+  });
+
+  it('shows no code figures before the card reads sends', () => {
+    render(<HealthSystemCard system={{ ...otp({ enabled: false, configured: true }), state: 'disabled' }} lang="en" />);
+    expect(screen.queryByText('Codes sent (30 min)')).toBeNull();
+  });
+
+  it('shows recipients, waiting and failed mail while alert mail is on, each from its own key', () => {
+    render(<HealthSystemCard system={email({ alert_dispatch_enabled: true, recipient_count: 2, pending_count: 3, failed_24h: 4 })} lang="en" />);
+    expect(screen.getByText('Recipients').parentElement?.textContent).toContain('2');
+    expect(screen.getByText('Mail waiting').parentElement?.textContent).toContain('3');
+    expect(screen.getByText('Mail failed 24h').parentElement?.textContent).toContain('4');
+  });
+
+  it('shows no mail figures while alert mail is off', () => {
+    render(<HealthSystemCard system={{ ...email({ alert_dispatch_enabled: false }), state: 'not_monitored' }} lang="en" />);
+    expect(screen.queryByText('Mail waiting')).toBeNull();
+  });
+
+  it('no longer says "configuration status only"', () => {
+    render(<HealthSystemCard system={otp({ sends: 0, failed: 0 })} lang="en" />);
+    expect(screen.queryByText(/Configuration status only/)).toBeNull();
+  });
+});
