@@ -1012,7 +1012,7 @@ unknown, now blocks forward moves like a live one (audit F-DELTA-03-002); a refu
 the provider declined still does not.
 
 **A card checkout reserves a limited coupon's use (audit F-X02-002,
-`20261209120000`).** The checkout counts uses made plus uses held by open card
+`20261209120000`, applied 2026-12-03).** The checkout counts uses made plus uses held by open card
 checkouts, under the coupon's row lock, and refuses "Coupon usage limit reached"
 at the limit; a cash order counts the same holds. A hold ends when the checkout
 gets its order or expires unpaid, with the same rule as held loyalty points.
