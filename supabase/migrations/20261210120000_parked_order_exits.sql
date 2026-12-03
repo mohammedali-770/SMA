@@ -45,7 +45,9 @@
 --
 -- NOT CHANGED: refund_started stays reported (its refund rules carry it); R10's
 -- pending/failed orders cannot be marked (they are still being sent); no money
--- path function. NO DEPLOY IS IMPLIED: the console button ships on merge.
+-- path function. NO DEPLOY IS IMPLIED. The console's "Handled by hand" button is a
+-- separate pull request, merged only after this file is applied (AGENTS.md:
+-- client code never merges ahead of the migration it calls).
 --
 -- PRE-IMAGES, read live 2026-12-03 and equal to the repository (normalized md5
 -- of prosrc, comments and whitespace removed):

@@ -211,7 +211,8 @@ exclude two more parking reasons, and R7 and R13 the second of them:
   or delivered, so the branch had it without the POS. Until this file R1/R12
   reported it as critical for ever and nothing in the product could end it.
 - `handled_manually`: an administrator pressed **Handled by hand** in the
-  Lazywait sync monitor (Settings → Integrations) and wrote what was done. The
+  Lazywait sync monitor (Settings → Integrations; the button ships in its own
+  console pull request after the apply) and wrote what was done. The
   RPC behind it, `admin_mark_pos_handled_manually`, accepts an order that is
   blocked, dead-lettered or awaiting verification, refuses while the customer
   could still resend it (move it to Preparing or later first), writes the note

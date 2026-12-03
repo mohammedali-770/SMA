@@ -6733,11 +6733,14 @@ today, so nothing changes until an order is.
 
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
-| 1 | Merge the pull request | your word | the merged tree equals the reviewed head; the console button ships with it |
+| 1 | Merge the migration pull request (#584) | your word | the merged tree equals the reviewed head |
 | 2 | Apply `20261210120000` | your word, naming the version | history +1; post-images `1f5b6b51…` / `2c169398…` / `426726c4…`; `admin_mark_pos_handled_manually` present, `anon` cannot call it; money path unmoved (`389fede5…` / `22e2d429…`). The file checks this itself |
+| 3 | Merge the console pull request (the **Handled by hand** button) | your word, after step 2 | the button appears on stuck orders in the sync monitor |
 
-**Order matters a little:** until step 2, the button answers "function not
-found". Apply first if you can. No deploy and no app build.
+**The order is the rule, not a preference:** merging deploys the console, so
+the button merges only once the function it calls exists. Steps 1 and 2 alone
+already stop `order_progressed` orders alarming and turn on R19. No deploy and
+no app build.
 
 ## Owner-action closeout rule
 

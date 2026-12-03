@@ -1015,7 +1015,8 @@ by a printed ticket rather than by the vendor.
   did, and `20260721120000` removed that because it produced a false success):
   `lazywait_requeue_eligibility` refuses with `attempt_limit_reached` at 5
   attempts and `deadline_expired` once `pos_sync_deadline_at` has passed.
-- **Handled by hand** (`20261210120000`, audit item 12; not yet applied): the
+- **Handled by hand** (`20261210120000`, audit item 12; not yet applied; the
+  button ships in its own console pull request after the apply): the
   sync monitor offers it on an order that is `blocked`, `dead_letter` or
   `confirmation_required` and still raises an alert. It asks what was done (3-500
   characters, kept in `admin_action_audit`), sets `sync_blocked_reason =

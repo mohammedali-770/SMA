@@ -76,20 +76,6 @@ export function lazywaitRequeueEligibility(row: RequeueRow, now: number = Date.n
   return 'requeued';
 }
 
-/**
- * Whether the monitor offers "Handled by hand" (admin_mark_pos_handled_manually,
- * 20261210120000): an order stuck before the POS that still raises an alert.
- * order_progressed needs nobody already, delivery_schema_unconfirmed was never
- * meant to reach the POS, and a handled order is done. The server is the
- * authority: it also refuses an order the customer could still resend.
- */
-export function canMarkHandledManually(row: RequeueRow): boolean {
-  const state = row.lazywait_sync_state ?? '';
-  if (!['blocked', 'dead_letter', 'confirmation_required'].includes(state)) return false;
-  return !['handled_manually', 'order_progressed', 'delivery_schema_unconfirmed']
-    .includes(row.sync_blocked_reason ?? '');
-}
-
 /** Short internal (admin-facing) message for an ineligible requeue; null when requeuable. */
 export function requeueEligibilityMessage(e: RequeueEligibility): string | null {
   switch (e) {

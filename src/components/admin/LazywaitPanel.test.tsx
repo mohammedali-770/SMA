@@ -15,7 +15,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const lazywaitMonitor = vi.fn();
 const requeueLazywait = vi.fn();
-const markPosHandledManually = vi.fn();
 
 vi.mock('../../lib/api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../lib/api')>();
@@ -24,13 +23,12 @@ vi.mock('../../lib/api', async (importOriginal) => {
     orders: {
       lazywaitMonitor: (...a: unknown[]) => lazywaitMonitor(...a),
       requeueLazywait: (...a: unknown[]) => requeueLazywait(...a),
-      markPosHandledManually: (...a: unknown[]) => markPosHandledManually(...a),
     },
   };
 });
 vi.mock('./LazywaitCatalogMapping', () => ({ LazywaitCatalogMapping: () => null }));
 
-import { HANDLED_PROMPT, LazywaitPanel } from './LazywaitPanel';
+import { LazywaitPanel } from './LazywaitPanel';
 
 const HOUR = 3_600_000;
 const row = (over: Record<string, unknown>) => ({
@@ -52,12 +50,8 @@ const row = (over: Record<string, unknown>) => ({
 beforeEach(() => {
   lazywaitMonitor.mockReset();
   requeueLazywait.mockReset();
-  markPosHandledManually.mockReset();
 });
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
+afterEach(cleanup);
 
 describe('LazywaitPanel', () => {
   it('asks the server for its 50 rows and renders them as returned', async () => {
@@ -135,70 +129,6 @@ describe('LazywaitPanel', () => {
     fireEvent.click(await screen.findByText('Retry'));
     expect(await screen.findByText(refusal)).toBeTruthy();
     expect(screen.queryByText('Order re-queued for Lazywait sync')).toBeNull();
-  });
-
-  describe('Handled by hand (20261210120000)', () => {
-    it.each([
-      ['blocked', 'missing_branch_mapping'],
-      ['dead_letter', null],
-      ['confirmation_required', null],
-    ])('is offered for a %s order (%s)', async (state, reason) => {
-      lazywaitMonitor.mockResolvedValue([row({ lazywait_sync_state: state, sync_blocked_reason: reason })]);
-      render(<LazywaitPanel disabled={false} />);
-      expect(await screen.findByText('Handled by hand')).toBeTruthy();
-    });
-
-    it.each([
-      ['failed', null],
-      ['pending', null],
-      ['synced', null],
-      ['blocked', 'handled_manually'],
-      ['blocked', 'order_progressed'],
-      ['blocked', 'delivery_schema_unconfirmed'],
-    ])('is not offered for a %s order (%s)', async (state, reason) => {
-      lazywaitMonitor.mockResolvedValue([row({ lazywait_sync_state: state, sync_blocked_reason: reason, lazywait_ref: state === 'synced' ? 'ref-1' : null })]);
-      render(<LazywaitPanel disabled={false} />);
-      expect(await screen.findByText('SM-2026-000100')).toBeTruthy();
-      expect(screen.queryByText('Handled by hand')).toBeNull();
-    });
-
-    it('is never offered on the read-only panel', async () => {
-      lazywaitMonitor.mockResolvedValue([row({ lazywait_sync_state: 'dead_letter' })]);
-      render(<LazywaitPanel disabled />);
-      expect(await screen.findByText('SM-2026-000100')).toBeTruthy();
-      expect(screen.queryByText('Handled by hand')).toBeNull();
-    });
-
-    it('sends the note, reports success and reloads', async () => {
-      lazywaitMonitor.mockResolvedValue([row({ lazywait_sync_state: 'dead_letter' })]);
-      markPosHandledManually.mockResolvedValue({ outcome: 'handled', order_id: 'o1' });
-      const prompt = vi.spyOn(window, 'prompt').mockReturnValue('Entered by hand in the POS');
-      render(<LazywaitPanel disabled={false} />);
-      fireEvent.click(await screen.findByText('Handled by hand'));
-      expect(await screen.findByText(/Marked handled by hand/)).toBeTruthy();
-      expect(prompt).toHaveBeenCalledWith(HANDLED_PROMPT);
-      expect(markPosHandledManually).toHaveBeenCalledWith('o1', 'Entered by hand in the POS');
-      expect(lazywaitMonitor).toHaveBeenCalledTimes(2);
-    });
-
-    it('does nothing when the prompt is cancelled', async () => {
-      lazywaitMonitor.mockResolvedValue([row({ lazywait_sync_state: 'dead_letter' })]);
-      vi.spyOn(window, 'prompt').mockReturnValue(null);
-      render(<LazywaitPanel disabled={false} />);
-      fireEvent.click(await screen.findByText('Handled by hand'));
-      expect(markPosHandledManually).not.toHaveBeenCalled();
-    });
-
-    it('shows the server refusal as it is', async () => {
-      const refusal = 'still_resendable: The customer can still resend this order. Move it to Preparing or later first, so it cannot reach the kitchen twice.';
-      lazywaitMonitor.mockResolvedValue([row({ lazywait_sync_state: 'dead_letter' })]);
-      markPosHandledManually.mockRejectedValue(new Error(refusal));
-      vi.spyOn(window, 'prompt').mockReturnValue('Entered by hand');
-      render(<LazywaitPanel disabled={false} />);
-      fireEvent.click(await screen.findByText('Handled by hand'));
-      expect(await screen.findByText(refusal)).toBeTruthy();
-      expect(screen.queryByText(/Marked handled by hand/)).toBeNull();
-    });
   });
 
   it('shows the server error when the feed is refused', async () => {

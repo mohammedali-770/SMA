@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  canMarkHandledManually, lazywaitRequeueEligibility, requeueEligibilityMessage, isUsablePosRef,
-} from './lazywaitRequeue';
+import { lazywaitRequeueEligibility, requeueEligibilityMessage, isUsablePosRef } from './lazywaitRequeue';
 
 const NOW = Date.parse('2026-07-21T00:10:00.000Z');
 const future = '2026-07-21T00:15:00.000Z'; // deadline not yet passed
@@ -131,24 +129,5 @@ describe('lazywaitRequeueEligibility (mirror of SQL rule)', () => {
     for (const e of ['deadline_expired', 'confirmation_required', 'already_synced', 'ref_present_unverified', 'may_have_sent', 'attempt_limit_reached', 'not_retryable'] as const) {
       expect(requeueEligibilityMessage(e)).toBeTruthy();
     }
-  });
-});
-
-describe('canMarkHandledManually (20261210120000)', () => {
-  it.each([
-    ['blocked', 'missing_branch_mapping', true],
-    ['blocked', 'refund_started', true],
-    ['dead_letter', null, true],
-    ['confirmation_required', null, true],
-    ['blocked', 'handled_manually', false],
-    ['blocked', 'order_progressed', false],
-    ['blocked', 'delivery_schema_unconfirmed', false],
-    ['failed', null, false],
-    ['pending', null, false],
-    ['syncing', null, false],
-    ['synced', null, false],
-    [null, null, false],
-  ])('%s / %s -> %s', (state, reason, expected) => {
-    expect(canMarkHandledManually({ lazywait_sync_state: state, sync_blocked_reason: reason })).toBe(expected);
   });
 });
