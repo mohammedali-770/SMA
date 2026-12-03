@@ -1052,6 +1052,18 @@ export const orders = {
     return ok<DbOrder>(await supabase.rpc('requeue_lazywait_order', { p_order_id: orderId }));
   },
   /**
+   * Admin-only (is_admin: role AND AAL2): mark a stuck order (blocked, gave up,
+   * or awaiting POS verification) as handled by hand, with a note kept in the
+   * admin audit log. Ends its watchdog alerts and any requeue; never sends it.
+   * The server refuses while the customer could still resend it
+   * (20261210120000).
+   */
+  async markPosHandledManually(orderId: string, note: string): Promise<{ outcome: string; order_id: string }> {
+    return ok<{ outcome: string; order_id: string }>(
+      await supabase.rpc('admin_mark_pos_handled_manually', { p_order_id: orderId, p_note: note }),
+    );
+  },
+  /**
    * Admin-only READ-ONLY feed for the "Orders Requiring Verification" card:
    * ambiguous POS outcomes (state 'confirmation_required'), oldest-first, top N,
    * with only safe fields (no phone, no secrets, no payment refs). The RPC is
