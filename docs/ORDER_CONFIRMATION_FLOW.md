@@ -1657,8 +1657,10 @@ Two rules keep it from being steered (audit findings F-TA5-001 and F-TA5-002):
   recovery clears the pointer and reports `cleared`. **Since item 4 the server
   also sends `code: 'session_not_found'`** (`payment-verify` and
   `payment-initiate`), and the app accepts the code or the sentence, so the
-  rule no longer rests on English text alone. The sentence is still accepted
-  because a function deployed before the code sends only that. Any other
+  rule no longer rests on English text alone. Both functions carry the code in
+  Production since 2026-12-03 (`payment-verify` version 22, `payment-initiate`
+  version 26). The sentence is still accepted, so an app on any build and a
+  function on any version agree. Any other
   failure (network, a server fault, a platform "function not found", which is
   also a 404) still keeps the pointer for a later retry, because a payment under
   way must never be abandoned.
