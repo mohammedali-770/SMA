@@ -54,9 +54,15 @@ which the snapshot marks critical and passes to the five-argument
    jobs whose health feeds the platform rollup: `account-deletion-processor`,
    `lazywait-sync`, and `order-integrity-watchdog`.
 
-   The same card also observes three **non-critical** internal automation crons
-   — `operations-alerts-evaluator`, `operations-digest-generator` and
-   `branch-availability-sweep` — under a separate `automation_state` rollup.
+   The same card also observes four **non-critical** internal automation crons
+   — `operations-alerts-evaluator`, `operations-digest-generator`,
+   `branch-availability-sweep` and, since `20261211120000`,
+   `operations-alert-dispatch` (the alert mail dispatcher) — under a separate
+   `automation_state` rollup. The evaluator and the digest are also judged by
+   their own `operations_alert_runs`: both trap their errors and return
+   normally, so pg_cron records `succeeded` for a run that failed inside, and a
+   failed latest run now reads `failing` (`engine_failure`). A `skipped` run is
+   not a failure.
    They surface as warning-level attention items and deliberately never affect
    `database_jobs.state` or the overall platform state. Each job carries its own
    staleness window sized to its cadence, so a healthy-but-idle sparse job is
@@ -184,9 +190,22 @@ configuration error has the highest precedence.
   and a webhook token for that mode. No merchant id is needed.
 - **Push Notifications** — master flag, safe device/opt-in counts, and aggregate
   send-ledger status. No push is sent.
-- **Email / SMTP** — configuration completeness only. No email is sent.
-- **WhatsApp / OTP** — configuration completeness only. No OTP or test message is
-  sent.
+- **Email / SMTP** — configuration completeness, and since `20261211120000`,
+  while alert mail is on (`operations_alert_settings.external_dispatch_enabled`),
+  the mail itself: no admin recipient → `configuration_error`; an alert mail
+  still waiting 15 minutes after it was queued → `failing`; a failed mail in the
+  last 24 hours → `degraded`; else `healthy`. Counts only. No email is sent.
+- **WhatsApp / OTP** — configuration completeness, and since `20261211120000`
+  the sign-in codes actually sent in the last 30 minutes (`auth_login` and
+  `otp_send` rows of `whatsapp_message_logs`; a send failed when it recorded
+  `failed` or Meta's delivery report did). `failing` at 5 or more failures that
+  are at least half of the sends (owner decision 2026-12-03), `degraded` on any
+  failure, `idle` with no sends. Counts only, never a number. No OTP or test
+  message is sent.
+
+  Both stay **non-critical**: they never move the platform rollup, but a failing
+  or misconfigured one raises a **critical** alert (`otp:delivery`,
+  `email:delivery`) and a degraded one a warning.
 
 Optional integrations do not make the platform healthy or failing merely because
 they are enabled, disabled, or unconfigured. Without trustworthy provider

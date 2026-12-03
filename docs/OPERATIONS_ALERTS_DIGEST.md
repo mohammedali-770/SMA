@@ -344,7 +344,9 @@ classification lives in `condition_code`/severity. Charset is enforced:
 - `order_integrity:incidents` — one alert grouping all unresolved incident
   fingerprints, with safe counts as evidence (not one alert per incident)
 - `database_jobs:job_health:<jobname>` — identity is the job; codes such as
-  `terminal_failure`, `stale_success`, `job_missing` (critical) or
+  `terminal_failure`, `engine_failure` (the evaluator's or digest's own run
+  failed while pg_cron said succeeded, since `20261211120000`), `stale_success`,
+  `job_missing` (critical) or
   `no_success_yet`, `schedule_mismatch`, `job_degraded` (warning) classify it
 - `push:failed_deliveries`, `push:failed_send_events`
 - `branch_availability:health` — identity is the card; one fingerprint across
@@ -353,6 +355,9 @@ classification lives in `condition_code`/severity. Charset is enforced:
   `unavailable` are warnings; `restores_stalled` (anything more than 30 minutes
   past its restore time) is critical. `idle` and `healthy` emit nothing. Muted
   with `system_rule_overrides.branch_availability.muted`.
+- `otp:delivery`, `email:delivery` (`20261211120000`) — sign-in codes or alert
+  mail actually failing: critical for `failing` / `configuration_error`, warning
+  for `degraded`. Not optional. Safe counts only
 - `<system>:configuration` — optional systems, **opt-in only**
 
 `branch_availability` is a **non-critical card that can raise a critical

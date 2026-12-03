@@ -78,14 +78,14 @@ const SYSTEM_TEXT: Record<OperationsHealthSystem['id'], {
   email: {
     en: 'Email / SMTP',
     ar: 'البريد / SMTP',
-    descEn: 'Configuration status only; no test email is sent.',
-    descAr: 'حالة الإعداد فقط؛ لا يتم إرسال رسالة اختبار.',
+    descEn: 'Configuration, and with alert mail on, recipients, waiting and failed mail. No test email is sent.',
+    descAr: 'حالة الإعداد، وعند تفعيل بريد التنبيهات: المستلمون والرسائل المنتظرة والفاشلة. لا يتم إرسال رسالة اختبار.',
   },
   otp: {
     en: 'WhatsApp / OTP',
     ar: 'واتساب / رمز التحقق',
-    descEn: 'Configuration status only; no OTP or test message is sent.',
-    descAr: 'حالة الإعداد فقط؛ لا يتم إرسال رمز أو رسالة اختبار.',
+    descEn: 'Configuration, and sign-in codes sent and failed in the last 30 minutes. No OTP or test message is sent.',
+    descAr: 'حالة الإعداد، ورموز الدخول المرسلة والفاشلة خلال آخر 30 دقيقة. لا يتم إرسال رمز أو رسالة اختبار.',
   },
   database_jobs: {
     en: 'Database & Scheduled Jobs',
@@ -226,6 +226,20 @@ function SystemMetrics({ system, lang }: { system: OperationsHealthSystem; lang:
         <HealthMetric label={isAr ? 'المزود' : 'Provider'} value={stringValue(d, 'provider') ?? '—'} />
         <HealthMetric label={isAr ? 'مفعل' : 'Enabled'} value={booleanValue(d, 'enabled') ? (isAr ? 'نعم' : 'Yes') : (isAr ? 'لا' : 'No')} />
         <HealthMetric label={isAr ? 'مهيأ' : 'Configured'} value={booleanValue(d, 'configured') ? (isAr ? 'نعم' : 'Yes') : (isAr ? 'لا' : 'No')} />
+        {/* 20261211120000: delivery, where the card reads it. */}
+        {system.id === 'otp' && typeof d.sends === 'number' && (
+          <>
+            <HealthMetric label={isAr ? 'رموز مرسلة (30 د)' : 'Codes sent (30 min)'} value={numberValue(d, 'sends')} />
+            <HealthMetric label={isAr ? 'رموز فاشلة (30 د)' : 'Codes failed (30 min)'} value={numberValue(d, 'failed')} />
+          </>
+        )}
+        {system.id === 'email' && booleanValue(d, 'alert_dispatch_enabled') && (
+          <>
+            <HealthMetric label={isAr ? 'المستلمون' : 'Recipients'} value={numberValue(d, 'recipient_count')} />
+            <HealthMetric label={isAr ? 'رسائل منتظرة' : 'Mail waiting'} value={numberValue(d, 'pending_count')} />
+            <HealthMetric label={isAr ? 'رسائل فاشلة 24س' : 'Mail failed 24h'} value={numberValue(d, 'failed_24h')} />
+          </>
+        )}
       </>
     );
   }

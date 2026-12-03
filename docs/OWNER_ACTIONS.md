@@ -3398,6 +3398,13 @@ engineering-drafted, all in `src/lib/confirmCopy.ts` except the last:
 - the broadcast confirmation (`PushToolsPanel.tsx`): «إرسال الآن إلى ما يصل إلى
   N جهازًا مفعّلًا للعروض؟ تُستثنى أجهزة العملاء الذين يحذفون حساباتهم، لذا قد
   تُظهر النتيجة عددًا أقل.»
+
+**Widened 2026-12-03 — the email and sign-in-code health cards (audit item 12).**
+Console only, in `HealthSystemCard.tsx`: the two descriptions «حالة الإعداد،
+وعند تفعيل بريد التنبيهات: المستلمون والرسائل المنتظرة والفاشلة. لا يتم إرسال
+رسالة اختبار.» and «حالة الإعداد، ورموز الدخول المرسلة والفاشلة خلال آخر 30
+دقيقة. لا يتم إرسال رمز أو رسالة اختبار.», and the labels «رموز مرسلة (30 د)»,
+«رموز فاشلة (30 د)», «المستلمون», «رسائل منتظرة», «رسائل فاشلة 24س».
 ## 36. ~~Two live promo codes~~ — BOTH DEACTIVATED 2026-09-10 (closed)
 
 > **CLOSED on explicit owner approval ("deactivate both promo codes"), 2026-09-10.**
@@ -6741,6 +6748,25 @@ today, so nothing changes until an order is.
 the button merges only once the function it calls exists. Steps 1 and 2 alone
 already stop `order_progressed` orders alarming and turn on R19. No deploy and
 no app build.
+
+## 77. Job health, alert mail and sign-in codes report real failures (audit item 12)
+
+**What it fixes.** The alert engine could fail on every run and its card stay
+green; alert mail (which is ON in Production) could stop with no recipient, a
+stopped dispatcher or failed sends and nothing would say so; and nothing watched
+whether sign-in codes were being delivered. After this, each of those shows on
+the Operations Health card and raises an alert. Sign-in codes read **failing**
+at 5 or more failed codes that are at least half of those sent in 30 minutes
+(your 2026-12-03 decision), **degraded** on any failure.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
+| 2 | Apply `20261211120000` | your word, naming the version | history +1; post-images `3366078f…` / `3fe2f24c…`; the snapshot lists 7 jobs; OTP card `idle` or `healthy`, email card `healthy` (1 recipient, nothing waiting); money path unmoved. The file checks this itself |
+
+The console figures ship with the merge and read nothing until the apply (the
+cards show no delivery figures before it). No deploy and no app build. The new
+Arabic card text is listed in §35.
 
 ## Owner-action closeout rule
 

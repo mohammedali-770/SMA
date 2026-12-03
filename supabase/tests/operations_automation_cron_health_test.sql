@@ -50,6 +50,9 @@ create function pg_temp.oac_baseline_healthy() returns void language sql as $$
   select pg_temp.oac_success('order-integrity-watchdog', interval '60 seconds');
   select pg_temp.oac_ready('branch-availability-sweep','* * * * *');
   select pg_temp.oac_success('branch-availability-sweep', interval '60 seconds');
+  -- 20261211120000: the alert mail dispatcher, for the same reason.
+  select pg_temp.oac_ready('operations-alert-dispatch','*/5 * * * *');
+  select pg_temp.oac_success('operations-alert-dispatch', interval '60 seconds');
 $$;
 create function pg_temp.oac_jobstate(p_name text) returns text language sql as $$
   select j->>'state'
@@ -98,15 +101,16 @@ begin
 
   s := public.operations_health_summary();
 
-  if jsonb_array_length(s->'jobs') <> 6 then
-    raise exception 'expected 6 allowlisted jobs, got %', jsonb_array_length(s->'jobs');
+  -- 7 since 20261211120000 added operations-alert-dispatch.
+  if jsonb_array_length(s->'jobs') <> 7 then
+    raise exception 'expected 7 allowlisted jobs, got %', jsonb_array_length(s->'jobs');
   end if;
 
   select x->'details' into dbj
   from jsonb_array_elements(s->'systems') x where x->>'id' = 'database_jobs';
-  if (dbj->>'expected_jobs')::int <> 6
+  if (dbj->>'expected_jobs')::int <> 7
      or (dbj->>'critical_jobs')::int <> 3
-     or (dbj->>'automation_jobs')::int <> 3 then
+     or (dbj->>'automation_jobs')::int <> 4 then
     raise exception 'database_jobs counts wrong: %', dbj;
   end if;
   if dbj->>'automation_state' is null then

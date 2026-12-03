@@ -48,8 +48,9 @@ describe('unavailableOperationsHealthSummary', () => {
     expect(summary.systems_unavailable_count).toBe(10);
     expect(summary.systems).toHaveLength(10);
     expect(summary.systems.every((system) => system.state === 'unavailable')).toBe(true);
-    // 3 critical application crons + 3 non-critical internal automation crons.
-    expect(summary.jobs).toHaveLength(6);
+    // 3 critical application crons + 4 non-critical internal automation crons
+    // (the alert mail dispatcher since 20261211120000).
+    expect(summary.jobs).toHaveLength(7);
     expect(summary.jobs.every((job) => job.state === 'unavailable')).toBe(true);
   });
 
@@ -65,6 +66,10 @@ describe('unavailableOperationsHealthSummary', () => {
     // rather than over-sells. It must never be able to flip the platform rollup.
     expect(byName['branch-availability-sweep']?.critical).toBe(false);
     expect(byName['branch-availability-sweep']?.expected_schedule).toBe('* * * * *');
+    // 20261211120000: alert mail can stop without anyone knowing unless its
+    // cron is watched; a stopped dispatcher is a warning, never platform-red.
+    expect(byName['operations-alert-dispatch']?.critical).toBe(false);
+    expect(byName['operations-alert-dispatch']?.expected_schedule).toBe('*/5 * * * *');
     // The three pre-existing application crons stay critical.
     expect(byName['account-deletion-processor']?.critical).toBe(true);
     expect(byName['lazywait-sync']?.critical).toBe(true);
