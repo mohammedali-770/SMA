@@ -353,7 +353,7 @@ begin
     raise exception 'CASE 11 FAILED: order_refund_due moved';
   end if;
   if (select md5(pg_get_functiondef('public.place_order(uuid, public.order_type, jsonb, uuid, text, text, integer, uuid, text)'::regprocedure)))
-       is distinct from '5555a23dde6397b81ba62058bb182112' then
+       is distinct from '389fede58e44087478334480897b2f8e' then
     raise exception 'CASE 11 FAILED: place_order moved';
   end if;
   if (select md5(pg_get_functiondef('public.compute_order_snapshot(uuid, uuid, public.order_type, jsonb, uuid, text, integer)'::regprocedure)))

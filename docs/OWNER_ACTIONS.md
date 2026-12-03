@@ -6705,6 +6705,22 @@ No deploy and no app build. The "Your payment will be refunded automatically"
 line a customer sees on a 0.00 order is still wrong for that case; fixing it is
 an app string for a later build.
 
+## 75. A card checkout reserves a limited coupon's use (audit F-X02-002)
+
+**What it fixes.** A coupon limited to, say, 100 uses could be used more times
+by card customers: the card checkout reserved nothing, and the payment adds the
+use afterwards without checking the limit. Now an open card checkout holds the
+use, a second checkout (card or cash) is refused "Coupon usage limit reached"
+while it is held, and the hold is released when the checkout expires unpaid.
+No coupon has a limit today, so nothing changes for anyone until one does.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
+| 2 | Apply `20261209120000` | your word, naming the version | history +1; `begin_checkout_session` post-image `efa423dc…`; **`place_order` `389fede5…`, the new money-path baseline**; `compute_order_snapshot` unmoved (`22e2d429…`). The file checks this itself |
+
+No deploy and no app build.
+
 ## Owner-action closeout rule
 
 When an item is completed:
