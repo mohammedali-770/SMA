@@ -6699,7 +6699,7 @@ unknown (lease expired). Cancelling stays open.
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
-| 2 | Apply `20261208120000` | your word, naming the version | history +1; `orders.give_up_returned_at` exists; trigger `set_orders_refund_give_up_return` bound; post-images `63641b1b…` / `2143a994…`; money path unmoved (`5555a23d…` / `22e2d429…`). The file checks this itself |
+| 2 | Apply `20261208120000` | your word, naming the version — **done 2026-12-03 08:19:32 UTC** (live `20261203081932`, history 182 → 183) | history +1; `orders.give_up_returned_at` exists; trigger `set_orders_refund_give_up_return` bound; post-images `63641b1b…` / `2143a994…`; money path unmoved (`5555a23d…` / `22e2d429…`). The file checks this itself |
 
 No deploy and no app build. The "Your payment will be refunded automatically"
 line a customer sees on a 0.00 order is still wrong for that case; fixing it is
