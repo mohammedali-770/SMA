@@ -16,6 +16,11 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-03: ONE unapplied file, `20261207120000_pos_failed_matches_unscheduled_failed`**
+>   (written, validated, awaiting approval; ledger row 137, §84). 176 repository
+>   files / 181 live history rows. It redefines one notification predicate; the
+>   money path is untouched and no deploy is implied. Name it by version. The
+>   bullet below is the earlier position.
 > - **Amended 2026-12-02 (final): Unapplied files: NONE.** `20261205120000_money_path_residuals`
 >   was **applied 2026-12-02 12:02:17 UTC** (live `20261202120217`, ledger row 135, §82)
 >   and `20261206120000_erasure_capturable_sessions` at **12:07:21 UTC** (live
@@ -2024,9 +2029,10 @@ production.
 | 134 | 20261204120000 | lazywait_reap_when_worker_unreachable | `adf8a4d7b6a3` | 20261202054024 | lazywait_reap_when_worker_unreachable | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-02 05:40:24 UTC** (live `20261202054024`) on the owner's word "apply 20261204120000", one call, the merged file (`0e52a36`) sent unchanged after re-hashing. Afterwards the driver hashed to the post-image `11943483…`, the helper was closed to `anon`/`authenticated` and open to `service_role`, the driver's grants and the money path were unmoved, and the first tick after the apply (05:41 UTC) still invoked the worker, which answered 200. Written 2026-12-02. §81. Audit F-DELTA-07-002 (item 2's residual): with no integration row, duplicate rows, a blank `sync_trigger_secret` or a missing `lazywait_sync_project_url` vault secret, nothing calls `lazywait-sync`, so nothing reaped the POS queue. Adds `lazywait_reap_without_worker()` (runs `reap_stale_lazywait_syncs(10, 5)`, the worker's constants, failure contained; `service_role` only) and redefines `invoke_lazywait_sync_processor()` to call it on exactly those four preflight paths, derived from 20260720120000 by four anchored insertions (pre- and post-image asserted by `md5(prosrc)`: `265d4eec…` → `11943483…`). Nothing changes while the integration is configured. Money path untouched; no table, column, client grant or row; no deploy (worker change is comments only). sha256 `adf8a4d7b6a3e9952ccbbcf5afdf902b31d164c9677bd872260c086c37d8fb34`, 285 lines / 14 418 bytes. Steps: `docs/OWNER_ACTIONS.md` §69. |
 | 135 | 20261205120000 | money_path_residuals | `2fff33dbb582` | 20261202120217 | money_path_residuals | = | **B** | ✔ verified live | CONFIRMED | **money path** | high if `db push` | **APPLIED 2026-12-02 12:02:17 UTC** (live `20261202120217`) on the owner's word "apply 20261205120000", one call, the merged file (`0dbdb9a`, sha256 `2fff33db…`) sent unchanged after re-hashing. History **179 → 180**. Afterwards: both bodies at their post-images; **`place_order` `md5(pg_get_functiondef)` `5555a23d…` — the new money-path baseline, by intent**; `insert_order_from_snapshot` `b7990179…`; `compute_order_snapshot` unchanged at `22e2d429…`; both order functions `service_role` only; 106 orders and `order_number_seq` 116, as before, so nothing was written. Not exercised live: every changed branch is a failure path. Written 2026-12-02. §82. Audit item 10: `place_order`'s unique-violation handler re-raises unless a key was given and the winner exists (H06 residual; it returned a row of NULLs); `insert_order_from_snapshot` writes NULL for a product, size or option that vanished after the snapshot instead of failing after capture (H16 residual), and in its zero-total arm answers a same-key call whose order already exists with 23505 `order_already_placed` instead of the false "held by a card payment" refusal, and tells a fallen balance apart (`loyalty_balance_changed`) (F-DELTA-01-001). The H04 shortfall stays recorded (owner decision 2026-12-02); order-number gaps are accepted (reasons in §82). Derived from the live 20261019120000 bodies by anchored edits, pre/post-image asserted. **Moves `place_order` `7078c7dd…` → `5555a23d…` (pg_get_functiondef md5, measured on the chain); `compute_order_snapshot` unchanged.** No table, column, grant or row; no deploy. sha256 `2fff33dbb58237c119ea1ebf51a896e1edefbd815240f51082e1231f5ecacc9a`, 894 lines / 46 041 bytes. Apply: "apply 20261205120000", one call (`docs/OWNER_ACTIONS.md` §70). |
 | 136 | 20261206120000 | erasure_capturable_sessions | `74266abb1763` | 20261202120721 | erasure_capturable_sessions | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-02 12:07:21 UTC** (live `20261202120721`) on the owner's word "apply 20261206120000", one call, the merged file (`6f102e5`, sha256 `74266abb…`) sent unchanged after re-hashing. History **180 → 181**. Afterwards: one overload, `anon`/`authenticated` cannot execute it, `service_role` can; a random id returns 0; money path unmoved (`5555a23d…` / `22e2d429…`); 0 open deletion requests. **`account-delete-process` deployed after it** (version 15, 12:10:10 UTC, `verify_jwt` false, read back identical to the merged branch); every scheduled run from 12:14 UTC answered 200, `errored: 0`. Written 2026-12-02. §83. Audit F-DBM-04-003 (item 10's erasure half): account deletion counted only `pending_payment` sessions as a blocker, so an expired session with an open invoice was erased with its payment record and a later capture found no session. Adds `account_capturable_checkout_sessions(uuid)` (service_role only): `pending_payment` OR `checkout_session_may_still_capture`. New function only; nothing redefined; money path untouched. **Implies an `account-delete-process` deploy, AFTER the apply.** sha256 `74266abb17631a92339fae0680fa5eb446f9828b838e878d9492d98be4095216`, 83 lines / 4 552 bytes. Apply: "apply 20261206120000", then the deploy (`docs/OWNER_ACTIONS.md` §71). |
+| 137 | 20261207120000 | pos_failed_matches_unscheduled_failed | `23fc70e8ba52` | — | — | — | **B** | not applied | — | none | high if `db push` | **NOT APPLIED — written 2026-12-03, awaiting approval.** §84. Audit F-DELTA-09-001 (item 6): a POS send that never connected (or a 429) is parked by the database as `failed` with no schedule, and its customer event rewritten to `pos_failed`; `pos_sync_status_matches` accepted `pos_failed` only for `blocked`/`dead_letter`, so the claim marked it `superseded` and nobody was told. Redefines that one predicate (same signature, `language sql stable`, grants unchanged) so `pos_failed` also matches `failed` with no `sync_next_attempt_at` and no usable POS reference. Refuses to apply unless the live body's normalized md5 is the pre-image `d7de100c…` or its own post-image `7e0b8433…`. Money path untouched; **no deploy implied** (worker change is comments only). sha256 `23fc70e8ba52b5268817963d29b2a4ca9016c9b38e5fac8209aec5e55c405890`, 155 lines / 8 086 bytes. Apply: "apply 20261207120000" (`docs/OWNER_ACTIONS.md` §73). |
 
-Reconciliation check: the rows above detail **136 repository rows, 134 of which
-carry a live version** (**recomputed 2026-12-02 from the table itself**, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
+Reconciliation check: the rows above detail **137 repository rows, 134 of which
+carry a live version** (**recomputed 2026-12-03 from the table itself**, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
 below that superseded was 132 / 129 while row 132 was written and unapplied, and 131 / 129 after row 131 was applied, before that 130 / 128, recomputed 2026-11-24 when row 130 was marked applied, and before that 122 / 119, recomputed 2026-11-18 when row 122 was added unapplied;
 it read 121 / 119 when row 121 was marked applied, 121 / 118 when row 121 was
 added unapplied, 120 / 118 after row 120, 119 / 117 after rows 118-119, and
@@ -12345,3 +12351,53 @@ sha256 `74266abb17631a92339fae0680fa5eb446f9828b838e878d9492d98be4095216`, 83 li
 - **Deploy:** `account-delete-process` version **15** at 12:10:10 UTC, `verify_jwt` false as before, from the `6f102e5` tree. Between `0dbdb9a` and `6f102e5` only `index.ts` and `_shared/accountDeletion.ts` (a comment) changed; the other three files equal version 14's. The five files read back identical to what was sent, `capturableSessionsOrThrow` included.
 - **After the deploy:** the per-minute `account-deletion-processor` runs from 12:14 to 12:17 UTC each got HTTP 200 with `ok: true`, `processed: 0`, `errored: 0`.
 - **Not exercised live:** the new blocker on a real request, because none is open. The paired suite and `accountDeletionCapturableWiring.test.ts` cover it.
+
+## 84. A POS send that never connected tells the customer — NOT APPLIED, awaiting approval (ledger row 137)
+
+`20261207120000_pos_failed_matches_unscheduled_failed`. Audit F-DELTA-09-001 (medium), item 6; relates to F-X09-003.
+
+### The defect
+
+Since F-X09-003 (2026-11-24, `lazywait-sync` v26) a connection that provably never opened is `safe_retry` with reason `connect_failed`, the same branch as a 429. The worker records `failed`, a retry time and the event `pos_retrying`. Two triggers from `20260813143000` then park the order for a manual resend:
+
+- `normalize_known_pos_failure_for_manual_resend` clears `sync_next_attempt_at` on every transition to `failed`;
+- `normalize_manual_pos_sync_notification` rewrites `pos_retrying` to `pos_failed` for such an order.
+
+`pos_sync_status_matches` (only ever defined in `20260721120000`) accepted `pos_failed` only for `blocked` and `dead_letter`. `claim_pos_sync_notification` therefore marked the event `superseded` and sent nothing. When the deadline sweep later dead-lettered the order, its own `pos_failed` insert hit the per-order unique index and was dropped. The customer was never told; the receipt's Resend button was the only way back, and nothing pointed them to it.
+
+### The change
+
+`pos_failed` also matches `failed` with **no `sync_next_attempt_at` and no usable POS reference** (`lazywait_pos_ref_is_usable`), which is exactly the state the rewrite targets. Everything else is unchanged and asserted:
+
+- a `failed` order with a schedule matches only `pos_retrying`;
+- a `failed` order with a usable reference matches neither;
+- `blocked` and `dead_letter` still match `pos_failed`;
+- `pos_confirmed`, `pos_confirmation_required`, `pos_retrying` and the default are untouched.
+
+Same signature, `language sql stable`, `search_path = public`; `EXECUTE` revoked from `public`, `anon`, `authenticated`, granted to `service_role`. Both callers bind to the new body without a deploy. The fix was made in the predicate rather than by having the worker stop sending `pos_retrying`, because the rewrite already names the right message (`pos_failed`: *We could not send your order to the restaurant… Our team will follow up.*), and a database fix needs no deploy.
+
+### Pre-image
+
+Production stores this body with its comments stripped, so it is compared as `md5` of `prosrc` with comments and whitespace removed: **`d7de100ccc5f8b57bb8c3b17ea02b822`**, read live and on the local chain on 2026-12-03 (one overload). The file refuses to apply over anything except that or its own post-image **`7e0b843318b98f4d6e97638da2dd86ac`**, so it can be re-run.
+
+### Fingerprint
+
+sha256 `23fc70e8ba52b5268817963d29b2a4ca9016c9b38e5fac8209aec5e55c405890`, 155 lines / 8 086 bytes. Re-hash the MERGED copy before applying.
+
+### Validated
+
+- **Paired suite:** `supabase/tests/pos_failed_never_connected_test.sql`, six cases, every trigger on. A cash pickup order is placed by the customer, claimed, gated and recorded exactly as the worker records `connect_failed`. It asserts the parked state and one pending `pos_failed` row; that the claim answers `claimed` (it answered `superseded` before this file, reproduced on the unpatched chain); that the deadline sweep dead-letters the order without a second message or a supersession; that a customer Resend still returns it to `pending`; and that nothing else widened.
+- **Mutants:** seven against the new body. All seven are killed by the file's own truth table (judged with its hash line removed, which would otherwise catch every one); six by the suite too. The seventh widens `pos_retrying`, a branch this file does not change.
+- **Re-runnable:** applied twice in a row onto a copy of the full chain.
+- **Full harness:** 176 migrations, 114 suites, 112 passed, 2 quarantined, 0 new failures; applied onto existing rows with no row changed.
+
+### Read live before writing (2026-12-03, read-only)
+
+- `pos_sync_status_matches`: one overload, normalized md5 `d7de100c…`, equal to the local chain's.
+- **0 orders** in `failed` with no schedule, and **0 pending `pos_failed` notifications**, so applying it changes no one's queue.
+
+### Not done
+
+- A health probe or breaker that holds orders while the POS is known down. Out of scope, as F-X09-003 recorded.
+- Re-sending to anyone whose message was superseded before this file. The live read found none in the affected state.
+

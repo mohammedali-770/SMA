@@ -6645,6 +6645,26 @@ The pointer is now one per account. Also in the same change:
 The two Arabic strings join §35's native-read list. Nothing in the database
 changes; no migration.
 
+## 73. A POS send that never connected tells the customer (audit item 6)
+
+**What it fixes.** When the restaurant's POS could not be reached at all (DNS,
+refused connection, TLS), or answered 429, the order was parked for a manual
+resend, but the customer message the database queued for it was discarded
+before sending (F-DELTA-09-001). The customer saw nothing until they opened the
+receipt. Migration `20261207120000_pos_failed_matches_unscheduled_failed` lets
+that message through. It changes one predicate and nothing else: no table, row
+or grant, and the money path is untouched.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
+| 2 | Apply `20261207120000` | your word, naming the version | history +1; `pos_sync_status_matches` hashes (normalized) to `7e0b8433…`; one overload; `anon`/`authenticated` cannot execute it; money path unmoved (`5555a23d…` / `22e2d429…`). The file checks all of this itself and refuses to apply over an unexpected body |
+
+No deploy and no app build: the worker change is comments only, and the push
+copy for `pos_failed` already exists in both languages. Read live before
+writing (2026-12-03): 0 orders in the affected state and 0 pending `pos_failed`
+messages, so applying changes no one's queue.
+
 ## Owner-action closeout rule
 
 When an item is completed:

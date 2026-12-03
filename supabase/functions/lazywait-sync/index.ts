@@ -686,7 +686,11 @@ Deno.serve(async (req: Request) => {
         continue;
       }
 
-      // ---- SAFE RETRY: explicit not-processed (429). Bounded auto-retry -----
+      // ---- SAFE RETRY: 429, or a connection that never opened (connect_failed).
+      // Known NOT created. The worker asks for a retry, but the database parks
+      // every `failed` order for a manual resend: the BEFORE trigger from
+      // 20260813143000 clears `sync_next_attempt_at` and rewrites this event to
+      // `pos_failed`, which 20261207120000 lets the customer actually receive.
       if (outcome.kind === 'safe_retry') {
         const startedMs = order.pos_sync_started_at ? Date.parse(String(order.pos_sync_started_at)) : Date.now();
         const deadlineMs = order.pos_sync_deadline_at ? Date.parse(String(order.pos_sync_deadline_at)) : null;
@@ -718,7 +722,7 @@ Deno.serve(async (req: Request) => {
             },
             p_log_status: 'failed', p_request: reqMeta, p_response: trimmedResponse,
             p_error: outcome.reason,
-            // First safe retryable failure -> "we're retrying" (deduped once).
+            // Rewritten to `pos_failed` by the database (see above).
             p_notify_status: 'pos_retrying',
           });
         }

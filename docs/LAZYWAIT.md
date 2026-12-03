@@ -1274,6 +1274,29 @@ is not part of this change.
 above are live. One comment in `_shared/lazywait.ts` (lines 496-499) differs from
 the repository in its line wrapping; the code is identical.
 
+**The customer was never told, and that is fixed in the database (audit
+F-DELTA-09-001, 2026-12-03, `20261207120000`).** The paragraph above says a
+never-connected order "becomes resendable". It does, but its message was lost.
+The worker records `failed` with a retry time and the event `pos_retrying`. The
+database then parks every `failed` order for a manual resend: the BEFORE trigger
+from `20260813143000` clears `sync_next_attempt_at`, and
+`normalize_manual_pos_sync_notification` rewrites the event to `pos_failed`.
+`pos_sync_status_matches` accepted `pos_failed` only for `blocked` and
+`dead_letter`, so the claim marked the event `superseded` and sent nothing. When
+the deadline sweep later dead-lettered the order, its own `pos_failed` insert hit
+the per-order unique index. The same path serves a 429 (`rate_limited`).
+
+`pos_failed` now also matches a `failed` order with **no schedule and no usable
+POS reference**, which is exactly the state that rewrite targets. A `failed`
+order that still has a schedule matches only `pos_retrying`; one holding a usable
+reference matches neither; `blocked`, `dead_letter` and every other status are
+unchanged. The customer now hears "We could not send your order to the
+restaurant" when the connection fails, and the Resend button on the receipt is
+the way back, as before. **No deploy:** the worker's change is two comments that
+said "bounded auto-retry", which the database has not allowed since August.
+Suite: `supabase/tests/pos_failed_never_connected_test.sql`, which drives the
+audit's own reproduction through the claim, the gate and the sweep.
+
 **Redeployed 2026-11-24 11:12 UTC as `lazywait-sync` v27** (the #535 changes: the
 labelled customer note above, and the push drain counting a dispatch only when
 `push-dispatch` answered `ok`), from the default branch at `70b72d5`. Seven of
