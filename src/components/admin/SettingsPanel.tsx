@@ -14,7 +14,11 @@ import { LoyaltyCampaignsPanel } from './LoyaltyCampaignsPanel';
 import { LoyaltyLedgerSection } from './LoyaltyLedgerSection';
 import { loyaltyCampaigns, type LoyaltyCampaign } from '../../lib/loyaltyCampaignsApi';
 import { loyaltyRulesSummary } from '../../lib/loyaltyRulesSummary';
-import { loyaltyExpiryEnableConfirmMessage, loyaltyProgrammeConfirmMessage } from '../../lib/confirmCopy';
+import {
+  loyaltyExpiryEnableConfirmMessage,
+  loyaltyPickupOnlyConfirmMessage,
+  loyaltyProgrammeConfirmMessage,
+} from '../../lib/confirmCopy';
 
 export const SettingsPanel: React.FC = () => {
   const {
@@ -771,7 +775,13 @@ export const SettingsPanel: React.FC = () => {
                           </label>
                           <select
                             value={loyaltySettings.pickupOnly ? 'true' : 'false'}
-                            onChange={(e) => updateLoyaltySettings({ pickupOnly: e.target.value === 'true' })}
+                            onChange={(e) => {
+                              // Decides at once whether a delivery order earns or redeems,
+                              // for every customer (F-DELTA-12-001). Lifting it is not prompted.
+                              const next = e.target.value === 'true';
+                              if (next && !window.confirm(loyaltyPickupOnlyConfirmMessage(isRTL))) return;
+                              updateLoyaltySettings({ pickupOnly: next });
+                            }}
                             className="ds-motion min-h-11 w-full rounded-[var(--radius-ds-md)] border border-con-line bg-con-surface px-3 text-[15px] text-con-text transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
                             disabled={isAccountant}
                           >

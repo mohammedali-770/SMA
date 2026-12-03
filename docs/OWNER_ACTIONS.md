@@ -3376,6 +3376,28 @@ engineering-drafted, both in `apps/mobile/src/i18n/strings.ts`:
 - `oc_resend_in_progress`, new: «بدأ الفرع بتحضير هذا الطلب، لذلك لم يُرسل مرة
   أخرى.» ("The branch is already preparing this order, so it was not sent
   again.").
+
+**Widened 2026-12-03 — five console confirmations from audit item 7.** All
+engineering-drafted, all in `src/lib/confirmCopy.ts` except the last:
+
+- payment gateway switch: «تفعيل بوابة الدفع (Moyasar)؟ يبدأ قبول الدفع بالبطاقة
+  حيثما يُعرض الدفع بالبطاقة في التطبيق.» and «إيقاف بوابة الدفع (Moyasar)؟ لن
+  يتمكن العملاء من بدء الدفع بالبطاقة أو إتمامه إلى أن تُعاد تفعيلها، حتى لو بقي
+  الدفع بالبطاقة معروضاً في التطبيق.»;
+- email switch: «تفعيل البريد الإلكتروني؟ يمكن إرسال رسائل تنبيهات التشغيل إلى
+  الموظفين، متى كان الإرسال الخارجي مفعّلاً في إعدادات التنبيهات.» and «إيقاف
+  البريد الإلكتروني؟ تتوقف رسائل تنبيهات التشغيل إلى الموظفين إلى أن يُعاد
+  تفعيله.»;
+- pickup-only restriction: «قصر النقاط على طلبات الاستلام؟ من الطلب التالي لن
+  تكسب طلبات التوصيل نقاطاً، ولن يتمكن العملاء من استبدال نقاطهم في طلب توصيل.
+  لا تتغير الأرصدة الحالية، لكن شروط الولاء تَعِد العملاء بإشعار مسبق قبل أي
+  تغيير يقلّل قيمة النقاط التي يملكونها. هل تريد المتابعة؟»;
+- saving an inactive legal document: «حفظ التغييرات على «…»؟ هذا المستند غير ظاهر
+  في التطبيق، فلن يرى العملاء النص الجديد إلا بعد تفعيله. لا يُحتفظ بالنص
+  السابق.»;
+- the broadcast confirmation (`PushToolsPanel.tsx`): «إرسال الآن إلى ما يصل إلى
+  N جهازًا مفعّلًا للعروض؟ تُستثنى أجهزة العملاء الذين يحذفون حساباتهم، لذا قد
+  تُظهر النتيجة عددًا أقل.»
 ## 36. ~~Two live promo codes~~ — BOTH DEACTIVATED 2026-09-10 (closed)
 
 > **CLOSED on explicit owner approval ("deactivate both promo codes"), 2026-09-10.**

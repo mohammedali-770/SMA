@@ -37,6 +37,13 @@ likewise confirmed and is limited to **1,000 points at a time** by the console
 (`MAX_LOYALTY_ADJUSTMENT`, about SAR 100 at the default rate); the database has no
 ceiling, so this is a guard against a slipped digit, not a server rule.
 
+**Restricting points to pickup asks too (2026-12-03, audit F-DELTA-12-001).**
+Setting **Restrict Points to Pickup Orders** to *Yes* shows a confirmation first
+(`loyaltyPickupOnlyConfirmMessage`): from the next order a delivery order neither
+earns nor redeems, and the loyalty terms promise notice before a change that
+reduces the value of points held. Setting it back to *No* is the safe direction
+and writes at once. Console only; what the switch writes is unchanged.
+
 Earning and redemption both live in **two** SQL functions that must agree line
 for line:
 

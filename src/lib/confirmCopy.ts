@@ -213,7 +213,16 @@ export function loyaltyAdjustConfirmMessage(
 }
 
 /** A legal document's text goes straight to the app; `legal_documents` keeps no earlier version. */
-export function legalSaveConfirmMessage(title: string, isRTL: boolean): string {
+/**
+ * Every legal-document save. `live` is whether the document is active AFTER the
+ * save: only then is the new text shown to customers (F-DELTA-11-003).
+ */
+export function legalSaveConfirmMessage(title: string, live: boolean, isRTL: boolean): string {
+  if (!live) {
+    return isRTL
+      ? `حفظ التغييرات على «${title}»؟ هذا المستند غير ظاهر في التطبيق، فلن يرى العملاء النص الجديد إلا بعد تفعيله. لا يُحتفظ بالنص السابق.`
+      : `Save changes to “${title}”? This document is not shown in the app, so customers do not see the new text until it is switched on. The previous text is not kept.`;
+  }
   return isRTL
     ? `حفظ التغييرات على «${title}»؟ سيظهر النص الجديد لكل العملاء فوراً بالعربية والإنجليزية، ولا يُحتفظ بالنص السابق.`
     : `Save changes to “${title}”? The new text is live for every customer immediately, in both languages, and the previous text is not kept.`;
@@ -244,12 +253,27 @@ export function loyaltyExpiryEnableConfirmMessage(isRTL: boolean): string {
     : 'Turn points expiry ON? On the reset date shown, EVERY customer’s points are set to zero and the reset is written to each customer’s ledger. Nothing expires today, but the loyalty terms promise customers advance notice before a change that reduces the value of points they hold. Continue?';
 }
 
-export type IntegrationSwitch = 'lazywait' | 'push' | 'whatsapp';
+/**
+ * Restricting points to pickup orders (F-DELTA-12-001). Both money-path
+ * functions read `loyalty_pickup_only`, so from the next order a delivery order
+ * neither earns nor redeems. Lifting the restriction is the safe direction and
+ * is not prompted.
+ */
+export function loyaltyPickupOnlyConfirmMessage(isRTL: boolean): string {
+  return isRTL
+    ? 'قصر النقاط على طلبات الاستلام؟ من الطلب التالي لن تكسب طلبات التوصيل نقاطاً، ولن يتمكن العملاء من استبدال نقاطهم في طلب توصيل. لا تتغير الأرصدة الحالية، لكن شروط الولاء تَعِد العملاء بإشعار مسبق قبل أي تغيير يقلّل قيمة النقاط التي يملكونها. هل تريد المتابعة؟'
+    : 'Restrict points to pickup orders? From the next order, delivery orders earn no points and customers cannot redeem points on a delivery order. Existing balances are not changed, but the loyalty terms promise customers advance notice before a change that reduces the value of points they hold. Continue?';
+}
+
+export type IntegrationSwitch = 'lazywait' | 'push' | 'whatsapp' | 'payment' | 'email';
 
 /**
  * Saving an integration card with its enable switch (or, for WhatsApp, the
  * customer-login flag) changed. These switch live systems: the POS feed, every
- * customer push, and whether customers can sign in. `change` is the direction
+ * customer push, whether customers can sign in, whether the server accepts a
+ * card payment at all (the payment row's flag is checked by payment-initiate,
+ * payment-verify and payment-webhook), and whether operations-alert email can
+ * leave (operations-alert-dispatch). `change` is the direction
  * of each switch that moved, null for one that did not.
  */
 export function integrationSwitchConfirmMessage(
@@ -272,6 +296,18 @@ export function integrationSwitchConfirmMessage(
               : 'إيقاف الإشعارات الفورية؟ سيتوقف العملاء عن تلقي رسائل حالة الطلب، ولا يمكن إرسال البث.')
         : (on ? 'Turn ON push notifications? Real messages start reaching customers’ phones: order updates, and offers to devices that opted in.'
               : 'Turn OFF push notifications? Customers stop receiving order-status messages and broadcasts cannot be sent.'));
+    } else if (provider === 'payment') {
+      lines.push(isRTL
+        ? (on ? 'تفعيل بوابة الدفع (Moyasar)؟ يبدأ قبول الدفع بالبطاقة حيثما يُعرض الدفع بالبطاقة في التطبيق.'
+              : 'إيقاف بوابة الدفع (Moyasar)؟ لن يتمكن العملاء من بدء الدفع بالبطاقة أو إتمامه إلى أن تُعاد تفعيلها، حتى لو بقي الدفع بالبطاقة معروضاً في التطبيق.')
+        : (on ? 'Turn ON the payment gateway (Moyasar)? Card payments start being accepted wherever card payment is offered in the app.'
+              : 'Turn OFF the payment gateway (Moyasar)? Customers cannot start or finish a card payment until it is turned back on, even if card payment is still offered in the app.'));
+    } else if (provider === 'email') {
+      lines.push(isRTL
+        ? (on ? 'تفعيل البريد الإلكتروني؟ يمكن إرسال رسائل تنبيهات التشغيل إلى الموظفين، متى كان الإرسال الخارجي مفعّلاً في إعدادات التنبيهات.'
+              : 'إيقاف البريد الإلكتروني؟ تتوقف رسائل تنبيهات التشغيل إلى الموظفين إلى أن يُعاد تفعيله.')
+        : (on ? 'Turn ON email? Operations-alert emails can be sent to staff, whenever external dispatch is switched on in the Alerts settings.'
+              : 'Turn OFF email? Operations-alert emails to staff stop until it is turned back on.'));
     } else {
       lines.push(isRTL
         ? (on ? 'تفعيل تكامل واتساب؟ تُرسل رموز التحقق عبره.'

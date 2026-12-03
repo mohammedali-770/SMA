@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
 /**
  * The enable switches that turn live systems on and off ask first (audit
- * F-WAD-03-002): the Lazywait POS feed, customer push, and WhatsApp (the
- * integration and the customer-login flag).
- *
- * The PAYMENT card is deliberately untouched (CLAUDE.md section 6): its own
- * LIVE-mode confirmation is pinned in IntegrationCard.payment.test.tsx, and the
- * last test here pins that this change adds no prompt to it.
+ * F-WAD-03-002, F-DELTA-11-001): the Lazywait POS feed, customer push, WhatsApp
+ * (the integration and the customer-login flag), the payment gateway and alert
+ * email. The payment card's LIVE-mode confirmation is pinned separately in
+ * IntegrationCard.payment.test.tsx. SMS asks nothing: no server code reads it.
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
@@ -155,10 +153,61 @@ describe('language', () => {
   });
 });
 
-describe('not the payment card', () => {
-  it('toggling the payment card’s enable switch adds no prompt', async () => {
+describe('payment gateway (F-DELTA-11-001)', () => {
+  it('unticking asks, says card payments stop, and a decline saves nothing', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { onSave } = renderCard(row('payment', 'moyasar', true, { mode: 'test' }));
+    toggle();
+    save();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(String(confirm.mock.calls[0][0])).toMatch(
+      /Turn OFF the payment gateway \(Moyasar\)\? Customers cannot start or finish a card payment/,
+    );
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('ticking asks, and an accept saves enabled: true', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { onSave } = renderCard(row('payment', 'moyasar', false, { mode: 'test' }));
+    toggle();
+    save();
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(String(confirm.mock.calls[0][0])).toMatch(/Turn ON the payment gateway/);
+    expect(onSave.mock.calls[0][0].enabled).toBe(true);
+  });
+
+  it('a save that leaves the switch alone asks nothing', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { onSave } = renderCard(row('payment', 'moyasar', true, { mode: 'test' }));
+    save();
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('asks in Arabic when the console is Arabic', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    renderCard(row('payment', 'moyasar', true, { mode: 'test' }), true);
+    toggle();
+    save();
+    expect(String(confirm.mock.calls[0][0])).toMatch(/إيقاف بوابة الدفع/);
+  });
+});
+
+describe('alert email', () => {
+  it('unticking asks, says alert emails stop, and a decline saves nothing', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { onSave } = renderCard(row('email', 'resend', true));
+    toggle();
+    save();
+    expect(String(confirm.mock.calls[0][0])).toMatch(/Turn OFF email\? Operations-alert emails to staff stop/);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+});
+
+describe('not the SMS card', () => {
+  it('toggling the SMS switch asks nothing, because no server code reads it', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { onSave } = renderCard(row('sms', 'none', false));
     toggle();
     save();
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));

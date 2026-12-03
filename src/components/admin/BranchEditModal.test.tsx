@@ -145,6 +145,24 @@ describe('BranchEditModal — numeric fields keep what was typed (F-WAD-01-003)'
     expect(await screen.findByText(/both latitude and longitude/i)).toBeTruthy();
     expect(onSave).not.toHaveBeenCalled();
   });
+
+  it('refuses a pin with only the latitude blank, too (F-DELTA-11-004)', async () => {
+    const onSave = open();
+    await waitFor(() => expect(config.workingHours).toHaveBeenCalled());
+    fireEvent.change(field(/Latitude/i), { target: { value: '' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Save$/i }));
+    expect(await screen.findByText(/both latitude and longitude/i)).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('a moved pin sends BOTH coordinates, even when only one changed (F-DELTA-11-004)', async () => {
+    const onSave = open();
+    await waitFor(() => expect(config.workingHours).toHaveBeenCalled());
+    fireEvent.change(field(/Latitude/i), { target: { value: '24.75' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Save$/i }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0]).toEqual({ latitude: 24.75, longitude: 46.6 });
+  });
 });
 
 describe('BranchEditModal — sends only what was changed (F-WAD-01-002)', () => {

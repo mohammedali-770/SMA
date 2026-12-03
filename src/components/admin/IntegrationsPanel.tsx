@@ -69,7 +69,7 @@ export const IntegrationsPanel: React.FC = () => {
         <div className="space-y-4">
           {group === 'payments' && (
             <>
-              <IntegrationCard providerType="payment" row={rowFor('payment')} disabled={isAccountant} onSave={saveIntegration} />
+              <IntegrationCard providerType="payment" row={rowFor('payment')} disabled={isAccountant} onSave={saveIntegration} isRTL={isRTL} />
               {/* Moyasar is the only payment provider, so its readiness panel
                   shows whatever the stored row names. A row that still names
                   another provider is exactly what the panel reports, and saving
@@ -83,7 +83,7 @@ export const IntegrationsPanel: React.FC = () => {
               <IntegrationCard providerType="whatsapp" row={rowFor('whatsapp')} disabled={isAccountant} onSave={saveIntegration} isRTL={isRTL} />
               <WhatsAppOtpPanel disabled={isAccountant} />
               <IntegrationCard providerType="sms" row={rowFor('sms')} disabled={isAccountant} onSave={saveIntegration} />
-              <IntegrationCard providerType="email" row={rowFor('email')} disabled={isAccountant} onSave={saveIntegration} />
+              <IntegrationCard providerType="email" row={rowFor('email')} disabled={isAccountant} onSave={saveIntegration} isRTL={isRTL} />
               <EmailServerPanel disabled={isAccountant} />
               <IntegrationCard providerType="push" row={rowFor('push')} disabled={isAccountant} onSave={saveIntegration} isRTL={isRTL} />
               <PushToolsPanel disabled={isAccountant} />
