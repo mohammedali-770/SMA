@@ -61,6 +61,9 @@ export const LegalDocumentsPanel: React.FC = () => {
   const [rows, setRows] = useState<DbLegalDocument[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Retry reloads the list, so it is offered only for a failed load, not for a
+  // refused or failed save (F-DELTA-11-003).
+  const [errorIsLoad, setErrorIsLoad] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
@@ -81,6 +84,7 @@ export const LegalDocumentsPanel: React.FC = () => {
       setSelectedId((prev) => prev ?? list.slice().sort((a, b) => legalDocOrder(a.document_type) - legalDocOrder(b.document_type))[0]?.id ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      setErrorIsLoad(true);
     } finally {
       setLoading(false);
     }
@@ -99,13 +103,16 @@ export const LegalDocumentsPanel: React.FC = () => {
     // no earlier copy to restore (audit F-WAD-04-002).
     if (![draft.title_en, draft.title_ar, draft.content_en, draft.content_ar].every((v) => v.trim() !== '')) {
       setError(isRTL ? 'العنوان والمحتوى مطلوبان بالعربية والإنجليزية.' : 'The title and content are required in both languages.');
+      setErrorIsLoad(false);
       return;
     }
     const title = (isRTL ? selected.title_ar : selected.title_en) || selected.document_type;
     // Switching a policy OFF removes it from the app, so it is a decision of its
     // own, asked before (and apart from) the one every save gets.
     if (selected.is_active && !draft.is_active && !window.confirm(legalDeactivateConfirmMessage(title, isRTL))) return;
-    if (!window.confirm(legalSaveConfirmMessage(title, isRTL))) return;
+    // The save prompt says "live" only when the document is active after the
+    // save, so it does not repeat a claim the switch-off prompt has just undone.
+    if (!window.confirm(legalSaveConfirmMessage(title, draft.is_active, isRTL))) return;
     setSaving(true); setError(null);
     try {
       await legalApi.update(selected.id, {
@@ -119,6 +126,7 @@ export const LegalDocumentsPanel: React.FC = () => {
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      setErrorIsLoad(false);
     } finally {
       setSaving(false);
     }
@@ -153,7 +161,9 @@ export const LegalDocumentsPanel: React.FC = () => {
       )}
       {error && (
         <Notice title={error} tone="blocking">
-          <Button label={isRTL ? 'إعادة المحاولة' : 'Retry'} onClick={() => { void load(); }} variant="secondary" />
+          {errorIsLoad && (
+            <Button label={isRTL ? 'إعادة المحاولة' : 'Retry'} onClick={() => { void load(); }} variant="secondary" />
+          )}
         </Notice>
       )}
 

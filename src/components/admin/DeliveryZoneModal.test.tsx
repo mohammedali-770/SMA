@@ -194,6 +194,15 @@ describe('Clear delivery area', () => {
     fireEvent.click(await button(/مسح منطقة التوصيل/));
     expect(String(confirm.mock.calls[0][0])).toMatch(/مسح منطقة التوصيل لفرع «العليا»/);
   });
+
+  it('with nothing saved, Clear only wipes the drawing and asks nothing (F-DELTA-11-004)', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    open(false, false);
+    fireEvent.click(await button(/Clear delivery area/));
+    await waitFor(() => expect(draw.deleteAll).toHaveBeenCalled());
+    expect(confirm).not.toHaveBeenCalled();
+    expect(onClear).not.toHaveBeenCalled();
+  });
 });
 
 describe('Save delivery area', () => {

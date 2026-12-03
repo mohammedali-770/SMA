@@ -91,6 +91,8 @@ describe('blank text', () => {
   it.each([
     ['English title', /Title \(EN\)/],
     ['English content', /Content \(EN\)/],
+    ['Arabic title', /Title \(AR\)/],
+    ['Arabic content', /Content \(AR\)/],
   ])('is refused without a prompt or a write: %s', async (_n, label) => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<LegalDocumentsPanel />);
@@ -100,6 +102,8 @@ describe('blank text', () => {
     expect(await screen.findByText(/required in both languages/i)).toBeTruthy();
     expect(confirm).not.toHaveBeenCalled();
     expect(api.update).not.toHaveBeenCalled();
+    // Retry reloads the list, which would not retry anything here.
+    expect(screen.queryByRole('button', { name: /^Retry$/ })).toBeNull();
   });
 });
 
@@ -141,5 +145,44 @@ describe('switching a policy off', () => {
     await waitFor(() => expect(api.update).toHaveBeenCalledTimes(1));
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(String(confirm.mock.calls[0][0])).not.toMatch(/OFF/);
+  });
+});
+
+describe('the save prompt tells the truth about who sees the text (F-DELTA-11-003)', () => {
+  it('an inactive document says customers do not see it until it is switched on', async () => {
+    api.list.mockResolvedValue([doc({ is_active: false })]);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<LegalDocumentsPanel />);
+    await edit(/Version/, '1.1');
+    fireEvent.click(saveButton());
+    const text = String(confirm.mock.calls[0][0]);
+    expect(text).toMatch(/customers do not see the new text until it is switched on/);
+    expect(text).not.toMatch(/live for every customer/);
+  });
+
+  it('after the switch-off prompt, the save prompt no longer says the text is live', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<LegalDocumentsPanel />);
+    const status = (await screen.findByDisplayValue('Active')) as HTMLSelectElement;
+    fireEvent.change(status, { target: { value: 'false' } });
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(confirm).toHaveBeenCalledTimes(2));
+    expect(String(confirm.mock.calls[1][0])).not.toMatch(/live for every customer/);
+  });
+
+  it('switching an inactive document on says the text goes live', async () => {
+    api.list.mockResolvedValue([doc({ is_active: false })]);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<LegalDocumentsPanel />);
+    const status = (await screen.findByDisplayValue('Inactive')) as HTMLSelectElement;
+    fireEvent.change(status, { target: { value: 'true' } });
+    fireEvent.click(saveButton());
+    expect(String(confirm.mock.calls[0][0])).toMatch(/live for every customer immediately/);
+  });
+
+  it('a failed load still offers Retry', async () => {
+    api.list.mockRejectedValueOnce(new Error('network down'));
+    render(<LegalDocumentsPanel />);
+    expect(await screen.findByRole('button', { name: /^Retry$/ })).toBeTruthy();
   });
 });

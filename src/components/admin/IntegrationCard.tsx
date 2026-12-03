@@ -187,11 +187,15 @@ export const IntegrationCard: React.FC<Props> = ({ providerType, row, disabled, 
         if (!okLive) return;
       }
     }
-    // The POS feed, customer push and WhatsApp sign-in are live systems, and a
-    // save that flips their switch takes effect at once (audit F-WAD-03-002).
-    // The payment card is not touched by this: it keeps its own LIVE prompt
-    // above and nothing else (CLAUDE.md section 6).
-    if (providerType === 'lazywait' || providerType === 'push' || providerType === 'whatsapp') {
+    // The POS feed, customer push, WhatsApp sign-in, the payment gateway and
+    // alert email are live systems, and a save that flips their switch takes
+    // effect at once (audit F-WAD-03-002, F-DELTA-11-001). The payment card
+    // also keeps its LIVE-mode prompt above. SMS is left out: nothing on the
+    // server reads its row.
+    if (
+      providerType === 'lazywait' || providerType === 'push' || providerType === 'whatsapp'
+      || providerType === 'payment' || providerType === 'email'
+    ) {
       const wasEnabled = base?.enabled ?? false;
       const wasLogin = ((base?.public_config as Record<string, unknown> | undefined)?.whatsapp_login_enabled) === true;
       const nowLogin = pub.whatsapp_login_enabled === true;

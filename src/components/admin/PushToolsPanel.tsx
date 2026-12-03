@@ -193,10 +193,14 @@ export const PushToolsPanel: React.FC<{ disabled: boolean }> = ({ disabled }) =>
       ) : (
         <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-ds-md)] border border-warn-line bg-warn-tint p-2.5">
           <Text variant="label" tone="warning" as="span">
+            {/* An upper bound (F-DELTA-12-004): the count is every active device
+                with promotions on, and push-dispatch also skips devices whose
+                owner has an account deletion in flight. The result line after
+                the send shows the real figure. */}
             {confirmCount.state === 'ready'
               ? (isRTL
-                ? `إرسال الآن إلى ${confirmCount.promoOptIns} جهازًا مفعّلًا للعروض؟`
-                : `Send now to ${confirmCount.promoOptIns} device(s) with promotions on?`)
+                ? `إرسال الآن إلى ما يصل إلى ${confirmCount.promoOptIns} جهازًا مفعّلًا للعروض؟ تُستثنى أجهزة العملاء الذين يحذفون حساباتهم، لذا قد تُظهر النتيجة عددًا أقل.`
+                : `Send now to up to ${confirmCount.promoOptIns} device(s) with promotions on? Devices of customers who are deleting their account are skipped, so the result may show fewer.`)
               : confirmCount.state === 'loading'
                 ? (isRTL ? 'جارٍ التحقق من عدد الأجهزة…' : 'Checking how many devices this will reach…')
                 : (isRTL

@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**333 TypeScript test files declaring 4823 test blocks, plus 114 SQL suites.**
+**333 TypeScript test files declaring 4839 test blocks, plus 114 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -300,7 +300,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-151 files, 2019 declared test blocks.
+151 files, 2035 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -308,17 +308,17 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/AccountDeletionReviewPanel.test.tsx` | 9 | AccountDeletionReviewPanel |
 | `src/components/admin/BranchDataImportPanel.test.tsx` | 12 | BranchDataImportPanel — working hours |
 | `src/components/admin/branchDeletion.test.ts` | 7 | branchDeletionConfirmation |
-| `src/components/admin/BranchEditModal.test.tsx` | 13 | BranchEditModal — working hours |
+| `src/components/admin/BranchEditModal.test.tsx` | 15 | BranchEditModal — working hours |
 | `src/components/admin/BranchPoliciesPanel.test.tsx` | 18 | BranchPoliciesPanel — branch deletion |
 | `src/components/admin/CompMembersPanel.test.tsx` | 13 | CompMembersPanel |
 | `src/components/admin/CouponsPanel.test.tsx` | 27 | the standing answer to |
-| `src/components/admin/DeliveryZoneModal.test.tsx` | 7 | Clear delivery area |
+| `src/components/admin/DeliveryZoneModal.test.tsx` | 8 | Clear delivery area |
 | `src/components/admin/IntegrationCard.payment.test.tsx` | 7 | payment card |
-| `src/components/admin/IntegrationCard.switches.test.tsx` | 11 | Lazywait POS |
+| `src/components/admin/IntegrationCard.switches.test.tsx` | 16 | Lazywait POS |
 | `src/components/admin/IntegrationCard.test.ts` | 9 | Lazywait base_url placeholder |
 | `src/components/admin/IntegrationsPanel.test.tsx` | 1 | Integrations → Payments |
 | `src/components/admin/LazywaitPanel.test.tsx` | 7 | LazywaitPanel |
-| `src/components/admin/LegalDocumentsPanel.save.test.tsx` | 7 | Save |
+| `src/components/admin/LegalDocumentsPanel.save.test.tsx` | 11 | Save |
 | `src/components/admin/LegalDocumentsPanel.test.tsx` | 1 | requires-acceptance control |
 | `src/components/admin/LiveOrdersPanel.test.tsx` | 25 | permission gate |
 | `src/components/admin/LoyaltyCampaignsPanel.test.tsx` | 2 | LoyaltyCampaignsPanel — the dates in the list |
@@ -333,7 +333,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/PushToolsPanel.test.tsx` | 10 | PushToolsPanel device counts |
 | `src/components/admin/ReportsPanel.test.tsx` | 19 | CSV export — the machine contract |
 | `src/components/admin/SettingsPanel.brand.test.tsx` | 5 | Settings -> Brand tab |
-| `src/components/admin/SettingsPanel.loyalty.test.tsx` | 7 | the rewards programme switch |
+| `src/components/admin/SettingsPanel.loyalty.test.tsx` | 11 | the rewards programme switch |
 | `src/components/admin/SettingsPanel.payments.test.tsx` | 8 | the Online Payment caption |
 | `src/components/admin/StaffAccessPanel.test.tsx` | 8 | StaffAccessPanel |
 | `src/components/admin/staffAccounts.test.ts` | 10 | validateNewOpsAccount |

@@ -77,7 +77,7 @@ describe('PushToolsPanel broadcast confirm (F-X08-005)', () => {
     fill();
     deviceCounts.mockResolvedValueOnce({ activeDevices: 30, promoOptIns: 25 });
     openConfirm();
-    expect(await screen.findByText('Send now to 25 device(s) with promotions on?')).toBeTruthy();
+    expect(await screen.findByText(/^Send now to up to 25 device\(s\) with promotions on\? Devices of customers who are deleting their account are skipped/)).toBeTruthy();
     expect(deviceCounts).toHaveBeenCalledTimes(2);
   });
 
@@ -120,7 +120,7 @@ describe('PushToolsPanel broadcast confirm (F-X08-005)', () => {
     await screen.findByText(/sending is blocked/);
     deviceCounts.mockResolvedValueOnce({ activeDevices: 10, promoOptIns: 6 });
     fireEvent.click(screen.getByText('Try again'));
-    expect(await screen.findByText('Send now to 6 device(s) with promotions on?')).toBeTruthy();
+    expect(await screen.findByText(/^Send now to up to 6 device\(s\) with promotions on\? Devices of customers who are deleting their account are skipped/)).toBeTruthy();
     const confirm = screen.getByText('Confirm send').closest('button') as HTMLButtonElement;
     expect(confirm.disabled).toBe(false);
   });
@@ -149,7 +149,7 @@ describe('PushToolsPanel broadcast confirm (F-X08-005)', () => {
     await screen.findByText('Promotions on: 4');
     fill();
     openConfirm();
-    await screen.findByText('Send now to 4 device(s) with promotions on?');
+    await screen.findByText(/^Send now to up to 4 device\(s\) with promotions on\? Devices of customers who are deleting their account are skipped/);
     fireEvent.click(screen.getByText('Confirm send'));
     await screen.findByText(/Result: targeted 4/);
     expect(broadcast).toHaveBeenCalledTimes(1);
@@ -166,14 +166,14 @@ describe('PushToolsPanel broadcast confirm (F-X08-005)', () => {
     await screen.findByText('Promotions on: 4');
     fill();
     openConfirm();
-    await screen.findByText('Send now to 4 device(s) with promotions on?');
+    await screen.findByText(/^Send now to up to 4 device\(s\) with promotions on\? Devices of customers who are deleting their account are skipped/);
     fireEvent.click(screen.getByText('Confirm send'));
     await screen.findByText(/push integration disabled/);
     expect((screen.getByLabelText('Title (English)') as HTMLInputElement).value).toBe('Sale');
 
     broadcast.mockRejectedValueOnce(new Error('boom'));
     openConfirm();
-    await screen.findByText('Send now to 4 device(s) with promotions on?');
+    await screen.findByText(/^Send now to up to 4 device\(s\) with promotions on\? Devices of customers who are deleting their account are skipped/);
     fireEvent.click(screen.getByText('Confirm send'));
     await screen.findByText('boom');
     expect((screen.getByLabelText('Title (English)') as HTMLInputElement).value).toBe('Sale');

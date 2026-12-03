@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 /**
- * Settings -> Loyalty: the programme switch and the points-expiry switch ask
- * first (audit F-WAD-08-005). Both write on the select's change event and reach
- * every customer: the programme switch gates earning and redeeming, and expiry
- * arms a reset that zeroes every balance on a date.
+ * Settings -> Loyalty: the programme switch, the points-expiry switch and the
+ * pickup-only restriction ask first (audit F-WAD-08-005, F-DELTA-12-001). Each
+ * writes on the select's change event and reaches every customer: the programme
+ * switch gates earning and redeeming, expiry arms a reset that zeroes every
+ * balance on a date, and pickup-only stops delivery orders earning or redeeming.
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
@@ -143,5 +144,45 @@ describe('the points-expiry switch', () => {
     openLoyalty('ar');
     fireEvent.change(screen.getByDisplayValue('لا (النقاط لا تنتهي)'), { target: { value: 'true' } });
     expect(String(confirm.mock.calls[0][0])).toMatch(/تفعيل انتهاء صلاحية النقاط؟/);
+  });
+});
+
+describe('the pickup-only restriction (F-DELTA-12-001)', () => {
+  it('restricting asks, says delivery stops earning and redeeming, and a decline writes nothing', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    mockContext('en', { pickupOnly: false });
+    openLoyalty();
+    fireEvent.change(screen.getByDisplayValue('No (pickup and delivery)'), { target: { value: 'true' } });
+
+    expect(confirm).toHaveBeenCalledTimes(1);
+    const text = String(confirm.mock.calls[0][0]);
+    expect(text).toMatch(/delivery orders earn no points and customers cannot redeem points on a delivery order/);
+    expect(text).toMatch(/advance notice/);
+    expect(updateLoyaltySettings).not.toHaveBeenCalled();
+  });
+
+  it('accepting restricts it', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    mockContext('en', { pickupOnly: false });
+    openLoyalty();
+    fireEvent.change(screen.getByDisplayValue('No (pickup and delivery)'), { target: { value: 'true' } });
+    expect(updateLoyaltySettings).toHaveBeenCalledWith({ pickupOnly: true });
+  });
+
+  it('lifting the restriction is the safe direction and is not prompted', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    mockContext('en', { pickupOnly: true });
+    openLoyalty();
+    fireEvent.change(screen.getByDisplayValue('Yes (pickup only)'), { target: { value: 'false' } });
+    expect(confirm).not.toHaveBeenCalled();
+    expect(updateLoyaltySettings).toHaveBeenCalledWith({ pickupOnly: false });
+  });
+
+  it('asks in Arabic when the console is Arabic', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    mockContext('ar', { pickupOnly: false });
+    openLoyalty('ar');
+    fireEvent.change(screen.getByDisplayValue('لا (الاستلام والتوصيل)'), { target: { value: 'true' } });
+    expect(String(confirm.mock.calls[0][0])).toMatch(/قصر النقاط على طلبات الاستلام؟/);
   });
 });
