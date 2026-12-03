@@ -358,7 +358,7 @@ payment finishes, fails or expires.
 **Unchanged:** pickup-only (§2), exclusion (§3), multipliers (§5), comp members
 and the `earn_pending` promotion. Their suites run unchanged against the file.
 
-## 3c. Points come back when an order is given up — owner decision 2026-12-03 (`20261208120000`)
+## 3c. Points come back when an order is given up — owner decision 2026-12-03 (`20261208120000`, applied 2026-12-03)
 
 **The decision (PG-15, PG-30).** When the system gives up on a paid order — the
 branch never received it, and the customer's three resends are spent — the
