@@ -6639,7 +6639,7 @@ The pointer is now one per account. Also in the same change:
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
-| 2 | Deploy `payment-verify` and `payment-initiate` | your word | each bundle read back identical to the merged branch; a not-found answer carries `code: 'session_not_found'`. **Optional for the app to work:** the app accepts the old sentence too, so this step only removes the dependency on English text. No other behaviour changes |
+| 2 | Deploy `payment-verify` and `payment-initiate` | your word — **done 2026-12-03**: `payment-verify` version 22 (05:18 UTC) and `payment-initiate` version 26 (05:25 UTC), from `b1c2f4e`, `verify_jwt` on as before; every file sent byte-identical to the merged branch (11 of 11 each, the full import closure) | each bundle read back identical to the merged branch; a not-found answer carries `code: 'session_not_found'`. **Optional for the app to work:** the app accepts the old sentence too, so this step only removes the dependency on English text. No other behaviour changes |
 | 3 | The next EAS build carries the app half | your word for the build | the device checks in `docs/RELEASE_CHECKLIST.md` §7 for the shared phone, the screen-entry resume and the Resend refusal |
 
 The two Arabic strings join §35's native-read list. Nothing in the database
