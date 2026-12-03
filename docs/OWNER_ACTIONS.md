@@ -6658,7 +6658,7 @@ or grant, and the money path is untouched.
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
-| 2 | Apply `20261207120000` | your word, naming the version | history +1; `pos_sync_status_matches` hashes (normalized) to `7e0b8433…`; one overload; `anon`/`authenticated` cannot execute it; money path unmoved (`5555a23d…` / `22e2d429…`). The file checks all of this itself and refuses to apply over an unexpected body |
+| 2 | Apply `20261207120000` | your word, naming the version — **done 2026-12-03 07:35:15 UTC** (live `20261203073515`, history 181 → 182) | history +1; `pos_sync_status_matches` hashes (normalized) to `7e0b8433…`; one overload; `anon`/`authenticated` cannot execute it; money path unmoved (`5555a23d…` / `22e2d429…`). The file checks all of this itself and refuses to apply over an unexpected body |
 
 No deploy and no app build: the worker change is comments only, and the push
 copy for `pos_failed` already exists in both languages. Read live before
