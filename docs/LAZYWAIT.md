@@ -1292,7 +1292,7 @@ order that still has a schedule matches only `pos_retrying`; one holding a usabl
 reference matches neither; `blocked`, `dead_letter` and every other status are
 unchanged. The customer now hears "We could not send your order to the
 restaurant" when the connection fails, and the Resend button on the receipt is
-the way back, as before. **No deploy:** the worker's change is two comments that
+the way back, as before. **Applied 2026-12-03** (live `20261203073515`, `docs/MIGRATIONS.md` §84). **No deploy:** the worker's change is two comments that
 said "bounded auto-retry", which the database has not allowed since August.
 Suite: `supabase/tests/pos_failed_never_connected_test.sql`, which drives the
 audit's own reproduction through the claim, the gate and the sweep.
