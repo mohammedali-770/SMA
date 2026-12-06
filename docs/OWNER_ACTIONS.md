@@ -6761,8 +6761,8 @@ at 5 or more failed codes that are at least half of those sent in 30 minutes
 
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
-| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
-| 2 | Apply `20261211120000` | your word, naming the version | history +1; post-images `3366078f…` / `3fe2f24c…`; the snapshot lists 7 jobs; OTP card `idle` or `healthy`, email card `healthy` (1 recipient, nothing waiting); money path unmoved. The file checks this itself |
+| 1 | Merge the pull request (#586) | your word — **done 2026-12-03** (`5c6b996`) | the merged tree equals the reviewed head |
+| 2 | Apply `20261211120000` | your word, naming the version — **done 2026-12-06 05:04:24 UTC** (live `20261206050424`, history 185 → 186; 7 jobs healthy, email `healthy`, OTP `idle`) | history +1; post-images `3366078f…` / `3fe2f24c…`; the snapshot lists 7 jobs; OTP card `idle` or `healthy`, email card `healthy` (1 recipient, nothing waiting); money path unmoved. The file checks this itself |
 
 The console figures ship with the merge and read nothing until the apply (the
 cards show no delivery figures before it). No deploy and no app build. The new
