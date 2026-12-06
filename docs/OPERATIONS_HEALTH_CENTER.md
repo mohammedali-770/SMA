@@ -306,8 +306,9 @@ automatic needs an owner decision (`OWNER_ACTIONS.md` §47.20).
 **Changed 2026-11-14, live since 2026-11-17, when `20261013120000` was applied** (gap PG-02).
 Each duplicate raises the critical watchdog rule R15, which turns the Order
 Integrity card here to failing (and the payment card, while the payment row is
-enabled and configured) and opens the critical `order_integrity:incidents`
-alert. A payment that matched nothing (R16) and a
+enabled and configured) and opens a critical alert for that rule
+(`order_integrity:rule:duplicate_payment_recorded` since `20261212120000`; the
+shared `order_integrity:incidents` before it). A payment that matched nothing (R16) and a
 payment whose order was not confirmed (R17) do the same. Live Orders lists all
 three in the admin-only card "Refunds and payments needing attention".
 

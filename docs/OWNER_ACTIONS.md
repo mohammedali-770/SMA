@@ -3405,6 +3405,13 @@ Console only, in `HealthSystemCard.tsx`: the two descriptions «حالة الإ�
 رسالة اختبار.» and «حالة الإعداد، ورموز الدخول المرسلة والفاشلة خلال آخر 30
 دقيقة. لا يتم إرسال رمز أو رسالة اختبار.», and the labels «رموز مرسلة (30 د)»,
 «رموز فاشلة (30 د)», «المستلمون», «رسائل منتظرة», «رسائل فاشلة 24س».
+
+**Widened 2026-12-06 — the order-integrity problem names in alert notices
+(audit item 12, `20261212120000`).** Database-rendered, engineering-drafted, in
+`operations_alerts_render_event`. Staff-only (alert inbox and alert email), never
+shown to a customer: «طلب مدفوع لم يُرسل إلى الفرع» (Paid order not sent to the branch); «طلب مدفوع ما زال بانتظار الدفع» (Paid order still waiting for payment); «دفعة محصّلة دون طلب مدفوع» (Payment taken with no paid order); «مبلغ الدفعة لا يطابق الطلب» (Payment amount does not match the order); «مرجع دفع واحد على أكثر من طلب» (One payment reference on several orders); «الطلب محصّل أكثر من مرة» (Order charged more than once); «تعذّر إيصال طلب مدفوع إلى الفرع» (Paid order could not reach the branch); «أُرسل إلى الفرع دون مرجع من نقطة البيع» (Sent to the branch without a POS reference); «مرجع نقطة بيع على طلب غير مُعلَّم كمُرسل» (POS reference on an order not marked sent); «إعادة الإرسال إلى الفرع متأخرة» (Retry to the branch overdue); «طلب متروك بانتظار الدفع» (Order left waiting for payment); «طلب غير مدفوع لم يُرسل إلى الفرع» (Unpaid order not sent to the branch); «تعذّر إيصال طلب غير مدفوع إلى الفرع» (Unpaid order could not reach the branch); «فشل الاسترداد» (Refund failed); «دفعة ثانية لطلب مدفوع مسبقاً» (Second payment for something already paid); «دفعة مسوّاة لا تطابق أي عملية دفع» (Settled payment matched no checkout); «دفعة محصّلة دون تأكيد الطلب» (Payment taken but the order was not confirmed); «استرداد عالق» (Refund stuck); «استلام الفرع غير مؤكد» (Branch receipt not confirmed). Each sits in the template «تنبيه جديد: سلامة
+الطلبات — <الاسم> (الرمز <code>، الخطورة: حرج).»
+
 ## 36. ~~Two live promo codes~~ — BOTH DEACTIVATED 2026-09-10 (closed)
 
 > **CLOSED on explicit owner approval ("deactivate both promo codes"), 2026-09-10.**
@@ -6767,6 +6774,24 @@ at 5 or more failed codes that are at least half of those sent in 30 minutes
 The console figures ship with the merge and read nothing until the apply (the
 cards show no delivery figures before it). No deploy and no app build. The new
 Arabic card text is listed in §35.
+
+## 78. Each order problem type gets its own alert, named in words (audit item 12)
+
+**What it fixes.** All order-integrity problems shared one alert. While one
+critical problem was open (say a failed refund), a different critical problem (a
+double charge, a payment with no order) sent nothing: no notice, no email. After
+this, each critical problem type has its own alert, so a new type opens a new
+alert and notifies, and the notice names it, e.g. "Refund failed" / «فشل
+الاسترداد». A second case of a type already open stays silent until the next
+reminder, which shows the count (your 2026-12-06 decisions).
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
+| 2 | Apply `20261212120000` | your word, naming the version | history +1; post-images `745f6cd4…` / `4eeb1253…` / `16c2809c…`; grants and money path unmoved; no alert opens (nothing is open today). The file checks this itself |
+
+No deploy, no console change and no app build. The 19 Arabic problem names are
+listed in §35.
 
 ## Owner-action closeout rule
 
