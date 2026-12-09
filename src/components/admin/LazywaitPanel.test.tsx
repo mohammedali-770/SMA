@@ -107,9 +107,14 @@ describe('LazywaitPanel', () => {
     // which the client mirror still calls retryable: the mirror does not see
     // orders.status. requeue_lazywait_order refuses it (20261015120000), and
     // the panel must show that sentence rather than a success.
-    const refusal = 'order_cancelled: This order was cancelled. A cancelled order is never sent to the branch.';
+    const refusal =
+      'order_cancelled: This order was cancelled. A cancelled order is never sent to the branch.';
     lazywaitMonitor.mockResolvedValue([
-      row({ lazywait_sync_state: 'blocked', sync_blocked_reason: 'order_cancelled', sync_last_error: 'order_cancelled_before_send' }),
+      row({
+        lazywait_sync_state: 'blocked',
+        sync_blocked_reason: 'order_cancelled',
+        sync_last_error: 'order_cancelled_before_send',
+      }),
     ]);
     requeueLazywait.mockRejectedValue(new Error(refusal));
     render(<LazywaitPanel disabled={false} />);
@@ -121,7 +126,8 @@ describe('LazywaitPanel', () => {
   });
 
   it.each([
-    'refund_in_progress: This order\'s payment is being refunded or has been refunded (refund pending). An order whose money is going back is never sent to the branch.',
+    "refund_in_progress: This order's payment is being refunded to the customer (refund pending). An order whose money is going back is never sent to the branch.",
+    'refund_failed: This order\'s automatic refund failed (lease_expired), so it is not confirmed whether the customer\'s money went back. Check the payment in Moyasar and the "Refunds and payments needing attention" card first. The order is not sent to the branch; if the branch makes it anyway, mark it Handled by hand.',
     'order_in_progress: This order is already ready. The branch is handling it, so it is not sent to the POS again.',
   ])('shows a refused Retry of a refunded or progressed order as it is: %s', async (refusal) => {
     // Neither the feed nor the client mirror sees refund_state or
@@ -156,7 +162,13 @@ describe('LazywaitPanel', () => {
       ['blocked', 'order_progressed'],
       ['blocked', 'delivery_schema_unconfirmed'],
     ])('is not offered for a %s order (%s)', async (state, reason) => {
-      lazywaitMonitor.mockResolvedValue([row({ lazywait_sync_state: state, sync_blocked_reason: reason, lazywait_ref: state === 'synced' ? 'ref-1' : null })]);
+      lazywaitMonitor.mockResolvedValue([
+        row({
+          lazywait_sync_state: state,
+          sync_blocked_reason: reason,
+          lazywait_ref: state === 'synced' ? 'ref-1' : null,
+        }),
+      ]);
       render(<LazywaitPanel disabled={false} />);
       expect(await screen.findByText('SM-2026-000100')).toBeTruthy();
       expect(screen.queryByText('Handled by hand')).toBeNull();
@@ -190,7 +202,8 @@ describe('LazywaitPanel', () => {
     });
 
     it('shows the server refusal as it is', async () => {
-      const refusal = 'still_resendable: The customer can still resend this order. Move it to Preparing or later first, so it cannot reach the kitchen twice.';
+      const refusal =
+        'still_resendable: The customer can still resend this order. Move it to Preparing or later first, so it cannot reach the kitchen twice.';
       lazywaitMonitor.mockResolvedValue([row({ lazywait_sync_state: 'dead_letter' })]);
       markPosHandledManually.mockRejectedValue(new Error(refusal));
       vi.spyOn(window, 'prompt').mockReturnValue('Entered by hand');

@@ -6793,6 +6793,24 @@ reminder, which shows the count (your 2026-12-06 decisions).
 No deploy, no console change and no app build. The 19 Arabic problem names are
 listed in §35.
 
+## 79. The Retry refusal says what is true of a refund (audit item 12)
+
+**What it fixes.** When a paid order's automatic refund had failed, the
+console's Retry refused with "being refunded or has been refunded", which is
+not true. It still refuses (your 2026-12-09 decision), and now says the refund
+failed and is not confirmed, to check Moyasar and the "Refunds and payments
+needing attention" card first, and to mark the order Handled by hand if the
+branch makes it anyway. Refunded and in-progress refunds get their own true
+sentence.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
+| 2 | Apply `20261213120000` | your word, naming the version | history +1; post-image `8565e5c9…`; grants and money path unmoved. The file checks this itself |
+
+No deploy, no console change and no app build. English only (a staff console
+message).
+
 ## Owner-action closeout rule
 
 When an item is completed:
