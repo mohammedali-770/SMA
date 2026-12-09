@@ -6805,8 +6805,8 @@ sentence.
 
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
-| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
-| 2 | Apply `20261213120000` | your word, naming the version | history +1; post-image `8565e5c9…`; grants and money path unmoved. The file checks this itself |
+| 1 | Merge the pull request (#590) | your word — **done 2026-12-09** (`73f80c6`) | the merged tree equals the reviewed head |
+| 2 | Apply `20261213120000` | your word, naming the version — **done 2026-12-09 08:05:16 UTC** (live `20261209080516`, history 187 → 188) | history +1; post-image `8565e5c9…`; grants and money path unmoved. The file checks this itself |
 
 No deploy, no console change and no app build. English only (a staff console
 message).
