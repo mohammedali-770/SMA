@@ -6822,14 +6822,22 @@ per day. No migration.
 
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
-| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
-| 2 | Deploy `auth-send-sms-whatsapp` | your word | the bundle reads back byte-identical; `GET` 405 and an unsigned `POST` 401, with no code sent |
-| 3 | Deploy `whatsapp-send-otp` | your word | as above, `verify_jwt` stays `true` |
-| 4 | (Optional) Deploy `account-delete-request` and `whatsapp-test-config` | your word, each | until then their own sends keep a cap of 10 on the shared budget |
+| 1 | Merge the pull request | your word | **Done 2026-12-09:** #592, merged as `2c21f23` |
+| 2 | Deploy `auth-send-sms-whatsapp` | your word | **Done 2026-12-09:** v13 → **v14**, `verify_jwt` false, ezbr `04be4710…`. `GET` 405 and an unsigned `POST` 401 `Invalid signature`, no code sent. Read-back compared by eye, not byte-verified (see below) |
+| 3 | Deploy `whatsapp-send-otp` | your word | **Done 2026-12-09:** v13 → **v14**, `verify_jwt` true, ezbr `3acf40fe…`. `OPTIONS` 200, `POST` without a token 401 at the gateway. Read-back by eye |
+| 4 | (Optional) Deploy `account-delete-request` and `whatsapp-test-config` | your word, each | **Done 2026-12-09:** `account-delete-request` v13 → **v14** (`verify_jwt` true, ezbr `c55f6847…`, all 8 files byte-identical by script); `whatsapp-test-config` v14 → **v15** (`verify_jwt` true, ezbr `27d39e2f…`, read-back by eye). Same probes, same answers |
 | 5 | Read the sign-in code settings from the Supabase dashboard (audit F-X05-004) | you | Authentication → Providers → Phone: OTP length and expiry; Authentication → Rate Limits: SMS and verification limits. Paste them and they are recorded in `WHATSAPP_LOGIN.md` |
 
 No app build. A deploy ships every change to that function's shared files since
 its last deploy; the read-back is how that is checked.
+
+**State after steps 1-4 (2026-12-09):** every function that sends a WhatsApp code
+passes a daily cap of 120; none still passes 10. All four bundles were sent from
+`2c21f23`. Before deploying `account-delete-request`, live v13 was diffed against
+the repository: the cap and one comment in `_shared/accountDeletion.ts` were the
+only differences. Three read-backs came back inline rather than as a file, so they
+were compared by eye and are not byte-verified; each showed `maxPerDay: 120`. No
+code was sent by any check. **Only step 5 remains.**
 
 ## 81. Administrators' direct edits leave an audit row; the role search shows who is who (audit item 14)
 
