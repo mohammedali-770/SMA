@@ -122,8 +122,17 @@ export async function resolveWhatsAppConfig(
     ttlMinutes: num(pub.otp_ttl_minutes, 5),
     maxAttempts: num(pub.max_attempts, 5),
     cooldownSeconds: num(pub.resend_cooldown_seconds, 60),
+    // Per-phone send caps, shared by every WhatsApp code path through
+    // otp_send_reservations. The windows ROLL (last 60 minutes, last 24 hours),
+    // and anyone who knows a number can spend its budget: the Send SMS hook is
+    // told only the phone and the code, never who asked (audit F-X05-003,
+    // F-DBM-21-S001). So the daily cap is set so that it can never bind before
+    // the hourly one (5 x 24 = 120): an attacker can hold a customer out for
+    // about an hour after their last burst, not for a day. The price is cost:
+    // up to 120 billable authentication messages per targeted number per day.
+    // Owner decision 2026-12-09; whatsappLoginSendWiring.test.ts pins the ratio.
     maxPerHour: 5,
-    maxPerDay: 10,
+    maxPerDay: 120,
   };
 }
 

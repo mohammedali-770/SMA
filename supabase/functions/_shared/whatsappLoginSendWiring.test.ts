@@ -228,3 +228,38 @@ describe('auth-send-sms-whatsapp — the per-phone reservation gates every send'
     expect(CODE.indexOf('return hookOk();', block!.at + block!.text.length)).toBeGreaterThan(-1);
   });
 });
+
+describe('whatsappSend.ts — the daily cap never extends a lockout', () => {
+  // Audit F-X05-003 / F-DBM-21-S001, owner decision 2026-12-09. Both windows
+  // roll, and a third party can spend a number's budget, so a daily cap below
+  // 24 x the hourly one lets an attacker lock a customer out for most of a day
+  // with a handful of requests. At or above it, only the hourly cap binds.
+  const CODE = stripComments(source('./whatsappSend.ts'));
+  function cap(name: string): number {
+    const fn = CODE.indexOf('export async function resolveWhatsAppConfig(');
+    expect(fn).toBeGreaterThan(-1);
+    const m = new RegExp(`\\b${name}:\\s*([0-9_]+),`).exec(CODE.slice(fn));
+    expect(m, `${name} must be a numeric literal in resolveWhatsAppConfig`).not.toBeNull();
+    return Number(m![1].replace(/_/g, ''));
+  }
+
+  it('the hourly cap is still 5', () => {
+    expect(cap('maxPerHour')).toBe(5);
+  });
+
+  it('the daily cap is at least 24 x the hourly cap, so only the hourly cap can lock a customer out', () => {
+    expect(cap('maxPerDay')).toBeGreaterThanOrEqual(cap('maxPerHour') * 24);
+  });
+
+  it('the daily cap is exactly the decided 120, not a slipped digit that removes the cost bound', () => {
+    expect(cap('maxPerDay')).toBe(120);
+  });
+
+  it('every reservation path is handed these caps, not a literal of its own', () => {
+    const hook = stripComments(source('../auth-send-sms-whatsapp/index.ts'));
+    expect(hook).toMatch(/p_max_per_hour:\s*cfg\.maxPerHour/);
+    expect(hook).toMatch(/p_max_per_day:\s*cfg\.maxPerDay/);
+    expect(CODE).toMatch(/p_max_per_hour:\s*cfg\.maxPerHour,\s*p_max_per_day:\s*cfg\.maxPerDay/);
+  });
+});
+

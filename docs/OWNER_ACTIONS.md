@@ -6811,6 +6811,26 @@ sentence.
 No deploy, no console change and no app build. English only (a staff console
 message).
 
+## 80. A stranger can no longer lock a customer out of sign-in for a day (audit item 13)
+
+**What it fixes.** Anyone who knows a customer's number can request sign-in codes
+for it, and our limit is per number. At 10 per day, ten requests locked the
+customer out for most of a day. The daily cap is now 120 (5 per hour × 24), so the
+worst case is about an hour after the attacker's last burst (your 2026-12-09
+decision). The trade is cost: up to 120 paid WhatsApp messages per targeted number
+per day. No migration.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
+| 2 | Deploy `auth-send-sms-whatsapp` | your word | the bundle reads back byte-identical; `GET` 405 and an unsigned `POST` 401, with no code sent |
+| 3 | Deploy `whatsapp-send-otp` | your word | as above, `verify_jwt` stays `true` |
+| 4 | (Optional) Deploy `account-delete-request` and `whatsapp-test-config` | your word, each | until then their own sends keep a cap of 10 on the shared budget |
+| 5 | Read the sign-in code settings from the Supabase dashboard (audit F-X05-004) | you | Authentication → Providers → Phone: OTP length and expiry; Authentication → Rate Limits: SMS and verification limits. Paste them and they are recorded in `WHATSAPP_LOGIN.md` |
+
+No app build. A deploy ships every change to that function's shared files since
+its last deploy; the read-back is how that is checked.
+
 ## Owner-action closeout rule
 
 When an item is completed:
