@@ -10,6 +10,7 @@ import { RoleAuditEntry, StaffAccount, StaffRole, staffAccess } from '../../lib/
 import { isOpsConsoleRole } from '../../lib/roles';
 import { BranchOption, StaffAccountsSection } from './StaffAccountsSection';
 import { exactTime } from './view/adminTime';
+import { CandidateIdentity } from './CandidateIdentity';
 
 const SELECT = [
   'min-h-10 rounded-[var(--radius-ds-md)] border border-con-line bg-con-surface px-2.5',
@@ -186,9 +187,7 @@ export const StaffAccessPanel: React.FC<{
           {user.id === currentUserId ? <StatusPill label={isRTL ? 'حسابك' : 'You'} tone="success" /> : null}
           {mfaStatus(user)}
         </div>
-        <Text variant="caption" tone="tertiary" as="p" className="mt-1 break-all">
-          {user.email || user.phone_number || user.id}
-        </Text>
+        <CandidateIdentity person={user} isRTL={isRTL} />
         {user.mfa_confirmed === false && user.verified_factors === 1 && user.id !== currentUserId ? (
           <Button
             label={isRTL ? 'تأكيد تطبيق المصادقة' : 'Confirm authenticator'}

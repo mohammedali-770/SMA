@@ -642,6 +642,13 @@ trap is closed too.
 - Or search an existing customer by name, email or phone (reuses
   `admin_search_role_candidates`, already admin-gated). A fruitless search now
   points at the phone form rather than dead-ending.
+- **Check the identity line before comping (since `20261214120000`, audit
+  F-X01-002).** A customer writes their own name and profile email, so they can
+  copy someone else's. Each result shows what they cannot set: the phone (✓
+  when verified), the sign-in email and whether it is confirmed, the profile
+  email when it differs, the join date and the start of the id, with a warning
+  when the profile email is not the sign-in email. Until that migration is
+  applied the sign-in part is left out.
 - Adding or removing requires a **reason of 3–500 characters**. It is enforced
   in the RPC, not only in the form.
 - The confirmation names the person and spells out the consequence — *"Every
@@ -737,6 +744,7 @@ The receipt carries the same line — without it a comped receipt reads
 | `supabase/tests/comp_members_test.sql` | 27 cases — the first suite anywhere that places a zero-total order |
 | `supabase/tests/admin_search_phone_normalization_test.sql` | 6 cases — every typed shape of a number finds its customer |
 | `src/lib/compMembersApi.ts`, `src/components/admin/CompMembersPanel.tsx` | the console panel |
+| `src/components/admin/CandidateIdentity.tsx` | the identity line both the comp and role searches show (`20261214120000`, not yet applied) |
 | `apps/mobile/src/features/checkout/previewTotals.ts` | the preview line |
 | `supabase/functions/_shared/lazywait.ts` | the POS label |
 

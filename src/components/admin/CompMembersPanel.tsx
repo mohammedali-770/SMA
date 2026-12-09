@@ -36,6 +36,7 @@ import {
   compMembers, type CompAuditEntry, type CompCandidate, type CompMember,
 } from '../../lib/compMembersApi';
 import { exactTime } from './view/adminTime';
+import { CandidateIdentity } from './CandidateIdentity';
 
 const INPUT = [
   'min-h-10 rounded-[var(--radius-ds-md)] border border-con-line bg-con-surface px-3',
@@ -332,9 +333,7 @@ export const CompMembersPanel: React.FC<{ lang: 'en' | 'ar' }> = ({ lang }) => {
                       <StatusPill label={isRTL ? 'ضيافة بالفعل' : 'ALREADY COMPED'} tone="success" />
                     ) : null}
                   </div>
-                  <Text variant="caption" tone="tertiary" as="p" className="mt-1 break-all">
-                    {c.email || c.phone_number || c.id}
-                  </Text>
+                  <CandidateIdentity person={c} isRTL={isRTL} />
                 </div>
                 {reasonField(c.id, isRTL ? 'سبب منح الضيافة' : 'Reason for comping')}
                 <Button
