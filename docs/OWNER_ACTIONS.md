@@ -6853,8 +6853,10 @@ email.
 
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
-| 1 | Merge the pull request | your word | the merged tree equals the reviewed head; the console shows the new identity line (the sign-in part appears after step 2) |
-| 2 | Apply `20261214120000` | your word, naming the version | history +1; the file checks itself: one audit trigger on each of fourteen tables, the search post-image `cb12a74b…`, grants and money path unmoved |
+| 1 | ✅ Merge the pull request (done 2026-12-09, #594 as `402ce46`) | your word | the merged tree equals the reviewed head; the console shows the new identity line (the sign-in part appears after step 2) |
+| 2 | ✅ Apply `20261214120000` (done 2026-12-09 11:47:07 UTC, live `20261209114707`) | your word, naming the version | history +1; the file checks itself: one audit trigger on each of fourteen tables, the search post-image `cb12a74b…`, grants and money path unmoved |
+
+**Both steps are done.** Read afterwards: history 189, fourteen audit triggers, the search post-image `cb12a74b…`, grants and money path unmoved, no audit row written by the apply, and the stored statement equal to the merged file (`docs/MIGRATIONS.md` §91). Only the native Arabic read of the identity line remains (§35).
 
 No deploy and no app build. The Arabic on the identity line and warning is
 engineering-drafted and has not had a native read (§35).
