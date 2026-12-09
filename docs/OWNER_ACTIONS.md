@@ -6787,8 +6787,8 @@ reminder, which shows the count (your 2026-12-06 decisions).
 
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
-| 1 | Merge the pull request | your word | the merged tree equals the reviewed head |
-| 2 | Apply `20261212120000` | your word, naming the version | history +1; post-images `745f6cd4…` / `4eeb1253…` / `16c2809c…`; grants and money path unmoved; no alert opens (nothing is open today). The file checks this itself |
+| 1 | Merge the pull request (#588) | your word — **done 2026-12-09** (`866b627`) | the merged tree equals the reviewed head |
+| 2 | Apply `20261212120000` | your word, naming the version — **done 2026-12-09 07:44:17 UTC** (live `20261209074417`, history 186 → 187; no alert moved) | history +1; post-images `745f6cd4…` / `4eeb1253…` / `16c2809c…`; grants and money path unmoved; no alert opens (nothing is open today). The file checks this itself |
 
 No deploy, no console change and no app build. The 19 Arabic problem names are
 listed in §35.
