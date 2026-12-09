@@ -2076,7 +2076,9 @@ reserves against the shared per-phone budget before the Meta send: 60 s cooldown
 after deploying without sending an OTP — the function boots (`GET` → hook-shaped
 405), the signature gate holds (unsigned `POST` → 401 at step 2), and the smoke
 test consumed nothing (`otp_send_reservations` still 0 rows). Detail:
-`docs/WHATSAPP_LOGIN.md`.
+`docs/WHATSAPP_LOGIN.md`. **The daily figure is 120 since 2026-12-09** (audit
+item 13, #592; `auth-send-sms-whatsapp` v14 and the other three sending
+functions redeployed the same day, `docs/OWNER_ACTIONS.md` §80).
 
 **Two lessons are kept, because they cost real effort to learn.**
 
