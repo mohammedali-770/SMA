@@ -235,8 +235,10 @@ owner decision), so after one the incident stays open until that is decided.
 
 **How they reach a person.** Like every incident, they count in
 `order_integrity_health_summary()`, which turns the Order Integrity card in
-Operations Health to failing and raises the critical
-`order_integrity:incidents` alert in the console's inbox. The payment card
+Operations Health to failing and raises a critical alert in the console's inbox:
+one per rule since `20261212120000` (for example
+`order_integrity:rule:refund_failed`, named "Refund failed" / «فشل الاسترداد» in
+its notice), where it used to be the shared `order_integrity:incidents`. The payment card
 counts its own list of rule codes, and R14-R17 are added to it, so it reads
 failing too while the payment row is enabled and configured. Outside the console they reach nobody until external alert email
 is turned on (gap PG-10). The same records are listed on Live Orders, in the
@@ -470,7 +472,9 @@ incidents.
 ```sql
 -- Pause scanning (keeps all history). Corrected 2026-11-26: pausing makes the
 -- health state `failing` (a missing/inactive cron is a `failing` cause, §7),
--- which raises the critical `order_integrity:incidents` alert and reddens the
+-- which raises the critical `order_integrity:health` alert and reddens the
+-- (corrected 2026-12-06: this said `order_integrity:incidents`, which carries
+-- open incidents, not a stopped scan)
 -- platform rollup. It does not touch orders or customers.
 select cron.unschedule('order-integrity-watchdog');
 

@@ -341,8 +341,19 @@ classification lives in `condition_code`/severity. Charset is enforced:
 `^[a-z0-9_:-]{3,200}$`. Examples:
 
 - `platform:health`, `lazywait:sync_health`, `payment:health`
-- `order_integrity:incidents` — one alert grouping all unresolved incident
-  fingerprints, with safe counts as evidence (not one alert per incident)
+- `order_integrity:rule:<rule>` (`20261212120000`) — one **critical** alert per
+  watchdog rule that has unresolved critical incidents, for example
+  `order_integrity:rule:refund_failed`. The condition code is the rule; the
+  evidence is the rule code, its open count, its oldest first detection and the
+  card's totals. A new problem type opens its own alert and notifies. A second
+  case of a type already open updates that alert silently (the count is in the
+  evidence and the next reminder). Its notice names the rule in English and
+  Arabic and keeps the code
+- `order_integrity:incidents` — unresolved **warning** incidents, grouped, with
+  safe counts as evidence (not one alert per incident). Until `20261212120000`
+  it grouped criticals too, so one open critical hid every later, different
+  critical (audit F-X16-002). It still carries a critical only when no per-rule
+  list arrives (an older summary, or a malformed one)
 - `database_jobs:job_health:<jobname>` — identity is the job; codes such as
   `terminal_failure`, `engine_failure` (the evaluator's or digest's own run
   failed while pg_cron said succeeded, since `20261211120000`), `stale_success`,

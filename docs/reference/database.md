@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **180**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261211120000_job_and_signin_health.sql`.
+Migration files in the repository: **181**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261212120000_order_integrity_alert_per_rule.sql`.
 
 ## Tables
 
@@ -261,12 +261,12 @@ A function defined by more than one migration has been redefined; the last defin
 | `operations_alerts_admin_summary` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `operations_alerts_apply_rollup_correlation` | 1 | `20260914120000_platform_rollup_suppression.sql` |
 | `operations_alerts_derive` | 5 | `20260914120000_platform_rollup_suppression.sql` |
-| `operations_alerts_derive_pre_stranded` | 3 | `20261211120000_job_and_signin_health.sql` |
+| `operations_alerts_derive_pre_stranded` | 4 | `20261212120000_order_integrity_alert_per_rule.sql` |
 | `operations_alerts_dispatch_recipients` | 1 | `20260903120000_operations_alert_email_dispatch.sql` |
 | `operations_alerts_evaluate` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `operations_alerts_list` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `operations_alerts_outbox_for_event` | 3 | `20260913120000_alert_recovery_email_pairing.sql` |
-| `operations_alerts_render_event` | 4 | `20261003120000_moyasar_only_payments.sql` |
+| `operations_alerts_render_event` | 5 | `20261212120000_order_integrity_alert_per_rule.sql` |
 | `operations_alerts_safe_bool` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `operations_alerts_safe_int` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `operations_alerts_sanitize_evidence` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
@@ -280,7 +280,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `operations_health_summary` | 2 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `order_integrity_acknowledge_incident` | 1 | `20260721170000_order_integrity_watchdog.sql` |
 | `order_integrity_admin_summary` | 1 | `20260721170000_order_integrity_watchdog.sql` |
-| `order_integrity_health_summary` | 3 | `20261210120000_parked_order_exits.sql` |
+| `order_integrity_health_summary` | 4 | `20261212120000_order_integrity_alert_per_rule.sql` |
 | `order_integrity_incident_timeline` | 1 | `20260721170000_order_integrity_watchdog.sql` |
 | `order_integrity_list_incidents` | 1 | `20260721170000_order_integrity_watchdog.sql` |
 | `order_integrity_suppress_incident` | 1 | `20260721170000_order_integrity_watchdog.sql` |

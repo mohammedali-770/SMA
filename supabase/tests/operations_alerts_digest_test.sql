@@ -623,18 +623,28 @@ declare
   v_res jsonb;
   v_a public.operations_alert_state;
 begin
+  -- Since 20261212120000 (audit item 12, F-X16-002) a critical rule gets its
+  -- OWN alert and warnings stay grouped. This section used to assert that
+  -- everything grouped under one alert, which is exactly the behaviour that
+  -- hid a second critical problem; it now pins the replacement.
   v_res := public.operations_alerts_evaluate();
-  v_a := pg_temp.oad_open('order_integrity:incidents');
-  if v_a.id is null or v_a.severity <> 'critical' then
-    raise exception 'incident evidence must group into one critical alert';
+  v_a := pg_temp.oad_open('order_integrity:rule:test_rule_a');
+  if v_a.id is null or v_a.severity <> 'critical' or v_a.condition_code <> 'test_rule_a' then
+    raise exception 'a critical rule must open its own critical alert';
   end if;
-  if public.operations_alerts_safe_int(v_a.safe_evidence, 'open_critical_count') <> 2
+  if public.operations_alerts_safe_int(v_a.safe_evidence, 'open_count') <> 2
+     or v_a.safe_evidence ->> 'rule_code' is distinct from 'TEST_RULE_A'
+     or public.operations_alerts_safe_int(v_a.safe_evidence, 'open_critical_count') <> 2
      or public.operations_alerts_safe_int(v_a.safe_evidence, 'open_warning_count') <> 1 then
-    raise exception 'grouped evidence counts wrong: %', v_a.safe_evidence;
+    raise exception 'per-rule evidence wrong: %', v_a.safe_evidence;
+  end if;
+  v_a := pg_temp.oad_open('order_integrity:incidents');
+  if v_a.id is null or v_a.severity <> 'warning' then
+    raise exception 'warnings must stay grouped under one warning alert';
   end if;
   if (select count(*) from public.operations_alert_state
-      where subsystem = 'order_integrity' and status = 'open') <> 1 then
-    raise exception 'order_integrity conditions must group under ONE open alert';
+      where subsystem = 'order_integrity' and status = 'open') <> 2 then
+    raise exception 'expected the per-rule critical and the grouped warning, nothing else';
   end if;
   raise notice 'GROUPING OK';
 end $$;

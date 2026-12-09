@@ -17,8 +17,8 @@
 --                    logged confirmation failure, each silent on its nearest
 --                    healthy row and ended by the change that settles it; the
 --                    feed lists all three.
---   inbox            the new incidents open the critical
---                    'order_integrity:incidents' alert and turn the payment card
+--   inbox            the new incidents open a critical per-rule alert
+--                    ('order_integrity:rule:<rule>' since 20261212120000) and turn the payment card
 --                    'failing', through the real evaluator.
 --   PG-25            an abandoned checkout no longer reads "payment degraded"; a
 --                    settled payment whose confirmation stalled still does; and
@@ -586,9 +586,11 @@ begin
   if v_res ->> 'status' <> 'ok' then
     raise exception 'CASE 6 FAILED: the evaluator did not run: %', v_res;
   end if;
+  -- Since 20261212120000 a critical rule opens its own alert, named for the rule.
   if not exists (select 1 from public.operations_alert_state
-                  where fingerprint = 'order_integrity:incidents' and status = 'open' and severity = 'critical') then
-    raise exception 'CASE 6 FAILED: the failed refund did not open the critical order_integrity:incidents alert';
+                  where fingerprint = 'order_integrity:rule:refund_failed' and status = 'open'
+                    and severity = 'critical' and condition_code = 'refund_failed') then
+    raise exception 'CASE 6 FAILED: the failed refund did not open the critical order_integrity:rule:refund_failed alert';
   end if;
   if not exists (select 1 from public.operations_alert_state
                   where fingerprint = 'payment:health' and status = 'open' and severity = 'critical'
@@ -597,7 +599,7 @@ begin
   end if;
   if not exists (select 1 from public.operations_alert_events e
                    join public.operations_alert_state s on s.id = e.alert_id
-                  where s.fingerprint = 'order_integrity:incidents' and e.event_type = 'opened') then
+                  where s.fingerprint = 'order_integrity:rule:refund_failed' and e.event_type = 'opened') then
     raise exception 'CASE 6 FAILED: no opened event reached the inbox history';
   end if;
   raise notice 'CASE 6 ok: the new incidents reach the alert inbox';
