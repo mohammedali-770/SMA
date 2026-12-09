@@ -9,7 +9,7 @@ import {
 import { moyasarFetch } from '../_shared/moyasarHttp.ts';
 import { cancelMoyasarInvoice, findInvoiceByReference } from '../_shared/moyasarVerify.ts';
 import { allowTestModeCheckout, logTestModeAllowed } from '../_shared/paymentTestCheckout.ts';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 /**
  * payment-initiate — the authenticated customer starts paying for an order they

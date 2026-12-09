@@ -2209,6 +2209,13 @@ before. It checks:
 
 The behaviour suite also starts the hook directly, the way the registration does.
 
+**Since 2026-12-09 it also checks the code Production runs**
+(`scripts/check-code-pins.mjs`): every Edge Function import exact and held by
+`supabase/functions/deno.lock`, which the Deno job reads with `--frozen`, and
+every file in `public/vendor/` matching its recorded sha256. The payment
+functions' only change in that pull request was the `supabase-js` import line;
+redeploying them is still a §5 payment approval (`docs/OWNER_ACTIONS.md` §82).
+
 **Since 2026-11-10 the same job also checks what code CI runs**
 (`scripts/check-workflow-pins.mjs`): every action pinned to a commit SHA, and
 every tool a workflow downloads at run time pinned to an exact version. Until

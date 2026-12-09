@@ -990,3 +990,10 @@ wrong-guess limit, and Supabase Auth's own rate limits, are dashboard settings
 that this repository neither holds nor checks (§4 above only recommends values).
 The owner will read them from the dashboard; they are recorded here once read.
 
+## `supabase-js` is pinned (2026-12-09)
+
+`_shared/whatsappSend.ts` imports `supabase-js` at exactly 2.120.0, as every
+function does since audit item 20 (`docs/DEPENDENCY_ADVISORIES.md` §9). Only the
+import line changed. The five sign-in functions pick it up at their next deploy
+(`docs/OWNER_ACTIONS.md` §82).
+

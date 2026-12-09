@@ -20,7 +20,7 @@
  * (https://docs.moyasar.com/guides/card-payments/basic-integration)
  * That fetch — with our own secret key — is the only thing this module trusts.
  */
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import {
   DUPLICATE_PAYMENT,
   DUPLICATE_PAYMENT_MESSAGE,

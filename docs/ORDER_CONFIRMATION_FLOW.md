@@ -1040,9 +1040,11 @@ and the once-a-minute cron picks the order up. Three of the four bundle files
 change (`index.ts`, `rest.ts`, `apiKeys.ts`), so the deploy was again all four
 (it is five since `functionRegion.ts` joined the same day).
 
-**A version caveat worth stating.** `npm:@supabase/supabase-js@2` is a *floating*
+**A version caveat worth stating.** `npm:@supabase/supabase-js@2` was a *floating*
 specifier resolved at build time, so which 2.x the deployed function bundled is
-not something this repository records. The behaviours above were read from
+not something this repository records. Since 2026-12-09 every other function
+imports it at exactly 2.120.0 (`docs/DEPENDENCY_ADVISORIES.md` §9); `order-intake`
+imports none of it. The behaviours above were read from
 2.112.4 source; 2.110.0 is what `node_modules` holds, and the two issue identical
 requests apart from the version string in `X-Client-Info`. One behaviour did
 change inside v2 — `maybeSingle()` moved from a server-enforced `Accept` header

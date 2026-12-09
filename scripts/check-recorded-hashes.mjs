@@ -41,7 +41,9 @@ const HISTORICAL = new Map([]);
 
 const DOC_FILES = ['CLAUDE.md'];
 const DOC_DIRS = ['docs'];
-const HASHED_DIRS = ['supabase', 'scripts', '.github'];
+// public/vendor since 2026-12-09: DEPENDENCY_ADVISORIES.md §9 records the vendored
+// file's sha256, and it must stay a hash of the file actually in the tree.
+const HASHED_DIRS = ['supabase', 'scripts', '.github', 'public/vendor'];
 const SHA256 = /\b[0-9a-f]{64}\b/g;
 
 function walk(dir, out = []) {

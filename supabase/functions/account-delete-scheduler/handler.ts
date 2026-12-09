@@ -6,7 +6,7 @@
 // only difference is whitespace, where Prettier re-wrapped the `admin.rpc(...)`
 // arguments.
 // handler_test.ts covers every branch with fetch stubbed, so no network is used.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { secretKey, serviceCallHeaders, withoutOpaqueBearer } from '../_shared/apiKeys.ts';
 
 const corsHeaders = {

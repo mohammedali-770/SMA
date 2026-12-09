@@ -21,12 +21,22 @@
  *
  * Rules, on every non-comment line of `.github/workflows/*.yml`:
  *   1. `uses: owner/repo[/path]@ref` — `ref` must be a 40-character commit SHA.
+ *      Found wherever `uses:` starts a key, including inside a flow mapping
+ *      (`- { uses: actions/checkout@v6 }`), which a start-of-line match missed
+ *      until 2026-12-09 (audit F-X13-002).
  *      A tag such as `@v6` can be moved to different code after review; a SHA
  *      cannot. Local actions (`./…`) and `docker://` images are out of scope;
  *      none exist today, and a new kind of reference should be a decision, so it
  *      fails here too until this script is taught about it.
- *   2. No `@latest` package spec (`npx some-tool@latest`), and no action input
- *      set to `latest` (`version: latest`, `eas-version: latest`).
+ *   2. No `@latest` package spec (`npx some-tool@latest`), no action input
+ *      set to `latest` (`version: latest`, `eas-version: latest`), and no image
+ *      tag `:latest` (`image: postgis/postgis:latest`; added 2026-12-09, audit
+ *      F-X13-002).
+ *
+ * WHAT IT DOES NOT CHECK, so the success line does not claim it: a version-less
+ * `npx tool`, a range (`npm i -g tool@^1`), a moving tag other than `latest`
+ * (`@canary`, `:16-3.4`), an image without a digest, `apt-get install`, or
+ * `curl | bash` (audit F-CIW-01-003, F-SCR-02-003). It reads lines, not YAML.
  *
  * `runs-on: ubuntu-latest` is allowed: it names a GitHub-hosted runner image,
  * not something a job downloads and executes, and it cannot be pinned to a hash.
@@ -56,7 +66,10 @@ export function findViolations(file, text) {
     if (!line.trim()) return;
     const where = `${file}:${i + 1}`;
 
-    const uses = line.match(/^\s*(?:-\s*)?uses:\s*['"]?([^'"\s]+)['"]?\s*$/);
+    const uses =
+      line.match(/^\s*(?:-\s*)?uses:\s*['"]?([^'"\s]+)['"]?\s*$/) ??
+      // A flow mapping: `- { uses: owner/repo@ref, with: {...} }`.
+      line.match(/[{,]\s*uses:\s*['"]?([^'"\s,}]+)['"]?/);
     if (uses) {
       const spec = uses[1];
       const at = spec.lastIndexOf('@');
@@ -76,6 +89,10 @@ export function findViolations(file, text) {
 
     if (/@latest\b/.test(line)) {
       out.push(`${where}: \`@latest\` downloads whatever is newest when the job runs — pin an exact version`);
+    }
+    const tag = line.match(/[\w./-]:latest\b/);
+    if (tag) {
+      out.push(`${where}: \`${tag[0]}\` is an image tag that moves — pin an exact tag (better, a digest)`);
     }
     const input = line.match(/^\s*([A-Za-z0-9_-]+):\s*['"]?latest['"]?\s*$/);
     if (input) {
@@ -100,7 +117,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `workflow pins: ${files.length} workflow(s), every action SHA-pinned and every downloaded tool exact`,
+    `workflow pins: ${files.length} workflow(s), every \`uses:\` SHA-pinned, no \`latest\` (package, input or image tag); see the header for what is not checked`,
   );
 }
 

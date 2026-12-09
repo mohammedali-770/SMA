@@ -12,7 +12,7 @@ import { MoyasarProxyError, moyasarFetch, moyasarProxyMode } from '../_shared/mo
 import {
   retrieveMoyasarInvoice, verifyMoyasarAttempt, type MoyasarAttempt,
 } from '../_shared/moyasarVerify.ts';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 /**
  * payment-test-config — ADMIN-only (verify_jwt=true + is_admin(), role AND AAL2).

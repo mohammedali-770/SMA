@@ -9,7 +9,7 @@ import {
 import {
   findAttemptForSiblingInvoice, retrieveMoyasarPayment, validateAndConfirmMoyasarPayment, type MoyasarAttempt,
 } from '../_shared/moyasarVerify.ts';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 /**
  * payment-webhook — called by Moyasar (not the app) after a payment event.

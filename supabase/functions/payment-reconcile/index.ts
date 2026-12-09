@@ -17,7 +17,7 @@ import {
   runSummaryLine,
   type ReconcileAction,
 } from '../_shared/paymentReconcile.ts';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 /**
  * payment-reconcile — the sweep for a captured Moyasar payment nobody confirmed

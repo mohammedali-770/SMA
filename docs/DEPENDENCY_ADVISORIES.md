@@ -1043,7 +1043,11 @@ Every action is pinned to a full commit SHA, and every CLI that a workflow
 downloads while it runs is pinned to an exact version.
 `scripts/check-workflow-pins.mjs` enforces both. It runs in the always-reporting
 `Change-control guard` job, so a pull request that adds a tag or a `latest` fails
-there.
+there. Since 2026-12-09 it also sees a `uses:` inside a flow mapping
+(`- { uses: … }`) and an image tag `:latest` (audit F-X13-002). It reads lines,
+not YAML, and does not catch a version-less `npx`, a range, a moving tag other
+than `latest` or an image without a digest; its header lists these, and its
+success line no longer claims more.
 
 | Tool | Where | Credential in that job | Pinned to |
 | --- | --- | --- | --- |
@@ -1095,3 +1099,57 @@ trees carry install scripts (`@sentry/cli`, `esbuild`, `fsevents`), and
 environment variables are present while it installs. Whether `SENTRY_AUTH_TOKEN`
 is set there is Vercel dashboard state, not known from the repository; any change
 to how Vercel installs is a Production change (CLAUDE.md §13).
+
+## 9. Edge Function imports and vendored files
+
+**Pinned 2026-12-09 (audit item 20: F-X13-001, F-X13-003).** Until then the
+only code that holds the service-role key was held by no lock:
+- 22 of the 25 deployed functions reached `npm:@supabase/supabase-js@2`, a major
+  range, so whatever 2.x was current when a function was bundled is what ran;
+- `email-test-config` and `operations-alert-dispatch` import `denomailer`
+  1.6.0 by URL, with no content hash, next to the SMTP password;
+- CI ran `deno check --no-lock`, so it proved nothing about either.
+
+**Now:**
+
+| What | Pinned to | Held by |
+| --- | --- | --- |
+| `supabase-js` in every Edge Function | `npm:@supabase/supabase-js@2.120.0` (released 2026-11-30, the newest 2.x on 2026-12-09) | the exact specifier in the source, and `supabase/functions/deno.lock` |
+| its dependency tree | `auth-js`, `functions-js`, `postgrest-js`, `realtime-js`, `storage-js` 2.120.0, `phoenix` 0.4.5, `tslib` 2.8.1 (all exact in their parents); `iceberg-js` 0.8.1 (`^0.8.1` under `storage-js`, which no function calls) | `deno.lock` integrity hashes |
+| `denomailer` 1.6.0 and its one `std` import | the 17 module URLs | `deno.lock` content hashes |
+| `public/vendor/mapbox-gl-rtl-text-v0.4.0.js` | sha256 `ca7b9d54a01e7280c3d6babd6f68e46a49af4d853ec7d4d2d74de4bd762694ff` | `VENDORED` in `scripts/check-code-pins.mjs` |
+
+The vendored file was compared byte for byte on 2026-12-09 with
+`package/dist/mapbox-gl-rtl-text.js` from the npm tarball
+`@mapbox/mapbox-gl-rtl-text@0.4.0`: identical.
+
+**What enforces it.**
+- `scripts/check-code-pins.mjs`, in the `Change-control guard` job: every
+  `npm:`/`jsr:` import exact and in the lock, every `https:` import with an exact
+  version and a hash in the lock, every file in `public/vendor/` listed with a
+  matching sha256. Vitest's `*.test.ts` files are not read: they run under Node
+  and are never deployed.
+- `production-gates.yml`'s Deno job runs `deno check` and `deno test` with
+  `--lock=supabase/functions/deno.lock --frozen`. Measured with a clean cache: a
+  changed URL body fails the content check, a changed npm integrity fails the
+  tarball check, and a new specifier fails as "lockfile is out of date".
+
+**What it does not do.** The lock holds CI. Whether the Supabase bundler reads
+it at deploy time is not known from this repository, so the exact specifier in
+the source is what pins the deployed top-level package. A function keeps
+whatever it bundled at its last deploy until it is deployed again
+(`docs/OWNER_ACTIONS.md` §82).
+
+**Bumping.** One change, saying which version and why:
+1. replace the version in every `npm:@supabase/supabase-js@…` import;
+2. delete `supabase/functions/deno.lock` and regenerate it with Deno 2.9.4:
+   `deno check --lock=supabase/functions/deno.lock --node-modules-dir=none supabase/functions/*/index.ts`;
+3. read the lock's diff: every new package and version is a dependency you are
+   choosing;
+4. run `node scripts/check-code-pins.mjs` and the frozen check;
+5. redeploy the functions, each on its own approval.
+
+Prefer a release at least two weeks old, as §8 does for CLIs. 2.120.0 was nine
+days old when chosen, because it is what any function deployed since 30 November
+most likely bundled; an older pin would have moved those functions backwards.
+

@@ -9,7 +9,7 @@ import {
 import {
   cancelMoyasarInvoice, retrieveMoyasarInvoice, verifyMoyasarAttempt, type MoyasarAttempt,
 } from '../_shared/moyasarVerify.ts';
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 /**
  * payment-verify — the app calls this after returning from Moyasar's hosted

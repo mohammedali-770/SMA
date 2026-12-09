@@ -551,6 +551,19 @@ exports and operations reads that can legitimately run long on a staff
 connection, it is not where the stall was measured, and a browser applies its
 own limits. Adding it there is a separate decision.
 
+## S-5 The service-role functions ran a floating `supabase-js` — MEDIUM — FIXED IN SOURCE 2026-12-09
+
+Audit F-X13-001. Every function that reads `secret_config` through
+`_shared/secrets.ts`, or creates the service-role client, imported
+`npm:@supabase/supabase-js@2`, so a compromised or broken 2.x release would
+have run with the service-role key at the next deploy, with no gate able to
+see it. The import is now exact (2.120.0), CI checks the package tree against
+`supabase/functions/deno.lock` with `--frozen`, and
+`scripts/check-code-pins.mjs` refuses a floating import. What `secrets.ts`
+selects and returns did not change; only the version string in its import did.
+The deployed functions pick the pin up as each is redeployed
+(`docs/OWNER_ACTIONS.md` §82, `docs/DEPENDENCY_ADVISORIES.md` §9).
+
 ## What the audit deliberately did not touch
 
 - **`apps/mobile/src/app/payment/return.tsx`.** A deep-link finding was confirmed

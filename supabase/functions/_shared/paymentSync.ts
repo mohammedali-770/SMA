@@ -11,7 +11,7 @@
  * that lived here was removed on 2026-11-19 (owner: "remove it"): Lazywait
  * accepted it and recorded nothing.
  */
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { internalFunctionUrl } from './functionRegion.ts';
 import { publishableKey } from './apiKeys.ts';
 import { getProviderConfig } from './secrets.ts';

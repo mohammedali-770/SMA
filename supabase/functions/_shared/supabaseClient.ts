@@ -1,4 +1,4 @@
-import { createClient, SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 import {
   MISSING_PUBLISHABLE_KEY,
