@@ -1,4 +1,4 @@
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 export type ProviderType = 'payment' | 'sms' | 'push' | 'lazywait' | 'whatsapp' | 'email';
 

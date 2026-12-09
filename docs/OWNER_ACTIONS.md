@@ -6861,6 +6861,43 @@ email.
 No deploy and no app build. The Arabic on the identity line and warning is
 engineering-drafted and has not had a native read (§35).
 
+## 82. Edge Function imports are pinned (audit item 20)
+
+**What it fixes.** 22 of the 25 deployed Edge Functions imported
+`supabase-js` as `@2`, so each ran whatever 2.x was current when it was last
+deployed, next to the service-role key. Two imported the mail library by URL
+with no hash, next to the SMTP password. Now `supabase-js` is pinned to
+2.120.0, CI checks every package and URL against a committed lock, and a new
+gate refuses a floating import. Detail: `docs/DEPENDENCY_ADVISORIES.md` §9.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head; no live effect |
+| 2 | Redeploy the 22 functions | your word, per function or per named group | each read back with `npm:@supabase/supabase-js@2.120.0` in every bundle file that imports it |
+
+**The 22, grouped as they were last approved:**
+- **payment (each a §6 payment approval):** `payment-initiate`,
+  `payment-verify`, `payment-webhook`, `payment-test-config`, `payment-refund`,
+  `payment-reconcile`;
+- **sign-in:** `auth-send-sms-whatsapp`, `whatsapp-send-otp`,
+  `whatsapp-verify-otp`, `whatsapp-test-config`, `whatsapp-webhook`;
+- **account deletion:** `account-delete-request`, `account-delete-process`,
+  `account-delete-scheduler`;
+- **POS:** `lazywait-sync`, `lazywait-webhook`, `lazywait-catalog`;
+- **push and mail:** `push-dispatch`, `admin-push-dispatch`,
+  `operations-alert-dispatch`, `email-test-config`;
+- **staff:** `staff-accounts`.
+
+`order-intake`, `payment-return` and `payment-admin-test-return` import neither
+library and do not change.
+
+**There is no deadline.** Nothing breaks before step 2: each function keeps the
+version it bundled at its last deploy, and picks up the pin at its next one.
+Doing them soon closes the gap; doing them with their next ordinary change
+costs nothing extra. Every function's code is otherwise unchanged, so a redeploy
+changes no behaviour unless the version it last bundled differs from 2.120.0,
+which is not recorded anywhere (`DEPENDENCY_ADVISORIES.md` §9).
+
 ## Owner-action closeout rule
 
 When an item is completed:

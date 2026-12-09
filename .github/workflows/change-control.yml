@@ -148,3 +148,10 @@ jobs:
       # is still nothing to install.
       - name: Every action and downloaded tool is pinned
         run: node scripts/check-workflow-pins.mjs
+
+      # The same question for code that runs in Production rather than in CI:
+      # every Edge Function import names an exact version and is in the Deno
+      # lock, and every vendored file matches its recorded sha256 (audit
+      # F-X13-001, F-X13-003). Node builtins only.
+      - name: Edge Function imports and vendored files are pinned
+        run: node scripts/check-code-pins.mjs

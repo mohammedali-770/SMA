@@ -13,7 +13,7 @@
  * through a redeploy of each function that uses it. NEVER logs the OTP or the
  * access token; only a sanitized provider response is persisted.
  */
-import { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { getProviderConfig } from './secrets.ts';
 import {
   buildOtpTemplateMessage, generateOtp, hashOtp, randomSalt, sanitizeProviderResponse,

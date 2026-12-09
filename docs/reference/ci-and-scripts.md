@@ -68,6 +68,7 @@ The *job name* is what GitHub reports as a status check context. When configurin
 - `scripts/build-play-icon.mjs` — Generates the Google Play store icon from the app icon master
 - `scripts/build-play-screenshots.mjs` — Composes the Google Play phone screenshots from the owner's device captures
 - `scripts/bundle-forbidden-libs.mjs` — Fail if code from a build-tool library that must never ship reaches a bundle
+- `scripts/check-code-pins.mjs` — Third-party code that runs in Production is pinned and hashed
 - `scripts/check-design-system-hygiene.mjs` — Guards the NEW design-system code against re-introducing raw values
 - `scripts/check-immutable-asset-names.mjs` — Fail the build if a file the CDN serves as `immutable` is not content-hashed
 - `scripts/check-play-screenshots.mjs` — Validates the Google Play phone screenshots in `assets/store/screenshots/`
