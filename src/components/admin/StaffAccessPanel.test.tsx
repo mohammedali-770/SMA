@@ -48,6 +48,22 @@ describe('StaffAccessPanel', () => {
     expect(api.listAudit).toHaveBeenCalledWith(50);
   });
 
+  it('tells a customer who copied a candidate apart from the candidate (F-X01-002)', async () => {
+    api.searchCandidates.mockResolvedValue([
+      { ...candidate, sign_in_email: 'candidate@example.test', sign_in_email_confirmed: true, phone_verified: true },
+      { ...candidate, id: 'impostor-1', phone_number: '+966500000009', sign_in_email: null,
+        sign_in_email_confirmed: false, phone_verified: true },
+    ]);
+    render(<StaffAccessPanel lang="en" currentUserId="admin-1" />);
+    await screen.findByText('Owner Admin');
+    fireEvent.change(screen.getByLabelText('Search users'), { target: { value: 'Candidate' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() => expect(screen.getAllByText('Candidate User')).toHaveLength(2));
+    expect(screen.getByText(/Phone \+966500000002 ✓ · Sign-in email candidate@example\.test \(confirmed\)/)).toBeTruthy();
+    expect(screen.getByText(/Phone \+966500000009 ✓ · No sign-in email · Profile email candidate@example\.test/)).toBeTruthy();
+    expect(screen.getAllByText('Profile email is not the sign-in email: check the phone')).toHaveLength(1);
+  });
+
   it('requires at least two search characters before calling the server', async () => {
     render(<StaffAccessPanel lang="en" currentUserId="admin-1" />);
     await screen.findByText('Owner Admin');

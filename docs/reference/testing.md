@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**333 TypeScript test files declaring 4857 test blocks, plus 120 SQL suites.**
+**334 TypeScript test files declaring 4863 test blocks, plus 121 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -40,6 +40,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/account_deletion_resolution_note_privacy_test.sql`
 - `supabase/tests/account_deletion_test.sql`
 - `supabase/tests/address_single_default_test.sql`
+- `supabase/tests/admin_audit_coverage_test.sql`
 - `supabase/tests/admin_gates_and_read_isolation_test.sql`
 - `supabase/tests/admin_lazywait_sync_monitor_test.sql`
 - `supabase/tests/admin_loyalty_stats_test.sql`
@@ -306,7 +307,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-151 files, 2049 declared test blocks.
+152 files, 2055 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -316,6 +317,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/branchDeletion.test.ts` | 7 | branchDeletionConfirmation |
 | `src/components/admin/BranchEditModal.test.tsx` | 15 | BranchEditModal — working hours |
 | `src/components/admin/BranchPoliciesPanel.test.tsx` | 18 | BranchPoliciesPanel — branch deletion |
+| `src/components/admin/CandidateIdentity.test.tsx` | 5 | CandidateIdentity (audit F-X01-002) |
 | `src/components/admin/CompMembersPanel.test.tsx` | 13 | CompMembersPanel |
 | `src/components/admin/CouponsPanel.test.tsx` | 27 | the standing answer to |
 | `src/components/admin/DeliveryZoneModal.test.tsx` | 8 | Clear delivery area |
@@ -341,7 +343,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/SettingsPanel.brand.test.tsx` | 5 | Settings -> Brand tab |
 | `src/components/admin/SettingsPanel.loyalty.test.tsx` | 11 | the rewards programme switch |
 | `src/components/admin/SettingsPanel.payments.test.tsx` | 8 | the Online Payment caption |
-| `src/components/admin/StaffAccessPanel.test.tsx` | 8 | StaffAccessPanel |
+| `src/components/admin/StaffAccessPanel.test.tsx` | 9 | StaffAccessPanel |
 | `src/components/admin/staffAccounts.test.ts` | 10 | validateNewOpsAccount |
 | `src/components/admin/StatsPanel.test.tsx` | 28 | the ranked chart |
 | `src/components/admin/view/adminNav.test.ts` | 23 | grouping is total |

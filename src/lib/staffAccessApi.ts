@@ -24,6 +24,14 @@ export interface StaffAccount {
   mfa_confirmed?: boolean;
   /** admin_list_staff only: verified second factors on the account. */
   verified_factors?: number;
+  /**
+   * admin_search_role_candidates only (20261214120000): what the account
+   * holder cannot set, so a customer who copies a candidate's name and email
+   * is still told apart (audit F-X01-002). Absent before that migration.
+   */
+  phone_verified?: boolean | null;
+  sign_in_email?: string | null;
+  sign_in_email_confirmed?: boolean | null;
 }
 
 /** What staff_mfa_status() answers for the signed-in caller. */

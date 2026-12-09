@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **182**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261213120000_requeue_refund_wording.sql`.
+Migration files in the repository: **183**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261214120000_admin_audit_coverage.sql`.
 
 ## Tables
 
@@ -126,7 +126,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `admin_push_enqueue_availability` | 1 | `20260928120000_admin_push_closure_notifications.sql` |
 | `admin_push_enqueue_delivery` | 1 | `20260928120000_admin_push_closure_notifications.sql` |
 | `admin_push_state` | 1 | `20260927120000_admin_push_subscriptions.sql` |
-| `admin_search_role_candidates` | 2 | `20260827090000_admin_search_phone_normalization.sql` |
+| `admin_search_role_candidates` | 3 | `20261214120000_admin_audit_coverage.sql` |
 | `admin_set_comp_member` | 2 | `20260827100000_comp_members_by_phone.sql` |
 | `admin_set_order_status` | 5 | `20261208120000_order_give_up_returns.sql` |
 | `admin_set_staff_branch` | 1 | `20260820100500_ops_branch_scoping.sql` |

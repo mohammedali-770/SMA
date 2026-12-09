@@ -69,6 +69,11 @@ export interface CompCandidate {
   full_name: string | null;
   email: string | null;
   phone_number: string | null;
+  created_at?: string | null;
+  /** Since 20261214120000; see StaffAccount in staffAccessApi.ts. */
+  phone_verified?: boolean | null;
+  sign_in_email?: string | null;
+  sign_in_email_confirmed?: boolean | null;
 }
 
 function unwrap<T>(result: { data: unknown; error: { message: string } | null }): T {

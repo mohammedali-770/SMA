@@ -6831,6 +6831,26 @@ per day. No migration.
 No app build. A deploy ships every change to that function's shared files since
 its last deploy; the read-back is how that is checked.
 
+## 81. Administrators' direct edits leave an audit row; the role search shows who is who (audit item 14)
+
+**What it fixes.** An administrator's direct change to an add-on price, a
+branch's delivery fee or minimum order, a campaign, a loyalty multiplier, a
+legal document, a home banner, a modifier group, a product's add-ons or another
+person's profile recorded nobody. Now each writes a row in the admin audit
+(values for prices, limits and flags; names only for text and personal data).
+And a customer can no longer make their profile look like a staff candidate's
+in the role and comp search: each result shows the phone, the sign-in email and
+whether it is confirmed, and warns when the profile email is not the sign-in
+email.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head; the console shows the new identity line (the sign-in part appears after step 2) |
+| 2 | Apply `20261214120000` | your word, naming the version | history +1; the file checks itself: one audit trigger on each of fourteen tables, the search post-image `cb12a74b…`, grants and money path unmoved |
+
+No deploy and no app build. The Arabic on the identity line and warning is
+engineering-drafted and has not had a native read (§35).
+
 ## Owner-action closeout rule
 
 When an item is completed:
