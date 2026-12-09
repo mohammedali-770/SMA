@@ -447,7 +447,7 @@ the versions in between are not recorded in this document.)*
 **The hole described in §7.2 is closed.** Every real customer login now reserves
 against the shared per-phone budget before the Meta send. The effective limits
 come from `resolveWhatsAppConfig`: **60 s cooldown** (`resend_cooldown_seconds`),
-**5 per hour**, **10 per day** — shared with the phone-verification path, in both
+**5 per hour**, **10 per day** (*raised to 120 per day on 2026-12-09, see "A third party can spend a customer's budget" at the end*) — shared with the phone-verification path, in both
 directions.
 
 **A refusal returns 429** with a deliberately generic message. The reason
@@ -944,3 +944,49 @@ returning the hook-shaped 405 and an unsigned `POST` returning 401 prove that th
 function boots and the signature gate holds, without sending anybody a code.
 Neither exercises the timeout, which would need Meta to be slow. The first real
 login proves the success path.
+
+## A third party can spend a customer's budget: the daily cap is 120 (2026-12-09)
+
+**The residual (audit F-X05-003, F-DBM-21-S001).** The send budget is keyed on the
+phone number alone, and Supabase Auth's Send SMS hook is told only the phone and
+the code, never who asked: no IP address, no device, no session. So anyone who
+knows a customer's number can call `signInWithOtp` for it and spend that
+number's budget, and the customer is then refused with a 429 like the attacker.
+Both windows roll (the last 60 minutes, the last 24 hours). With a cap of 10 per
+day, ten requests, two hours apart, locked a customer out of WhatsApp sign-in
+for most of a day.
+
+**The decision (owner, 2026-12-09): a daily cap of 120.** That is 5 per hour × 24,
+so the daily cap can never bind before the hourly one. An attacker can hold a
+customer out for about an hour after their last burst; to keep them out all
+day, they must keep sending five codes every hour. What it costs: up to **120
+billable Meta authentication messages per targeted number per day**, against 10
+before. The cooldown (60 s) and the hourly cap (5) are unchanged. The customer
+still receives every code the attacker triggers.
+
+Considered and not chosen: a daily cap of 30 (the lockout is the same once it is
+reached, after about six hours); keeping 10 and only documenting this; and a
+CAPTCHA on sign-in, which would stop automated requests at the source but needs
+an app build, a CAPTCHA account and an Auth dashboard setting.
+
+**Where it lives.** `maxPerDay` in `resolveWhatsAppConfig`
+(`supabase/functions/_shared/whatsappSend.ts`), which every WhatsApp code path
+passes to the reservation functions. No migration: the SQL takes the caps as
+arguments. `whatsappLoginSendWiring.test.ts` pins the hourly cap at 5, the daily
+cap at exactly 120 and at least 24 × the hourly one, and that the hook and the
+shared sender pass these caps rather than literals of their own; four mutants
+(10, 100 and 1 200 per day, and a hook literal) each fail it.
+
+**It reaches Production only with a redeploy**, each on its own approval:
+`auth-send-sms-whatsapp` (customer sign-in) and `whatsapp-send-otp` (phone
+verification) carry it to the two customer paths. `account-delete-request` and
+`whatsapp-test-config` share the constant too; until they are redeployed their
+own sends keep a cap of 10 against the same shared budget, so a number with
+more than ten sends that day is refused there first. Steps:
+`docs/OWNER_ACTIONS.md` §80.
+
+**Still open (audit F-X05-004).** The real sign-in code's length, expiry and
+wrong-guess limit, and Supabase Auth's own rate limits, are dashboard settings
+that this repository neither holds nor checks (§4 above only recommends values).
+The owner will read them from the dashboard; they are recorded here once read.
+
