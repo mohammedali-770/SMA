@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **181**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261212120000_order_integrity_alert_per_rule.sql`.
+Migration files in the repository: **182**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261213120000_requeue_refund_wording.sql`.
 
 ## Tables
 
@@ -321,7 +321,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `reorder_products` | 1 | `20260827150000_menu_display_order.sql` |
 | `request_branch_delivery_pause` | 1 | `20260916120000_branch_delivery_requests.sql` |
 | `request_customer_pos_resend` | 4 | `20261022120000_pos_resend_refund_guards.sql` |
-| `requeue_lazywait_order` | 6 | `20261022120000_pos_resend_refund_guards.sql` |
+| `requeue_lazywait_order` | 7 | `20261213120000_requeue_refund_wording.sql` |
 | `resolve_account_deletion_request` | 1 | `20260810120000_account_deletion_manual_review_resolution.sql` |
 | `resolve_branch_delivery_request` | 1 | `20260916120000_branch_delivery_requests.sql` |
 | `return_order_give_up` | 1 | `20261208120000_order_give_up_returns.sql` |

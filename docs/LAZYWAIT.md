@@ -1061,6 +1061,14 @@ by a printed ticket rather than by the vendor.
     for any status but `received`;
   - the admin **Retry** refuses with P0001 `refund_in_progress: …` for any
     refund lifecycle and `order_in_progress: …` for any status but `received`.
+    **Since `20261213120000`** the refund refusal is worded by state
+    (audit F-DELTA-03-003, owner decision 2026-12-09: keep refusing, fix the
+    message): a **failed** refund answers `refund_failed: …` with its failure
+    code, saying the outcome is not confirmed, to check Moyasar and the
+    "Refunds and payments needing attention" card first, and to mark the order
+    Handled by hand if the branch makes it anyway; `refunded` says the money
+    went back; `pending` and `processing` say a refund is in progress. Every
+    refund state is still refused.
     The panel still shows Retry for such an order (neither the feed nor the
     client mirror sees `status` or `refund_state`) and shows the refusal as it
     is;
