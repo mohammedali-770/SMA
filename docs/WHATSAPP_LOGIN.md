@@ -447,7 +447,7 @@ the versions in between are not recorded in this document.)*
 **The hole described in §7.2 is closed.** Every real customer login now reserves
 against the shared per-phone budget before the Meta send. The effective limits
 come from `resolveWhatsAppConfig`: **60 s cooldown** (`resend_cooldown_seconds`),
-**5 per hour**, **10 per day** (*raised to 120 per day on 2026-12-09, see "A third party can spend a customer's budget" at the end*) — shared with the phone-verification path, in both
+**5 per hour**, **10 per day** (*raised to 120 per day on 2026-12-09 and live in all four sending functions the same day, see "A third party can spend a customer's budget" at the end*) — shared with the phone-verification path, in both
 directions.
 
 **A refusal returns 429** with a deliberately generic message. The reason
@@ -977,13 +977,13 @@ cap at exactly 120 and at least 24 × the hourly one, and that the hook and the
 shared sender pass these caps rather than literals of their own; four mutants
 (10, 100 and 1 200 per day, and a hook literal) each fail it.
 
-**It reaches Production only with a redeploy**, each on its own approval:
-`auth-send-sms-whatsapp` (customer sign-in) and `whatsapp-send-otp` (phone
-verification) carry it to the two customer paths. `account-delete-request` and
-`whatsapp-test-config` share the constant too; until they are redeployed their
-own sends keep a cap of 10 against the same shared budget, so a number with
-more than ten sends that day is refused there first. Steps:
-`docs/OWNER_ACTIONS.md` §80.
+**Live since 2026-12-09.** Each function was redeployed from `2c21f23` on its
+own approval: `auth-send-sms-whatsapp` v14 (customer sign-in), `whatsapp-send-otp`
+v14 (phone verification), `account-delete-request` v14 (deletion re-verification)
+and `whatsapp-test-config` v15 (admin test send). Every path that sends a code
+now passes 120, so no path refuses a number early on the old cap of 10.
+`account-delete-request` read back byte-identical by script; the other three were
+compared by eye. Versions, ezbr values and probes: `docs/OWNER_ACTIONS.md` §80.
 
 **Still open (audit F-X05-004).** The real sign-in code's length, expiry and
 wrong-guess limit, and Supabase Auth's own rate limits, are dashboard settings
