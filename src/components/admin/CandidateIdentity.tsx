@@ -37,11 +37,16 @@ export function profileEmailDiffers(p: IdentityFields): boolean {
   return !same(p.email, p.sign_in_email);
 }
 
-export const CandidateIdentity: React.FC<{ person: IdentityFields; isRTL: boolean }> = ({ person, isRTL }) => {
+export const CandidateIdentity: React.FC<{ person: IdentityFields; isRTL: boolean }> = ({
+  person,
+  isRTL,
+}) => {
   const parts: string[] = [];
 
   if (person.phone_number?.trim()) {
-    parts.push(`${isRTL ? 'الهاتف' : 'Phone'} ${person.phone_number.trim()}${person.phone_verified ? ' ✓' : ''}`);
+    parts.push(
+      `${isRTL ? 'الهاتف' : 'Phone'} ${person.phone_number.trim()}${person.phone_verified ? ' ✓' : ''}`,
+    );
   } else {
     parts.push(isRTL ? 'بلا رقم هاتف' : 'No phone');
   }
@@ -49,8 +54,12 @@ export const CandidateIdentity: React.FC<{ person: IdentityFields; isRTL: boolea
   if (person.sign_in_email !== undefined) {
     if (person.sign_in_email?.trim()) {
       const state = person.sign_in_email_confirmed
-        ? (isRTL ? 'مؤكد' : 'confirmed')
-        : (isRTL ? 'غير مؤكد' : 'not confirmed');
+        ? isRTL
+          ? 'مؤكد'
+          : 'confirmed'
+        : isRTL
+          ? 'غير مؤكد'
+          : 'not confirmed';
       parts.push(`${isRTL ? 'بريد الدخول' : 'Sign-in email'} ${person.sign_in_email.trim()} (${state})`);
     } else {
       parts.push(isRTL ? 'لا بريد للدخول' : 'No sign-in email');
@@ -76,9 +85,11 @@ export const CandidateIdentity: React.FC<{ person: IdentityFields; isRTL: boolea
         <div className="mt-1">
           <StatusPill
             tone="warning"
-            label={isRTL
-              ? 'بريد الملف الشخصي ليس بريد الدخول: تحقّق من الهاتف'
-              : 'Profile email is not the sign-in email: check the phone'}
+            label={
+              isRTL
+                ? 'بريد الملف الشخصي ليس بريد الدخول: تحقّق من الهاتف'
+                : 'Profile email is not the sign-in email: check the phone'
+            }
           />
         </div>
       ) : null}

@@ -30,17 +30,21 @@ const copy = {
 describe('CandidateIdentity (audit F-X01-002)', () => {
   it('shows what the account holder cannot set', () => {
     render(<CandidateIdentity person={real} isRTL={false} />);
-    expect(screen.getByText(
-      'Phone +966500000003 ✓ · Sign-in email new.manager@example.test (confirmed) · Joined 2026-08-02 · ID 0a1b2c3d',
-    )).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Phone +966500000003 ✓ · Sign-in email new.manager@example.test (confirmed) · Joined 2026-08-02 · ID 0a1b2c3d',
+      ),
+    ).toBeTruthy();
     expect(screen.queryByText(/Profile email is not the sign-in email/)).toBeNull();
   });
 
   it('tells a copied profile apart and warns', () => {
     render(<CandidateIdentity person={copy} isRTL={false} />);
-    expect(screen.getByText(
-      'Phone +966500000001 ✓ · No sign-in email · Profile email new.manager@example.test · Joined 2026-11-30 · ID 9f8e7d6c',
-    )).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Phone +966500000001 ✓ · No sign-in email · Profile email new.manager@example.test · Joined 2026-11-30 · ID 9f8e7d6c',
+      ),
+    ).toBeTruthy();
     expect(screen.getByText('Profile email is not the sign-in email: check the phone')).toBeTruthy();
   });
 
