@@ -126,8 +126,10 @@ after the money was captured: a payment with no order, and no automatic refund
 with 55006 and tells the administrator to deactivate the item instead, while any
 session that names it can still be paid: inside its window, or with an unsettled
 attempt whose invoice closed less than 24 hours ago. Deactivating
-(`is_active = false`) was always safe and stays allowed. Until the file is
-applied, deactivate rather than delete a menu item while card payments are on.
+(`is_active = false`) was always safe and stays allowed. Until the file was
+applied, the rule was to deactivate rather than delete a menu item while card
+payments were on (past tense since the 2026-11-22 apply; corrected 2026-12-10,
+F-DELTA-22-002).
 
 ### The older order-first path, and why it can no longer pay a cancelled order
 
@@ -186,24 +188,27 @@ the three of them the owner can correct now answer 503 and leave one log row.
 The deciding question for each is: *could the same event succeed if it came
 back later, and is it ours?*
 
-| Situation | Answer | Why |
-| --- | --- | --- |
-| Body is not JSON | 400 | Unchanged. |
-| `webhook_verification` event | 200, code stored | Unchanged. Sent once, never retried (§8.2), so it is recorded before every other gate. |
-| No `payment` row in `integration_settings` | 200 `ignored` | No row means card payment was never set up, so no attempt can exist to confirm. Nothing to wait for. |
-| Provider is not Moyasar | 200 `ignored` | A deliberate provider change, not a temporary state; `payment-initiate` opens no invoice under it. |
-| **Row disabled** (`enabled = false`) | **503 `retry`** and a log row, *if* the token matches a configured Moyasar token, the type is handled, and the event is for the mode the gateway runs; otherwise 200 `ignored` | A switch the owner can undo. A payment captured while it was off is confirmed by the redelivery after it is back on. Needing a matching token keeps an unauthenticated caller from filling the log. |
-| **No webhook secret for the event's mode** | **503 `retry`** and a log row, if the type is handled and the mode is the one the gateway runs; otherwise 200 `ignored` | A configuration gap the owner can close. The token cannot be checked, so this is the one 503 any caller can trigger; it is bounded by Moyasar's six deliveries per event and by the row being one small insert. |
-| Secret token does not match | 401, log row `secret token mismatch` | Unchanged. |
-| Event type outside `HANDLED_WEBHOOK_TYPES` | 200 `acknowledged` | Redelivery cannot help. Never a retry, in any state above. |
-| Event for the mode the gateway does **not** run (a TEST event on a LIVE gateway, or the reverse) | 200 in every case above | A sandbox account can send these for ever, and its secret and attempts are not ours to configure. Never an endless retry. |
-| Admin sandbox invoice | 200 `admin_test` | Unchanged. |
-| Payment matches no attempt (`unknown payment`) | 200, log row `unknown payment`, loud log line | Unchanged on purpose. Admin sandbox invoices and other systems on the same Moyasar account end here by design, so a 503 would retry them all. The gap this leaves is the sweep below. |
-| Payment found, **no secret key for the attempt's mode** | **503 `retry`** and a log row, if the attempt's mode is the one the gateway runs; otherwise 200 `cannot verify` | We cannot re-fetch the payment without the key, and the owner can add it. |
-| Payment found, **body carries no payment id** | 200 `cannot verify`, log row `webhook without a payment id` (status `skipped`) | The same body would come back; redelivery cannot help. |
-| Re-fetch from Moyasar fails | 503 | Unchanged. |
-| Stamp, read-back or confirm RPC could not complete | 503 | Unchanged (F-D2-002, §6 "Retried, not abandoned"). |
-| Paid and confirmed, a duplicate, a decline | 200 | Unchanged. |
+Rows are numbered in the order `payment-webhook/index.ts` decides; the first
+that applies answers (numbered 2026-12-10, F-DELTA-22-003).
+
+| # | Situation | Answer | Why |
+| --- | --- | --- | --- |
+| 1 | No `payment` row in `integration_settings` | 200 `ignored` | No row means card payment was never set up, so no attempt can exist to confirm. Nothing to wait for. |
+| 2 | Provider is not Moyasar | 200 `ignored` | A deliberate provider change, not a temporary state; `payment-initiate` opens no invoice under it. |
+| 3 | `webhook_verification` event | 200, code stored; 401 if its token matches no configured token | Unchanged. Sent once, never retried (§8.2), so it is recorded before the enabled check and every later gate; only rows 1 and 2 run before it. |
+| 4 | **Row disabled** (`enabled = false`) | **503 `retry`** and a log row, *if* the token matches a configured Moyasar token, the type is handled, and the event is for the mode the gateway runs; otherwise 200 `ignored` | A switch the owner can undo. A payment captured while it was off is confirmed by the redelivery after it is back on. Needing a matching token keeps an unauthenticated caller from filling the log. |
+| 5 | Body is not JSON | 400, when the row is enabled | Unchanged. With the row disabled a non-JSON body has no event type, so row 4 answers 200 `ignored`. |
+| 6 | **No webhook secret for the event's mode** | **503 `retry`** and a log row, if the type is handled and the mode is the one the gateway runs; otherwise 200 `ignored` | A configuration gap the owner can close. The token cannot be checked, so this is the one 503 any caller can trigger. Moyasar's six deliveries per event bound only Moyasar's own redelivery: the function is `verify_jwt = false`, so a caller that is not Moyasar can post handled events for the running mode as often as the platform's request limits allow, and each writes one `integration_sync_logs` row, a table no migration prunes. Close the gap by saving the webhook token (corrected 2026-12-10, F-DELTA-22-004). |
+| 7 | Secret token does not match | 401, log row `secret token mismatch`, when the row is enabled (with the row disabled, row 4 answers 200 `ignored` for a token that matches nothing) | Unchanged. |
+| 8 | Event type outside `HANDLED_WEBHOOK_TYPES` | 200 `acknowledged` | Redelivery cannot help. Never a retry, in any state above. |
+| 9 | Admin sandbox invoice | 200 `admin_test` | Unchanged. |
+| 10 | Payment matches no attempt (`unknown payment`) | 200, log row `unknown payment`, loud log line | Unchanged on purpose. Admin sandbox invoices and other systems on the same Moyasar account end here by design, so a 503 would retry them all. The gap this leaves is the sweep below. |
+| 11 | Payment found, **body carries no payment id** | 200 `cannot verify`, log row `webhook without a payment id` (status `skipped`) | The same body would come back; redelivery cannot help. |
+| 12 | Payment found, **no secret key for the attempt's mode** | **503 `retry`** and a log row, if the attempt's mode is the one the gateway runs; otherwise 200 `cannot verify` | We cannot re-fetch the payment without the key, and the owner can add it. |
+| 13 | Re-fetch from Moyasar fails | 503 | Unchanged. |
+| 14 | Stamp, read-back or confirm RPC could not complete | 503 | Unchanged (F-D2-002, §6 "Retried, not abandoned"). |
+| 15 | Paid and confirmed, a duplicate, a decline | 200 | Unchanged. |
+| any | Event for the mode the gateway does **not** run (a TEST event on a LIVE gateway, or the reverse) | 200 in every case above | A sandbox account can send these for ever, and its secret and attempts are not ours to configure. Never an endless retry. |
 
 **Live since 2026-11-24** as `payment-webhook` v20 (and `lazywait-sync` v26 for
 the paid-lookup deferral). One comment in `_shared/moyasarVerify.ts` (lines
@@ -811,8 +816,10 @@ or points) and tapped Confirm, was shown success for the first order.
 `place_customer_order` now compares: the same sha256 the card path stores
 (`checkout_input_fingerprint`, one function for both) is kept per order in
 `order_input_fingerprints`, and a retry under the same key with different inputs
-raises `checkout_session_mismatch: order_placed` (P0001), which every installed
-build already maps to `checkoutAlreadyPlaced`. A retry with the same inputs
+raises `checkout_session_mismatch: order_placed` (P0001), which the app maps to
+`checkoutAlreadyPlaced` only from the first build that carries #515 (`a56b3f8`);
+a build without it shows its generic error (corrected 2026-12-10,
+F-DELTA-22-001). A retry with the same inputs
 replays the order as before: no second ticket, no second redemption. An order
 placed before the migration has no fingerprint and is replayed as it always was.
 `place_order` itself is not redefined.
@@ -952,8 +959,8 @@ decides which, not the worker:
   order instead."), and `claim_order_refund` takes a refund only while its order
   is `received` or `cancelled`. An order staff moved on and then cannot fulfil
   is cancelled, which refunds it through the cancellation path below;
-- **a paid card order that is cancelled**, reason `order_cancelled`, once
-  `20261018120000_refund_cancelled_paid_orders` is applied (`MIGRATIONS.md`
+- **a paid card order that is cancelled**, reason `order_cancelled`, since
+  `20261018120000_refund_cancelled_paid_orders` was applied (`MIGRATIONS.md`
   §70). **Written 2026-11-19; applied (live `20261119051739`, found by a live read on 2026-11-22).** The owner's decision of
   2026-11-19: "do the auto refund". The write that makes an online order
   cancelled and paid enrols one refund for the full captured amount when a
@@ -966,9 +973,10 @@ decides which, not the worker:
 
 **The refund job was switched on 2026-11-19 at 04:47 UTC** on the owner's
 approval ("do the auto refund"): cron job 6, `payment-refund-worker`, active,
-with 0 refunds queued at that moment (`OWNER_ACTIONS.md` §47.16). So, once
-`20261018120000` is applied, a cancelled paid card order is refunded on the
-next run, within about five minutes.
+with 0 refunds queued at that moment (`OWNER_ACTIONS.md` §47.16). So, since
+`20261018120000` was applied (live `20261119051739`), a cancelled paid card
+order is refunded on the next run, within about five minutes (corrected
+2026-12-10, F-DELTA-22-002).
 
 **The hand procedure for cancelled orders is retired from the apply.** Before
 `20261018120000` was applied, a cancelled paid order got no automatic
@@ -1531,13 +1539,13 @@ search for.
 - **a payment that settled but matched nothing** (wrong invoice, amount,
   currency or mode). Its attempt is `failed` with
   `failure_code = 'verification_mismatch'` and confirms nothing. The payment id
-  is in the sanitized `raw`, not in `provider_ref`. After the apply: R16
+  is in the sanitized `raw`, not in `provider_ref`. Since 2026-11-17: R16
   `PAYMENT_VERIFICATION_MISMATCH`, and the same "Payments to refund" list.
   Check it in Moyasar's dashboard, then refund it;
 - **a payment whose order was not created or not marked paid.** Only an
   `integration_sync_logs` row records it: `error = 'finalize_failed'` (session
   flow, no order exists) or `'confirm_failed'` (order flow, the order is not
-  marked paid), with the payment id in `request`. After the apply: R17
+  marked paid), with the payment id in `request`. Since 2026-11-17: R17
   `PAYMENT_CONFIRMATION_FAILED`, one incident per payment, and the list "Paid,
   but no confirmed order". If an order is named, open it and use "Re-verify via
   Moyasar" on the receipt first. If there is no order, or it stays unpaid,

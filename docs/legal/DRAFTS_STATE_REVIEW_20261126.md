@@ -14,7 +14,7 @@
 
 > "If you paid online, our team refunds the amount you paid to the card or payment method you used once the order is cancelled, as described under ONLINE PAYMENT REFUNDS below."
 
-A cancelled paid card order is now refunded automatically, in full, and the app already tells the customer so ("Your payment is being refunded to your card automatically", `oc_cancelled_refund_pending_body`). The draft's own D1 row gives the replacement ("is refunded automatically") and says to use it once the change is deployed; the change is applied. Staff are told by the text to expect manual work the code now does, and a hand refund on top of the automatic one raises a critical R14 incident.
+A cancelled paid card order is now refunded automatically, in full, and the app already tells the customer so ("Your payment is being refunded to your card automatically", `oc_cancelled_refund_pending_body`). The draft's own D1 row gives the replacement ("is refunded automatically") and says to use it once the change is deployed; the change is applied. Staff are told by the text to expect manual work the code now does. What a hand refund on top of the automatic one does is unproven (`docs/PAYMENTS.md` §6): on Moyasar's documentation the worker's first attempt is refused and raises a critical R14 incident, and a later attempt records the refund succeeded with no R14 (corrected 2026-12-10, F-DELTA-24-002).
 
 ### ONLINE PAYMENT REFUNDS, lines 5, 6 and 8 (F-DLG-04-001, F-DLG-04-006)
 
@@ -28,7 +28,7 @@ The third sentence describes a cancellation refund as something "our team" does;
 
 > "If it still cannot be sent and the app no longer offers to send it again, the full amount you paid is refunded automatically, and you can follow the refund on your order in the app."
 
-is not unconditional since `20261022120000_pos_resend_refund_guards` (applied 2026-11-22): an order that staff have moved past `received` (the branch took it by hand) no longer gets the automatic POS-failure refund, and its refund is left pending for a person. No customer wording covers that case. Whether to state the condition or add a "contact us if you were told it would be refunded and it was not" fallback is a product decision.
+is not unconditional since `20261022120000_pos_resend_refund_guards` (applied 2026-11-22): an order that staff have moved past `received` (the branch took it by hand) no longer gets the automatic POS-failure refund: the guard puts `refund_state` back, so no refund is opened and nothing is queued; a person has to notice and refund it (corrected 2026-12-10, F-DELTA-24-001: this said "left pending for a person", true only of a refund already open before that file). No customer wording covers that case. Whether to state the condition or add a "contact us if you were told it would be refunded and it was not" fallback is a product decision.
 
 ### ONLINE PAYMENT REFUNDS, line 5 and its last sentence (F-DLG-04-002, medium)
 
