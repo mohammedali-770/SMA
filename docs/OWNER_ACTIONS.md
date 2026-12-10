@@ -6938,8 +6938,29 @@ gate refuses a floating import. Detail: `docs/DEPENDENCY_ADVISORIES.md` §9.
   credentials with its own 405, and `lazywait-catalog` with 401 at the gateway.
   `lazywait-sync` was not called; its scheduled driver kept succeeding after
   the deploy, every call answering 200.
-- **Still to do**, each on its own word: payment (a §6 payment approval),
-  account deletion, push and mail.
+- ✅ **Account deletion group, 2026-12-10**, on your word "deploy the account
+  deletion group", each from the default branch at `ea9d9c0` (function code
+  unchanged since `2786df5`) with `verify_jwt` unchanged:
+
+  | Function | Version | `verify_jwt` | Files | ezbr |
+  | --- | --- | --- | --- | --- |
+  | `account-delete-request` | v14 → **v15** | true | 8 | `92e4deea…1025` |
+  | `account-delete-process` | v15 → **v16** | false | 5 | `9ee7f9ff…f946` |
+  | `account-delete-scheduler` | v12 → **v13** | false | 3 | `e1fc8219…33da` |
+
+  All 16 bundle files read back **byte-identical** to the merged source, by
+  script. Before the deploy, each live bundle differed from the source only in
+  its `supabase-js` import lines (`supabaseClient.ts`, plus `secrets.ts` and
+  `whatsappSend.ts` in `account-delete-request`, and `handler.ts` in the
+  scheduler); `account-delete-process/index.ts` also lost a trailing newline.
+  No behaviour changed beyond the `supabase-js` version. Probes that send
+  nothing: `account-delete-request` answered a GET with no token with 401 at the
+  gateway, and `account-delete-scheduler` answered a GET with its own 405.
+  `account-delete-process` was not called; the `account-deletion-processor`
+  cron job kept succeeding after the deploy. No deletion request was filed or
+  processed by these checks.
+- **Still to do**, each on its own word: payment (a §6 payment approval), push
+  and mail.
 
 **The 22, grouped as they were last approved:**
 - **payment (each a §6 payment approval):** `payment-initiate`,
