@@ -6900,8 +6900,17 @@ gate refuses a floating import. Detail: `docs/DEPENDENCY_ADVISORIES.md` §9.
   reaches because it calls only `getOtpPepper`. So no behaviour changed beyond
   the `supabase-js` version, and which version the old bundles held is not
   recorded (`DEPENDENCY_ADVISORIES.md` §9).
+- ✅ **Staff group, 2026-12-10**, on your word "deploy the staff group", from the
+  default branch at `a28265f` (the function code is unchanged since `2786df5`):
+  `staff-accounts` v13 → **v14**, `verify_jwt` true (unchanged), 7 files, ezbr
+  `b5593f95…2f60`. Before the deploy, v13 was compared with the merged source
+  by script: 6 of 7 files byte-identical, and `_shared/supabaseClient.ts`
+  differed only in its import line (`@2` against `@2.120.0`). After it, all 7
+  files read back **byte-identical** to the source. Probes that send nothing:
+  a GET with no token answered 401 at the gateway, and OPTIONS answered 200.
+  No account was listed, created, changed or deleted.
 - **Still to do**, each on its own word: payment (a §6 payment approval),
-  account deletion, POS, push and mail, staff.
+  account deletion, POS, push and mail.
 
 **The 22, grouped as they were last approved:**
 - **payment (each a §6 payment approval):** `payment-initiate`,
