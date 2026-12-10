@@ -86,7 +86,7 @@ fingerprinted `RULE_CODE:ENTITY_ID` (one **active** incident per fingerprint).
 |---|-----------|-----|------------|
 | 1 | `PAID_ORDER_NOT_SYNCED` | critical | paid order of **either** type, not cancelled, `paid_at` > 5 min ago, `lazywait_sync_state ∈ {pending,failed,syncing,blocked}`, and NOT intentionally held (`sync_blocked_reason <> 'delivery_schema_unconfirmed'`). |
 | 2 | `PAID_ORDER_AWAITING_PAYMENT` | critical | order is paid but still `lazywait_sync_state='awaiting_payment'` (the paid→pending flip was missed). |
-| 3 | `CAPTURED_PAYMENT_WITHOUT_ORDER` | critical | `payment_records.status='paid'` for > 3 min but no corresponding **paid** order (DB-invariant variant — see "Out of scope for v1" in §6; §4 explains only R11's cutoff). |
+| 3 | `CAPTURED_PAYMENT_WITHOUT_ORDER` | critical | `payment_records.status='paid'` for > 3 min but no corresponding **paid** order (DB-invariant variant — see "Out of scope for v1" below the rules table in §3; §4 explains only R11's cutoff). |
 | 4 | `PAYMENT_AMOUNT_MISMATCH` | critical | a paid payment record's `round(amount,2)` differs from its order's `round(total,2)`. |
 | 5 | `DUPLICATE_PROVIDER_REFERENCE` | critical | one paid provider reference (`reference_transaction`/`provider_ref`) maps to **> 1 distinct order**. |
 | 6 | `MULTIPLE_SUCCESSFUL_CAPTURES` | critical | **> 1** paid `payment_records` row for a single order. |
@@ -504,9 +504,11 @@ EXISTS`, `ON CONFLICT DO NOTHING` seeds, and a cron guard that only rejects a
 ## 10. Change control
 
 *(Corrected 2026-11-26: this opened "Repository-only until an owner-approved
-application". The migration and its later redefinitions are applied — ledger rows
-119 and 121, and `20261013120000`, applied 2026-11-17, in `docs/MIGRATIONS.md`; the
-rule below still governs any change.)* Apply **only** through the
+application". The migration and its later redefinitions are applied — ledger row
+43 (`20260721170000`, which creates `order_integrity_watchdog`) and rows 72, 76,
+119, 121 and 140 (the files that redefine it), in `docs/MIGRATIONS.md`; row
+numbers corrected 2026-12-10, this said "rows 119 and 121, and `20261013120000`";
+the rule below still governs any change.)* Apply **only** through the
 `apply_migration` workflow in `docs/MIGRATIONS.md`; never `supabase db push` or
 `migration repair`. Enabling alert dispatch, adding provider-side capture
 reconciliation, or any automatic remediation are **separate** future

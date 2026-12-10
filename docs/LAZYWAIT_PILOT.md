@@ -20,7 +20,8 @@
 A controlled, reversible pilot that syncs **pickup** orders from **one** local
 branch (mapped to one Lazywait **test** branch) with **one or two simple
 products**. Nothing else is exercised: no delivery, no addons/modifiers, no
-`price_id`, no online-payment update, no cash flow, no loyalty sync. Supabase /
+`price_id` (pilot-era scope; *corrected 2026-12-10: `price_id` is now sent, see
+§3 step 5*), no online-payment update, no cash flow, no loyalty sync. Supabase /
 `place_order` stays the source of truth; Lazywait only receives the order.
 
 > **Containment guarantee (read first).** Enabling the integration turns sync on
@@ -60,8 +61,9 @@ respect (not code changes):
    `lazywait-sync` pg_cron job has run every minute since
    `20260720120000_lazywait_sync_scheduler`; its whole command is
    `select public.invoke_lazywait_sync_processor();` (it reads the project URL
-   and the trigger secret from Vault, and records each tick in
-   `lazywait_sync_cron_health`). The first-pilot instruction to trigger it by
+   from the Vault secret `lazywait_sync_project_url` and the trigger secret from
+   `integration_settings.secret_config` (`sync_trigger_secret`), never from
+   Vault, and records each tick in `lazywait_sync_cron_health`). The first-pilot instruction to trigger it by
    hand (§2.4) still works as a manual extra run. Do **not** add a second
    schedule (§7).
 2. **Set secrets & read readiness through the Admin UI** (admin JWT). The
@@ -88,7 +90,7 @@ recommended.
 - [ ] **[C]** No missing `lazywait_item_id` on the test products you will order.
 - [ ] **[C]** Order type used for the test is **pickup**.
 - [ ] ~~**[C]** Delivery sync verified **blocked** (a delivery order shows `lazywait_sync_state='blocked'`, reason `delivery_schema_unconfirmed`, and is NOT sent).~~ **Retired 2026-08-27** — delivery is live and this check would now correctly fail.
-- [ ] Admin **Lazywait Sync Monitor** visible and loading (branch mapping, readiness, per-order state).
+- [ ] Admin **Lazywait POS — Sync Monitor** visible and loading (branch mapping, readiness, per-order state).
 - [ ] **Retry** button visible on a blocked/failed test order and safe to press.
 - [ ] Logs visible: `integration_sync_logs` (per-attempt) and Edge Function logs (Supabase dashboard → Functions → Logs).
 - [ ] **[C]** Integration **enabled** flipped ON *after* mapping is verified (§3) and *before* the validating test order (§4) — with only the test branch/products mapped, enabling can only send the mapped test order; everything else still blocks.
@@ -133,9 +135,10 @@ card, enter:
 - `client_id` = `<CLIENT_ID>`  (public)
 - `api_token` = `<ROTATED_API_TOKEN>`  (secret)
 - `webhook_secret` = `<WEBHOOK_SECRET>`  (secret; optional for pilot)
-- `sync_trigger_secret` = `<SYNC_TRIGGER_SECRET>`  (secret; **REQUIRED** — the
-  `lazywait-sync` worker fails closed and returns 503 until this is set, so it is
-  never invocable unauthenticated)
+- ~~`sync_trigger_secret`~~ — **not a field on the card** (see the lead-in
+  above); set it in SQL. It is **REQUIRED**: the `lazywait-sync` worker fails
+  closed and returns 503 until it is set, so it is never invocable
+  unauthenticated
 
 Leave **Enabled OFF** for now (map first, enable last).
 
@@ -163,7 +166,7 @@ update public.integration_settings
 > is `is_admin()`-gated and will raise `42501` there (no `auth.uid()`). Use the
 > Admin UI or the direct `update` above.
 
-### 2.4 Trigger one sync run (worker is not auto-scheduled)
+### 2.4 Trigger one manual extra sync run (the worker is also scheduled every minute, §0)
 ```bash
 curl -sS -X POST "https://<PROJECT_REF>.supabase.co/functions/v1/lazywait-sync" \
   -H "Content-Type: application/json" \
@@ -203,7 +206,7 @@ select order_id, direction, status, error, created_at
   from public.integration_sync_logs where provider='lazywait' order by created_at desc limit 20;
 ```
 > `lazywait_mapping_status()` (readiness) is `is_staff`-gated — view it in the
-> Admin **Lazywait Sync Monitor**, not the raw SQL editor.
+> Admin **Lazywait POS — Sync Monitor**, not the raw SQL editor.
 
 ---
 
@@ -214,7 +217,7 @@ Do these as a signed-in **admin** (accountants can view but every write is block
 1. Open **System → Integrations**.
 2. In the **Lazywait POS** card, confirm `base_url` + `client_id` are set and the
    secret shows *configured* (never the value). (Keep **Enabled OFF** for now.)
-3. In **Lazywait Sync Monitor → Catalog Mapping**, click **Pull from Lazywait**.
+3. In **Lazywait POS — Sync Monitor → Catalog Mapping**, click **Pull from Lazywait**.
    Confirm "Last pull …" updates and any endpoint errors are shown (should be none).
 4. **Map the branch:** on the **Branches** tab, find your local test branch, pick
    the matching Lazywait branch (suggestion is pre-highlighted; confidence shown),
@@ -251,7 +254,7 @@ safe because only the mapped test branch/products can be sent.
 5. **Place the order.** `place_order` creates it locally (`payment_status='pending'`).
 6. **Verify the local receipt** shows the order number, branch, pickup, item, total.
 7. **Admin → Live Orders:** the order appears with status `received`.
-8. **Admin → Lazywait Sync Monitor → Recent Order Sync:** the order shows
+8. **Admin → Lazywait POS — Sync Monitor → Recent Order Sync:** the order shows
    `pending` (queued). **Trigger a sync run** (§2.4) — or wait for the schedule.
 9. Refresh: state should become **`synced`** with a **POS ref / #** shown.
 10. **Verify in the Lazywait POS:** the order appears at the test branch as a
@@ -294,7 +297,7 @@ select status, error from public.integration_sync_logs
 | 2 | **Missing product mapping** — order a product with no `lazywait_item_id` | `blocked`, `sync_blocked_reason='missing_item_mapping'`; not sent |
 | 3 | ~~**Delivery order** — place a delivery order~~ | ~~`blocked`, `delivery_schema_unconfirmed` at insert; never sent~~ **Retired 2026-08-27** — a delivery order now syncs and creates a real POS ticket. |
 | 4 | **Auth failure** — set an invalid `api_token`, trigger a run | order → `blocked` (`auth_invalid_key`), no retry storm; fix token + **Retry** (*corrected 2026-11-26: Retry works only inside the order's 10-minute window from first becoming `pending`; after that `requeue_lazywait_order` refuses with `deadline_expired` and the order must be checked at the POS instead*) |
-| 5 | ~~**Retryable network/5xx** — (e.g. wrong `base_url` host, or Lazywait 5xx)~~ | ~~order → `failed`, `sync_attempt_count++`, `sync_next_attempt_at=now()+backoff`; auto-retries; after 8 attempts → `dead_letter`~~ **Corrected 2026-11-26 — none of that happens.** A 5xx, a timeout or a dropped connection is *ambiguous* (the POS may hold the order) and the order goes to `confirmation_required`, never auto-resent, with the customer told "verifying"; verify at the POS. Only HTTP 429, or a connection that provably never opened (DNS, refused, TLS), is a `safe_retry`: state `failed`, at most 5 attempts (`MAX_POS_ATTEMPTS`) inside the 10-minute deadline — and a database trigger clears `sync_next_attempt_at` for `failed`, so **nothing claims it again**; it waits for the customer's Resend or an admin Retry. A wrong `base_url` host returns 500 before anything is claimed. |
+| 5 | ~~**Retryable network/5xx** — (e.g. wrong `base_url` host, or Lazywait 5xx)~~ | ~~order → `failed`, `sync_attempt_count++`, `sync_next_attempt_at=now()+backoff`; auto-retries; after 8 attempts → `dead_letter`~~ **Corrected 2026-11-26 — none of that happens.** A 5xx, a timeout or a dropped connection is *ambiguous* (the POS may hold the order) and the order goes to `confirmation_required`, never auto-resent, with the customer told "verifying"; verify at the POS. Only HTTP 429, or a connection that provably never opened (DNS, refused, TLS), is a `safe_retry`: state `failed`, at most 5 attempts (`MAX_POS_ATTEMPTS`) inside the 10-minute deadline — and a database trigger clears `sync_next_attempt_at` for `failed`, so **nothing claims it again**; it waits for the customer's Resend or an admin Retry. A `base_url` host outside the allow-list (`lazywait.com` and its subdomains, plus `LAZYWAIT_ALLOWED_HOSTS`), or a malformed URL, returns 500 before anything is claimed; a mistyped host *on* `lazywait.com` passes the allow-list, fails at DNS, and is the `safe_retry` / `connect_failed` case above (`failed`). |
 | 6 | **Stale `syncing` reaper** — set a test order to `syncing` with an old `updated_at` (SQL below), trigger a run | a row *with* a `lazywait_ref` → recovered to `synced` (never re-sent); ref-less **with** `pos_create_attempted_at` set → `confirmation_required` (never re-sent); ref-less with that marker null → `failed` (requeued) or `dead_letter`. *(Corrected 2026-11-26: the old text listed only the last case, and the induce SQL below leaves the marker null.)* A `recovered_*` / `stale_syncing_*` `integration_sync_logs` row is written |
 
 Reaper induce (throwaway/staging only):

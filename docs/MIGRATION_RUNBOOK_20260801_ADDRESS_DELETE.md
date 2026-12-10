@@ -15,10 +15,13 @@
 >
 > **Step 0 was satisfied by CI rather than by the local harness described below.**
 > Since PR #145 the `SQL suites` workflow replays the whole migration chain onto
-> a throwaway PostGIS Postgres and runs all 26 suites against a fresh clone. All
+> a throwaway PostGIS Postgres and runs every suite against a fresh clone (26
+> when this was written; 121 files in `supabase/tests` at 2026-12-10). All
 > three relevant suites are present, none quarantined, and the job is green on
 > the merged head — a stronger gate than this manual procedure, because it runs
-> on every push.
+> on every pull request and on every push to the default branch, replaying the
+> chain whenever SQL-relevant paths changed (corrected 2026-12-10 from "on
+> every push").
 >
 > This was written as an *owner-executed* run-book, because the sessions that
 > wrote these migrations could neither run the SQL harness (no Docker, no local
@@ -89,8 +92,11 @@ the single most important step in this document.
 > `20260707120100_profiles.sql`, fails with `schema "auth" does not exist`,
 > because the chain assumes a Supabase database. The supported route is
 > `.github/sql-ci/run.sh`, which loads `.github/sql-ci/bootstrap.sql` first and
-> then runs every suite; it runs in CI on every push. `supabase/tests` holds 106
-> files at 2026-11-26, not 26.
+> then runs every suite; in CI it runs on every pull request and every push to
+> the default branch, and the replay (job `suites`) runs only when SQL-relevant
+> paths changed, while the `gate` job always reports (corrected 2026-12-10 from
+> "on every push"). `supabase/tests` holds 106 files at 2026-11-26 (121 at
+> 2026-12-10), not 26.
 
 ```bash
 # From a clean checkout of the default branch, against a scratch PG16.
