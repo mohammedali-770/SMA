@@ -475,7 +475,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/accountDeletionCapturableWiring.test.ts` | 3 | account-delete-process blocks on capturable checkout sessions |
 | `supabase/functions/_shared/accountDeletionStaffWiring.test.ts` | 6 | account-delete-request refuses staff before any verification or enqueue |
 | `supabase/functions/_shared/adminAuth.test.ts` | 9 | decideAdminAuthorization |
-| `supabase/functions/_shared/adminAuthWiring.test.ts` | 19 | staff-accounts privileged actions |
+| `supabase/functions/_shared/adminAuthWiring.test.ts` | 19 | %s admin gate wiring |
 | `supabase/functions/_shared/adminPush.test.ts` | 50 | scopeFor |
 | `supabase/functions/_shared/adminPushWiring.test.ts` | 29 | the admin channel is separate from the customer channel |
 | `supabase/functions/_shared/alertDispatchWiring.test.ts` | 18 | operations-alert-dispatch is inert until deliberately enabled |
@@ -487,8 +487,8 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/functionRegion.test.ts` | 3 | internalFunctionUrl |
 | `supabase/functions/_shared/lazywait.test.ts` | 107 | buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08-24) |
 | `supabase/functions/_shared/lazywaitApi.test.ts` | 50 | request serialization — paths/methods/query |
-| `supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts` | 11 | lazywait-sync guards before it claims any order |
-| `supabase/functions/_shared/lazywaitCancelledGate.test.ts` | 2 | the control: the same fixture, answered ready_to_send |
+| `supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts` | 11 | %s base-URL guard |
+| `supabase/functions/_shared/lazywaitCancelledGate.test.ts` | 2 | lazywait-sync, told %s by the gate |
 | `supabase/functions/_shared/lazywaitCatalog.test.ts` | 27 | extractCatalogList (response envelope) |
 | `supabase/functions/_shared/lazywaitConnectFailure.test.ts` | 15 | classifyConnectFailure — only a PROVEN never-connected failure is reported |
 | `supabase/functions/_shared/lazywaitGateLogWiring.test.ts` | 6 | lazywait-sync: a gate refusal that writes no row logs the order id |
@@ -498,14 +498,14 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/lazywaitSweepsWiring.test.ts` | 9 | lazywait-sync sweeps run when the integration is off or misconfigured |
 | `supabase/functions/_shared/legacyKeyGuard.test.ts` | 6 | the legacy Supabase API keys stay out of the tree |
 | `supabase/functions/_shared/moyasar.test.ts` | 123 | minor units (halalas) |
-| `supabase/functions/_shared/moyasarBindingMismatch.test.ts` | 5 | — |
+| `supabase/functions/_shared/moyasarBindingMismatch.test.ts` | 5 | a paid Moyasar payment that does not match its attempt (%s flow) |
 | `supabase/functions/_shared/moyasarDuplicatePayment.test.ts` | 30 | a declined payment no longer closes its attempt (C1 part 1) |
 | `supabase/functions/_shared/moyasarHttp.test.ts` | 10 | parseMoyasarProxyUrl |
 | `supabase/functions/_shared/moyasarRefund.test.ts` | 49 | moyasarRefundUrl / moyasarPaymentUrl |
 | `supabase/functions/_shared/orderIntakeSyncWiring.test.ts` | 35 | order-intake — immediate POS sync, and no premature promise |
 | `supabase/functions/_shared/paymentAfterResponse.test.ts` | 3 | runAfterResponse |
 | `supabase/functions/_shared/paymentInitiateGuards.test.ts` | 11 | no invoice outlives its attempt (C1 part 4) |
-| `supabase/functions/_shared/paymentInitiateSingleInvoice.test.ts` | 14 | the loser cannot close the winner’s attempt |
+| `supabase/functions/_shared/paymentInitiateSingleInvoice.test.ts` | 14 | two concurrent initiates, %s flow |
 | `supabase/functions/_shared/paymentPosTiming.test.ts` | 3 | a confirmation never posts the payment to the POS |
 | `supabase/functions/_shared/paymentReconcile.test.ts` | 22 | decideReconcile |
 | `supabase/functions/_shared/paymentReconcileSweep.test.ts` | 24 | the sweep confirms a captured payment the webhook never delivered |
@@ -520,7 +520,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/paymentWebhookSiblingInvoiceRead.test.ts` | 13 | siblingInvoiceReadFailure |
 | `supabase/functions/_shared/paymentWiring.test.ts` | 80 | payment functions talk to Moyasar only |
 | `supabase/functions/_shared/posPaidFlag.test.ts` | 32 | posIsPaidFlag: a ticket is created paid only when the payment is certain |
-| `supabase/functions/_shared/pushAdminGateBehaviour.test.ts` | 9 | push-dispatch: positive controls (a real AAL2 administrator passes the gate) |
+| `supabase/functions/_shared/pushAdminGateBehaviour.test.ts` | 9 | push-dispatch %s: the admin gate |
 | `supabase/functions/_shared/pushDispatchTimeoutWiring.test.ts` | 7 | push-dispatch: the Expo send is bounded |
 | `supabase/functions/_shared/pushPosSyncCancelled.test.ts` | 6 | push-dispatch pos_sync: a cancelled order is told nothing about the POS |
 | `supabase/functions/_shared/pushReadyCopyWiring.test.ts` | 5 | push-dispatch ready copy is order-type aware |

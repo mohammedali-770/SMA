@@ -44,8 +44,8 @@ and Tabby. Every address sits in a cloud that company is documented to use
 documented, for Keeta it rests on registry and routing records and one press
 report, as §6 item 1 says*). For Tabby (Google Cloud, Dammam) and Keeta (Tencent), where no
 proxy service we looked at operates (*the document names only QuotaGuard and Fixie
-as checked, and records no check of the other proxy sellers it lists, so this
-premise is asserted rather than shown*), that suggests addresses reserved on their
+as checked, and records no check of the other proxy sellers listed, as rejected,
+in `Moyasar_Static_IP_Proxy.md`, so this premise is asserted rather than shown*), that suggests addresses reserved on their
 own cloud network (inferred). For Delivery Hero (AWS) the check cannot decide,
 because proxy services such as QuotaGuard also run on AWS, in the same regions.
 None of them says how its servers reach its payment gateway.

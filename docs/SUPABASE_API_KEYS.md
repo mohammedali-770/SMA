@@ -8,7 +8,8 @@
 > legacy fallback and was to be merged **only after step 8 had been done and had
 > held, with no legacy-key traffic in the logs**. *(Corrected 2026-11-26: it was
 > merged on 2026-11-18 as `0b7d453`, #487; see Progress in §3. Only its redeploys
-> remain separate owner actions.)* Where §2 says "before step 9",
+> remained separate owner actions; most are now done, see the 2026-12-10 note in
+> §3.)* Where §2 says "before step 9",
 > it describes the code that shipped from 2026-11-09 until that merge.
 
 ## 1. Why, and by when
@@ -181,7 +182,13 @@ allow-list is test files only: there is no production exception.
   - 08:15–08:34 UTC: every gateway request returned 200 (or 101 for realtime); no 401, and no legacy key. `account-delete-scheduler` → `account-delete-process` ran every minute with the secret key, 20/20; `lazywait-sync`'s cron 19/19; the console's `payment-test-config` read 200;
   - the owner then reported the app, menu and console working and placed a test order: SM-2026-000093, cash pickup, created 08:36:30, reached the POS at 08:36:38 on its first attempt (`sync_attempt_count = 0`, no error), and its `pos_confirmed` push was logged at 08:36:38. `order-intake` and `push-dispatch` both returned 200;
   - not exercised by the check: an operations-alert email, an admin web push and an online payment (off).
-- **Step 9's code change, #487, merged 2026-11-18 as `0b7d453`** on the owner's word, after step 8 had held. Still to do, each its own approval: the 17 non-payment redeploys and removing `VITE_SUPABASE_ANON_KEY` from Vercel (§5).
+- **Step 9's code change, #487, merged 2026-11-18 as `0b7d453`** on the owner's word, after step 8 had held. Still to do at that date, each its own approval: the 17 non-payment redeploys and removing `VITE_SUPABASE_ANON_KEY` from Vercel (§5). *(Updated 2026-12-10, audit F-DELTA-23-006: `OWNER_ACTIONS.md` §82 records 22
+functions redeployed on 2026-12-09 and 2026-12-10 from default-branch commits that
+contain #487, each read back byte-identical to the merged source. They include 16 of
+the 17 non-payment redeploys listed in §5 and the five payment functions §5 names.
+The one not in §82 is `order-intake`, which imports no `supabase-js`; whether it has
+been redeployed since #487 is not recorded there. Removing `VITE_SUPABASE_ANON_KEY`
+from Vercel is not recorded in §82 either.)*
 
 **Steps 3–4: which functions needed a deploy.** A read-only inventory of all 25 live Edge Functions was taken first:
 
@@ -347,7 +354,9 @@ branch at `5c78d17`. A function is listed when any file in its bundle differs.
     (read-only inventory, 2026-11-18), so step 8 does not need them redeployed.
   - Until they are redeployed, they keep the old `paymentSync` kick, refused
     after step 8 (§2). That costs at most about a minute of POS latency, and only
-    while online payment is on.
+    while online payment is on. *(2026-12-10: all five were redeployed in the
+    payment group recorded in `OWNER_ACTIONS.md` §82, from commits that contain
+    #487.)*
 - **Unchanged:** `payment-admin-test-return`, `payment-return`.
 
 **Order.** Before step 9, every receiver already accepted the `apikey`-only
@@ -364,5 +373,7 @@ step-9 receiver refuses.
   Do the same for `EXPO_PUBLIC_SUPABASE_ANON_KEY` if it was ever set there.
 - Leave `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` in the Edge Function
   environment alone. No step-9 code reads either, but the live payment bundles
-  read the first until they are redeployed. Whether the platform lets them be
+  read the first until they are redeployed. *(2026-12-10: they were, in
+  `OWNER_ACTIONS.md` §82's payment group; whether anything else still reads the
+  variable has not been checked.)* Whether the platform lets them be
   removed at all is not documented here.

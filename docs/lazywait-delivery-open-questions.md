@@ -38,8 +38,8 @@ reachable can produce it again.
 What still protects the remaining open questions is **not** the block but the
 payload itself: the fields behind Q3 are simply not sent (the live builder
 `buildCreateOrderPayload` has no coordinate field; `allowAssumedFields` exists
-only in `serializeCreateOrder` of `_shared/lazywaitApi.ts`, which no production
-code calls). *Written 2026-08-24: "Q10 stays inert while no modifier carries a
+only in `serializeCreateOrder` and `buildUpdateOrderRequest` of
+`_shared/lazywaitApi.ts`, neither of which production code calls). *Written 2026-08-24: "Q10 stays inert while no modifier carries a
 `lazywait_addon_id`" — that stopped being true on 2026-08-26, see Q10.* An
 order is still never marked `synced` unless the POS actually accepts it.
 
