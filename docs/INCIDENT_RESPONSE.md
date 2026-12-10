@@ -169,7 +169,7 @@ If a customer reports a money movement:
 
 **A paid card order that is cancelled is refunded automatically** (`20261018120000`, applied; `PAYMENTS.md` §6; `OWNER_ACTIONS.md` §47.20 and §61), by the refund worker, in full, on its next five-minute run. **Do not also refund it by hand in the Moyasar dashboard.** What the automatic attempt does after a hand refund is unproven (`PAYMENTS.md` §6): on its first attempt it is expected to be refused, which raises R14 `REFUND_FAILED`, a critical incident for a refund that was in fact made, which then stays open; on a later attempt the worker reads the payment first and may record the refund as succeeded. Look at the order's refund status in the console first. An order cancelled before that file was applied was not enrolled (no backfill) and is the one case still refunded by hand.
 
-The refund worker (`payment-refund-worker`, cron job 6) was switched on 2026-11-19 at 04:47 UTC (`OWNER_ACTIONS.md` §47.16) and read active on 2026-11-24; stopping it is `active := false` there. After a restore/rebuild, re-verify it before traffic resumes (`BACKUP_RECOVERY.md`).
+The refund worker (`payment-refund-worker`, cron job 6) was switched on 2026-11-19 at 04:47 UTC (`OWNER_ACTIONS.md` §47.16) and read active on 2026-11-24; stopping it is `active := false` there. **That is a live Production write and needs the owner's explicit approval (`CLAUDE.md` §5)**; it is not a responder's lever. The Online Payment switch does not pause refunds: it stops new card checkouts only, and the worker keeps running while the switch is off (added 2026-12-10, F-DELTA-18-004). After a restore/rebuild, re-verify it before traffic resumes (`BACKUP_RECOVERY.md`).
 
 ## 8. Authentication / staff access incidents
 
