@@ -6909,8 +6909,37 @@ gate refuses a floating import. Detail: `docs/DEPENDENCY_ADVISORIES.md` §9.
   files read back **byte-identical** to the source. Probes that send nothing:
   a GET with no token answered 401 at the gateway, and OPTIONS answered 200.
   No account was listed, created, changed or deleted.
+- ✅ **POS group, 2026-12-10**, on your word "deploy the POS group", each from
+  the default branch at `68ea613` (function code unchanged since `2786df5`)
+  with `verify_jwt` unchanged:
+
+  | Function | Version | `verify_jwt` | Files | ezbr |
+  | --- | --- | --- | --- | --- |
+  | `lazywait-sync` | v31 → **v32** | false | 8 | `3065fc92…17b6` |
+  | `lazywait-webhook` | v13 → **v14** | false | 7 | `87912828…dd6f` |
+  | `lazywait-catalog` | v14 → **v15** | true | 7 | `f7ef5def…4b23` |
+
+  All 22 bundle files read back **byte-identical** to the merged source, by
+  script. Besides `_shared/supabaseClient.ts`, `_shared/secrets.ts` also
+  imported `supabase-js` as `@2` in all three; both now read `@2.120.0`.
+  What the replaced versions held, compared with the source before the deploy:
+  - `lazywait-sync` v31: the code differed only in those two import lines; the
+    rest was comment text in `index.ts` and `_shared/lazywait.ts`. No
+    behaviour changed beyond the `supabase-js` version. (`CLAUDE.md` §7 records
+    v27; v28 to v31 were deployed without a record here.)
+  - `lazywait-webhook` v13 and `lazywait-catalog` v14 carried an older
+    `_shared/lazywait.ts`, without the never-connected retry classification and
+    the customer-note label. The webhook uses only `verifyWebhookSignature` from
+    it, so its behaviour did not change; the catalog uses `lazywaitFetch` for
+    its menu GETs, so a failed connection is now reported as `connect_failed`.
+    Order creation runs only in `lazywait-sync`, which already had both.
+
+  Probes that send nothing: `lazywait-webhook` answered a GET with no
+  credentials with its own 405, and `lazywait-catalog` with 401 at the gateway.
+  `lazywait-sync` was not called; its scheduled driver kept succeeding after
+  the deploy, every call answering 200.
 - **Still to do**, each on its own word: payment (a §6 payment approval),
-  account deletion, POS, push and mail.
+  account deletion, push and mail.
 
 **The 22, grouped as they were last approved:**
 - **payment (each a §6 payment approval):** `payment-initiate`,
