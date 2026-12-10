@@ -406,7 +406,12 @@ Both directions are checked above.
 **Financial Info: NO. Health & Fitness: NO. Browsing History: NO. Search History:
 NO. Sensitive Info: NO. Contacts: NO.**
 
-### Card payment through Moyasar — OWNER DECISION PENDING, before online payment is switched on
+**Flagged 2026-12-10: "Financial Info: NO" was given while online payment was off.
+Card payment was read on 2026-11-24, so this answer is due for the owner's
+re-decision in the section below (audit item 21, `OWNER_ACTIONS.md` §65); it is not
+decided here.**
+
+### Card payment through Moyasar — OWNER DECISION DUE (online payment was read on 2026-11-24)
 
 **Added 2026-11-12. The answers above are not changed here.** They were true while
 online payment was off, which it was on 2026-11-11 (read-only). **Read live 2026-11-24 it is on (`online_payment_enabled` is `true`), so the condition now fails and the re-decision below is due (`OWNER_ACTIONS.md` §65).** On 2026-11-11 the
@@ -951,6 +956,11 @@ is described under Sign-In Information.
 Push notifications carry order updates and occasional offers. Offers can be
 turned off in Profile > Notifications.
 ```
+
+**Flagged 2026-12-10: the opening sentence's "pay in cash when they collect or
+receive the order" and the bullet's closing "Customers pay cash." are also cash-only
+claims that do not hold while card payment is on. Do not paste either until the
+owner has decided the wording (audit item 21, `OWNER_ACTIONS.md` §65).**
 
 **Flagged 2026-11-26: the "Card payment" bullet above is false while `online_payment_enabled` is `true`, as it was when read live on 2026-11-24.** Its text is unchanged and must not be pasted as it stands unless the switch has been read again on the day; the replacement wording, and whether to switch card payment off first, are the owner's decision (`OWNER_ACTIONS.md` §65), not decided here.
 

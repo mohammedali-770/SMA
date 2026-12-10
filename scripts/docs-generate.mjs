@@ -363,13 +363,27 @@ function generateDatabase() {
       if (tables.get(name).created !== file) tables.get(name).altered.add(file);
     }
     for (const m of lower.matchAll(/create\s+(?:or\s+replace\s+)?function\s+(?:public\s*\.\s*)?([a-z0-9_]+)/g)) {
+      // `pg_temp.name` is a session-local helper inside a verification block,
+      // and the regex would otherwise record the schema name as a function.
+      if (m[1] === 'pg_temp') continue;
       if (!functions.has(m[1])) functions.set(m[1], new Set());
       functions.get(m[1]).add(file);
     }
     for (const m of lower.matchAll(/create\s+policy\s+[a-z0-9_"]+\s+on\s+(?:public\s*\.\s*)?([a-z0-9_]+)/g)) {
       policies.set(m[1], (policies.get(m[1]) ?? 0) + 1);
     }
-    for (const m of lower.matchAll(/create\s+trigger\s+([a-z0-9_]+)/g)) triggers.add(m[1]);
+    // A trigger made on a temporary table (one this file creates with
+    // `create temp[orary] table`, or one in `pg_temp`) is a probe inside a
+    // self-check block and never exists afterwards; a name followed by `%` is a
+    // format-string fragment, not a name.
+    const tempTables = new Set(
+      [...lower.matchAll(/create\s+(?:temp|temporary)\s+table\s+(?:if\s+not\s+exists\s+)?(?:pg_temp\s*\.\s*)?([a-z0-9_]+)/g)].map((m) => m[1]),
+    );
+    for (const m of lower.matchAll(/create\s+trigger\s+([a-z0-9_]+)(%?)[\s\S]{0,300}?\son\s+([a-z0-9_]+)(?:\s*\.\s*([a-z0-9_]+))?/g)) {
+      if (m[2] === '%') continue;
+      if (m[3] === 'pg_temp' || (!m[4] && tempTables.has(m[3]))) continue;
+      triggers.add(m[1]);
+    }
   }
 
   const tableRows = [...tables.entries()]
@@ -423,6 +437,30 @@ function generateDatabase() {
 
 /* ------------------------------------------------------------ 4. testing */
 
+// Titles of the line-start `describe` blocks, in order. `describe.each(rows)`
+// and `describe.each<T>(rows)` take their title from the SECOND call, so the
+// argument list of the first is skipped with a bracket-balancing scan.
+function suiteTitles(src) {
+  const titles = [];
+  for (const m of src.matchAll(/^\s*describe(\.each\s*(?:<[^>()]*>)?\s*\(|\.\w+\s*\(|\s*\()/gm)) {
+    let i = m.index + m[0].length;
+    if (m[1].startsWith('.each')) {
+      let depth = 1;
+      while (i < src.length && depth > 0) {
+        const c = src[i++];
+        if (c === '(' || c === '[' || c === '{') depth++;
+        else if (c === ')' || c === ']' || c === '}') depth--;
+      }
+      const call = /^\s*\(/.exec(src.slice(i));
+      if (!call) continue;
+      i += call[0].length;
+    }
+    const title = /^\s*['"`]([^'"`]+)/.exec(src.slice(i));
+    if (title) titles.push(title[1]);
+  }
+  return titles;
+}
+
 function generateTesting() {
   // Derive the roots from vitest.config.ts rather than hardcoding them. An
   // earlier version listed three directories by hand, and quietly missed every
@@ -439,7 +477,7 @@ function generateTesting() {
     const rows = files
       .map((f) => {
         const src = read(f);
-        const suites = [...src.matchAll(/^\s*describe(?:\.\w+)?\(\s*['"`]([^'"`]+)/gm)].map((m) => m[1]);
+        const suites = suiteTitles(src);
         // Counts DECLARED blocks. `it.each([...])` is one block that expands to
         // one case per row, so this is a floor, not the executed total.
         const blocks = (src.match(/^\s*(?:it|test)(?:\.\w+)?\s*[(`]/gm) ?? []).length;
