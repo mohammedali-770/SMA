@@ -994,6 +994,12 @@ The owner will read them from the dashboard; they are recorded here once read.
 
 `_shared/whatsappSend.ts` imports `supabase-js` at exactly 2.120.0, as every
 function does since audit item 20 (`docs/DEPENDENCY_ADVISORIES.md` §9). Only the
-import line changed. The five sign-in functions pick it up at their next deploy
-(`docs/OWNER_ACTIONS.md` §82).
+import line changed.
+
+**Deployed 2026-12-09** on the owner's word "deploy the sign-in group":
+`auth-send-sms-whatsapp` v15, `whatsapp-send-otp` v15, `whatsapp-verify-otp` v14,
+`whatsapp-test-config` v16 and `whatsapp-webhook` v15, from the default branch at
+`2786df5`, `verify_jwt` unchanged. All 36 bundle files read back byte-identical to
+the merged source by script. Versions, ezbr values and probes:
+`docs/OWNER_ACTIONS.md` §82.
 

@@ -6875,6 +6875,34 @@ gate refuses a floating import. Detail: `docs/DEPENDENCY_ADVISORIES.md` §9.
 | 1 | Merge the pull request | your word | the merged tree equals the reviewed head; no live effect |
 | 2 | Redeploy the 22 functions | your word, per function or per named group | each read back with `npm:@supabase/supabase-js@2.120.0` in every bundle file that imports it |
 
+**Done so far.**
+- ✅ Step 1: merged as #596 (`2786df5`), 2026-12-09.
+- ✅ **Sign-in group, 2026-12-09**, on your word "deploy the sign-in group", each
+  from the default branch at `2786df5` with `verify_jwt` unchanged:
+
+  | Function | Version | `verify_jwt` | Files | ezbr |
+  | --- | --- | --- | --- | --- |
+  | `auth-send-sms-whatsapp` | v14 → **v15** | false | 7 | `5d89dafb…ed77` |
+  | `whatsapp-send-otp` | v14 → **v15** | true | 7 | `aefc9c61…6479` |
+  | `whatsapp-verify-otp` | v13 → **v14** | true | 7 | `e8613790…a638` |
+  | `whatsapp-test-config` | v15 → **v16** | true | 8 | `dc501105…ac66` |
+  | `whatsapp-webhook` | v14 → **v15** | false | 7 | `3f521dff…bfa1` |
+
+  Each was read back and all 36 bundle files compared with the merged source by
+  script: **byte-identical**. Every file that imports `supabase-js` reads
+  `npm:@supabase/supabase-js@2.120.0`, and none still reads `@2`. Probes that
+  send nothing: `auth-send-sms-whatsapp` answered a GET with its own hook-shaped
+  405, and `whatsapp-webhook` answered a GET with no verify token with 403
+  `forbidden`. No code was sent and no message was delivered. Before the
+  deploy, each live bundle was compared with the merged source by eye: they
+  differed only in the import lines, plus, for `whatsapp-verify-otp` (last
+  deployed 18 November), the bundled `maxPerDay: 120` change, which it never
+  reaches because it calls only `getOtpPepper`. So no behaviour changed beyond
+  the `supabase-js` version, and which version the old bundles held is not
+  recorded (`DEPENDENCY_ADVISORIES.md` §9).
+- **Still to do**, each on its own word: payment (a §6 payment approval),
+  account deletion, POS, push and mail, staff.
+
 **The 22, grouped as they were last approved:**
 - **payment (each a §6 payment approval):** `payment-initiate`,
   `payment-verify`, `payment-webhook`, `payment-test-config`, `payment-refund`,
