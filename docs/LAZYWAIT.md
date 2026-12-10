@@ -974,7 +974,9 @@ recompute). `is_paid` left this list on 2026-11-19 (above).
 by a printed ticket rather than by the vendor.
 
 ## Retry / backoff / dead-letter
-- **Correction 2026-11-24: there is no automatic retry.** For a Create Order
+- **Correction 2026-11-25: there is no automatic retry** (written 2026-11-25,
+  reworded 2026-11-26; the behaviour dates from
+  `20260813143000_manual_only_pos_resend`, not from either date). For a Create Order
   failure the worker still classifies `safe_retry` (HTTP 429, or a connection
   provably never established) and writes `sync_attempt_count++`, state `failed`
   and a `sync_next_attempt_at` from `computePosNextAttempt` (minute offsets
@@ -1132,7 +1134,7 @@ a `lazywait_ref` (`shouldResendCreateOrder` → false), it finalizes as `synced`
 > is received leaves us with no ref. The worker records that as ambiguous
 > (`confirmation_required`) and never resends it, and the admin Retry and the
 > customer's Resend refuse an order whose may-have-sent marker is set; so since
-> there is no automatic retry (see the 2026-11-24 correction above) the duplicate
+> there is no automatic retry (see the 2026-11-25 correction above) the duplicate
 > can only come from a person re-creating the order by hand without checking the
 > POS first. Mitigations above cover crash-after-success and ambiguous-2xx; a true
 > lost-response-after-create stays unreconciled until Lazywait exposes an
@@ -1759,4 +1761,4 @@ the running code **as of 2026-11-18**. Detail: `docs/SUPABASE_API_KEYS.md` §3 "
 above merged, so the legacy-key fallback the step 9 paragraph says is gone was
 still in v15; the version running now is later (`CLAUDE.md` records `lazywait-sync`
 v27, deployed 2026-11-24, read live 2026-11-24). The deploy ledger is
-`docs/OWNER_ACTIONS.md` and `CLAUDE.md` §8, not this file.*
+`docs/OWNER_ACTIONS.md` §64 and `CLAUDE.md` §7, not this file.*

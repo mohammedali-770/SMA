@@ -263,7 +263,8 @@ breaks the merged mobile client, which now selects both columns.
 
 ## 8. Follow-up owed to `docs/MIGRATIONS.md`
 
-§1 must be updated to reflect this application. The session that applied these
+*(Done, noted 2026-12-10: `docs/MIGRATIONS.md` §1 records this application and
+links this file; see the §6 note above.)* §1 must be updated to reflect this application. The session that applied these
 migrations could not edit it: `.claude/hooks/protect-default-branch.sh` fails
 closed on an undeterminable branch, and its §5b recovery allowlist contains no
 branch-creating command, so a detached HEAD denies every file write with no way

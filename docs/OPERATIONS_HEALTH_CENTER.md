@@ -174,9 +174,10 @@ configuration error has the highest precedence.
   the card reads `failing` for them as it does for R2-R6, while the payment
   row is enabled and configured.
 
-  *Changed 2026-11-12.* The card was **Payment / Tap**. On the branch
-  `feat/moyasar-only-20261111` the console labels it **Payment / Moyasar**
-  (**الدفع / Moyasar**), and that reaches the console on merge. The database half
+  *Changed 2026-11-12.* The card was **Payment / Tap**. The branch
+  `feat/moyasar-only-20261111` relabelled it **Payment / Moyasar**
+  (**الدفع / Moyasar**); that change is merged (#446) and is the console's label
+  now (`HealthSystemCard.tsx`; past tense corrected 2026-12-10). The database half
   was waiting for `20261003120000` (`OWNER_ACTIONS.md` §47.3), which was **applied
   2026-11-13 17:26:09 UTC** (`MIGRATIONS.md` row 115; corrected 2026-11-26 from
   "waits for ... to be applied"). The two bullets are the state **before** the apply
