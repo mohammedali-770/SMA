@@ -6983,8 +6983,43 @@ gate refuses a floating import. Detail: `docs/DEPENDENCY_ADVISORIES.md` §9.
   200. `CLAUDE.md` §7 records `push-dispatch` v15, `operations-alert-dispatch`
   v9 and `email-test-config` v10; the versions between those and the ones
   replaced here were deployed without a record in these documents.
-- **Still to do**, on its own word: payment (a §6 payment approval for each
-  function).
+- ✅ **Payment group, 2026-12-10**, on your §6 payment approval "deploy the
+  payment group", then "deploy payment-webhook and payment-test-config" for the
+  two held below; each from the default branch at `a33c735` (function code
+  unchanged since `2786df5`) with `verify_jwt` unchanged:
+
+  | Function | Version | `verify_jwt` | Files | ezbr |
+  | --- | --- | --- | --- | --- |
+  | `payment-initiate` | v26 → **v27** | true | 11 | `329e47bb…045c` |
+  | `payment-verify` | v22 → **v23** | true | 11 | `699b9d08…c62a` |
+  | `payment-webhook` | v25 → **v26** | false | 11 | `46c3afed…adef` |
+  | `payment-test-config` | v22 → **v23** | true | 12 | `30d264e1…1f80` |
+  | `payment-refund` | v14 → **v15** | false | 8 | `5198ddb3…3459` |
+  | `payment-reconcile` | v5 → **v6** | false | 12 | `335f1b86…6946` |
+
+  All 65 bundle files read back **byte-identical** to the merged source, by
+  script. Each live bundle was compared with the source first, under a rule to
+  stop on any difference other than a `supabase-js` import specifier or comment
+  text. Four differed only in those imports. Two were held and deployed only
+  on your second word:
+  - `payment-webhook` v25: `_shared/moyasarVerify.ts` did not `export`
+    `stampPaymentRef` (the source exports it for `payment-reconcile`); no
+    behaviour change in this bundle.
+  - `payment-test-config` v22: an older `_shared/moyasarVerify.ts`, without the
+    `export` and without `siblingInvoiceReadFailure` (audit F-DELTA-07-001: only
+    a 404 reads as "no such invoice"; 401, 403, 408 and 429 now retry). This
+    function never calls `findAttemptForSiblingInvoice`, the only user of that
+    rule, so its behaviour did not change. The live webhook already carried
+    the fix before this deploy.
+
+  Nothing was sent to any payment function and Moyasar was not called: probes
+  were GETs with no credentials (401 at the gateway for `verify_jwt` true, the
+  function's own 405 otherwise). The `payment-refund-worker` and
+  `payment-reconcile-sweep` cron jobs kept succeeding afterwards. No payment
+  key, secret or setting was touched.
+
+**All 22 functions are redeployed with `supabase-js` pinned to 2.120.0.** Step 2
+is complete.
 
 **The 22, grouped as they were last approved:**
 - **payment (each a §6 payment approval):** `payment-initiate`,
