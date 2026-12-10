@@ -6959,8 +6959,32 @@ gate refuses a floating import. Detail: `docs/DEPENDENCY_ADVISORIES.md` §9.
   `account-delete-process` was not called; the `account-deletion-processor`
   cron job kept succeeding after the deploy. No deletion request was filed or
   processed by these checks.
-- **Still to do**, each on its own word: payment (a §6 payment approval), push
-  and mail.
+- ✅ **Push and mail group, 2026-12-10**, on your word "deploy the push and mail
+  group", each from the default branch at `483f2dd` (function code unchanged
+  since `2786df5`) with `verify_jwt` unchanged:
+
+  | Function | Version | `verify_jwt` | Files | ezbr |
+  | --- | --- | --- | --- | --- |
+  | `push-dispatch` | v19 → **v20** | false | 8 | `e45f07c1…4ece` |
+  | `admin-push-dispatch` | v10 → **v11** | false | 8 | `515cd33f…8348` |
+  | `operations-alert-dispatch` | v13 → **v14** | false | 8 | `4602ff50…9c4f` |
+  | `email-test-config` | v14 → **v15** | true | 8 | `8f052c78…8970` |
+
+  All 32 bundle files read back **byte-identical** to the merged source, by
+  script. Before the deploy, each live bundle differed from the source only in
+  its `supabase-js` import lines (`_shared/supabaseClient.ts`, and
+  `_shared/secrets.ts` in all but `admin-push-dispatch`); the mail library
+  import (`denomailer@1.6.0`) was already the same. So no message, audience,
+  recipient or timing changed. Nothing was sent to any of them: probes were
+  GETs with no credentials (`push-dispatch`, `admin-push-dispatch` and
+  `operations-alert-dispatch` answered their own 405, `email-test-config` 401
+  at the gateway). The `admin-push-dispatch`, `operations-alert-dispatch` and
+  `lazywait-sync` cron jobs kept succeeding afterwards, every call answering
+  200. `CLAUDE.md` §7 records `push-dispatch` v15, `operations-alert-dispatch`
+  v9 and `email-test-config` v10; the versions between those and the ones
+  replaced here were deployed without a record in these documents.
+- **Still to do**, on its own word: payment (a §6 payment approval for each
+  function).
 
 **The 22, grouped as they were last approved:**
 - **payment (each a §6 payment approval):** `payment-initiate`,
