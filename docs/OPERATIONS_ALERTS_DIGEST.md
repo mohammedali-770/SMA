@@ -81,7 +81,7 @@ anticipated the migration that would lift it. That is what
 | --- | --- |
 | Channel | **`email` only.** `whatsapp` and `push` keep the v1 prohibition under the replacement constraint |
 | Volume | ONE email row per event, not one per language — the `in_app` pair stays bilingual, but a responder reads one mailbox |
-| Severity floor | `dispatch_min_severity`, default **`critical`** *(RPC-only, corrected 2026-11-26: accepted by `operations_alert_settings_update` but not returned by `operations_alert_settings_get`, and no console code references it, so the console neither shows nor changes it)* |
+| Severity floor | `dispatch_min_severity`, default **`critical`** *(RPC-only, corrected 2026-11-26 and again 2026-12-10: accepted by `operations_alert_settings_update` and returned by `operations_alert_settings_get`, whose `settings` is `operations_alert_settings_safe`, i.e. `to_jsonb(row) - 'updated_by'`; but no console code references it, so the console neither shows nor changes it)* |
 | Language | `dispatch_language`, default `en` *(RPC-only, same note)* |
 | Recipients | derived from admin profiles at send time by `operations_alerts_dispatch_recipients()`. **No address is stored**, which was v1's stated property |
 | Delivery | **exactly once in the normal case and at-least-once across a crash**, not at-most-once (corrected 2026-11-24, from `20260903120000_operations_alert_email_dispatch.sql` lines 78-88): a per-invocation fencing token on claim, and every completion write guarded by it, make concurrent dispatchers safe, but an email cannot be unsent, so a dispatcher that dies between SMTP accepting a message and `sent` being written has it re-sent when the lease expires. A duplicate after a crash is by design |
