@@ -217,7 +217,7 @@ declare
   a uuid := '0f100000-0000-0000-0000-000000000001';
   bb uuid := '0f100000-0000-0000-0000-000000000002';
   b1 uuid := 'b0000000-0000-0000-0000-000000000001';
-  k uuid := gen_random_uuid(); r1 text; r2 text; n0 int; n1 int; v_state text;
+  k uuid := gen_random_uuid(); r1 text; r2 text; n0 int; n1 int; v_state text; v_priv text;
 begin
   select count(*) into n0 from public.order_input_fingerprints;
   r1 := pg_temp.pco(a, null, b1, 'pickup', pg_temp.cart(), null, null, null, 0);
@@ -249,6 +249,16 @@ begin
     exception when insufficient_privilege then
       reset role;
     end;
+  end loop;
+  -- Reading is refused above; no client role holds ANY table privilege either
+  -- (TRUNCATE ignores RLS, so a regrant of writes would empty the guard).
+  -- Audit F-DELTA-05-001.
+  foreach v_state in array array['anon', 'authenticated'] loop
+    foreach v_priv in array array['select', 'insert', 'update', 'delete', 'truncate', 'references', 'trigger'] loop
+      if has_table_privilege(v_state, 'public.order_input_fingerprints', v_priv) then
+        raise exception 'CASE 5 FAILED: % holds % on order_input_fingerprints', v_state, v_priv;
+      end if;
+    end loop;
   end loop;
   if has_function_privilege('authenticated', 'public.checkout_input_fingerprint(uuid, public.order_type, jsonb, uuid, text, text, integer)', 'execute') then
     raise exception 'CASE 5 FAILED: authenticated can execute checkout_input_fingerprint';
