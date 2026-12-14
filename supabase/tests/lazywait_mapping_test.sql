@@ -97,10 +97,19 @@ begin
   v_status := public.lazywait_mapping_status();
   if (v_status#>>'{branches,mapped}')::int <> 1 then raise exception 'STATUS branches.mapped'; end if;
   if (v_status#>>'{products,mapped}')::int <> 1 then raise exception 'STATUS products.mapped'; end if;
-  if (v_status#>>'{products,total}')::int  <> 1 then raise exception 'STATUS products.total'; end if;
+  -- products.total counts EVERY active product, not only this suite's fixture:
+  -- the database it runs on may already hold a catalogue (the CI harness loads
+  -- supabase/seed.sql, four active products). An earlier version asserted 1,
+  -- which held only on an empty catalogue. Compare with the table instead.
+  if (v_status#>>'{products,total}')::int
+       <> (select count(*) from public.products where is_active) then
+    raise exception 'STATUS products.total: % (expected %)', v_status#>>'{products,total}',
+      (select count(*) from public.products where is_active);
+  end if;
+  if (v_status#>>'{products,total}')::int < 1 then raise exception 'STATUS products.total: fixture not counted'; end if;
   if (v_status->>'blocked_orders')::int    <  1 then raise exception 'STATUS blocked_orders'; end if;
   if (v_status->>'secrets_configured')::boolean is not true then raise exception 'STATUS secrets_configured'; end if;
-  -- readiness.ready must be false (blocked order + only 1 product mapped == total, but blocked>0)
+  -- readiness.no_blocked_orders must be false: the fixture order is blocked on a missing mapping
   if (v_status#>>'{readiness,no_blocked_orders}')::boolean is not false then raise exception 'STATUS readiness.no_blocked_orders'; end if;
   -- CRITICAL: the token must NEVER appear in the status payload.
   v_txt := v_status::text;

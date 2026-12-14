@@ -59,11 +59,25 @@
 # command for credentials or outbound calls is untouched. Fixed, not
 # re-quarantined.
 
-# STATUS products.total — assertion about a products column.
-lazywait_mapping_test.sql
-
-# READONLY FAILED: vault.decrypted_secrets.decrypted_secret must be read-only.
-# The harness view now makes that column non-updatable, so the remaining
-# failure is a later case in the same file. Needs the full error re-read once
-# the earlier cases are addressed.
-lazywait_sync_scheduler_test.sql
+# lazywait_mapping_test.sql was here ("STATUS products.total"). The assertion
+# was stale, not the product: lazywait_mapping_status() counts every active
+# product, and the harness loads supabase/seed.sql, so the total is the seed's
+# four plus the suite's one. The suite asserted exactly 1, which held only on an
+# empty catalogue. It now compares the total with the table. Fixed, not
+# re-quarantined (audit F-DYN-sql-003).
+#
+# lazywait_sync_scheduler_test.sql was here ("READONLY FAILED:
+# vault.decrypted_secrets.decrypted_secret must be read-only"). Two causes, and
+# neither was in the product:
+#   1. the harness's Vault view wrote the column as `(secret)::text`; `secret` is
+#      already text, so the cast was dropped and the column stayed updatable.
+#      bootstrap.sql now makes it a real expression, as real Vault's is;
+#   2. behind that, the suite's pg_net stub declared http_post as (url, headers,
+#      body, timeout), not pg_net's (url, body, params, headers, timeout). That
+#      added a second overload instead of replacing the stub, the driver's
+#      named-argument call became ambiguous, and CASE 6 read a NULL request id.
+#      The stub now keeps pg_net's signature.
+# Fixed, not re-quarantined (audit F-DYN-sql-003).
+#
+# The list is now EMPTY. Keep the file: run.sh reads it, and the next suite that
+# has to be quarantined goes here with its reason.
