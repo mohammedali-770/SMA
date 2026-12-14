@@ -5184,9 +5184,12 @@ Pick a quiet hour.
    step said "cancelling the order does not refund it", which was true until
    `20261018120000` was applied (§61, live `20261119051739`, found applied by a
    live read 2026-11-22). Now cancelling a paid card order DOES enrol one
-   automatic refund in full, and staff must NOT also refund it by hand: the
-   second attempt raises a critical R14 `REFUND_FAILED` incident for a refund
-   that was made (47.20, §61).** There are two routes to an automatic refund: a
+   automatic refund in full, and staff must NOT also refund it by hand (47.20,
+   §61).** What a hand refund beside the worker does is **unproven**: on
+   Moyasar's documentation the worker's **first** automatic attempt is refused
+   and raises a critical R14 `REFUND_FAILED` incident for a refund that was
+   made, and a later attempt records it `succeeded` with no R14 (`PAYMENTS.md`
+   §6; corrected 2026-12-10, F-DELTA-22-005). There are two routes to an automatic refund: a
    cancelled paid order (above) and a paid order that never reached the POS
    after the customer's resends. Produce one
    in a way agreed with you beforehand (`PAYMENTS.md` §9 B), and watch it reach
@@ -5258,9 +5261,13 @@ Added 2026-11-13, from the proxy comparison and the card-payment gaps:
   apply, the cancellation of a paid card order enrols one automatic refund in
   full (reason `order_cancelled`), and **staff must not also refund a cancelled
   order by hand**: Moyasar's documentation says a refund is made only from a
-  paid or captured payment and for at most its amount, so the automatic attempt
-  after a hand refund is expected to be refused, not paid twice, but it then
-  raises a critical R14 `REFUND_FAILED` incident for a refund that was made.
+  paid or captured payment and for at most its amount. Whether a hand refund
+  would pay the customer twice is **unproven** (untested against Moyasar): on
+  that reading the **first** automatic attempt after a hand refund is refused
+  and raises a critical R14 `REFUND_FAILED` incident for a refund that was
+  made, and from the second attempt the worker reads the payment first and
+  records it `succeeded` with no R14 (`PAYMENTS.md` §6; corrected 2026-12-10,
+  F-DELTA-22-005).
   *Corrected 2026-11-26: the paragraph that follows is the PRE-apply
   position, kept as the record. The apply is done, so it no longer applies:
   do not refund a cancelled paid order by hand.* The owner's answer on

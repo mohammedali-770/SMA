@@ -325,8 +325,8 @@ for the genuinely-assumed remainder.
 |---|---|---|---|
 | ~~`order_type: "delivery"`~~ | string | delivery create | **Q1 ANSWERED 2026-08-27 — accepted.** Seven orders created real tickets that day (#3 … #9), all first-attempt; seventeen as of 2026-08-31, still all first-attempt. No longer an assumption. |
 | `order_status_id` for a new delivery order | string | delivery create | Q1 — `"new-order"` is the documented *pickup* value |
-| `order_deliveries[]` element shape | unknown | delivery | Q2 — empty array in the example; almost certainly where delivery lives. **Not implemented** — we do not guess an element |
-| `delivery_address` contents | string | delivery | Q2 — field name confirmed, required contents are not |
+| ~~`order_deliveries[]` element shape~~ | unknown | delivery | **Q2 CLOSED (corrected 2026-12-10; this row said Q2 was open).** `order_deliveries[]` is POS-side output, sent empty even on the vendor's own pickup sample; we send nothing for it and guess no element. See the paragraph above the table. |
+| ~~`delivery_address` contents~~ | string | delivery | **Q2 CLOSED (corrected 2026-12-10; this row said Q2 was open).** The confirmed top-level field is sent on a delivery order; the POS does not render it (Q8), so the destination is repeated into `order_details`. See the `delivery_address` row above. |
 | `latitude`, `longitude` | number, top-level | delivery | Q3 — **the contract has no coordinate field anywhere**; ours is an invention and is **not sent** (the live builder has no coordinate field; `allowAssumedFields` belongs to the unused typed client only) |
 | `order_delivery_fee` on a delivery order | number | delivery | Q6 — name confirmed. **Q9 is answered and money IS now sent**; this field is emitted only on a delivery order and only when the fee is > 0 (it is 0.00 at Nasserah today, so no live ticket has exercised it yet). |
 | (address/lat-long visibility) | n/a | delivery | **Q8 ANSWERED 2026-08-27, negatively.** A real ticket shows NO address row — `delivery_address` is not rendered. The destination reaches the kitchen only via the `order_details` note, which is why that duplication is permanent. |
