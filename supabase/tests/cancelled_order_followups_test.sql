@@ -5,7 +5,9 @@
 --
 -- Every GUARD case fails on the chain before that migration and passes with
 -- it. Every HONEST case passes on both: it is the flow the guard must not
--- break, and it is what fails if a guard over-refuses. Each raises
+-- break, and it is what fails if a guard over-refuses. Exception: CASE 2 and
+-- CASE 7 were amended for 20261022120000_pos_resend_refund_guards and now also
+-- fail on a chain without that migration (note added 2026-12-14). Each raises
 -- 'CASE n FAILED: ...'. To see every case on an older chain, run it with
 -- -v ON_ERROR_STOP=0 -v ON_ERROR_ROLLBACK=on.
 --
@@ -157,7 +159,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- CASE 2 — honest: every other status is still started
+-- CASE 2 — honest: received and preparing are still started (amended below)
 -- ---------------------------------------------------------------------------
 -- AMENDED for 20261022120000_pos_resend_refund_guards (audit F-X04-001). This
 -- case used to require ready_to_send for all five non-cancelled statuses, which
@@ -370,7 +372,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- CASE 7 — honest: every other status is still re-queued
+-- CASE 7 — honest: a received order is still re-queued (amended below)
 -- ---------------------------------------------------------------------------
 -- AMENDED for 20261022120000_pos_resend_refund_guards (audit F-X04-001). This
 -- case used to require that the Retry re-queue an order in all five

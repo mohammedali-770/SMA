@@ -8,8 +8,8 @@
  *      number. It used to default to 20.00 SAR, which hid typos and turned a
  *      legitimate 0 into a real charge. The rejection is a hard stop.
  *   2. Delete must not fire when the confirm is declined — for products AND for
- *      categories, where the blast radius is larger (every product in the
- *      category is disabled).
+ *      categories (a category that still has products cannot be deleted:
+ *      `products.category_id` is `on delete restrict`).
  *   3. An accountant must not be able to create, edit or delete anything here.
  *
  * The app context is mocked (no Supabase, no realtime, no provider tree).
@@ -160,7 +160,7 @@ describe('destructive confirmations', () => {
   });
 
   it('does NOT delete a category when the confirm is declined', () => {
-    // Larger blast radius: deleting a category disables every product in it.
+    // A category that still has products cannot be deleted (on delete restrict).
     vi.spyOn(window, 'confirm').mockReturnValue(false);
     render(<MenuManagementPanel />);
     fireEvent.click(tab('Menu Categories'));

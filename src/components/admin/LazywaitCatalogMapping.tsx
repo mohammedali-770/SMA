@@ -22,8 +22,8 @@ import { useDsFontClass } from '../../design-system/ui/useDsLang';
  * onto local records — never overwriting local names/prices, never exposing a
  * secret. Accountants (disabled) can view status but not edit.
  *
- * RESTYLED ONLY. Every call, argument, confirmation prompt and piece of copy in
- * this file is the one that was here before: `pull()`, `importToApp()`,
+ * Restyled, and the footer copy rewritten to what the worker now sends. Every
+ * call, argument and confirmation prompt is the one that was here before: `pull()`, `importToApp()`,
  * `setMapping(entity, id, lazywaitId, priceRef)` with its price-selection
  * fallback to `prices[0]`, and `clearMapping(entity, id)`. The Lazywait
  * integration itself is untouched.

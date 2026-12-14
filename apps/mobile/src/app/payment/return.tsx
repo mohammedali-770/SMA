@@ -13,8 +13,9 @@
  * and routes: a captured charge → its receipt; anything unresolved → back to
  * checkout, whose mount effect resumes the SAME charge (never a new one).
  *
- * Presentation only in this pass — the effect, the UUID guard and every routing
- * decision are unchanged.
+ * The UUID guard and the routing are as before; the effect now records the
+ * link's session only when nothing else is pending or the same session is (see
+ * the session-flow comment in the effect).
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
@@ -65,9 +66,9 @@ export default function PaymentReturnRoute() {
       const orderId = uuidParam(params.order);
       if (orderId) { cart.clear(); router.replace(`/receipt/${orderId}`); return; }
 
-      // Session flow: the deep-link session id is authoritative for THIS return.
-      // Persist it so the shared recovery resolves exactly this charge (and so a
-      // subsequent cold checkout entry resumes the same one).
+      // Session flow: the deep-link session id is recorded only under the rule
+      // below; when a different session is already pending, the link's id is
+      // ignored and the shared recovery resolves the pending one.
       const sid = uuidParam(params.session);
       // A link may only (re)record the checkout this device already has pending,
       // or the first one. It must never REPLACE a different pending session: any

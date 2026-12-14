@@ -453,9 +453,9 @@ Deno.serve(async (req: Request) => {
   // simply means the receipt shows it as pending and polls, which is the designed
   // behaviour for an order that has not synced yet.
   //
-  // This is the house pattern for a post-write read-back — payment-webhook,
-  // tapVerify and moyasarVerify all degrade to the write's own return — and it is
-  // stricter than all three, which use `??`.
+  // This is the house pattern for a post-write read-back — payment-webhook and
+  // moyasarVerify both degrade to the write's own return — and it is stricter
+  // than both, which use `??`.
   const rereadUsable = isRow(fresh);
   const responseOrder = rereadUsable ? fresh : order;
 

@@ -38,9 +38,11 @@
  * `order_payments[]` and `order_taxes[]`, so it is a POS-side collection rather
  * than caller input.
  *
- * PAYMENTS (Tap freeze — CLAUDE.md §6): the cash/online payment endpoints are
- * TYPED + serialized + validated here, but this client does not wire them into
- * any live payment flow; that remains frozen pending explicit owner approval.
+ * PAYMENTS: the cash/online payment endpoints are TYPED + serialized +
+ * validated here, but this client does not wire them into any live payment
+ * flow. (This said "Tap freeze"; the freeze ended 2026-11-11 and Moyasar is the
+ * provider, CLAUDE.md §6. Wiring these is still ordinary reviewed work, and
+ * anything that reaches Production is its own §5 approval.)
  */
 
 import {
@@ -594,7 +596,7 @@ export function buildFetchOrdersRequest(req: FetchOrdersRequest): LazywaitReques
 }
 
 // ---------------------------------------------------------------------------
-// Payment endpoints — TYPED/SERIALIZED/VALIDATED ONLY (Tap freeze, CLAUDE.md §6)
+// Payment endpoints — TYPED/SERIALIZED/VALIDATED ONLY (not wired live)
 // Exact documented casing preserved: Trans_Amount, Approval_No, Card_Type,
 // Card_Number, transaction_uuid.
 // ---------------------------------------------------------------------------
@@ -923,7 +925,7 @@ export function createLazywaitApiClient(cfg: LazywaitConfig, opts: LazywaitApiCl
       };
     },
 
-    // ---- Payments (Tap freeze — typed transport, not wired live) -----------
+    // ---- Payments (typed transport, not wired live) ------------------------
     updateCashPayment: (req: UpdateCashPaymentRequest) => run(buildUpdateCashPaymentRequest(req), (r) => parseSuccessResponse(r.data)),
     updateOnlinePayment: (req: UpdateOnlinePaymentRequest) => run(buildUpdateOnlinePaymentRequest(req), (r) => parseSuccessResponse(r.data)),
     voidAll: (req: VoidAllRequest) => run(buildVoidAllRequest(req), (r) => parseSuccessResponse(r.data)),

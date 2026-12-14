@@ -19,7 +19,8 @@
  * ────────────────────────────────────────────────────────────────────────────
  * THE IDEMPOTENCY GAP, AND WHY MOYASAR CAN ACTUALLY CLOSE IT
  *
- * `docs/PAYMENT_POSTPONEMENT.md` §7 states the condition for ever re-enabling
+ * `docs/PAYMENT_POSTPONEMENT.md` §7 (history; `docs/PAYMENTS.md` is current)
+ * recorded the condition for ever re-enabling
  * automated refunds: the chosen provider must supply EITHER a true idempotency
  * key on the refund endpoint, OR a reliable refund-status lookup that can
  * resolve an ambiguous attempt before a retry.

@@ -55,8 +55,9 @@ export function cancelOrderConfirmMessage(o: CancelOrderFacts, isRTL: boolean): 
 
 /**
  * Deleting a product is a permanent hard delete: its size tiers, per-branch
- * availability and any points campaign scoped to it go with it. The panel has no
- * way to switch a product off, so this is the only way to take one off the menu.
+ * availability and any points campaign scoped to it go with it. This panel has
+ * no single switch for every branch (availability is per branch, in the branch
+ * policies panel), so this is the only way to take one off every menu at once.
  */
 export function deleteProductConfirmMessage(isRTL: boolean): string {
   return isRTL

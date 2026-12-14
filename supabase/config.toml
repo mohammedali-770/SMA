@@ -86,7 +86,7 @@ verify_jwt = true
 # ---- Payment/refund functions (Moyasar) ----------------------------------
 # Deploying any of these, applying a payment migration and changing payment
 # configuration each remain a separate owner approval (CLAUDE.md §5).
-# Authoritative record: docs/PAYMENT_POSTPONEMENT.md.
+# Authoritative record: docs/PAYMENTS.md (docs/PAYMENT_POSTPONEMENT.md is history).
 
 # Customer-side verification path. Requires a valid user JWT and reads the
 # customer's own order/session under RLS before server-side provider checks.

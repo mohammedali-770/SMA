@@ -1038,9 +1038,10 @@ export function buildCreateOrderPayload(input: CreateOrderInput): BuildResult {
   // customer saw in the app and have printed correctly for weeks; re-basing them
   // exclusive would put prices on the ticket the customer never agreed to.
   //
-  // `is_paid` is still NOT sent — that remains the CLAUDE.md §6 financial signal
-  // reserved for a separate owner decision. Telling a cashier what an order is
-  // worth is not the same as telling the POS it has been paid.
+  // `is_paid` is sent only when the caller passes `isPaid` (below). The sync
+  // worker passes it for a card order whose payment is certain (owner decision
+  // 2026-11-19, `lazywait-sync/index.ts` and `posPaidFlag.ts`). Telling a cashier
+  // what an order is worth is not the same as telling the POS it has been paid.
   if (input.money) {
     const m = input.money;
     // subtotal and total are ALWAYS sent when money is supplied, including a
