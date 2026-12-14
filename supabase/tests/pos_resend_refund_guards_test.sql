@@ -1,7 +1,7 @@
 -- ============================================================================
 -- The POS and refunds stop contradicting each other
 -- (migration 20261022120000_pos_resend_refund_guards.sql; audit findings
--- F-X04-001, F-X03-002 and F-X04-002; docs/MIGRATIONS.md §71).
+-- F-X04-001, F-X03-002 and F-X04-002; docs/MIGRATIONS.md §75).
 --
 -- Every GUARD case fails on the chain before that migration and passes with
 -- it. Every HONEST case passes on both: it is the flow the guard must not
@@ -34,6 +34,7 @@
 --                             walked to delivered, never refunded
 --   CASE 10  g+h              the trigger and the grants
 -- ============================================================================
+\set ON_ERROR_STOP on
 begin;
 
 create function pg_temp.as_nobody() returns void language sql as $$
@@ -241,21 +242,29 @@ declare
   o      public.orders;
   b      public.orders;
   i      int;
-  v_targets text[] := array['preparing', 'ready', 'delivered'];
+  v_targets text[] := array['preparing', 'ready', 'out_for_delivery', 'delivered'];
 begin
-  for i in 1 .. 3 loop
+  for i in 1 .. 4 loop
     v_o := pg_temp.place_cash(v_c);
     if pg_temp.attempt(v_o, 'refused_4xx') <> 'refused_4xx' then
       raise exception 'CASE 1 FAILED: setup, the first attempt did not run';
     end if;
     -- The branch takes it by hand and staff walk it to the target status.
     v_path := (array[array['preparing', '', ''], array['preparing', 'ready', ''],
+                     array['preparing', 'ready', ''],
                      array['preparing', 'ready', 'delivered']])[i:i];
     foreach v_step in array v_path loop
       if v_step <> '' and pg_temp.admin_status(v_o, v_step) <> 'OK' then
         raise exception 'CASE 1 FAILED: setup, staff could not move a cash order to %', v_step;
       end if;
     end loop;
+    -- A pickup cash order has no staff path to out_for_delivery; put it there
+    -- with triggers off, as CASE 5 does (audit F-DELTA-06-003).
+    if v_targets[i] = 'out_for_delivery' then
+      set local session_replication_role = replica;
+      update public.orders set status = 'out_for_delivery' where id = v_o;
+      set local session_replication_role = origin;
+    end if;
     select * into b from public.orders where id = v_o;
     if b.status::text is distinct from v_targets[i] or b.lazywait_sync_state is distinct from 'blocked'
        or b.pos_create_attempted_at is not null then
@@ -294,11 +303,16 @@ declare
   o     public.orders;
   v_st  text;
 begin
-  foreach v_st in array array['preparing', 'ready', 'delivered'] loop
+  foreach v_st in array array['preparing', 'ready', 'out_for_delivery', 'delivered'] loop
     v_o := pg_temp.place_cash(v_c);
     perform pg_temp.attempt(v_o, 'refused_4xx');
     perform pg_temp.admin_status(v_o, 'preparing');
-    if v_st in ('ready', 'delivered') then perform pg_temp.admin_status(v_o, 'ready'); end if;
+    if v_st in ('ready', 'out_for_delivery', 'delivered') then perform pg_temp.admin_status(v_o, 'ready'); end if;
+    if v_st = 'out_for_delivery' then
+      set local session_replication_role = replica;
+      update public.orders set status = 'out_for_delivery' where id = v_o;
+      set local session_replication_role = origin;
+    end if;
     if v_st = 'delivered' then perform pg_temp.admin_status(v_o, 'delivered'); end if;
     if (select status::text from public.orders where id = v_o) is distinct from v_st then
       raise exception 'CASE 2 FAILED: setup did not reach %', v_st;
@@ -707,5 +721,8 @@ begin
   end loop;
 end $$;
 
-select 'pos_resend_refund_guards_test: all cases passed' as result;
+-- No unconditional success line (audit F-DELTA-06-004): with ON_ERROR_STOP
+-- (set at the top, and by .github/sql-ci/run.sh) a failed case stops the file
+-- before this point, so reaching it means every case passed.
+do $$ begin raise notice 'pos_resend_refund_guards_test: all cases passed'; end $$;
 rollback;
