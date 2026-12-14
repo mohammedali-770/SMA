@@ -15,7 +15,9 @@
 --
 -- Every GUARD case fails on the chain before that migration and passes with
 -- it. Every HONEST case passes on both: it is the flow the guard must not
--- break. Each raises 'CASE n FAILED: ...'. To see every case on an older
+-- break. Exception: CASE 2 was amended for 20261022120000_pos_resend_refund_guards
+-- and now also fails on a chain without that migration (note added 2026-12-14).
+-- Each raises 'CASE n FAILED: ...'. To see every case on an older
 -- chain, run it with -v ON_ERROR_STOP=0 -v ON_ERROR_ROLLBACK=on.
 --
 --   CASE 1   guard   PG-03  Resend: a cancelled order is refused, with a reason and
@@ -225,9 +227,9 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- CASE 2 — honest: an eligible order in every status but cancelled is still
--- re-queued. Every status is probed, so a guard that also refused a later
--- status (a paid order that failed to send while it was being prepared) fails.
+-- CASE 2 — honest: an eligible received order is still re-queued; every status
+-- is probed (the original rule, that every status but cancelled is re-queued,
+-- is the defect the amendment below records).
 -- ---------------------------------------------------------------------------
 -- AMENDED for 20261022120000_pos_resend_refund_guards (audit F-X04-001). The
 -- paragraph above is the rule that finding records as the defect: a Resend on an
@@ -334,8 +336,10 @@ begin
     raise exception 'CASE 5 FAILED: the claimed order is not syncing';
   end if;
 
-  -- Every other status still reaches the POS: the filter is "not cancelled",
-  -- not "received or preparing".
+  -- Every other status is still CLAIMED: the claim's filter is "not cancelled",
+  -- not "received or preparing". A claimed ready, out_for_delivery or delivered
+  -- order is then parked by the send gate (20261022120000) and never reaches
+  -- the POS.
   foreach v_status in array array['preparing', 'ready', 'out_for_delivery', 'delivered']::public.order_status[] loop
     v_other := pg_temp.new_order(null, v_status, 'cash', 'pending', 'pending', 0, now() - interval '1 minute');
     select count(*) into v_n from public.claim_lazywait_sync_one(v_other);

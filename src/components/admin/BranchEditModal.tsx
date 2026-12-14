@@ -46,7 +46,9 @@ const parseTyped = (v: string): number | null => {
  * toggles — then saves via the admin-only branch update path (server RLS is the
  * real gate; accountants open this read-only). Cancel closes without saving.
  *
- * Validation, the save payload and the read-only mode are carried over exactly.
+ * The read-only mode is as before. Validation now also refuses non-numeric
+ * coordinates, a pin with one coordinate, and a non-numeric fee or minimum, and
+ * the save sends only the changed fields (`changedPatch`).
  * Note that `disabled` hides the Save button entirely rather than greying it:
  * an accountant's write is refused by RLS, so a live-looking button would
  * advertise something they can never complete.
