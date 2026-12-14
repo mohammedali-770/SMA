@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**346 TypeScript test files declaring 5005 test blocks, plus 122 SQL suites.**
+**353 TypeScript test files declaring 5119 test blocks, plus 122 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -468,10 +468,11 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-78 files, 1398 declared test blocks.
+85 files, 1512 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
+| `supabase/functions/_shared/accountDeleteProcessHandler.test.ts` | 18 | account-delete-process caller gate |
 | `supabase/functions/_shared/accountDeleteRequestHandler.test.ts` | 17 | account-delete-request gates |
 | `supabase/functions/_shared/accountDeletion.test.ts` | 28 | classifyBlockers — only real, prioritized states |
 | `supabase/functions/_shared/accountDeletionCapturableWiring.test.ts` | 3 | account-delete-process blocks on capturable checkout sessions |
@@ -479,11 +480,13 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/adminAuth.test.ts` | 9 | decideAdminAuthorization |
 | `supabase/functions/_shared/adminAuthWiring.test.ts` | 19 | %s admin gate wiring |
 | `supabase/functions/_shared/adminPush.test.ts` | 50 | scopeFor |
+| `supabase/functions/_shared/adminPushDispatchHandler.test.ts` | 24 | admin-push-dispatch caller gate |
 | `supabase/functions/_shared/adminPushWiring.test.ts` | 29 | the admin channel is separate from the customer channel |
 | `supabase/functions/_shared/alertDispatchWiring.test.ts` | 18 | operations-alert-dispatch is inert until deliberately enabled |
 | `supabase/functions/_shared/apiKeys.test.ts` | 16 | key selection |
 | `supabase/functions/_shared/auditTrailWiring.test.ts` | 11 | push-dispatch broadcast: targeting and send unchanged |
 | `supabase/functions/_shared/authHook.test.ts` | 14 | normalizeHookSecret |
+| `supabase/functions/_shared/authSendSmsWhatsappHandler.test.ts` | 16 | auth-send-sms-whatsapp signature gate |
 | `supabase/functions/_shared/deployFunctionsWiring.test.ts` | 9 | deploy-functions.yml |
 | `supabase/functions/_shared/emailTestConfigHandler.test.ts` | 11 | email-test-config admin gate |
 | `supabase/functions/_shared/emailTestConfigWiring.test.ts` | 7 | email-test-config validates the SMTP endpoint before connecting |
@@ -500,12 +503,14 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/lazywaitPaidLookupDeferral.test.ts` | 7 | a card-paid order whose payment lookup fails is deferred, never sent unpaid |
 | `supabase/functions/_shared/lazywaitReapWithoutWorkerWiring.test.ts` | 2 | the SQL reap matches the worker |
 | `supabase/functions/_shared/lazywaitSweepsWiring.test.ts` | 9 | lazywait-sync sweeps run when the integration is off or misconfigured |
+| `supabase/functions/_shared/lazywaitWebhookHandler.test.ts` | 10 | lazywait-webhook gate |
 | `supabase/functions/_shared/legacyKeyGuard.test.ts` | 6 | the legacy Supabase API keys stay out of the tree |
 | `supabase/functions/_shared/moyasar.test.ts` | 123 | minor units (halalas) |
 | `supabase/functions/_shared/moyasarBindingMismatch.test.ts` | 5 | a paid Moyasar payment that does not match its attempt (%s flow) |
 | `supabase/functions/_shared/moyasarDuplicatePayment.test.ts` | 30 | a declined payment no longer closes its attempt (C1 part 1) |
 | `supabase/functions/_shared/moyasarHttp.test.ts` | 10 | parseMoyasarProxyUrl |
 | `supabase/functions/_shared/moyasarRefund.test.ts` | 49 | moyasarRefundUrl / moyasarPaymentUrl |
+| `supabase/functions/_shared/operationsAlertDispatchHandler.test.ts` | 20 | operations-alert-dispatch caller gate |
 | `supabase/functions/_shared/orderIntakeHandler.test.ts` | 12 | order-intake refuses before placing anything |
 | `supabase/functions/_shared/orderIntakeSyncWiring.test.ts` | 35 | order-intake — immediate POS sync, and no premature promise |
 | `supabase/functions/_shared/paymentAdminTestReturnHandler.test.ts` | 3 | payment-admin-test-return |
@@ -545,6 +550,8 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/whatsappLoginSendWiring.test.ts` | 14 | whatsappSend.ts — the Meta send has a deadline |
 | `supabase/functions/_shared/whatsappSendOtpHandler.test.ts` | 10 | whatsapp-send-otp refuses before any provider work |
 | `supabase/functions/_shared/whatsappTestConfigHandler.test.ts` | 12 | whatsapp-test-config admin gate |
+| `supabase/functions/_shared/whatsappVerifyOtpHandler.test.ts` | 13 | whatsapp-verify-otp gate |
+| `supabase/functions/_shared/whatsappWebhookHandler.test.ts` | 13 | whatsapp-webhook GET (subscription handshake) |
 | `supabase/functions/payment-return/returnLink.test.ts` | 11 | sanitizeUuid |
 | `supabase/functions/push-dispatch/broadcastLog.test.ts` | 9 | broadcast log row |
 | `supabase/functions/push-dispatch/expoHeaders.test.ts` | 7 | expoPushHeaders |

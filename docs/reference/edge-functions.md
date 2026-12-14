@@ -50,6 +50,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/__fixtures__/handlerFakes.ts`
 - `_shared/__fixtures__/paymentFakes.ts`
 - `_shared/__fixtures__/paymentRuntime.ts`
+- `_shared/accountDeleteProcessHandler.test.ts`
 - `_shared/accountDeleteRequestHandler.test.ts`
 - `_shared/accountDeletion.test.ts`
 - `_shared/accountDeletion.ts`
@@ -60,6 +61,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/adminAuthWiring.test.ts`
 - `_shared/adminPush.test.ts`
 - `_shared/adminPush.ts`
+- `_shared/adminPushDispatchHandler.test.ts`
 - `_shared/adminPushWiring.test.ts`
 - `_shared/alertDispatchWiring.test.ts`
 - `_shared/apiKeys.test.ts`
@@ -67,6 +69,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/auditTrailWiring.test.ts`
 - `_shared/authHook.test.ts`
 - `_shared/authHook.ts`
+- `_shared/authSendSmsWhatsappHandler.test.ts`
 - `_shared/cors.ts`
 - `_shared/deployFunctionsWiring.test.ts`
 - `_shared/emailTestConfigHandler.test.ts`
@@ -88,6 +91,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/lazywaitPaidLookupDeferral.test.ts`
 - `_shared/lazywaitReapWithoutWorkerWiring.test.ts`
 - `_shared/lazywaitSweepsWiring.test.ts`
+- `_shared/lazywaitWebhookHandler.test.ts`
 - `_shared/legacyKeyGuard.test.ts`
 - `_shared/moyasar.test.ts`
 - `_shared/moyasar.ts`
@@ -98,6 +102,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/moyasarRefund.test.ts`
 - `_shared/moyasarRefund.ts`
 - `_shared/moyasarVerify.ts`
+- `_shared/operationsAlertDispatchHandler.test.ts`
 - `_shared/orderIntakeHandler.test.ts`
 - `_shared/orderIntakeSyncWiring.test.ts`
 - `_shared/paymentAdminTestReturnHandler.test.ts`
@@ -150,3 +155,5 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/whatsappSend.ts`
 - `_shared/whatsappSendOtpHandler.test.ts`
 - `_shared/whatsappTestConfigHandler.test.ts`
+- `_shared/whatsappVerifyOtpHandler.test.ts`
+- `_shared/whatsappWebhookHandler.test.ts`
