@@ -33,7 +33,15 @@ declare
   v_bad   text[] := array[
     'http://example.test/a.jpg', 'javascript:alert(1)', 'data:image/png;base64,AAAA',
     'https://user@example.test/a.jpg', 'https://exa mple.test/a.jpg', '//example.test/a.jpg',
-    'https://example.test/' || repeat('a', 2100)];
+    'https://example.test/' || repeat('a', 2100),
+    -- Audit F-DELTA-05-003: whitespace and control characters anywhere, a
+    -- backslash in the host, and the length bound one past its maximum.
+    'https://example.test/a' || chr(9) || 'b.jpg',     -- tab in the path
+    'https://example.test/a' || chr(10) || 'b.jpg',    -- newline in the path
+    'https://example.test/a b.jpg',                    -- space in the path
+    'https://example.test/a' || chr(1) || 'b.jpg',     -- control, not whitespace
+    'https://exa\mple.test/a.jpg',                     -- backslash in the host
+    'https://example.test/' || repeat('a', 2028)];     -- 2049 characters
 begin
   insert into auth.users(id, email) values (v_admin, 'a@x');
   insert into public.profiles(id, role) values (v_admin, 'admin');
@@ -46,7 +54,14 @@ begin
   insert into public.products(category_id, name_en, name_ar, price, image_url)
   values (v_cat, 'P-null', 'P', 1, null),
          (v_cat, 'P-empty', 'P', 1, ''),
-         (v_cat, 'P-https', 'P', 1, 'https://abc.supabase.co/storage/v1/object/public/product-images/products/1-2.webp');
+         (v_cat, 'P-https', 'P', 1, 'https://abc.supabase.co/storage/v1/object/public/product-images/products/1-2.webp'),
+         -- exactly 2048 characters: the maximum is accepted (its refused
+         -- neighbour, 2049, is in v_bad)
+         (v_cat, 'P-max', 'P', 1, 'https://example.test/' || repeat('a', 2027));
+  if length('https://example.test/' || repeat('a', 2027)) <> 2048
+     or length(v_bad[array_length(v_bad, 1)]) <> 2049 then
+    raise exception '1. boundary fixtures are not 2048 / 2049 characters';
+  end if;
 
   foreach v_s in array v_bad loop
     begin

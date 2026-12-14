@@ -36,12 +36,19 @@ values ('0f190000-0000-0000-0000-0000000ad001', 'admin', 'LPR Admin', null)
 on conflict (id) do update set role = 'admin';
 
 -- A customer per case, so no case meets another's open-order limit.
+-- Phone numbers are whole literals from scripts/test-phone-allowlist.json, so
+-- the allowlist scanner sees each one (audit F-DELTA-06-005).
 create or replace function pg_temp.mk(p_n int, p_pts int) returns uuid language plpgsql as $$
-declare v uuid := ('0f190000-0000-0000-0000-' || lpad(p_n::text, 12, '0'))::uuid;
+declare
+  v uuid := ('0f190000-0000-0000-0000-' || lpad(p_n::text, 12, '0'))::uuid;
+  v_phone text := (array['+966500000001', '+966500000002', '+966500000003', '+966500000004',
+                         '+966500000005', '+966500000006', '+966500000007', '+966500000008',
+                         '+966500000009', '+966500000010', '+966500000011'])[p_n];
 begin
+  if v_phone is null then raise exception 'FIXTURE: no allowlisted phone for customer %', p_n; end if;
   insert into auth.users (id, email) values (v, 'lpr-' || p_n || '@x');
   insert into public.profiles (id, role, full_name, phone_number, loyalty_points, phone_verified)
-  values (v, 'customer', 'LPR ' || p_n, '+9665000191' || lpad(p_n::text, 2, '0'), p_pts, true)
+  values (v, 'customer', 'LPR ' || p_n, v_phone, p_pts, true)
   on conflict (id) do update set loyalty_points = excluded.loyalty_points, phone_verified = true;
   return v;
 end $$;

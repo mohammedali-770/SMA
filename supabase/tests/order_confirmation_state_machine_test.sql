@@ -461,12 +461,18 @@ begin
   begin
     update public.orders set refund_state = 'pending' where id = v_claim.order_id;
     raise exception 'GUARD FAILED: refunded -> pending was allowed';
-  exception when sqlstate 'P0001' then null;
+  exception when sqlstate 'P0001' then
+    -- The guard and this block's own failure share P0001; only the guard's
+    -- refusal may be swallowed (audit F-X12-001).
+    if sqlerrm like 'GUARD FAILED%' then raise; end if;
   end;
   begin
     update public.orders set refund_state = 'none' where id = v_claim.order_id;
     raise exception 'GUARD FAILED: refunded -> none was allowed';
-  exception when sqlstate 'P0001' then null;
+  exception when sqlstate 'P0001' then
+    -- The guard and this block's own failure share P0001; only the guard's
+    -- refusal may be swallowed (audit F-X12-001).
+    if sqlerrm like 'GUARD FAILED%' then raise; end if;
   end;
 
   -- An illegal jump is rejected outright. v_o2 is enrolled only now, so the
@@ -478,7 +484,10 @@ begin
   begin
     update public.orders set refund_state = 'refunded' where id = v_o2;
     raise exception 'GUARD FAILED: pending -> refunded skipped processing';
-  exception when sqlstate 'P0001' then null;
+  exception when sqlstate 'P0001' then
+    -- The guard and this block's own failure share P0001; only the guard's
+    -- refusal may be swallowed (audit F-X12-001).
+    if sqlerrm like 'GUARD FAILED%' then raise; end if;
   end;
 
   -- At most one live-or-succeeded refund per order, forever.

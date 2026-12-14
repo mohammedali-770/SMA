@@ -136,6 +136,9 @@ begin
   for r in select * from (values
       -- label,        base type,  base addr, new branch, new type,  new addr, coupon,      notes,       points, qty
       ('order type',   'pickup',   null::uuid, b1,        'delivery', ad1,      null::text,  null::text,  0,      2),
+      -- the type alone: the address is ad1 on both sides, so only order_type
+      -- can tell the two calls apart (audit F-DELTA-05-002)
+      ('type alone',   'delivery', ad1,        b1,        'pickup',   ad1,      null,        null,        0,      2),
       ('branch',       'pickup',   null,       b2,        'pickup',   null,     null,        null,        0,      2),
       ('address',      'delivery', ad1,        b1,        'delivery', ad2,      null,        null,        0,      2),
       ('coupon',       'pickup',   null,       b1,        'pickup',   null,     'SEEDFIX10', null,        0,      2),
@@ -157,7 +160,9 @@ begin
       raise exception 'CASE 2 FAILED (%): new session % / key %', r.label, new.status, new.idempotency_key;
     end if;
     if new.branch_id is distinct from r.nb or new.order_type is distinct from r.nt::public.order_type
-       or new.address_id is distinct from r.na or new.coupon_code is distinct from r.nc
+       -- a pickup session stores no address, even when the call passed one
+       or new.address_id is distinct from (case when r.nt = 'pickup' then null else r.na end)
+       or new.coupon_code is distinct from r.nc
        or new.notes is distinct from r.nn or new.loyalty_points is distinct from r.np
        or (new.snapshot->'items'->0->>'quantity')::int is distinct from r.nq then
       raise exception 'CASE 2 FAILED (%): the new session does not carry the new inputs', r.label;
