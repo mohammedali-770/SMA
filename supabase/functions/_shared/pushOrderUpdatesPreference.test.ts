@@ -31,7 +31,10 @@ vi.mock('./supabaseClient.ts', () => {
           const rows = currentDb().rows(table);
           const dup = rows.some(
             (r) =>
-              r.kind === row.kind && r.order_id === row.order_id && r.status === row.status && row.order_id != null,
+              r.kind === row.kind &&
+              r.order_id === row.order_id &&
+              r.status === row.status &&
+              row.order_id != null,
           );
           if (dup) return { error: { message: 'duplicate key' } };
           rows.push({ id: crypto.randomUUID(), attempt_count: 1, ...structuredClone(row) });
@@ -105,7 +108,10 @@ function seed(orderStatus: string): string {
   const orderId = crypto.randomUUID();
   const customerId = crypto.randomUUID();
   db.rows('orders').push({ id: orderId, customer_id: customerId, status: orderStatus, order_type: 'pickup' });
-  for (const [tag, wants] of [['on', true], ['off', false]] as const) {
+  for (const [tag, wants] of [
+    ['on', true],
+    ['off', false],
+  ] as const) {
     db.rows('push_devices').push({
       id: crypto.randomUUID(),
       customer_id: customerId,
