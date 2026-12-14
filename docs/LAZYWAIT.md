@@ -143,8 +143,12 @@ create-order confirmation classification are unchanged, and tests pin that.
 Coverage: `_shared/lazywait.test.ts` (resolver + transport),
 `_shared/lazywaitApi.test.ts` (client construction), and
 `_shared/lazywaitBaseUrlWiring.test.ts` (a source-shape tripwire that the
-handlers call the guard *before* claiming or sending — the handlers import
-Deno-only modules, so Vitest cannot execute them).
+handlers call the guard *before* claiming or sending). Since 2026-12-14
+`_shared/lazywaitCatalogHandler.test.ts` also EXECUTES the `lazywait-catalog`
+handler over fakes with a stubbed `fetch`: a base URL off the allowlist, over
+`http:` or blank refuses with `400` and no request leaves, so the token is never
+sent; and a failed endpoint neither prunes its cached rows nor echoes a Bearer
+token (audit F-DYN-deno-001).
 
 **Still open (not changed here):**
 

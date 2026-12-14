@@ -315,6 +315,13 @@ Three details that are deliberate rather than incidental:
   plain `forbidden` a non-admin gets. The admin console surfaces the `error`
   sentence verbatim, so it reads as an instruction to complete the two-factor step.
 
+**Executed, not only read (added 2026-12-14, audit F-DYN-deno-001).**
+`_shared/whatsappTestConfigHandler.test.ts` runs the real handler over fakes and
+asserts each refusal above (no user, `forbidden`, `mfa_required`, a failed
+`is_admin()`) reaches no Meta request; `_shared/whatsappSendOtpHandler.test.ts`
+does the same for `whatsapp-send-otp`'s signed-in, own-auth-phone and
+`phone_verification`-only rules. Every `fetch` is stubbed and nothing is sent.
+
 **Who this affects.** The admin console already demands TOTP at sign-in
 (`StaffMfaGate`), so the normal UI path is unchanged. It bites an admin account
 with no enrolled TOTP factor calling the function directly. As of 2026-08-23 one of

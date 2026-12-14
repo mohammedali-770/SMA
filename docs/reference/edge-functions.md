@@ -46,9 +46,11 @@ Every Deno Edge Function in the repository, what it does, how it reaches product
 
 Code under `supabase/functions/_shared/` is imported by the functions above and is not itself deployable.
 
+- `_shared/__fixtures__/callerFakes.ts`
 - `_shared/__fixtures__/handlerFakes.ts`
 - `_shared/__fixtures__/paymentFakes.ts`
 - `_shared/__fixtures__/paymentRuntime.ts`
+- `_shared/accountDeleteRequestHandler.test.ts`
 - `_shared/accountDeletion.test.ts`
 - `_shared/accountDeletion.ts`
 - `_shared/accountDeletionCapturableWiring.test.ts`
@@ -67,6 +69,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/authHook.ts`
 - `_shared/cors.ts`
 - `_shared/deployFunctionsWiring.test.ts`
+- `_shared/emailTestConfigHandler.test.ts`
 - `_shared/emailTestConfigWiring.test.ts`
 - `_shared/functionRegion.test.ts`
 - `_shared/functionRegion.ts`
@@ -78,6 +81,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/lazywaitCancelledGate.test.ts`
 - `_shared/lazywaitCatalog.test.ts`
 - `_shared/lazywaitCatalog.ts`
+- `_shared/lazywaitCatalogHandler.test.ts`
 - `_shared/lazywaitConnectFailure.test.ts`
 - `_shared/lazywaitGateLogWiring.test.ts`
 - `_shared/lazywaitOrderPayments.test.ts`
@@ -94,7 +98,9 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/moyasarRefund.test.ts`
 - `_shared/moyasarRefund.ts`
 - `_shared/moyasarVerify.ts`
+- `_shared/orderIntakeHandler.test.ts`
 - `_shared/orderIntakeSyncWiring.test.ts`
+- `_shared/paymentAdminTestReturnHandler.test.ts`
 - `_shared/paymentAfterResponse.test.ts`
 - `_shared/paymentInitiateGuards.test.ts`
 - `_shared/paymentInitiateSingleInvoice.test.ts`
@@ -105,11 +111,13 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/paymentReconcileWiring.test.ts`
 - `_shared/paymentRefundQueue.test.ts`
 - `_shared/paymentRefundUnreadableLookup.test.ts`
+- `_shared/paymentReturnHandler.test.ts`
 - `_shared/paymentSync.ts`
 - `_shared/paymentSyncDisclosure.test.ts`
 - `_shared/paymentSyncKick.test.ts`
 - `_shared/paymentTestCheckout.test.ts`
 - `_shared/paymentTestCheckout.ts`
+- `_shared/paymentTestConfigHandler.test.ts`
 - `_shared/paymentVerifyTerminal.test.ts`
 - `_shared/paymentWebhookDeferral.test.ts`
 - `_shared/paymentWebhookSiblingInvoiceRead.test.ts`
@@ -129,6 +137,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/secrets.ts`
 - `_shared/smtpTarget.test.ts`
 - `_shared/smtpTarget.ts`
+- `_shared/staffAccountsHandler.test.ts`
 - `_shared/supabaseClient.ts`
 - `_shared/syncLog.test.ts`
 - `_shared/syncLog.ts`
@@ -139,3 +148,5 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/whatsapp.ts`
 - `_shared/whatsappLoginSendWiring.test.ts`
 - `_shared/whatsappSend.ts`
+- `_shared/whatsappSendOtpHandler.test.ts`
+- `_shared/whatsappTestConfigHandler.test.ts`

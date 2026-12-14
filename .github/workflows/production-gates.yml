@@ -114,8 +114,10 @@ jobs:
       # the lock does not hold, fails here instead of being fetched as found
       # (audit F-X13-001; was `--no-lock` until 2026-12-09). Bump a pin and
       # regenerate the lock in one change: docs/DEPENDENCY_ADVISORIES.md §9.
+      # lazywaitApi.ts is library code no entrypoint imports, so the
+      # entrypoint glob alone would never typecheck it (audit F-DYN-deno-002).
       - name: Typecheck all Edge Function entrypoints
-        run: deno check --lock=supabase/functions/deno.lock --frozen --node-modules-dir=none supabase/functions/*/index.ts
+        run: deno check --lock=supabase/functions/deno.lock --frozen --node-modules-dir=none supabase/functions/*/index.ts supabase/functions/_shared/lazywaitApi.ts
 
       # Tests that CALL a handler rather than read its source. Each function
       # under test exports its handler from a module beside index.ts, which
