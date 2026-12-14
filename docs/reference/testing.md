@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**335 TypeScript test files declaring 4875 test blocks, plus 121 SQL suites.**
+**336 TypeScript test files declaring 4885 test blocks, plus 121 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -307,7 +307,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-153 files, 2067 declared test blocks.
+153 files, 2074 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -379,7 +379,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/ops/opsRefreshQueue.test.ts` | 5 | makeRefreshQueue |
 | `src/components/ops/opsStrings.test.ts` | 4 | ops console copy |
 | `src/components/ops/RequestsWaitingCard.test.tsx` | 7 | RequestsWaitingCard |
-| `src/components/ops/useOpsLang.test.ts` | 11 | useOpsLang |
+| `src/components/ops/useOpsLang.test.ts` | 13 | useOpsLang |
 | `src/components/Price.contract.test.tsx` | 13 | digits render mono |
 | `src/components/Price.test.tsx` | 6 | Price (web) |
 | `src/components/PriceMigration.test.tsx` | 10 | Price migration — displayed values are byte-identical to toFixed(2) |
@@ -389,7 +389,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/context/signOutWiring.test.ts` | 2 | sign-out only resets the screen after the session really ended |
 | `src/context/staffInitialLoad.test.ts` | 5 | runStaffInitialLoad |
 | `src/design-system/buttonState.test.ts` | 10 | resolveButtonState |
-| `src/design-system/contrastContract.test.ts` | 12 | muted ink clears WCAG AA for normal text |
+| `src/design-system/contrastContract.test.ts` | 14 | muted ink clears WCAG AA for normal text |
 | `src/design-system/fieldState.test.ts` | 15 | resolveFieldState — accessibility wiring |
 | `src/design-system/money.test.ts` | 19 | formatAmount — en-SA |
 | `src/design-system/ui/Button.test.tsx` | 8 | Button (web) |
@@ -449,7 +449,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/paymentGatewayApi.test.ts` | 5 | paymentGateway.testCheckoutResult |
 | `src/lib/productEditMapper.test.ts` | 2 | product write mapping |
 | `src/lib/productImages.test.ts` | 21 | product image type gate |
-| `src/lib/productImagesRemove.test.ts` | 5 | productImages.removeByUrl |
+| `src/lib/productImagesRemove.test.ts` | 8 | productImages.removeByUrl |
 | `src/lib/pwa/adminPushState.test.ts` | 9 | resolveAdminPushState |
 | `src/lib/pwa/pushSubscription.test.ts` | 13 | urlBase64ToUint8Array |
 | `src/lib/pwa/pushSupport.test.ts` | 16 | pushReadiness |
@@ -467,7 +467,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-67 files, 1275 declared test blocks.
+68 files, 1278 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -522,6 +522,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/posPaidFlag.test.ts` | 32 | posIsPaidFlag: a ticket is created paid only when the payment is certain |
 | `supabase/functions/_shared/pushAdminGateBehaviour.test.ts` | 9 | push-dispatch %s: the admin gate |
 | `supabase/functions/_shared/pushDispatchTimeoutWiring.test.ts` | 7 | push-dispatch: the Expo send is bounded |
+| `supabase/functions/_shared/pushOrderUpdatesPreference.test.ts` | 3 | push-dispatch honours order_updates_enabled = false |
 | `supabase/functions/_shared/pushPosSyncCancelled.test.ts` | 6 | push-dispatch pos_sync: a cancelled order is told nothing about the POS |
 | `supabase/functions/_shared/pushReadyCopyWiring.test.ts` | 5 | push-dispatch ready copy is order-type aware |
 | `supabase/functions/_shared/pushStaleAudienceCopy.test.ts` | 17 | pos_sync: a queued message that has gone stale is closed, not sent |

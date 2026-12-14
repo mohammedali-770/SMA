@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 
-import { useOpsLang, useOpsLangFollower } from './useOpsLang';
+import { OPS_LANG_EVENT, useOpsLang, useOpsLangFollower } from './useOpsLang';
 
 const KEY = 'sm-ops-lang-v2';
 
@@ -110,6 +110,48 @@ describe('useOpsLangFollower (the console shell)', () => {
       Storage.prototype.setItem = real;
     }
   });
+
+  it('a default is never announced: mounting the console leaves the shell on its own fallback', () => {
+    // F-DELTA-13-002. The event is a CHOICE, like storage. If mounting
+    // useOpsLang('ar') announced its default, the shell would treat 'ar' as
+    // chosen and override the sign-in screen's 'en' fallback.
+    const heard: unknown[] = [];
+    const listen = (e: Event) => heard.push((e as CustomEvent).detail);
+    window.addEventListener(OPS_LANG_EVENT, listen);
+    try {
+      const shell = renderHook(() => useOpsLangFollower('en'));
+      const console_ = renderHook(() => useOpsLang('ar'));
+      expect(console_.result.current.lang).toBe('ar');
+      expect(heard).toEqual([]);
+      expect(shell.result.current.lang).toBe('en');
+
+      // A real choice is announced, and only then does the shell follow.
+      act(() => console_.result.current.toggle());
+      act(() => console_.result.current.toggle());
+      expect(heard).toEqual(['en', 'ar']);
+      expect(shell.result.current.lang).toBe('ar');
+    } finally {
+      window.removeEventListener(OPS_LANG_EVENT, listen);
+    }
+  });
+
+  it.each([['fr'], [''], [null], [undefined], [42], [{ lang: 'en' }]])(
+    'ignores an event whose detail is not a language (%j)',
+    (detail) => {
+      const shell = renderHook(() => useOpsLangFollower('ar'));
+      act(() => {
+        window.dispatchEvent(new CustomEvent(OPS_LANG_EVENT, { detail }));
+      });
+      expect(shell.result.current.lang).toBe('ar');
+      expect(shell.result.current.dir).toBe('rtl');
+
+      // A valid event after the bad one still lands.
+      act(() => {
+        window.dispatchEvent(new CustomEvent(OPS_LANG_EVENT, { detail: 'en' }));
+      });
+      expect(shell.result.current.lang).toBe('en');
+    },
+  );
 
   it('never writes storage or changes the document by itself', () => {
     document.documentElement.lang = 'fr';

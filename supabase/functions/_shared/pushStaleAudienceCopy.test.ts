@@ -7,8 +7,11 @@ import { currentDb, freshDb, loadHandler, type FakeDb, type Row } from './__fixt
  * Three changes to live customer messaging in push-dispatch, driven through the
  * REAL handler over handlerFakes.ts (CLAUDE.md section 7: push is live):
  *
- *   F-X08-002  a queued POS-outcome message older than 30 minutes is closed as
- *              superseded instead of sent when the master flag comes back;
+ *   F-X08-002  a queued `pos_confirmed` message older than 30 minutes is closed
+ *              as superseded instead of sent when the master flag comes back;
+ *              the other three POS-outcome messages are sent however old they
+ *              are, because they are claimed against the order's current sync
+ *              state (push-dispatch POS_SYNC_MAX_AGE_MS);
  *   F-X08-003  a broadcast skips a customer whose account-deletion request is in
  *              flight (it can only shrink the audience);
  *   F-X08-004  the `delivered` push says "Collected" to a PICKUP customer, and

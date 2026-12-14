@@ -139,6 +139,11 @@ describe('parseSmtpTarget', () => {
         { from_email: 'a@b.example\u0007' },
       ],
       ['from_email that is not an address', { from_email: 'not-an-address' }],
+      // The header's "no quote" rule (F-DELTA-08-002): a double quote in either
+      // half, or one wrapping the local part, is refused.
+      ['from_email with a double quote in the local part', { from_email: 'a"b@c.example' }],
+      ['from_email with a double quote in the domain', { from_email: 'a@b"c.example' }],
+      ['from_email with a quoted local part', { from_email: '"alerts"@spicymeal.com.sa' }],
       ['reply_to with CRLF and a Bcc header', { reply_to: 'a@b.example\r\nBcc: x@y.example' }],
       ['reply_to with a bare LF', { reply_to: 'a@b.example\nBcc: x@y.example' }],
       [
@@ -146,6 +151,8 @@ describe('parseSmtpTarget', () => {
         { reply_to: 'a@b.example\u0000' },
       ],
       ['reply_to that is not an address', { reply_to: 'not-an-address' }],
+      ['reply_to with a double quote in the local part', { reply_to: 'a"b@c.example' }],
+      ['reply_to with a double quote in the domain', { reply_to: 'a@b.ex"ample' }],
     ];
 
     it.each(bad)('refuses %s', (_name, patch) => {
