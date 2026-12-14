@@ -162,8 +162,10 @@ begin
 
   select count(*) into v_n from public.checkout_sessions where customer_id = v_cust;
   if v_n <> 0 then raise exception 'CASE A2 FAILED: % sessions survived erasure', v_n; end if;
-  select count(*) into v_n from public.payment_records where order_id is null and checkout_session_id is null;
-  if v_n <> 0 then raise exception 'CASE A2 FAILED: % orphan payment records', v_n; end if;
+  -- No "orphan record" count here: payment_records_owner_ck (asserted in A1)
+  -- makes a row with neither an order nor a session impossible, so such a
+  -- count could never fail (audit F-DELTA-06-003). The next check is the one
+  -- that can: an attempt that never became an order must be gone.
   select count(*) into v_n from public.payment_records where provider_ref is null and order_id is null;
   if v_n <> 0 then raise exception 'CASE A2 FAILED: % attempt records without an order survived', v_n; end if;
 
@@ -209,19 +211,49 @@ begin
 end $$;
 
 -- ===========================================================================
--- A4. The refund path can still find the charge after erasure: a refund
---     opened on the erased customer's order carries the provider reference.
+-- A4. The refund path can still find the charge after erasure: cancelling
+--     the erased customer's paid order opens a refund (through the real
+--     open_order_refund_record trigger) that carries the provider reference
+--     of the kept payment record. Audit F-DELTA-06-003: this case used to
+--     read the reference back with a join and open nothing.
 -- ===========================================================================
 do $$
-declare v_ref text;
+declare
+  v_admin uuid := gen_random_uuid();
+  v_order uuid;
+  v_pay   uuid;
+  v_n     int;
+  rf      public.order_refunds;
 begin
-  select pr.provider_ref into v_ref
-    from public.orders o join public.payment_records pr on pr.order_id = o.id and pr.status = 'paid'
-   where pr.provider_ref = 'pay_prr_route_a';
-  if v_ref is distinct from 'pay_prr_route_a' then
-    raise exception 'CASE A4 FAILED: no paid record with a provider reference for the erased order';
+  select pr.order_id, pr.id into v_order, v_pay
+    from public.payment_records pr where pr.provider_ref = 'pay_prr_route_a' and pr.status = 'paid';
+  if v_order is null then
+    raise exception 'CASE A4 FIXTURE: no paid record for the erased order';
   end if;
-  raise notice 'CASE A4 ok: the charge reference a refund reads survives erasure';
+  if exists (select 1 from public.order_refunds where order_id = v_order) then
+    raise exception 'CASE A4 FIXTURE: a refund existed before the cancel';
+  end if;
+
+  insert into auth.users (id, email) values (v_admin, 'prr-admin@example.invalid');
+  insert into public.profiles (id) values (v_admin) on conflict do nothing;
+  update public.profiles set role = 'admin' where id = v_admin;
+  perform set_config('test.auth_uid', v_admin::text, true);
+  perform set_config('test.is_admin', 'true', true);
+  perform set_config('test.is_staff', 'true', true);
+  perform public.admin_set_order_status(v_order, 'cancelled');
+  perform set_config('test.is_admin', '', true);
+  perform set_config('test.is_staff', '', true);
+
+  select count(*) into v_n from public.order_refunds where order_id = v_order;
+  if v_n <> 1 then raise exception 'CASE A4 FAILED: % refunds opened for the erased order, expected 1', v_n; end if;
+  select * into rf from public.order_refunds where order_id = v_order;
+  if rf.charge_ref is distinct from 'pay_prr_route_a' or rf.payment_record_id is distinct from v_pay
+     or rf.amount is distinct from 24.00 or rf.currency is distinct from 'SAR'
+     or rf.status is distinct from 'pending' or rf.reason is distinct from 'order_cancelled' then
+    raise exception 'CASE A4 FAILED: the refund does not carry the kept charge (ref %, record %, amount %, status %, reason %)',
+      rf.charge_ref, rf.payment_record_id, rf.amount, rf.status, rf.reason;
+  end if;
+  raise notice 'CASE A4 ok: a refund opened after erasure carries the kept charge reference';
 end $$;
 
 -- ===========================================================================
