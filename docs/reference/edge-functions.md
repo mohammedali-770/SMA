@@ -119,6 +119,7 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/publicHost.ts`
 - `_shared/pushAdminGateBehaviour.test.ts`
 - `_shared/pushDispatchTimeoutWiring.test.ts`
+- `_shared/pushOrderUpdatesPreference.test.ts`
 - `_shared/pushPosSyncCancelled.test.ts`
 - `_shared/pushReadyCopyWiring.test.ts`
 - `_shared/pushStaleAudienceCopy.test.ts`

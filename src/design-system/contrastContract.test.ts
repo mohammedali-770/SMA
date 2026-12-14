@@ -128,6 +128,35 @@ describe('status inks clear WCAG AA (R07#2)', () => {
   });
 });
 
+describe('status inks clear WCAG AA on the console dark theme (F-DELTA-15-002)', () => {
+  // src/theme-dark.css redefines the three inks and their tints for the web
+  // console's dark theme; apps/mobile/src/theme/darkContrastContract.test.ts
+  // covers the mobile theme only. Read from the CSS itself, so a change to
+  // either the ink or the tint that drops the pill text under AA fails here.
+  // The light inks measure 2.84:1 (mint) on the dark tint, so "darkening the
+  // inks" in this file is exactly the regression this catches.
+  const darkCss = readFileSync(join(process.cwd(), 'src/theme-dark.css'), 'utf8');
+  const darkVar = (name: string): string => {
+    const m = darkCss.match(new RegExp(`--color-${name}:\\s*(#[0-9A-Fa-f]{6})`));
+    if (!m) throw new Error(`--color-${name} not found in src/theme-dark.css`);
+    return m[1].toUpperCase();
+  };
+
+  it.each([
+    ['mint-ink', 'mint-tint', 8.84],
+    ['sky-ink', 'info-tint', 6.07],
+    ['danger-ink', 'danger-tint', 7.33],
+  ] as const)('dark --color-%s on --color-%s measures %s:1', (ink, tint, ratio) => {
+    const c = contrast(darkVar(ink), darkVar(tint));
+    expect(c).toBeGreaterThanOrEqual(AA_NORMAL);
+    expect(c).toBeCloseTo(ratio, 1);
+  });
+
+  it('the light inks would fail on the dark tints, which is why dark overrides them', () => {
+    expect(contrast(color.mintInk, darkVar('mint-tint'))).toBeLessThan(AA_NORMAL);
+  });
+});
+
 describe('the ink hierarchy stays ordered', () => {
   it('text-3 is lighter than text-2, which is lighter than text', () => {
     // Darkening text-3 until it clears AA "more comfortably" would collapse it
