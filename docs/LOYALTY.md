@@ -7,7 +7,7 @@ real customers today". Since 2026-09-14 an order records pending points and the
 balance moves only when an administrator marks it **Delivered** (last section).
 The card-payments gap register records that the live terms text still says points
 are added when the order is placed (PG-22) and that nothing moves an order past
-Received (PG-21), `readiness/20261113-card-payments-gaps.md`. The five accounts
+Received except an administrator (PG-21), `readiness/20261113-card-payments-gaps.md`. The five accounts
 holding points on 2026-09-09 were owner test accounts (§7). Whether any customer
 has been credited since 2026-09-14 is a live fact not known from the repository.)*
 
@@ -576,8 +576,10 @@ Set from **Admin → Settings → Loyalty Program → Points Campaigns**.
 `branch_id` are all `on delete cascade`, so deleting a product, a category or a
 branch deletes the campaigns scoped to it, with no history. The console's
 product-delete confirmation says so (it names "any points campaign for it",
-`src/lib/confirmCopy.ts`); the panel has no way to switch a product off, so
-delete is the only way to take one off the menu (audit finding F-TAA4-004).
+`src/lib/confirmCopy.ts`); a product can be switched off per branch in the branch
+policies panel, but there is no single switch for every branch, so delete is the
+only one-step way to take one off the whole menu (audit finding F-TAA4-004;
+corrected 2026-12-10, audit F-DELTA-19-004).
 
 ### Why a separate table from `campaigns`
 

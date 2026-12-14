@@ -28,7 +28,10 @@ file on that list may not import the legacy `theme` module or the legacy
 never remove them. *(Corrected 2026-11-26: that was the first design of the
 guard. It is now a global ban over `apps/mobile/src` (Surface 6 below), and the
 script describes `MIGRATED_SURFACES` as "kept as a record, and as a guard that
-these files continue to exist"; a deleted surface moves to `RETIRED_SURFACES`.)*
+these files continue to exist". The script's header comment says a deleted
+surface moves to `RETIRED_SURFACES`, but no such constant exists: a deleted file
+is recorded in a plain comment block after `MIGRATED_SURFACES`, which no code
+reads (corrected 2026-12-10, audit F-DELTA-17-005).)*
 
 ---
 

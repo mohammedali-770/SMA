@@ -478,10 +478,10 @@ if anything changes.
 
 | Play data type | Collected | Leaves our systems to | Purpose | Evidence |
 | --- | --- | --- | --- | --- |
-| Name | Yes, **OPTIONAL** | POS | App functionality, Account management | `profiles.full_name`, `orders.customer_name`; sent at `supabase/functions/lazywait-sync/index.ts:409` (`customerName`). **This row said "required" and that was wrong — measured live 2026-09-15:** `profiles.full_name` is nullable and **3 of 9** profiles have none; `orders.customer_name` is nullable and **19 orders carry no name at all**. The POS payload substitutes `'Guest'` (`lazywait-sync/index.ts:409`). Declaring it required would have been a false Data Safety answer about the one field easiest to check |
-| Phone number | Yes, **required** | POS, Meta | App functionality, Account management | `profiles.phone_number`, `orders.customer_phone`; the login path also writes the number to `otp_send_reservations.phone_e164` and `whatsapp_message_logs.phone` (`otp_challenges.phone_e164` is written only by the older verification send, not by login — corrected 2026-11-24, `RECORD_OF_PROCESSING.md` activity 1); POS at `lazywait-sync/index.ts:420` (`customerPhone`), Meta receives it to deliver the OTP template |
+| Name | Yes, **OPTIONAL** | POS | App functionality, Account management | `profiles.full_name`, `orders.customer_name`; sent as `customerName` in the order payload built by `supabase/functions/lazywait-sync/index.ts`. **This row said "required" and that was wrong — measured live 2026-09-15:** `profiles.full_name` is nullable and **3 of 9** profiles have none; `orders.customer_name` is nullable and **19 orders carry no name at all**. The POS payload substitutes `'Guest'` (`customerName` in `lazywait-sync/index.ts`). Declaring it required would have been a false Data Safety answer about the one field easiest to check |
+| Phone number | Yes, **required** | POS, Meta | App functionality, Account management | `profiles.phone_number`, `orders.customer_phone`; the login path also writes the number to `otp_send_reservations.phone_e164` and `whatsapp_message_logs.phone_e164` (`otp_challenges.phone_e164` is written by the shared code sender for the account-deletion code, the admin test send and the older verification send, not by login — corrected 2026-11-24 and 2026-12-10, `RECORD_OF_PROCESSING.md` activity 1); POS as `customerPhone` in `lazywait-sync/index.ts`, Meta receives it to deliver the OTP template |
 | Email address | Yes, **optional** | — | Account management | `profiles.email`, written only by `apps/mobile/src/features/profile/profileService.ts:10`, `email \|\| null` — it is an optional field on the profile screen, never required to order |
-| Address | Yes, optional (delivery only) | POS; Google, Apple (the pin's point, to turn it into a street address) | App functionality | `addresses.description`, `.national_short_address`; the POS gets `address_snapshot`, not a join, at `lazywait-sync/index.ts:426` (`deliveryAddress`). The street address is looked up from the pin's coordinates by `Location.reverseGeocodeAsync` (`LocationPickerMap.tsx:188`), which is Google's service on Android and Apple's on iPhone (`RECORD_OF_PROCESSING.md` activity 4) — corrected 2026-11-24, this row said "POS" alone. The address text itself is not sent to Google or Apple |
+| Address | Yes, optional (delivery only) | POS; Google, Apple (the pin's point, to turn it into a street address) | App functionality | `addresses.description`, `.national_short_address`; the POS gets `address_snapshot`, not a join, as `deliveryAddress` in `lazywait-sync/index.ts`. The street address is looked up from the pin's coordinates by `Location.reverseGeocodeAsync` (`LocationPickerMap.tsx:188`), which is Google's service on Android and Apple's on iPhone (`RECORD_OF_PROCESSING.md` activity 4) — corrected 2026-11-24, this row said "POS" alone. The address text itself is not sent to Google or Apple |
 | Precise location | Yes, optional | POS (the pin, as part of the address); Google (draws the map and receives the point picked); Google or Apple (turns the point into a street address) | App functionality | **Corrected 2026-11-24: this row said "—", and that under-declared a recipient.** The delivery map is Google's: `buildGoogleHtml` loads `maps.googleapis.com` into the picker page (`LocationPickerMap.tsx:107`), and `EXPO_PUBLIC_MAP_PROVIDER=google` was read in the EAS production environment on 2026-09-16 (`GO_LIVE_READINESS.md` A9); the pin's point then goes to the platform reverse geocoder (`:188`). The device's own position is read on the phone and is not sent anywhere on the pickup tab (`RECORD_OF_PROCESSING.md` activity 5), but a pin placed with "Use my location" is the same point. `addresses.latitude/longitude`; `ACCESS_FINE_LOCATION` is genuinely used — `apps/mobile/src/components/LocationPickerMap.tsx:226` requests `Accuracy.High` (see C2). **Asked only in context since 2026-11-10** — see the note under this table |
 | Approximate location | Yes, optional | — for the pickup tab's nearest-branch list (computed on the device); a pin placed from an approximate fix is sent as in the Precise location row | App functionality | `ACCESS_COARSE_LOCATION` |
 | Purchase history | Yes | POS | App functionality | `orders`, `order_items` |
@@ -564,14 +564,15 @@ Two boxes are unambiguous: **encrypted in transit** — yes, everything is HTTPS
 to Supabase; **users can request data deletion** — yes, and the URL is below.
 
 
-### 6b. Card payment through Moyasar — OWNER DECISION PENDING, before online payment is switched on
+### 6b. Card payment through Moyasar — OWNER DECISION OVERDUE (online payment was read on 2026-11-24)
 
 **Added 2026-11-12. No answer in §6 is changed here.** They were true while online
 payment was off, which it was on 2026-11-11 (read-only). **Read live 2026-11-24 it is
 on (`online_payment_enabled` is `true`), so the condition they depend on now fails
 and the decision below is due, not future.** On 2026-11-11 the owner
-chose Moyasar as the payment provider (CLAUDE.md §6). Before online payment is
-switched on (`OWNER_ACTIONS.md` §47.18), the owner re-decides:
+chose Moyasar as the payment provider (CLAUDE.md §6). These answers were to be
+re-decided before online payment was switched on (`OWNER_ACTIONS.md` §47.18); that
+has happened, so the owner's re-decision is overdue for:
 
 - **Financial info → Payment info**, now "NO";
 - **Financial info → Purchase history**, where the table records `orders`;

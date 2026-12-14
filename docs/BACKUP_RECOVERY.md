@@ -257,15 +257,17 @@ For a real recovery these credentials are exactly what you need. Do not scrub th
   `SUPABASE_*` values the platform supplies, plus `ADMIN_PUSH_VAPID_PUBLIC_KEY`,
   `ADMIN_PUSH_VAPID_PRIVATE_KEY`, `ADMIN_PUSH_VAPID_SUBJECT`,
   `ADMIN_PUSH_ALLOWED_HOSTS`, `SEND_SMS_HOOK_SECRET`, `SMTP_ALLOWED_HOSTS` and
-  `WHATSAPP_OTP_HMAC_SECRET`; **and four that the generated list omits** (added
-  2026-11-26; the generator matches only a literal `Deno.env.get('NAME')`, and
-  these are read through a named constant or by another function):
-  `EXPO_ACCESS_TOKEN` (customer push headers; the generated list does include
-  it, the paragraph in §4.3 did not), `MOYASAR_PROXY_URL` (`_shared/moyasarHttp.ts`;
+  `WHATSAPP_OTP_HMAC_SECRET`, and `EXPO_ACCESS_TOKEN` (customer push headers;
+  the generated list includes it, the paragraph in §4.3 did not); **and three
+  that the generated list omits** (added 2026-11-26, corrected 2026-12-10 from
+  "four", audit F-DELTA-17-003; the generator matches only a literal
+  `Deno.env.get('NAME')`, and these are read through a named constant):
+  `MOYASAR_PROXY_URL` (`_shared/moyasarHttp.ts`;
   the static-IP proxy that satisfies Moyasar's Allowed IPs, `DEPLOY.md` §12,
   `OWNER_ACTIONS.md` §47.11; an unusable value refuses every Moyasar call), and
-  `PAYMENT_ALLOW_TEST_CHECKOUT` (`_shared/paymentTestCheckout.ts`; it must stay
-  **unset** on any recovered project before card payments go live). Which of
+  `PAYMENT_ALLOW_TEST_CHECKOUT` and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS`
+  (`_shared/paymentTestCheckout.ts`; both must stay **unset** on any recovered
+  project before card payments go live). Which of
   them are set live was not read: no read-only
   tool here lists them. **`ADMIN_PUSH_VAPID_PRIVATE_KEY` exists only there.** Lose
   the project and every staff web-push subscription is unusable: a new key pair has
@@ -436,7 +438,7 @@ Before reopening customer traffic:
 - [ ] The switches in §4.5 match the last known Production values.
 - [ ] Required Edge Functions are deployed from a known reviewed commit, and their secrets are set (§4.4).
 - [ ] Lazywait/WhatsApp provider configuration is deliberately restored/verified before enabling live traffic.
-- [ ] Card payment (added 2026-11-26): the Moyasar webhook is re-registered at the new functions URL, `MOYASAR_PROXY_URL` is set and the Allowed IPs list matches, `PAYMENT_ALLOW_TEST_CHECKOUT` is **unset**, and `EXPO_ACCESS_TOKEN` is set for customer push (§4.4).
+- [ ] Card payment (added 2026-11-26): the Moyasar webhook is re-registered at the new functions URL, `MOYASAR_PROXY_URL` is set and the Allowed IPs list matches, `PAYMENT_ALLOW_TEST_CHECKOUT` and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` are **unset**, and `EXPO_ACCESS_TOKEN` is set for customer push (§4.4).
 - [ ] Sentry/monitoring points at the correct environment.
 - [ ] Vercel/EAS client env points at the restored Production project only after verification. A new project also needs new native builds (§2).
 

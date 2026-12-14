@@ -7,11 +7,16 @@ Next-build integration branch: `release/mobile-next-build`
 > **Dated, and partly superseded (2026-11-26).** This audit is undated in its
 > body and describes the position at baseline commit `e01c8b5` (Build 4 / the
 > next-build integration branch). Two things in it are no longer current:
-> (1) the three "Confirmed retention gaps to port before Build 5" below are
-> closed in the tree: a mobile `ThemeProvider` and an Appearance control exist and
+> (1) of the three "Confirmed retention gaps to port before Build 5" below, two
+> are closed in the tree: a mobile `ThemeProvider` and an Appearance control exist and
 > `apps/mobile/app.json` has `userInterfaceStyle: "automatic"`; the order-type
-> screen (`apps/mobile/src/app/select.tsx`) has an AR/EN toggle; and
-> `features/orders/view/OrderCard.tsx` prefixes the order number with `#`;
+> screen (`apps/mobile/src/app/select.tsx`) has an AR/EN toggle. The third, the
+> `#` order-number prefix, is closed on the order card only:
+> `features/orders/view/OrderCard.tsx` adds the `#` in a private helper, while the
+> shared formatter `orderDisplayNumber()` (`apps/mobile/src/lib/mappers.ts`) still
+> returns the bare number and the confirmation hero
+> (`features/orders/view/ConfirmationHero.tsx`) shows it without `#` *(corrected
+> 2026-12-10, audit F-DELTA-17-002)*;
 > (2) rows that call the payment/provider area "frozen" or "intentionally
 > inactive" describe the position before 2026-11-11, when the owner chose Moyasar
 > and the freeze was lifted for repository work (CLAUDE.md §6, `docs/PAYMENTS.md`).

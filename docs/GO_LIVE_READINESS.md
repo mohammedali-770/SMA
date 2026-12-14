@@ -44,11 +44,11 @@
 > repository's own newest read (CLAUDE.md, `OWNER_ACTIONS.md` §47); nothing live was
 > read by this correction.
 >
-> **Corrected in place on 2026-11-26:** G5, G7, E2, D6, E3, B9, A6, X1, X2, the
-> iOS privacy-manifest row in "Corrections to claims already in this document",
-> the go/no-go summary (items 3, 4, 6 and 7, the blocker count and the cash-system
-> sentence) and the closing paragraph. Rows dated 2026-09 that are not named were not
-> re-read.
+> **Corrected in place on 2026-11-26:** many rows, the go/no-go summary and the
+> closing paragraph. An earlier version of this banner listed them and missed
+> several (audit F-DELTA-18-002), so the list is dropped: each corrected row or
+> bullet carries its own "Corrected 2026-11-26" note. A row without one was not
+> re-read on that date.
 
 ## What this is, and what it is not
 
@@ -502,16 +502,19 @@ quietly retired.
    it still read "no PITR" as if daily backups existed)*
 3. **X2 — no *current* production build exists for the code that would ship.** iOS is
    ~54 commits stale and the §1 device gate has run on neither platform. *(Corrected
-   2026-11-26: the iOS clause was retracted in the X2 row on 2026-09-16 — the newest
-   iOS build, 1.0.0 (23), is from `f82cecbe`, not stale — and the device gate has been
-   partly met: iOS 1.0.0 (27) has been in daily use on a real device since 2026-09-21
-   (A6). The git test below is the 2026-09-16 reading: run on 2026-11-26 against the
-   default-branch tip, `git diff --name-only f82cecbe HEAD -- apps/mobile/` lists
-   210 files, so the builds predate later mobile work and "still functionally
-   current" is no longer true.)* **The Android
-   half of this blocker is retired:** a production app bundle exists, is uploaded to
-   Play's internal-testing track, and is still functionally current —
-   `git diff --name-only f82cecbe HEAD -- apps/mobile/` returns nothing.
+   2026-11-26: the iOS clause was retracted in the X2 row on 2026-09-16, when the
+   newest iOS build was 1.0.0 (23), from `f82cecbe`. The newest iOS build recorded
+   since is 1.0.0 (27), commit `0969b1f8`, finished 2026-09-20
+   (`APP_STORE_SUBMISSION.md` §1). The device gate has been partly met: iOS 1.0.0 (27)
+   has been in daily use on a real device since 2026-09-21 (A6). The git test below
+   is the 2026-09-03 reading: measured on 2026-11-26 against the default-branch tip,
+   `git diff --name-only f82cecbe HEAD -- apps/mobile/` lists 210 files (against
+   `f82cecbe`, the build 23 and Android bundle commit, not build 27's), so the builds
+   predate later mobile work and "still functionally current" is no longer true.)*
+   **The Android half of this blocker was retired on 2026-09-03:** a production app
+   bundle exists and is uploaded to Play's internal-testing track, and on that date
+   `git diff --name-only f82cecbe HEAD -- apps/mobile/` returned nothing; it no longer
+   does (210 files on 2026-11-26, above).
    *(2026-09-03; Android half retracted 2026-09-16 — see X2)*
 4. **§1 — physical-device validation has never been performed**, on either platform.
    It gates on X2. *(2026-09-02, re-confirmed. Corrected 2026-11-26: A6 records iOS

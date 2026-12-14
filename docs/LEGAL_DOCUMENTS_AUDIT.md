@@ -152,8 +152,12 @@ Recorded because "we checked and it was fine" is worth as much as a finding.
 > before customers can pay by card (`OWNER_ACTIONS.md` §47.15; gap PG-08 in
 > `readiness/20261113-card-payments-gaps.md`: live `terms_conditions` v2.0 still
 > said "Orders are paid in cash"). The live text now is not known from the
-> repository. The other bullets (VAT, account deletion, support contact) are
-> unaffected by this.
+> repository. Of the other bullets, VAT is unaffected by this. The account-deletion
+> and support-contact verdicts are not shown to hold for card payment: the same
+> register lists `account_data_deletion` (PG-06, card payment records deleted with
+> the account) and `contact_support` (PG-20, no order number to quote) for review
+> before card payment *(corrected 2026-12-10, audit F-DELTA-19-003: this said both
+> were unaffected)*.
 
 - **`payment_policy`** — VAT 15% matches `app_settings.vat_percentage` (15.00);
   `online_payment_enabled` is false; the provider row is `tap`, disabled, and

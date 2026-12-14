@@ -18,8 +18,11 @@ permission behavior was changed except to fix a confirmed security bug.
 > deploys are owner-approved and name their target (`MIGRATIONS.md`, `DEPLOY.md`),
 > and **`supabase db push` is PERMANENTLY FORBIDDEN against Production** (CLAUDE.md
 > §8); `vercel.json` sets a Content-Security-Policy and the standard security headers;
-> customer sign-in is `whatsapp-send-otp`, `whatsapp-verify-otp` and
-> `auth-send-sms-whatsapp`, with a fail-closed OTP rate limiter (`WHATSAPP_LOGIN.md`).
+> customer sign-in is Supabase Auth phone OTP with `auth-send-sms-whatsapp` as its
+> Send SMS hook, with a fail-closed OTP rate limiter (`WHATSAPP_LOGIN.md`);
+> `whatsapp-send-otp` and `whatsapp-verify-otp` are deployed but not on the sign-in
+> path (`WHATSAPP_LOGIN.md` §9). *(Corrected 2026-12-10, audit F-DELTA-23-001: this
+> named all three as the sign-in path.)*
 
 > **CORRECTION (2026-11-12) — the payment provider.** This audit describes "the
 > prepared Geidea payment flow". On 2026-11-11 the owner chose **Moyasar**
@@ -278,7 +281,7 @@ Then:
       `Strict-Transport-Security` and `Permissions-Policy` headers for every path;
       confirm the deployed behaviour against the live app.
 - [ ] Confirm the service-role key and all provider secrets live only in Edge Function env / `secret_config` — never in a `VITE_`/`EXPO_PUBLIC_` var or the repo.
-- [ ] Customer sign-in runs through `whatsapp-send-otp`, `whatsapp-verify-otp` and `auth-send-sms-whatsapp` with a fail-closed per-phone rate limiter (`WHATSAPP_LOGIN.md`); `push-dispatch` requires an admin at AAL2 or the service role.
+- [ ] Customer sign-in runs through Supabase Auth phone OTP and its Send SMS hook `auth-send-sms-whatsapp`, with a fail-closed per-phone rate limiter (`WHATSAPP_LOGIN.md`); `whatsapp-send-otp` and `whatsapp-verify-otp` are deployed but not used by sign-in; `push-dispatch` requires an admin at AAL2 or the service role.
 - [ ] Set up backups + a `payment_records`/`integration_sync_logs` retention policy; monitor coupon redemption vs. limits and failed-signature webhook rates.
 
 ## 10. Token rotation reminder

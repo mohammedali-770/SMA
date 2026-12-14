@@ -27,7 +27,7 @@ docs/decisions/     one file per decision, numbered, never edited after acceptan
 docs/integrations/  third-party API contracts
 docs/legal/         customer-facing legal text, kept byte-accurate
 docs/store/         store listing copy, bilingual, with its claims table
-docs/readiness/     dated review evidence, immutable
+docs/readiness/     dated review evidence; findings are not rewritten (dated corrections allowed, see below)
 docs/               everything else: runbooks, manuals, explanations
 ```
 
@@ -70,6 +70,8 @@ A customer manages *notifications*, not `push_devices` rows. An operator looks a
 ### Do not carry retired facts forward
 
 When something changes, delete the old description rather than layering a correction on top. Specifically, never leave text describing the prototype emulator as current, the mobile app as a WebView wrapper, a retired branch as production, Tap or Geidea as a current payment provider, payment as frozen, or push as dormant. All of those have been true at some point and none of them are now. Moyasar has been the payment provider since the owner's decision of 2026-11-11 (CLAUDE.md §6); describe it as chosen, and do not describe anything live — a key, a deploy, online payment being on — that has not been read live and dated.
+
+**The exception, as practised: dated records.** A document whose job is to record a position at a date — a readiness review under `docs/readiness/`, a dated audit, a ledger — keeps its original text as written, because the record is the point. When it turns out wrong or goes stale, add a dated correction next to the text it corrects (*"Corrected 2026-11-26: …"*), name what it supersedes, and state which reading is current. Do not rewrite the original finding in place. Everywhere else, delete and replace.
 
 ### Secrets
 
