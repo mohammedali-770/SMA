@@ -1542,7 +1542,14 @@ check's; none came from the earlier review.
   `docs/legal/TERMS_CONDITIONS_CARD_PAYMENTS_DRAFT.md`, whose PAYMENT line, cash "or, where the app
   offers it, online", agrees with C-CASH and C-CARD).
 - **re-check: verified, no change.** All 22 quoted current passages are
-  byte-identical to the repository files. Live at 22:44 UTC: the four
+  byte-identical to the repository files. *(Caveat added 2026-12-10,
+  F-DELTA-24-004: this no longer holds. After this check, two quoted blocks in
+  this draft and the store files they quote (`LISTING_COPY.md`,
+  `PLAY_STORE_SUBMISSION.md`, `APP_STORE_SUBMISSION.md`) were edited
+  separately, and at `6220ee3` eight of the 22 blocks no longer occurred in
+  their cited file;
+  the C-CASH block, for one, is not in `LISTING_COPY.md`. Re-quote each block
+  from the current file before using it to find and replace.)* Live at 22:44 UTC: the four
   `legal_documents` versions and md5s as tabled; the four "not available" / cash
   sentences present in the live text; `online_payment_enabled` false, cash on,
   default cash, outage off; the payment row `moyasar`, enabled, mode `test`,
