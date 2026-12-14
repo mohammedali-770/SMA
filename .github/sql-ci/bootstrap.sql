@@ -530,14 +530,22 @@ create table if not exists vault.secrets (
   created_at  timestamptz not null default now()
 );
 
--- `decrypted_secret` is a CAST, not a bare column reference, and that is
+-- `decrypted_secret` is an EXPRESSION, not a bare column reference, and that is
 -- load-bearing: a view whose target list is only simple column references is
 -- auto-updatable, so `update vault.decrypted_secrets set decrypted_secret=…`
--- would silently succeed. Real Vault refuses it, and
--- lazywait_sync_scheduler_test asserts the refusal. An expression makes that
--- column non-updatable, so the UPDATE errors as it should.
+-- would silently succeed. Real Vault refuses it (its column is a decryption
+-- call), and lazywait_sync_scheduler_test asserts the refusal through
+-- information_schema.columns.is_updatable.
+--
+-- It used to be `(secret)::text`. `secret` is already text, so the parser drops
+-- that cast as a no-op and the column stayed a plain, UPDATABLE reference; the
+-- suite sat in known-failing.txt on exactly this. A round trip through bytea is
+-- a real function call, returns the same value, and is non-updatable, as the
+-- real decryption expression is.
 create or replace view vault.decrypted_secrets as
-  select id, name, secret, (secret)::text as decrypted_secret, description, created_at
+  select id, name, secret,
+         convert_from(convert_to(secret, 'UTF8'), 'UTF8') collate "default" as decrypted_secret,
+         description, created_at
     from vault.secrets;
 
 -- `vault.create_secret` / `vault.update_secret` — the two entry points both the

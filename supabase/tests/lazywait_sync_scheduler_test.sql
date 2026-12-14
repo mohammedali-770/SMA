@@ -25,8 +25,16 @@ create sequence if not exists public._t_req_seq;
 create table if not exists public._t_http_calls (
   request_id bigint, url text, headers jsonb, body jsonb, timeout_ms int, at timestamptz default now()
 );
+-- The stub keeps pg_net's real signature and argument order
+-- (url, body, params, headers, timeout_milliseconds), so `create or replace`
+-- REPLACES the installed net.http_post for this transaction. An earlier version
+-- declared (url, headers, body, timeout) instead, which added a second overload
+-- beside the real one: the driver's named-argument call then matched both, was
+-- refused as ambiguous inside the driver's own exception handler, and CASE 6
+-- read a NULL request id.
 create or replace function net.http_post(
-  url text, headers jsonb default '{}'::jsonb, body jsonb default '{}'::jsonb, timeout_milliseconds int default 5000
+  url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
+  headers jsonb default '{}'::jsonb, timeout_milliseconds int default 5000
 ) returns bigint language plpgsql as $f$
 declare v_id bigint;
 begin
@@ -263,7 +271,8 @@ begin
 
   -- CASE 5: an unexpected internal failure is caught and persisted as driver_error
   -- (no raw SQLERRM). Swap net.http_post to raise; valid config so preflight passes.
-  create or replace function net.http_post(url text, headers jsonb default '{}'::jsonb, body jsonb default '{}'::jsonb, timeout_milliseconds int default 5000)
+  create or replace function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
+                                           headers jsonb default '{}'::jsonb, timeout_milliseconds int default 5000)
   returns bigint language plpgsql as $f$ begin raise exception 'simulated pg_net failure with secret-ish text'; end $f$;
   -- CASE 14c: a stale row must still be pruned when this tick ends in driver_error
   -- (the prune is in the outer block, so the inner handler's rollback can't undo it).

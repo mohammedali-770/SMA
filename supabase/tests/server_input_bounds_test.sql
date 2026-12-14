@@ -767,7 +767,17 @@ end $$;
 
 do $$
 declare
-  v_conn   text := format('dbname=%s user=%s', current_database(), current_user);
+  -- The harness's conninfo when it set one (run.sh probes it for this server);
+  -- otherwise this server's own socket and PORT. The old fallback named neither,
+  -- so libpq used its compiled-in socket and port 5432, and a run against a
+  -- server on any other port failed here (audit F-DYN-sql-004).
+  v_conn   text := coalesce(
+                     nullif(current_setting('test.dblink_conninfo', true), ''),
+                     concat_ws(' ',
+                       (select format('host=%s', btrim(split_part(current_setting('unix_socket_directories'), ',', 1)))
+                         where btrim(split_part(current_setting('unix_socket_directories'), ',', 1)) <> ''),
+                       format('port=%s dbname=%s user=%s',
+                              current_setting('port'), current_database(), current_user)));
   v_branch uuid := (select v from public.zz_bounds_fx where k = 'branch');
   v_prod   uuid := (select v from public.zz_bounds_fx where k = 'prod');
   v_c      uuid := (select v from public.zz_bounds_fx where k = 'cust');
