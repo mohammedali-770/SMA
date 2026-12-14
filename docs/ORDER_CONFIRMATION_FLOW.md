@@ -2303,8 +2303,8 @@ and then never become an order. `trg_checkout_sessions_item_note_length` walks
 `snapshot->'items'` with the same predicate and refuses with the same message,
 `Item note is too long`, before any money moves. It mirrors
 `trg_checkout_sessions_note_length` for the order note. The shipped app caps the
-note at 140, so only a request the app never sends is affected. Until the file
-is applied, Production still refuses such a note only in finalize.
+note at 140, so only a request the app never sends is affected. Before the file
+was applied (2026-11-22), Production refused such a note only in finalize.
 
 **Three write paths carry it, and that is the fragile part.** A note is data the
 INSERT must carry, so — unlike the order note, which a trigger can bound after
