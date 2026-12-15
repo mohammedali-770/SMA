@@ -14,6 +14,12 @@
 -- role with the harness admin claim — the PostgREST shape of the console's
 -- Delete button — unless a case says otherwise. Every case runs inside its own
 -- savepoint, so no case sees another's sessions or deletes.
+--
+-- CASE 12 is the exception: it needs an order line saved by an EARLIER
+-- transaction, so it commits fixed-id fixtures through a second session
+-- (dblink, test.dblink_conninfo, which .github/sql-ci/run.sh always hands every
+-- suite) and deletes them again, success or failure. Without that setting it
+-- skips.
 -- ============================================================================
 \set ON_ERROR_STOP 1
 begin;
@@ -342,11 +348,17 @@ rollback to savepoint c6c;
 -- the product are each deletable again, and order history keeps the line with
 -- its ids SET NULL, as before.
 --
--- The size goes first ON PURPOSE. Deleting a product whose size has ever been
--- ORDERED fails on order_items_variant_id_fkey before and after this migration
--- (the product's SET NULL rewrites the order line while the cascaded size
--- delete has not yet nulled variant_id). That is a separate, pre-existing
--- defect and not this guard's.
+-- The size goes first ON PURPOSE, and only because of how THIS suite runs.
+-- Here the order line is written by the same transaction that deletes the
+-- product (the whole suite is one `begin`). In that shape a product-first
+-- delete fails with 23503 on order_items_variant_id_fkey: the product's
+-- SET NULL updates the order line first, and PostgreSQL re-checks every
+-- foreign key of a row the current transaction wrote, while the cascaded size
+-- delete has not yet nulled variant_id. That re-check is skipped for a row an
+-- earlier transaction wrote. The console's delete is one PostgREST statement
+-- in its own transaction, and every order line was saved by an earlier
+-- checkout, so the product-first delete succeeds there; CASE 12 pins that
+-- through a second session (audit finding F-DELTA-05-004, corrected).
 savepoint c6d;
 do $$
 declare v_sess uuid; v_ord text;
@@ -462,5 +474,141 @@ begin
   raise notice 'CASE 11 ok: the message alone tells the admin to deactivate instead';
 end $$;
 rollback to savepoint c11;
+
+-- ---- CASE 12: the console's product delete, in its own transaction, of a
+--      product whose size was ordered by an EARLIER transaction ----------------
+-- F-DELTA-05-004 said this fails with 23503 on order_items_variant_id_fkey. It
+-- does only when the deleting transaction also wrote the order line (see the
+-- note above CASE 6d). Here the line is committed first by a second session,
+-- and the delete then runs the way PostgREST runs it: one statement, its own
+-- transaction, as `authenticated` with the admin claim. It must delete the
+-- product and its size and keep the order line, ids nulled, snapshot intact.
+-- Fixed ids, committed; deleted again whatever the outcome.
+-- ============================================================================
+do $$
+declare
+  v_conn  text := coalesce(nullif(current_setting('test.dblink_conninfo', true), ''), '');
+  v_admin uuid := '0fde1050-0000-0000-0000-00000000a012';
+  v_p     uuid := '0fde1050-0000-0000-0000-00000000b012';
+  v_v     uuid := '0fde1050-0000-0000-0000-00000000c012';
+  v_o     uuid := '0fde1050-0000-0000-0000-00000000d012';
+  v_li    uuid := '0fde1050-0000-0000-0000-00000000e012';
+  v_cat   uuid;
+  v_n     integer;
+  v_got   text;
+  v_line  public.order_items;
+  v_cleanup text;
+begin
+  if v_conn = '' then
+    raise notice 'SKIP CASE 12 (no test.dblink_conninfo)';
+    return;
+  end if;
+  if not exists (select 1 from pg_extension where extname = 'dblink') then
+    begin execute 'create extension dblink';
+    exception when others then
+      raise notice 'SKIP CASE 12 (dblink unavailable)'; return;
+    end;
+  end if;
+
+  -- Every row the case commits, including the audit rows its own inserts and
+  -- the delete write (admin_action_audit is append-only, hence replica).
+  v_cleanup := format($f$
+    set session_replication_role = replica;
+    delete from public.admin_action_audit where target_id in (%L, %L);
+    delete from public.order_items      where id = %L;
+    delete from public.orders           where id = %L;
+    delete from public.product_variants where id = %L;
+    delete from public.products         where id = %L;
+    delete from public.profiles         where id = %L;
+    delete from auth.users              where id = %L;
+    set session_replication_role = origin;
+  $f$, v_p::text, v_v::text, v_li, v_o, v_v, v_p, v_admin, v_admin);
+
+  select id into v_cat from public.categories order by sort_order, id limit 1;
+
+  begin
+    -- Committed fixture: an admin, a product with one size, and a past order
+    -- line for that size, saved by this earlier transaction.
+    perform dblink_exec(v_conn, v_cleanup);
+    perform dblink_exec(v_conn, format($f$
+      begin;
+      set local session_replication_role = replica;
+      insert into auth.users (id, email) values (%L, 'catguard-c12@example.com');
+      insert into public.profiles (id, full_name, role) values (%L, 'Catalogue Guard Admin 12', 'admin');
+      insert into public.products (id, category_id, name_en, name_ar, price)
+        values (%L, %L, 'Sized Burger', 'برجر بالأحجام', 25.00);
+      insert into public.product_variants (id, product_id, name_en, name_ar, price)
+        values (%L, %L, 'Large', 'كبير', 30.00);
+      insert into public.orders (id, order_number, branch_id, order_type, subtotal, total)
+        values (%L, 'CG-12', %L, 'pickup', 60.00, 60.00);
+      insert into public.order_items (id, order_id, product_id, variant_id, name_en, name_ar,
+          variant_name_en, variant_name_ar, unit_price, quantity, line_total)
+        values (%L, %L, %L, %L, 'Sized Burger', 'برجر بالأحجام', 'Large', 'كبير', 30.00, 2, 60.00);
+      commit;
+    $f$, v_admin, v_admin, v_p, v_cat, v_v, v_p, v_o, current_setting('cg.branch'),
+         v_li, v_o, v_p, v_v));
+
+    -- Control: the committed line really names the product and the size.
+    if (select count(*) from public.order_items
+         where id = v_li and product_id = v_p and variant_id = v_v) is distinct from 1::bigint then
+      raise exception 'CASE 12 FAILED: setup, the committed order line does not name the product and size';
+    end if;
+
+    -- The console's delete: one statement in its own transaction, as the
+    -- authenticated admin. An error comes back with the remote SQLSTATE.
+    perform dblink_connect('cg_case12', v_conn);
+    begin
+      perform dblink_exec('cg_case12', 'begin');
+      perform t.a from dblink('cg_case12', format(
+        'select set_config(%L, %L, true), set_config(%L, %L, true)',
+        'test.auth_uid', v_admin, 'test.is_admin', 'true')) as t(a text, b text);
+      perform dblink_exec('cg_case12', 'set local role authenticated');
+      select t.n into v_n from dblink('cg_case12', format(
+        'with d as (delete from public.products where id = %L returning 1) select count(*)::int from d',
+        v_p)) as t(n int);
+      perform dblink_exec('cg_case12', 'commit');
+      v_got := 'OK:' || v_n;
+    exception when others then
+      v_got := sqlstate || ':' || sqlerrm;
+    end;
+    perform dblink_disconnect('cg_case12');
+
+    if v_got is distinct from 'OK:1' then
+      raise exception 'CASE 12 FAILED: the product-first delete in its own transaction returned %', v_got;
+    end if;
+    if exists (select 1 from public.products where id = v_p)
+       or exists (select 1 from public.product_variants where id = v_v) then
+      raise exception 'CASE 12 FAILED: the product or its size survived the delete';
+    end if;
+    select * into v_line from public.order_items where id = v_li;
+    if v_line.id is null then
+      raise exception 'CASE 12 FAILED: the past order line was lost';
+    end if;
+    if v_line.product_id is not null or v_line.variant_id is not null then
+      raise exception 'CASE 12 FAILED: the order line kept a dangling id (product %, size %)',
+        v_line.product_id, v_line.variant_id;
+    end if;
+    if (v_line.order_id, v_line.name_en, v_line.name_ar, v_line.variant_name_en, v_line.variant_name_ar,
+        v_line.unit_price, v_line.quantity, v_line.line_total)
+       is distinct from
+       (v_o, 'Sized Burger'::text, 'برجر بالأحجام'::text, 'Large'::text, 'كبير'::text,
+        30.00::numeric(10,2), 2, 60.00::numeric(10,2)) then
+      raise exception 'CASE 12 FAILED: the order line snapshot changed: %', to_jsonb(v_line);
+    end if;
+  exception when others then
+    begin perform dblink_disconnect('cg_case12'); exception when others then null; end;
+    begin perform dblink_exec(v_conn, v_cleanup); exception when others then null; end;
+    raise;
+  end;
+
+  perform dblink_exec(v_conn, v_cleanup);
+  if exists (select 1 from public.order_items where id = v_li)
+     or exists (select 1 from public.orders where id = v_o)
+     or exists (select 1 from public.profiles where id = v_admin)
+     or exists (select 1 from public.admin_action_audit where target_id in (v_p::text, v_v::text)) then
+    raise exception 'CASE 12 FAILED: cleanup left a committed fixture behind';
+  end if;
+  raise notice 'CASE 12 ok: the console''s product delete removes a sold size and keeps the order line';
+end $$;
 
 rollback;
