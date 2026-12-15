@@ -203,6 +203,28 @@ describe('parseCSVMenu', () => {
     expect(products).toHaveLength(0);
     expect(errors.some(e => /missing required fields/i.test(e))).toBe(true);
   });
+
+  // F-X14-006: these four row messages were English in the Arabic console.
+  it('gives the empty-file, column, field and price messages in Arabic', () => {
+    expect(parseCSVMenu(HEADER, [], 'ar').errors).toEqual(['ملف CSV فارغ أو ينقصه صف العناوين.']);
+    const csv = [
+      HEADER,
+      'Burgers,برجر,X',
+      'Burgers,برجر,,Y,d,و,25,600,',
+      'Burgers,برجر,X,Y,d,و,free,600,',
+    ].join('\n');
+    expect(parseCSVMenu(csv, [], 'ar').errors).toEqual([
+      'أعمدة الصف 2 أقل من المطلوب (7 أعمدة على الأقل).',
+      'في الصف 3 حقول مطلوبة فارغة.',
+      'السعر في الصف 4 غير صالح: "free".',
+    ]);
+    // English stays word for word what it was.
+    expect(parseCSVMenu(csv, []).errors).toEqual([
+      'Row 2 has insufficient columns (expected at least 7 columns).',
+      'Row 3 contains missing required fields.',
+      'Row 4 has an invalid price: "free".',
+    ]);
+  });
 });
 
 describe('parseCSVMenu — image and duplicates (F-TAA4-007)', () => {

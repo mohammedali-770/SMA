@@ -198,7 +198,7 @@ export const BannerManagementPanel: React.FC = () => {
               <Text variant="caption" tone="tertiary" as="p">{isRTL ? 'صورة البانر' : 'Banner Image'}</Text>
               <div className="flex aspect-[16/6] w-full items-center justify-center overflow-hidden rounded-[var(--radius-ds-md)] border-2 border-dashed border-con-line bg-con-surface-2">
                 {draft.image_url ? (
-                  <img src={draft.image_url} alt="banner preview" className="size-full object-cover" />
+                  <img src={draft.image_url} alt={isRTL ? 'معاينة البانر' : 'banner preview'} className="size-full object-cover" />
                 ) : (
                   <span className="flex flex-col items-center gap-1 text-con-text-3">
                     <ImageIcon className="size-6" aria-hidden="true" />

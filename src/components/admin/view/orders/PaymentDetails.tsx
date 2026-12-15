@@ -94,7 +94,7 @@ export function PaymentDetails({
 
   return (
     <div className="space-y-2 rounded-[var(--radius-ds-md)] bg-con-surface-2 p-3">
-      <DetailRow label="Payment provider">
+      <DetailRow label={isRTL ? 'مزوّد الدفع' : 'Payment provider'}>
         <span className="inline-flex items-center gap-1.5">
           <Text variant="label" as="span">
             {providerLabel(rec.provider)}
@@ -106,14 +106,14 @@ export function PaymentDetails({
       </DetailRow>
 
       {rec.provider_ref && (
-        <DetailRow label="Payment ID">
+        <DetailRow label={isRTL ? 'رقم الدفعة' : 'Payment ID'}>
           <Text variant="caption" tone="secondary" numeric as="span" className="truncate">
             {rec.provider_ref}
           </Text>
         </DetailRow>
       )}
 
-      <DetailRow label="Provider status">
+      <DetailRow label={isRTL ? 'الحالة لدى المزوّد' : 'Provider status'}>
         <StatusPill
           label={rec.status}
           tone={paid ? 'success' : rec.status === 'failed' ? 'danger' : 'warning'}
@@ -121,7 +121,7 @@ export function PaymentDetails({
       </DetailRow>
 
       {card && (
-        <DetailRow label="Card">
+        <DetailRow label={isRTL ? 'البطاقة' : 'Card'}>
           <Text variant="label" tone="secondary" numeric as="span">
             {card}
           </Text>
@@ -129,7 +129,7 @@ export function PaymentDetails({
       )}
 
       {rec.failure_message_safe && (
-        <DetailRow label="Note">
+        <DetailRow label={isRTL ? 'ملاحظة' : 'Note'}>
           <Text variant="label" tone="danger" as="span">
             {rec.failure_message_safe}
           </Text>

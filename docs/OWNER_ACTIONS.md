@@ -7384,6 +7384,169 @@ column. Points worth a native eye: «تم الاطلاع» for "acknowledged",
 No deploy beyond the console's own, no migration and no app build. Nothing a
 customer sees changes.
 
+## 86. Native Arabic read of the staff console's new Arabic (audit item 24, batch D)
+
+**Status: OPEN 2026-12-15. Read before the pull request merges.** Merging
+deploys the staff console (CLAUDE.md §13), so every string below reaches
+administrators the moment the pull request lands. Merge it only after the read,
+or after recording here that the owner chose to merge first.
+
+**What changed.** The console screens that were still English in the Arabic
+console now follow its language (audit F-X14-005, F-X14-006): the Lazywait
+catalog mapping under the sync monitor, the payment details in the order
+receipt, the menu editor's add/edit product and category forms (with the
+categories table and the CSV preview), four CSV import row messages that were
+English only, the receipt's order-status choices, two Loyalty labels, and two
+screen-reader-only texts. Nothing the screens do changed.
+
+Every Arabic string here is engineering-drafted, written in Modern Standard
+Arabic reusing the console's existing terms (الكاشير for the POS, المنيو,
+التصنيف, المنتج, مزامنة, محتجز for `blocked`). Staff-facing, not
+customer-facing: none of it is consent or legal copy. Digits are Latin, as
+everywhere in the console. Names and ids from Lazywait and the menu, match
+codes behind the labels, payment statuses and the LIVE/TEST badge are shown as
+stored on purpose. `{time}`, `{n}`, `{entity}`, `{name}`, `{id}`,
+`{products}`, `{categories}`, `{created}` and `{updated}` are filled in by
+the console. `lwm_footer_1` and `lwm_footer_2` are one paragraph read with the
+bold button names between them: «**استيراد إلى التطبيق** يجعل Lazywait … أما
+الربط الفردي عبر **تأكيد** أدناه فيربط …».
+
+**How to read.** Tick a row when the Arabic is right. Where it is wrong, write
+the correction in the row; the engineer changes the file named in the first
+column. Points worth a native eye: «سحب» for "pull", «ربط» for "mapping",
+«محتجزة» for "blocked", «مجموعات الإضافات» for modifier groups, and
+«جاهز (جرس الكاشير)» for "Ready (POS Buzzer)".
+
+### Lazywait catalog mapping (`src/components/admin/adminLocales.ts`, `ADMIN_LOCALES.ar`)
+
+| Key / location | English | Draft Arabic | Read |
+| --- | --- | --- | --- |
+| `lwm_title` (`adminLocales.ts:497`) | Catalog Mapping | ربط الكتالوج | [ ] |
+| `lwm_last_pull` (`adminLocales.ts:498`) | Last pull {time} | آخر سحب {time} | [ ] |
+| `lwm_not_pulled` (`adminLocales.ts:499`) | Not pulled yet | لم يُسحب بعد | [ ] |
+| `lwm_pull_btn` (`adminLocales.ts:500`) | Pull from Lazywait | سحب من Lazywait | [ ] |
+| `lwm_import_btn` (`adminLocales.ts:501`) | Import to App | استيراد إلى التطبيق | [ ] |
+| `lwm_load_failed` (`adminLocales.ts:502`) | Failed to load catalog mapping | تعذّر تحميل ربط الكتالوج | [ ] |
+| `lwm_pull_error` (`adminLocales.ts:503`) | Catalog pull failed — see endpoint errors below. | تعذّر سحب الكتالوج — راجع أخطاء الواجهات أدناه. | [ ] |
+| `lwm_pulled` (`adminLocales.ts:504`) | Pulled Lazywait catalog ({n} records) | تم سحب كتالوج Lazywait ({n} سجل) | [ ] |
+| `lwm_pulled_partial` (`adminLocales.ts:505`) | Pulled Lazywait catalog ({n} records, some endpoints failed) | تم سحب كتالوج Lazywait ({n} سجل، وتعذّر بعض الواجهات) | [ ] |
+| `lwm_pull_failed` (`adminLocales.ts:506`) | Pull failed | تعذّر السحب | [ ] |
+| `lwm_import_confirm` (`adminLocales.ts:507`) | Import the Lazywait catalog into your app menu? Lazywait becomes the menu source: categories & products are created/updated from the latest pull, and any local items NOT in Lazywait are hidden (deactivated, not deleted). Branch delivery settings are kept. Continue? | استيراد كتالوج Lazywait إلى منيو التطبيق؟ يصبح Lazywait مصدر المنيو: تُنشأ التصنيفات والمنتجات أو تُحدَّث من آخر سحب، وتُخفى العناصر المحلية غير الموجودة في Lazywait (تُعطَّل ولا تُحذف). وتبقى إعدادات التوصيل للفروع كما هي. هل تريد المتابعة؟ | [ ] |
+| `lwm_imported` (`adminLocales.ts:509`) | Imported from Lazywait — products: {products}; categories: {categories}. | تم الاستيراد من Lazywait — المنتجات: {products}؛ التصنيفات: {categories}. | [ ] |
+| `lwm_imported_products` (`adminLocales.ts:510`) | +{created} new / {updated} updated | +{created} جديد / {updated} محدَّث | [ ] |
+| `lwm_imported_categories` (`adminLocales.ts:511`) | +{created} / {updated} updated | +{created} / {updated} محدَّث | [ ] |
+| `lwm_imported_hidden` (`adminLocales.ts:512`) | / {n} hidden | / {n} مخفي | [ ] |
+| `lwm_import_failed` (`adminLocales.ts:513`) | Import failed | تعذّر الاستيراد | [ ] |
+| `lwm_confirmed` (`adminLocales.ts:514`) | Mapping confirmed | تم تأكيد الربط | [ ] |
+| `lwm_confirm_failed` (`adminLocales.ts:515`) | Confirm failed | تعذّر تأكيد الربط | [ ] |
+| `lwm_cleared` (`adminLocales.ts:516`) | Mapping cleared | تم إلغاء الربط | [ ] |
+| `lwm_clear_failed` (`adminLocales.ts:517`) | Clear failed | تعذّر إلغاء الربط | [ ] |
+| `lwm_ready_secrets` (`adminLocales.ts:518`) | Lazywait secrets configured | أسرار Lazywait مضبوطة | [ ] |
+| `lwm_ready_branch` (`adminLocales.ts:519`) | At least one branch mapped | فرع واحد مربوط على الأقل | [ ] |
+| `lwm_ready_products` (`adminLocales.ts:520`) | All active products mapped | كل المنتجات النشطة مربوطة | [ ] |
+| `lwm_ready_blocked` (`adminLocales.ts:521`) | No orders blocked by missing mapping | لا طلبات محتجزة بسبب ربط ناقص | [ ] |
+| `lwm_readiness` (`adminLocales.ts:522`) | Pickup sync readiness | جاهزية مزامنة طلبات الاستلام | [ ] |
+| `lwm_ready` (`adminLocales.ts:523`) | READY | جاهز | [ ] |
+| `lwm_not_ready` (`adminLocales.ts:524`) | NOT READY | غير جاهز | [ ] |
+| `lwm_status` (`adminLocales.ts:525`) | Mapping status | حالة الربط | [ ] |
+| `lwm_ent_branch` (`adminLocales.ts:526`) | Branches | الفروع | [ ] |
+| `lwm_ent_category` (`adminLocales.ts:527`) | Categories | التصنيفات | [ ] |
+| `lwm_ent_product` (`adminLocales.ts:528`) | Products | المنتجات | [ ] |
+| `lwm_ent_modifier_group` (`adminLocales.ts:529`) | Groups | مجموعات الإضافات | [ ] |
+| `lwm_ent_modifier` (`adminLocales.ts:530`) | Modifiers | الإضافات | [ ] |
+| `lwm_blocked_orders` (`adminLocales.ts:531`) | Blocked orders | طلبات محتجزة | [ ] |
+| `lwm_loading` (`adminLocales.ts:532`) | Loading… | جارٍ التحميل… | [ ] |
+| `lwm_none_pulled` (`adminLocales.ts:533`) | No Lazywait {entity} pulled yet — click “Pull from Lazywait”. | لم تُسحب {entity} من Lazywait بعد — اضغط «سحب من Lazywait». | [ ] |
+| `lwm_col_local` (`adminLocales.ts:534`) | Local (EN / AR) | المحلي (إنجليزي / عربي) | [ ] |
+| `lwm_col_suggested` (`adminLocales.ts:535`) | Suggested match | المطابقة المقترحة | [ ] |
+| `lwm_col_map` (`adminLocales.ts:536`) | Map to Lazywait | الربط مع Lazywait | [ ] |
+| `lwm_mapped` (`adminLocales.ts:537`) | mapped: {id} | مربوط: {id} | [ ] |
+| `lwm_level_high` (`adminLocales.ts:538`) | high | عالية | [ ] |
+| `lwm_level_medium` (`adminLocales.ts:539`) | medium | متوسطة | [ ] |
+| `lwm_level_low` (`adminLocales.ts:540`) | low | منخفضة | [ ] |
+| `lwm_level_none` (`adminLocales.ts:541`) | none | لا توجد | [ ] |
+| `lwm_review` (`adminLocales.ts:542`) | · review | · للمراجعة | [ ] |
+| `lwm_no_suggestion` (`adminLocales.ts:543`) | no suggestion | لا يوجد اقتراح | [ ] |
+| `lwm_aria_map` (`adminLocales.ts:544`) | Lazywait mapping for {name} | ربط Lazywait لـ {name} | [ ] |
+| `lwm_aria_price` (`adminLocales.ts:545`) | Price for {name} | السعر لـ {name} | [ ] |
+| `lwm_select` (`adminLocales.ts:546`) | — select — | — اختر — | [ ] |
+| `lwm_price_fallback` (`adminLocales.ts:547`) | price | سعر | [ ] |
+| `lwm_unnamed` (`adminLocales.ts:548`) | (unnamed) | (بلا اسم) | [ ] |
+| `lwm_confirm_btn` (`adminLocales.ts:549`) | Confirm | تأكيد | [ ] |
+| `lwm_clear_btn` (`adminLocales.ts:550`) | Clear | إلغاء الربط | [ ] |
+| `lwm_footer_1` (`adminLocales.ts:551`) | makes Lazywait the menu source: it creates/updates your categories & products from the latest pull (prices from Lazywait), hides local items not in Lazywait, and keeps branch delivery settings. Individual | يجعل Lazywait مصدر المنيو: ينشئ تصنيفاتك ومنتجاتك أو يحدّثها من آخر سحب (بأسعار Lazywait)، ويُخفي العناصر المحلية غير الموجودة في Lazywait، ويُبقي إعدادات التوصيل للفروع. أما الربط الفردي عبر | [ ] |
+| `lwm_footer_2` (`adminLocales.ts:553`) | mappings below only link IDs (they never overwrite local data). A confirmed mapping is used when an order is sent to the POS: the mapped price tier (price_id) and add-ons go in Create Order, and delivery orders go with their address. An add-on with no mapping is not dropped; it is written into the item's kitchen note instead. | أدناه فيربط المعرّفات فقط (ولا يكتب فوق البيانات المحلية أبداً). يُستخدم الربط المؤكَّد عند إرسال الطلب إلى الكاشير: تُرسَل فئة السعر المربوطة (price_id) والإضافات في Create Order، وتُرسَل طلبات التوصيل مع عناوينها. والإضافة غير المربوطة لا تُحذف، بل تُكتب في ملاحظة المطبخ للصنف. | [ ] |
+
+### Payment details in the order receipt (`src/components/admin/view/orders/PaymentDetails.tsx`)
+
+| Key / location | English | Draft Arabic | Read |
+| --- | --- | --- | --- |
+| row label (`PaymentDetails.tsx:97`) | Payment provider | مزوّد الدفع | [ ] |
+| row label (`PaymentDetails.tsx:109`) | Payment ID | رقم الدفعة | [ ] |
+| row label (`PaymentDetails.tsx:116`) | Provider status | الحالة لدى المزوّد | [ ] |
+| row label (`PaymentDetails.tsx:124`) | Card | البطاقة | [ ] |
+| row label (`PaymentDetails.tsx:132`) | Note | ملاحظة | [ ] |
+
+### Menu editor (`src/components/admin/MenuManagementPanel.tsx`)
+
+| Key / location | English | Draft Arabic | Read |
+| --- | --- | --- | --- |
+| categories table heading (`MenuManagementPanel.tsx:612`) | Category Name (EN) | اسم التصنيف (إنجليزي) | [ ] |
+| categories table heading (`MenuManagementPanel.tsx:613`) | Category Name (AR) | اسم التصنيف (عربي) | [ ] |
+| CSV file picker hint (`MenuManagementPanel.tsx:694`) | supports raw text sheets | يقبل ملفات النص الخام | [ ] |
+| CSV preview heading (`MenuManagementPanel.tsx:741`) | Parsed Name (EN) | الاسم المستخرج (إنجليزي) | [ ] |
+| CSV preview heading (`MenuManagementPanel.tsx:742`) | Price | السعر | [ ] |
+| CSV preview heading (`MenuManagementPanel.tsx:743`) | Calories | السعرات | [ ] |
+| CSV preview unit (`MenuManagementPanel.tsx:759`) | kcal | سعرة | [ ] |
+| category form title (`MenuManagementPanel.tsx:784`) | Edit Menu Category | تعديل تصنيف المنيو | [ ] |
+| category form title (`MenuManagementPanel.tsx:785`) | Create Menu Category | إنشاء تصنيف في المنيو | [ ] |
+| category form field (`MenuManagementPanel.tsx:795`) | Category English Name | اسم التصنيف بالإنجليزية | [ ] |
+| category form placeholder (`MenuManagementPanel.tsx:799`) | e.g., Crunchy Sides | مثال: Crunchy Sides | [ ] |
+| category form field (`MenuManagementPanel.tsx:802`) | Category Arabic Name | اسم التصنيف بالعربية | [ ] |
+| product form title (`MenuManagementPanel.tsx:822`) | Edit Menu Product | تعديل منتج في المنيو | [ ] |
+| product form title (`MenuManagementPanel.tsx:823`) | Create Menu Product | إنشاء منتج في المنيو | [ ] |
+| product form field (`MenuManagementPanel.tsx:836`) | Description (EN) | الوصف (إنجليزي) | [ ] |
+| product form field (`MenuManagementPanel.tsx:842`) | Description (AR) | الوصف (عربي) | [ ] |
+| product form field (`MenuManagementPanel.tsx:849`) | Price (SAR) | السعر (ر.س) | [ ] |
+| product form category choice (`MenuManagementPanel.tsx:856`) | -- Choose -- | -- اختر -- | [ ] |
+| product form field (`MenuManagementPanel.tsx:915`) | Image URL | رابط الصورة | [ ] |
+
+The product form's Calories and Category fields now use the existing
+`ADMIN_LOCALES` keys `calories` and `category` (already read Arabic, «السعرات
+الحرارية» and «التصنيف»), so they are not listed.
+
+### CSV import row messages (`src/utils/calculations.ts`, `MENU_CSV_TEXT`)
+
+The English is unchanged word for word; these were English in the Arabic console.
+
+| Key / location | English | Draft Arabic | Read |
+| --- | --- | --- | --- |
+| `empty` (`calculations.ts:386`) | The CSV file is empty or missing headers. | ملف CSV فارغ أو ينقصه صف العناوين. | [ ] |
+| `tooFewColumns` (`calculations.ts:390`) | Row N has insufficient columns (expected at least 7 columns). | أعمدة الصف N أقل من المطلوب (7 أعمدة على الأقل). | [ ] |
+| `missingFields` (`calculations.ts:394`) | Row N contains missing required fields. | في الصف N حقول مطلوبة فارغة. | [ ] |
+| `badPrice` (`calculations.ts:398`) | Row N has an invalid price: "…". | السعر في الصف N غير صالح: "…". | [ ] |
+
+### Other console strings
+
+| Key / location | English | Draft Arabic | Read |
+| --- | --- | --- | --- |
+| receipt status choice (`src/components/admin/view/orders/OrderReceiptModal.tsx:47`) | Received | تم الاستلام | [ ] |
+| receipt status choice (`OrderReceiptModal.tsx:48`) | Preparing | قيد التحضير | [ ] |
+| receipt status choice (`OrderReceiptModal.tsx:49`) | Ready (POS Buzzer) | جاهز (جرس الكاشير) | [ ] |
+| receipt status choice (`OrderReceiptModal.tsx:50`) | Out for Delivery | خرج للتوصيل | [ ] |
+| receipt status choice (`OrderReceiptModal.tsx:51`) | Delivered | تم التسليم | [ ] |
+| Loyalty members tile (`src/components/admin/LoyaltyLedgerSection.tsx:195`) | Live Database | قاعدة البيانات المباشرة | [ ] |
+| points adjustment box placeholder (`LoyaltyLedgerSection.tsx:335`) | Pts | نقاط | [ ] |
+| alerts settings toggle, screen reader only (`src/components/admin/OperationsAlertsPanel.tsx:547`) | external dispatch | الإرسال الخارجي | [ ] |
+| banner image, screen reader only (`src/components/admin/BannerManagementPanel.tsx:201`) | banner preview | معاينة البانر | [ ] |
+
+The five status words are the ones `src/lib/confirmCopy.ts` (`STATUS_LABEL`)
+already uses in the status-change confirmation, with «جرس الكاشير» added for
+the buzzer.
+
+No deploy beyond the console's own, no migration and no app build. Nothing a
+customer sees changes.
+
 ## Owner-action closeout rule
 
 When an item is completed:

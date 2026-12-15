@@ -135,7 +135,7 @@ export const LazywaitPanel: React.FC<{ disabled: boolean; isRTL?: boolean }> = (
       {msg && <Notice title={msg} tone="success" />}
 
       {/* Catalog pull + id mapping (branches/categories/products/groups/modifiers) */}
-      <LazywaitCatalogMapping disabled={disabled} />
+      <LazywaitCatalogMapping disabled={disabled} lang={lang} />
 
       <div className="border-t border-con-line pt-3">
         <Text variant="caption" tone="secondary" as="p">{t.lw_recent}</Text>

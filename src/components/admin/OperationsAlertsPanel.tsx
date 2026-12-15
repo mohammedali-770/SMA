@@ -544,7 +544,7 @@ export const OperationsAlertsPanel: React.FC<{
                     type="checkbox"
                     checked={settings.external_dispatch_enabled === true}
                     disabled={!isAdmin || saving}
-                    aria-label="external dispatch"
+                    aria-label={isAr ? 'الإرسال الخارجي' : 'external dispatch'}
                     onChange={(e) => { void saveSettings({ external_dispatch_enabled: e.target.checked }); }}
                   />
                 </label>

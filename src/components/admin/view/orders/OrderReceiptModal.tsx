@@ -38,12 +38,17 @@ import { cancelOrderConfirmMessage } from '../../../../lib/confirmCopy';
 // Cancellation is deliberately NOT one of the normal select choices. It has
 // financial side effects (loyalty/coupon compensation) and deserves a distinct,
 // destructive confirmation instead of being one stray select movement away.
-const STATUS_OPTIONS: Array<{ value: Exclude<OrderStatus, 'cancelled'>; label: string }> = [
-  { value: 'received', label: 'Received' },
-  { value: 'preparing', label: 'Preparing' },
-  { value: 'ready', label: 'Ready (POS Buzzer)' },
-  { value: 'out_for_delivery', label: 'Out for Delivery' },
-  { value: 'delivered', label: 'Delivered' },
+// labelAr reuses the status words of confirmCopy's STATUS_LABEL (F-X14-006).
+const STATUS_OPTIONS: Array<{
+  value: Exclude<OrderStatus, 'cancelled'>;
+  label: string;
+  labelAr: string;
+}> = [
+  { value: 'received', label: 'Received', labelAr: 'تم الاستلام' },
+  { value: 'preparing', label: 'Preparing', labelAr: 'قيد التحضير' },
+  { value: 'ready', label: 'Ready (POS Buzzer)', labelAr: 'جاهز (جرس الكاشير)' },
+  { value: 'out_for_delivery', label: 'Out for Delivery', labelAr: 'خرج للتوصيل' },
+  { value: 'delivered', label: 'Delivered', labelAr: 'تم التسليم' },
 ];
 
 export function OrderReceiptModal({
@@ -160,7 +165,10 @@ export function OrderReceiptModal({
             <Text variant="label" as="p" className="print-only">
               {order.status === 'cancelled'
                 ? (isRTL ? 'ملغي' : 'Cancelled')
-                : STATUS_OPTIONS.find((o) => o.value === order.status)?.label ?? order.status}
+                : (() => {
+                  const o = STATUS_OPTIONS.find((s) => s.value === order.status);
+                  return o ? (isRTL ? o.labelAr : o.label) : order.status;
+                })()}
             </Text>
             <select
               disabled={isAccountant || order.status === 'cancelled'}
@@ -176,7 +184,7 @@ export function OrderReceiptModal({
                   value={o.value}
                   disabled={!canTransitionOrder(order.status, o.value)}
                 >
-                  {o.label}
+                  {isRTL ? o.labelAr : o.label}
                 </option>
               ))}
             </select>

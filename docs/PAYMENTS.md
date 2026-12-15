@@ -1937,6 +1937,12 @@ Staff-facing: the Moyasar panel, payment card, receipt and Settings strings
 added on 2026-11-11 (in `MoyasarPaymentPanel.tsx`, `PaymentDetails.tsx`,
 `SettingsPanel.tsx` and the alert and health labels).
 
+Staff-facing, added 2026-12-15 (audit F-X14-006): the five row labels of the
+receipt's payment details (`PaymentDetails.tsx`: Payment provider, Payment ID,
+Provider status, Card, Note), which were English in the Arabic console. The
+provider name, payment id, status and LIVE/TEST badge stay as stored. Listed in
+`OWNER_ACTIONS.md` §86.
+
 Staff-facing, added 2026-11-14: the Live Orders card "Refunds and payments
 needing attention" (37 `payattn_*` strings in
 `src/components/admin/adminLocales.ts`) and the Operations Health line for a

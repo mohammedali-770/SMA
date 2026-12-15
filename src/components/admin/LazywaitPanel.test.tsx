@@ -28,7 +28,10 @@ vi.mock('../../lib/api', async (importOriginal) => {
     },
   };
 });
-vi.mock('./LazywaitCatalogMapping', () => ({ LazywaitCatalogMapping: () => null }));
+// The mapping screen has its own test; here it only reports the language it was given.
+vi.mock('./LazywaitCatalogMapping', () => ({
+  LazywaitCatalogMapping: ({ lang }: { lang?: string }) => <span>{`mapping-lang:${lang}`}</span>,
+}));
 
 import { HANDLED_PROMPT, LazywaitPanel } from './LazywaitPanel';
 
@@ -254,5 +257,16 @@ describe('LazywaitPanel in Arabic (F-X14-005)', () => {
     expect(prompt).toHaveBeenCalledTimes(1);
     expect(prompt.mock.calls[0][0]).toMatch(/^عولج يدوياً \/ تم التحقق منه في الكاشير/);
     expect(prompt.mock.calls[0][0]).not.toBe(HANDLED_PROMPT);
+  });
+});
+
+describe('LazywaitPanel → catalog mapping language', () => {
+  it('passes the console language down to the catalog mapping', async () => {
+    lazywaitMonitor.mockResolvedValue([]);
+    render(<LazywaitPanel disabled={false} isRTL />);
+    expect(await screen.findByText('mapping-lang:ar')).toBeTruthy();
+    cleanup();
+    render(<LazywaitPanel disabled={false} />);
+    expect(await screen.findByText('mapping-lang:en')).toBeTruthy();
   });
 });

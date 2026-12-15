@@ -405,6 +405,14 @@ describe('OperationsAlertsPanel — settings', () => {
     });
   });
 
+  it('names the external-dispatch toggle in Arabic for a screen reader', async () => {
+    mockSettings(makeSettings());
+    render(<OperationsAlertsPanel lang="ar" isAdmin />);
+    fireEvent.click(await screen.findByText('الإعدادات'));
+    expect(await screen.findByLabelText('الإرسال الخارجي')).toBeTruthy();
+    expect(screen.queryByLabelText('external dispatch')).toBeNull();
+  });
+
   it('refuses the external-dispatch toggle to a non-admin', async () => {
     mockSettings(makeSettings());
     render(<OperationsAlertsPanel lang="en" isAdmin={false} />);

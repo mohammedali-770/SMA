@@ -409,3 +409,35 @@ describe('the products table in Arabic (F-X14-006)', () => {
     expect(screen.queryByText('Photo')).toBeNull();
   });
 });
+
+describe('the add-product and add-category forms in Arabic (F-X14-006)', () => {
+  it('labels the add-product form in the console language', () => {
+    mockContext({ adminLang: 'ar' });
+    render(<MenuManagementPanel />);
+    fireEvent.click(tab('إضافة منتج جديد'));
+    const dialog = screen.getByRole('dialog');
+    for (const label of [
+      'إنشاء منتج في المنيو', 'الوصف (إنجليزي)', 'الوصف (عربي)', 'السعر (ر.س)',
+      'السعرات الحرارية', 'التصنيف', '-- اختر --', 'رابط الصورة',
+    ]) {
+      expect(dialog.textContent, label).toContain(label);
+    }
+    for (const english of ['Create Menu Product', 'Description (EN)', 'Price (SAR)', 'Image URL', 'Choose']) {
+      expect(dialog.textContent, english).not.toContain(english);
+    }
+  });
+
+  it('labels the add-category form and the categories table in the console language', () => {
+    mockContext({ adminLang: 'ar' });
+    render(<MenuManagementPanel />);
+    fireEvent.click(tab('تصنيفات الطعام'));
+    expect(screen.getByText('اسم التصنيف (إنجليزي)')).toBeTruthy();
+    expect(screen.queryByText('Category Name (EN)')).toBeNull();
+    fireEvent.click(tab('إضافة تصنيف جديد'));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('إنشاء تصنيف في المنيو');
+    expect(dialog.textContent).toContain('اسم التصنيف بالإنجليزية');
+    expect(dialog.textContent).toContain('اسم التصنيف بالعربية');
+    expect(dialog.textContent).not.toContain('Category English Name');
+  });
+});
