@@ -1,0 +1,9 @@
+# Formatting-only commits for `git blame` to skip. GitHub reads this file
+# automatically; locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# Rules (docs/CONTRIBUTING.md): list only a squash SHA that is already on the
+# default branch (`git merge-base --is-ancestor <sha> origin/claude/project-build-ie4b56`),
+# and only for a pull request that changed nothing but formatting.
+
+# #618: un-compress six mobile files (audit F-DYN-gates-002), Prettier only
+ae25e9908475a2b7b2f1d04afb99333e4044fe09

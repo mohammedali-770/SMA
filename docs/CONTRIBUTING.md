@@ -210,6 +210,8 @@ or a test.
 
 Rule 2 is the one that matters. The 2026-09-02 audit found **14 source files committed compressed**: `AccountSettingsScreen.tsx` is one line of 1,968 characters, `ProfileScreen.tsx` is 20 lines holding 7 KB. Every change to one of those diffs as a whole-file rewrite, which defeats review — and the change-control rules in `CLAUDE.md` §15 are built entirely on reading diffs. It happened because the repository had **no formatter at all**: `npm run lint` is `tsc --noEmit`, which has no opinion about layout.
 
+**All 14 are paid down as of 2026-12-15** (the last six in #618): `npm run format:check -- --all` is clean.
+
 **Why not simply "Prettier must pass on changed files"?** That was measured and rejected: **318 of 400** tracked TypeScript files are not currently Prettier-clean, so the gate would attach a several-hundred-line reformat to every one-line bugfix — and there are no rendering tests here to prove a JSX reformat changed nothing.
 
 `npm run format -- <path>` runs Prettier for real on whatever you point it at.
@@ -223,7 +225,9 @@ A working entry therefore takes **two pull requests**, because a commit cannot n
 1. one pull request that changes **nothing but formatting**, merged to some SHA `S`;
 2. a follow-up that creates or appends to `.git-blame-ignore-revs` with `S`.
 
-There is no `.git-blame-ignore-revs` in the repository yet — whoever does step 1 first creates it in step 2. Never add an entry for a commit that exists only on a branch.
+`.git-blame-ignore-revs` exists since 2026-12-15; its first entry is #618's squash, which un-compressed six mobile files. Append to it for the next formatting pull request. Never add an entry for a commit that exists only on a branch.
+
+GitHub's blame view reads the file automatically. Local `git blame` does not until you run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once in your clone.
 
 ## Review checklist
 
