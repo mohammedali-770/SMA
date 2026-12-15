@@ -36,16 +36,23 @@
 --          (lock half)      an order fulfilled by another session between the
 --                           scan and the row lock is not claimed (mutant: lock
 --                           check deleted). Needs a real second session.
+--   CASE 12 F-DYN-mutA-002  insert_order_from_snapshot: a coupon use is counted
+--                           exactly once on a discounted order and not at all
+--                           on a zero discount (mutants: `+ 1` -> `+ 2`; the
+--                           `v_discount > 0` guard dropped)
+--   CASE 13 F-DYN-mutC-001  adjust_loyalty_points: the delta is ADDED, an
+--                           over-large negative clamps at 0, and the ledger
+--                           records what was applied (mutants: sign flip; clamp
+--                           removed; ledger writes the requested delta)
 --
--- NOT HERE, AND WHY: F-DYN-mutA-002 (coupon usage_count + 2) is killed by
--- card_coupon_reservation_test.sql CASE 5 and order_give_up_returns_test.sql
--- CASE 1, and F-DYN-mutC-001 (adjust_loyalty_points sign flip and clamp) by
--- admin_gates_and_read_isolation_test.sql section 1; both were added after the
--- audit's runs and were re-checked by mutation for this suite.
+-- CASES 12 and 13 overlap card_coupon_reservation_test.sql CASE 5,
+-- order_give_up_returns_test.sql CASE 1 and admin_gates_and_read_isolation_test.sql
+-- section 1, which were added after the audit's runs. They are kept here so
+-- each of item 15's survivors is pinned by a case named for it.
 --
 -- Every assertion reads an OUTCOME back as a value (a SQLSTATE, a row, a
--- column), never the function's source. CASES 1-10 run in one transaction that
--- is rolled back. CASE 11 needs committed fixtures for its second session; it
+-- column), never the function's source. CASES 1-10, 12 and 13 run in one
+-- transaction that is rolled back. CASE 11 needs committed fixtures for its second session; it
 -- uses fixed ids and deletes them again, and runs only when the harness hands
 -- it test.dblink_conninfo (.github/sql-ci/run.sh always does).
 --
@@ -446,6 +453,106 @@ begin
       has_function_privilege('service_role', 'public.loyalty_points_reserved(uuid, uuid)', 'execute');
   end if;
   raise notice 'CASE 10 ok: an expired, unswept session holds nothing; only service_role may call the helper';
+end $$;
+
+-- ============================================================================
+-- CASE 12 -- F-DYN-mutA-002. The snapshot path counts a coupon's use exactly
+-- once when the snapshot carries a positive discount, and not at all when it
+-- carries none. The coupon is looked up by its normalized code, so the raw
+-- input is passed in lower case with spaces.
+-- ============================================================================
+do $$
+declare c uuid := pg_temp.mk(12, 0); s public.checkout_sessions; o public.orders; v_snap jsonb;
+begin
+  insert into public.coupons (code, type, value, is_active, usage_count)
+  values ('MPSUSE12', 'fixed', 5, true, 7);
+  s := pg_temp.sess(c, 0, ' mpsuse12 ');
+  if s.status is distinct from 'pending_payment' or s.total is distinct from 55.00
+     or (s.snapshot->>'discount_amount')::numeric is distinct from 5.00
+     or s.snapshot->>'coupon_code_raw' is distinct from ' mpsuse12 ' then
+    raise exception 'CASE 12 FAILED: fixture session is % / % / discount % / raw %', s.status, s.total,
+      s.snapshot->>'discount_amount', s.snapshot->>'coupon_code_raw';
+  end if;
+  if (select usage_count from public.coupons where code = 'MPSUSE12') is distinct from 7 then
+    raise exception 'CASE 12 FAILED: opening the checkout moved usage_count to %',
+      (select usage_count from public.coupons where code = 'MPSUSE12');
+  end if;
+
+  o := public.insert_order_from_snapshot(c, s.snapshot, 'online', 'pending', null, 'moyasar');
+  if o.discount_amount is distinct from 5.00 or o.coupon_code is distinct from 'MPSUSE12' then
+    raise exception 'CASE 12 FAILED: the order carries discount % / coupon %', o.discount_amount, o.coupon_code;
+  end if;
+  if (select usage_count from public.coupons where code = 'MPSUSE12') is distinct from 8 then
+    raise exception 'CASE 12 FAILED: one order with a 5.00 discount took usage_count from 7 to %, expected 8',
+      (select usage_count from public.coupons where code = 'MPSUSE12');
+  end if;
+
+  -- The same coupon on a snapshot whose discount came to nothing: no use.
+  v_snap := jsonb_set(s.snapshot, '{discount_amount}', '0'::jsonb);
+  o := public.insert_order_from_snapshot(c, v_snap, 'online', 'pending', null, 'moyasar');
+  if o.discount_amount is distinct from 0 then
+    raise exception 'CASE 12 FAILED: fixture, the zero-discount order carries discount %', o.discount_amount;
+  end if;
+  if (select usage_count from public.coupons where code = 'MPSUSE12') is distinct from 8 then
+    raise exception 'CASE 12 FAILED: a zero-discount order moved usage_count from 8 to %',
+      (select usage_count from public.coupons where code = 'MPSUSE12');
+  end if;
+  raise notice 'CASE 12 ok: the snapshot path counts a discounted coupon use exactly once, a zero discount not at all';
+end $$;
+
+-- ============================================================================
+-- CASE 13 -- F-DYN-mutC-001. adjust_loyalty_points ADDS the delta: +50 on 100
+-- is 150, then -30 is 120, and an over-large negative clamps at 0. Each
+-- adjustment writes one `adjustment` ledger row with the points actually
+-- applied and the balance after. A non-admin is refused and moves nothing.
+-- ============================================================================
+do $$
+declare
+  c uuid := pg_temp.mk(13, 100);
+  a uuid := '0f150000-0000-0000-0000-0000000000ad';
+  p public.profiles; r text;
+begin
+  insert into auth.users (id, email) values (a, 'mps-admin@example.test');
+  insert into public.profiles (id, role, full_name) values (a, 'admin', 'MPS admin')
+  on conflict (id) do update set role = 'admin';
+
+  perform pg_temp.as_c(c);
+  r := pg_temp.try(format('select public.adjust_loyalty_points(%L, 50)', c));
+  if r not like '42501:%' then
+    raise exception 'CASE 13 FAILED: a customer adjusting points answered %', r;
+  end if;
+
+  perform set_config('test.auth_uid', a::text, true), set_config('test.is_admin', 'true', true),
+          set_config('test.is_staff', 'false', true), set_config('test.aal2', 'true', true);
+
+  p := public.adjust_loyalty_points(c, 50, 'mps +50');
+  if p.loyalty_points is distinct from 150
+     or (select loyalty_points from public.profiles where id = c) is distinct from 150 then
+    raise exception 'CASE 13 FAILED: +50 on 100 gave % (stored %), expected 150',
+      p.loyalty_points, (select loyalty_points from public.profiles where id = c);
+  end if;
+
+  p := public.adjust_loyalty_points(c, -30, 'mps -30');
+  if p.loyalty_points is distinct from 120
+     or (select loyalty_points from public.profiles where id = c) is distinct from 120 then
+    raise exception 'CASE 13 FAILED: -30 on 150 gave % (stored %), expected 120',
+      p.loyalty_points, (select loyalty_points from public.profiles where id = c);
+  end if;
+
+  p := public.adjust_loyalty_points(c, -1000, 'mps -1000');
+  if p.loyalty_points is distinct from 0
+     or (select loyalty_points from public.profiles where id = c) is distinct from 0 then
+    raise exception 'CASE 13 FAILED: -1000 on 120 gave % (stored %), expected the clamp at 0',
+      p.loyalty_points, (select loyalty_points from public.profiles where id = c);
+  end if;
+
+  r := (select string_agg(points || ':' || balance_after || ':' || reason || ':' || created_by, ','
+                          order by created_at)
+          from public.loyalty_transactions where profile_id = c and type = 'adjustment');
+  if r is distinct from format('50:150:mps +50:%1$s,-30:120:mps -30:%1$s,-120:0:mps -1000:%1$s', a) then
+    raise exception 'CASE 13 FAILED: adjustment ledger rows are %', coalesce(r, 'none');
+  end if;
+  raise notice 'CASE 13 ok: adjust_loyalty_points adds the delta, clamps at 0, and ledgers what it applied';
 end $$;
 
 rollback;
