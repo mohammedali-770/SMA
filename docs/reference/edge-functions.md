@@ -37,9 +37,7 @@ Every Deno Edge Function in the repository, what it does, how it reaches product
 | `payment-webhook` | called by Moyasar (not the app) after a payment event | workflow | service role |
 | `push-dispatch` | Expo Push sender (COMPLETE implementation; replaces the old 501 placeholder) | by hand | service role |
 | `staff-accounts` | ADMIN-only provisioning for the branch-operations roles | by hand | service role |
-| `whatsapp-send-otp` | signed-in customer phone-ownership verification send | by hand | service role |
 | `whatsapp-test-config` | ADMIN-only (verify_jwt=true + is_admin check) | by hand | service role |
-| `whatsapp-verify-otp` | signed-in customer phone-ownership verification | by hand | service role |
 | `whatsapp-webhook` | Meta Cloud API webhook (verify_jwt=false) | by hand | service role |
 
 ## Shared modules
@@ -153,7 +151,5 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/whatsapp.ts`
 - `_shared/whatsappLoginSendWiring.test.ts`
 - `_shared/whatsappSend.ts`
-- `_shared/whatsappSendOtpHandler.test.ts`
 - `_shared/whatsappTestConfigHandler.test.ts`
-- `_shared/whatsappVerifyOtpHandler.test.ts`
 - `_shared/whatsappWebhookHandler.test.ts`

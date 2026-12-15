@@ -47,16 +47,6 @@ verify_jwt = false
 [functions.push-dispatch]
 verify_jwt = false
 
-# Legacy/custom WhatsApp OTP is used only for ownership verification of the
-# signed-in customer's AUTH-OWNED phone. Both send and verify require a JWT and
-# additionally resolve auth.getUser() + bind the requested phone to user.phone.
-# Real login OTP delivery uses the separate signed Supabase Auth hook below.
-[functions.whatsapp-send-otp]
-verify_jwt = true
-
-[functions.whatsapp-verify-otp]
-verify_jwt = true
-
 # Called by Meta; authenticated by the app-secret signature in the function.
 [functions.whatsapp-webhook]
 verify_jwt = false

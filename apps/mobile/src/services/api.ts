@@ -83,8 +83,8 @@ export const auth = {
     if (error) throw new Error(error.message);
   },
   // verifyOtp with type 'sms' returns a REAL authenticated session (persisted by
-  // the existing supabase-js session handling). This — not whatsapp-verify-otp —
-  // is what logs a customer in.
+  // the existing supabase-js session handling). This is what logs a customer in;
+  // the retired custom whatsapp-verify-otp function never issued a session.
   async verifyPhone(phone: string, token: string) {
     const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: 'sms' });
     if (error) throw new Error(error.message);
@@ -733,10 +733,11 @@ export const addresses = {
 // `handle_auth_user_phone_confirmed` trigger sets `profiles.phone_verified` on
 // every successful login, which is what made the Profile card redundant.
 //
-// BOTH EDGE FUNCTIONS ARE STILL DEPLOYED. `whatsapp-send-otp` keeps a caller in
-// the admin console's test-send (src/lib/api.ts); `whatsapp-verify-otp` now has
-// none. Deleting a deployed function is an owner action under CLAUDE.md §5 —
-// see docs/WHATSAPP_LOGIN.md.
+// The two Edge Functions' source was removed from the repository on 2026-12-15,
+// on the owner's decision; neither had a caller (the admin console's test-send
+// calls `whatsapp-test-config`, not `whatsapp-send-otp`). Both stay DEPLOYED
+// until the owner deletes them in the Supabase dashboard, an owner action under
+// CLAUDE.md §5 — see docs/WHATSAPP_LOGIN.md §9 and docs/OWNER_ACTIONS.md.
 
 // ---------------------------------------------------------------------------
 // Push devices (customer-owned rows; RLS restricts every operation to

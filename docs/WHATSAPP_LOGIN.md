@@ -17,9 +17,10 @@ Admin/staff login is unchanged (email + password, web console). Everything ships
    rejected. Enforced in three places:
    - `apps/mobile/src/lib/phone.ts` — client normalizer + the `+966` field UI.
    - `_shared/whatsapp.ts` `normalizeSaudiPhoneE164` — used by
-     `auth-send-sms-whatsapp` (login) and `whatsapp-send-otp` /
-     `whatsapp-verify-otp` (phone verification). **This is the enforcement
-     point** — a client can be bypassed; the hook cannot.
+     `auth-send-sms-whatsapp` (login). It was also used by `whatsapp-send-otp` /
+     `whatsapp-verify-otp` (phone verification) until their source was removed
+     on 2026-12-15 (§9). **This is the enforcement point** — a client can be
+     bypassed; the hook cannot.
    - The hook still fails closed on anything that isn't a KSA mobile.
 
    Every Saudi input pattern is accepted and folded to the same canonical
@@ -318,9 +319,11 @@ Three details that are deliberate rather than incidental:
 **Executed, not only read (added 2026-12-14, audit F-DYN-deno-001).**
 `_shared/whatsappTestConfigHandler.test.ts` runs the real handler over fakes and
 asserts each refusal above (no user, `forbidden`, `mfa_required`, a failed
-`is_admin()`) reaches no Meta request; `_shared/whatsappSendOtpHandler.test.ts`
-does the same for `whatsapp-send-otp`'s signed-in, own-auth-phone and
-`phone_verification`-only rules. Every `fetch` is stubbed and nothing is sent.
+`is_admin()`) reaches no Meta request. Every `fetch` is stubbed and nothing is
+sent. `_shared/whatsappSendOtpHandler.test.ts` and
+`_shared/whatsappVerifyOtpHandler.test.ts` did the same for the two
+phone-verification functions; they were removed with those functions on
+2026-12-15 (§9).
 
 **Who this affects.** The admin console already demands TOTP at sign-in
 (`StaffMfaGate`), so the normal UI path is unchanged. It bites an admin account
@@ -583,9 +586,43 @@ does not cover (§10).
 
 ## 9. Previous phone-verification feature
 
-Kept, **secondary, still disabled**. `whatsapp-send-otp` / `whatsapp-verify-otp`
-+ `otp_challenges` remain for *profile phone verification only*. They never issue
-a session and are not part of login. `otp_challenges` is logs/secondary only.
+**Source removed from the repository on 2026-12-15, on the owner's decision; both
+functions are still DEPLOYED.** `whatsapp-send-otp` / `whatsapp-verify-otp` were
+the *profile phone verification* pair. They never issued a session and were never
+part of login. Neither had a caller (the table below), so the owner decided in
+conversation on 2026-12-15 to remove them. That change deleted:
+
+- `supabase/functions/whatsapp-send-otp/` and `supabase/functions/whatsapp-verify-otp/`;
+- their `[functions.*]` blocks in `supabase/config.toml`;
+- their handler tests, `_shared/whatsappSendOtpHandler.test.ts` and
+  `_shared/whatsappVerifyOtpHandler.test.ts`.
+
+No shared helper was removed: everything they imported from `_shared/` is still
+used by `auth-send-sms-whatsapp`, `account-delete-request` or
+`whatsapp-test-config`.
+
+**Deleting the deployed functions is a separate owner action under CLAUDE.md §5**,
+and the Supabase connector has no delete. The step, and how to confirm it, is in
+`docs/OWNER_ACTIONS.md` §83: Supabase dashboard → Edge Functions → each function →
+Delete, then each URL answers 404. Until then both remain deployed, at the
+versions last recorded below (`whatsapp-send-otp` v15, `whatsapp-verify-otp` v14,
+2026-12-09), with `verify_jwt = true`, and a direct call still reaches them; they
+only act for a signed-in user on that user's own Auth phone.
+
+**The database half stays, and dropping any of it is a separate future
+decision.** No migration was written or edited. `otp_challenges` and the
+challenge RPCs `otp_get_active_challenge`, `otp_increment_attempt` and
+`otp_consume` are still called by `account-delete-request`.
+**`mark_phone_verified()` now has no caller in this repository**: it was called
+only by `whatsapp-verify-otp`, and it remains `service_role`-only. It was the
+third comp-membership binding path (`docs/DISCOUNTS_CAMPAIGNS.md`); the other two,
+`handle_new_user` and `handle_auth_user_phone_confirmed`, both fire on sign-in and
+are unchanged. `whatsapp-test-config`'s test send still creates a
+`phone_verification` challenge through `sendOtpViaWhatsApp`; nothing in the
+repository verifies that code any longer, which was already true since
+`whatsapp-verify-otp` lost its last caller.
+
+The record below describes the pair as it stood before the removal.
 
 ### The customer-facing surface is gone (2026-09-02)
 
@@ -845,7 +882,8 @@ message and may still deliver it. On the login path:
 
 A dropped connection always carried this ambiguity. The timeout bounds it; it
 does not create it. On the verification paths (`sendOtpViaWhatsApp`, used by
-`account-delete-request`, `whatsapp-send-otp` and `whatsapp-test-config`), the
+`account-delete-request` and `whatsapp-test-config`; `whatsapp-send-otp` also used
+it until its source was removed on 2026-12-15, §9), the
 challenge row is written before the send, so a late code still verifies and, as
 before, the budget slot is not returned.
 
@@ -902,8 +940,8 @@ owner-approved deploy (CLAUDE.md §5). Keep `verify_jwt` exactly as
 | `auth-send-sms-whatsapp` | `false` | yes, directly | **yes, first** | every customer login, through Supabase Auth |
 | `account-delete-request` | `true` | yes (`send_otp`) | yes | the app's account-deletion flow |
 | `whatsapp-test-config` | `true` | yes (`test_send`) | yes | the admin console's WhatsApp test send |
-| `whatsapp-send-otp` | `true` | yes | optional | none (§9; a comment in `apps/mobile/src/services/api.ts` still says otherwise) |
-| `whatsapp-verify-otp` | `true` | **no**: it imports `getOtpPepper` only | **no** | none |
+| `whatsapp-send-otp` | `true` | yes | optional | none (§9); **source removed 2026-12-15**, still deployed |
+| `whatsapp-verify-otp` | `true` | **no**: it imported `getOtpPepper` only | **no** | none (§9); **source removed 2026-12-15**, still deployed |
 
 `auth-send-sms-whatsapp` must keep `verify_jwt = false`. Auth calls it with a
 Standard Webhooks signature, not a JWT, so turning verification on would break

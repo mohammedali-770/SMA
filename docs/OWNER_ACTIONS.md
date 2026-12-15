@@ -7051,6 +7051,36 @@ costs nothing extra. Every function's code is otherwise unchanged, so a redeploy
 changes no behaviour unless the version it last bundled differs from 2.120.0,
 which is not recorded anywhere (`DEPENDENCY_ADVISORIES.md` §9).
 
+## 83. Delete the two unused phone-verification functions (2026-12-15)
+
+**What it is.** On 2026-12-15 you decided to remove `whatsapp-send-otp` and
+`whatsapp-verify-otp`. Neither had a caller: the Profile card that used them went
+in 2026-09, and the admin console's test send calls `whatsapp-test-config`. The
+pull request removes their source, their `supabase/config.toml` blocks and their
+tests. **It does not delete them from Production**: both stay deployed until you
+delete them (last recorded: `whatsapp-send-otp` v15, `whatsapp-verify-otp` v14,
+2026-12-09, `verify_jwt` true). Detail: `docs/WHATSAPP_LOGIN.md` §9.
+
+Deleting a deployed function is a §5 action, and the Supabase connector has no
+delete, so this is a dashboard step, as `tap-admin-test-return` was (§47.6).
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree has no `supabase/functions/whatsapp-send-otp/` or `whatsapp-verify-otp/`; no live effect |
+| 2 | Supabase dashboard → Edge Functions → `whatsapp-send-otp` → Delete; then the same for `whatsapp-verify-otp` | you, in the dashboard | the Edge Functions list shows neither; a `POST` to each `…/functions/v1/<name>` URL answers **404**, while `whatsapp-test-config` and `auth-send-sms-whatsapp` still answer as before (no code sent) |
+
+**Order.** Either order works: nothing in the repository calls either function.
+The Profile card that did lost its entry point on 2026-08-13 (`99dc6dd`), so an
+app built since then cannot reach them either; whether any installed binary
+predates that was not checked. Merging first keeps the repository and Production
+out of step for the shortest time.
+
+**What stays.** No migration. `otp_challenges` and its challenge RPCs are still
+used by `account-delete-request`. `mark_phone_verified()` has no caller left in
+the repository; comp membership still binds at sign-in through
+`handle_new_user` and `handle_auth_user_phone_confirmed`. Dropping any of these
+is a separate decision.
+
 ## Owner-action closeout rule
 
 When an item is completed:

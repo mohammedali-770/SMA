@@ -207,6 +207,8 @@ from Vercel is not recorded in §82 either.)*
 | `whatsapp-verify-otp` | 5 → 6 | `true` | `c0892b69…` |
 | `whatsapp-webhook` | 6 → 7 | `false` | `3a5af1dc…` |
 
+*(2026-12-15: the source of `whatsapp-send-otp` and `whatsapp-verify-otp` was removed from the repository on the owner's decision. Both stay deployed until the owner deletes them; `WHATSAPP_LOGIN.md` §9, `OWNER_ACTIONS.md` §83.)*
+
 After the deploys, each function was read back by script, and every file was compared with `cmp` against the bundle. All were byte-identical. Each `verify_jwt` matches `supabase/config.toml`. At deploy time, 0 orders were in a sync state and 0 deletion requests were open.
 
 **What the 9 deploys changed:**
@@ -344,6 +346,7 @@ branch at `5c78d17`. A function is listed when any file in its bundle differs.
 - **Shared client only:** `auth-send-sms-whatsapp`, `email-test-config`,
   `lazywait-catalog`, `lazywait-webhook`, `staff-accounts`, `whatsapp-send-otp`,
   `whatsapp-test-config`, `whatsapp-verify-otp`, `whatsapp-webhook`.
+  *(2026-12-15: the source of `whatsapp-send-otp` and `whatsapp-verify-otp` was removed from the repository on the owner's decision. Both stay deployed until the owner deletes them; `WHATSAPP_LOGIN.md` §9, `OWNER_ACTIONS.md` §83.)*
 - **Payment: not part of this cleanup's redeploys; each needs its own
   approval.** `payment-initiate`, `payment-test-config`, `payment-verify` and
   `payment-webhook` change through `apiKeys.ts`, `supabaseClient.ts` and the
