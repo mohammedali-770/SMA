@@ -11,6 +11,7 @@ import { Text as RNText, type StyleProp, type TextProps, type TextStyle } from '
 import { useI18n } from '../../i18n/I18nProvider';
 import { useThemeColors } from '../../theme/ThemeProvider';
 import { fontFamily, type as typeScale } from '../generated/tokens';
+import { headingA11y, type HeadingLevel } from './a11yState';
 
 export type TextVariant = keyof typeof typeScale;
 export type TextTone = 'primary' | 'secondary' | 'tertiary' | 'ember' | 'success' | 'danger' | 'onEmber';
@@ -21,6 +22,12 @@ interface Props extends Omit<TextProps, 'style'> {
   /** Align to the reading edge (right in Arabic). Default true for prose. */
   align?: 'reading' | 'center' | 'ltr-start';
   style?: StyleProp<TextStyle>;
+  /**
+   * Expose this text as a heading of the given level: 1 for a screen title, 2
+   * for a section title. Opt-in, never implied by `variant`, because `title`
+   * and `heading` also draw chevrons, emoji, row labels and button text.
+   */
+  heading?: HeadingLevel;
   children: React.ReactNode;
 }
 
@@ -37,6 +44,7 @@ export function Text({
   tone = 'primary',
   align = 'reading',
   style,
+  heading,
   children,
   ...rest
 }: Props) {
@@ -58,6 +66,7 @@ export function Text({
   return (
     <RNText
       {...rest}
+      {...(heading ? headingA11y(heading) : null)}
       style={[
         {
           fontSize: scale.size,

@@ -24,7 +24,7 @@ export function Section({
 }) {
   return (
     <View style={[{ gap: space.s3 }, style]}>
-      {title ? <Text variant="title">{title}</Text> : null}
+      {title ? <Text variant="title" heading={2}>{title}</Text> : null}
       {children}
     </View>
   );

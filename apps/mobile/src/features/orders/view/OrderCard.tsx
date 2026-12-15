@@ -5,6 +5,7 @@ import { Price } from '../../../components/Price';
 import { priceAccessibilityLabel } from '../../../design-system/generated/money';
 import { radius, space, type as typeScale } from '../../../design-system/generated/tokens';
 import { StatusPill, type ChipTone } from '../../../design-system/ui/Chip';
+import { RowChevron } from '../../../design-system/ui/RowChevron';
 import { Text } from '../../../design-system/ui/Text';
 import { useI18n } from '../../../i18n/I18nProvider';
 import { orderDisplayNumber } from '../../../lib/mappers';
@@ -32,7 +33,7 @@ export function OrderCard({
 }) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const { t, pick, lang, isRTL, rtlRow } = useI18n();
+  const { t, pick, lang, rtlRow } = useI18n();
   const branchNo = visibleBranchNumber(order);
   const state = orderConfirmationState(order);
   const confirmation = confirmationPresentation(state);
@@ -97,9 +98,7 @@ export function OrderCard({
         <Text variant="label" tone="ember">
           {t('viewReceipt')}
         </Text>
-        <Text variant="title" tone="ember">
-          {isRTL ? '‹' : '›'}
-        </Text>
+        <RowChevron tone="ember" />
       </View>
     </Pressable>
   );

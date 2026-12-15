@@ -106,6 +106,16 @@ screen over a live session. The deletion request itself is already accepted and
 is unaffected. The Arabic of that message is engineering-drafted and joins the
 native-read list in `docs/OWNER_ACTIONS.md` section 35.
 
+On the web export at `/app` the same message is shown inline above the button,
+because react-native-web implements `Alert.alert` as an empty function and the
+press used to show nothing (audit F-DELTA-10-001, 2026-12-15). Native still uses
+the alert. Profile's own Sign out does the same. The choice and the copy live in
+`apps/mobile/src/features/auth/signOutFailure.ts`; the wording is unchanged.
+
+The confirmation code field folds Arabic-Indic (٠-٩) and Extended Arabic-Indic
+(۰-۹) digits to ASCII, as the sign-in code field does. It used to drop them, so
+a code typed on an Arabic keyboard left the field empty (audit F-X14-010).
+
 ## A card payment that can still arrive blocks erasure (F-DBM-04-003, live 2026-12-02)
 
 The financial blocker used to count checkout sessions in `pending_payment` only. `finalize_checkout_session` also accepts an **expired** session, because an invoice can outlive its 30-minute window, and `anonymize_account_data` deletes sessions whatever their status. So a deletion could erase an expired session with an open invoice, and a payment captured afterwards found nothing: the customer was charged with no order and no record.

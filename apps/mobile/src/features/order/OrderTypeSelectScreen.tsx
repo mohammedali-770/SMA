@@ -232,7 +232,7 @@ export function OrderTypeSelectScreen({ initialType }: { initialType?: OrderType
       ) : tab === 'pickup' ? (
         <ScrollView contentContainerStyle={styles.list}>
           <View style={[columnStyles.column, styles.stack]}>
-            <Text variant="title">{t('otPickupBranch')}</Text>
+            <Text variant="title" heading={2}>{t('otPickupBranch')}</Text>
             {sortedPickup.map((b) => {
               const open = isBranchOpen(b);
               const selectedBranch = context?.orderType === 'pickup' && context.branchId === b.id;
@@ -301,7 +301,7 @@ export function OrderTypeSelectScreen({ initialType }: { initialType?: OrderType
                 <Notice title={t('otNoDeliveryZones')} tone="warning" />
               ) : deliveryMode === 'choose' ? (
                 <>
-                  <Text variant="title">{t('otSavedAddresses')}</Text>
+                  <Text variant="title" heading={2}>{t('otSavedAddresses')}</Text>
                   {savedAddresses.length === 0 ? (
                     <Text variant="body" tone="secondary">
                       {t('otNoSaved')}
@@ -335,7 +335,7 @@ export function OrderTypeSelectScreen({ initialType }: { initialType?: OrderType
                 </>
               ) : (
                 <>
-                  <Text variant="title">{t('otAddAddress')}</Text>
+                  <Text variant="title" heading={2}>{t('otAddAddress')}</Text>
                   <LocationPickerMap
                     lat={mapLat}
                     lng={mapLng}
@@ -432,7 +432,7 @@ export function OrderTypeSelectScreen({ initialType }: { initialType?: OrderType
         <View style={styles.backdrop}>
           <View style={[styles.sheet, { paddingBottom: insets.bottom + space.s4 }]}>
             <View style={[columnStyles.column, styles.sheetBody]}>
-              <Text variant="title">{t('otCartWarnTitle')}</Text>
+              <Text variant="title" heading={2}>{t('otCartWarnTitle')}</Text>
               <Text variant="body" tone="secondary">
                 {t('otCartWarnBody')}
               </Text>

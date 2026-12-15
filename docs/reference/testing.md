@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**356 TypeScript test files declaring 5128 test blocks, plus 122 SQL suites.**
+**358 TypeScript test files declaring 5147 test blocks, plus 122 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -187,7 +187,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-114 files, 1524 declared test blocks.
+116 files, 1543 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -199,6 +199,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/components/stateHierarchy.test.ts` | 9 | looksTechnical |
 | `apps/mobile/src/design-system/designSystem.test.ts` | 5 | mobile design-system mirror |
 | `apps/mobile/src/design-system/ui/a11yState.test.ts` | 10 | selectedButtonState |
+| `apps/mobile/src/design-system/ui/headingsChevronsButton.test.ts` | 11 | headingA11y (F-X14-003) |
 | `apps/mobile/src/design-system/ui/productCardA11y.test.ts` | 6 | productCardAccessibilityLabel |
 | `apps/mobile/src/design-system/ui/statusInkWiring.test.ts` | 8 | StatusPill foregrounds are inks |
 | `apps/mobile/src/dev/fixtureGate.test.ts` | 10 | fixture gate — fails closed |
@@ -209,6 +210,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/auth/ordersTabGate.test.tsx` | 4 | the Orders tab renders OrdersScreen only for a signed-in customer |
 | `apps/mobile/src/features/auth/returnPath.test.ts` | 8 | safeReturnPath — what is allowed through |
 | `apps/mobile/src/features/auth/signInA11yWiring.test.ts` | 4 | PhoneOtpLogin errors are announced |
+| `apps/mobile/src/features/auth/signOutFailure.test.ts` | 6 | signOutFailureSurface |
 | `apps/mobile/src/features/cart/quantityLimit.test.ts` | 7 | MAX_LINE_QUANTITY |
 | `apps/mobile/src/features/cart/repriceCart.test.ts` | 24 | repriceCart — the price the cart shows is the price the menu now asks |
 | `apps/mobile/src/features/cart/suggestionScoring.test.ts` | 49 | classifyAddability |
@@ -257,7 +259,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/orders/receiptGate.test.ts` | 10 | the order page appears only with the branch order number (owner, 2026-11-18) |
 | `apps/mobile/src/features/orders/vatInvoiceNote.test.ts` | 6 | VAT invoice note on the receipt |
 | `apps/mobile/src/features/otp/otpAutofill.test.ts` | 23 | normalizeCode |
-| `apps/mobile/src/features/otp/otpInput.test.ts` | 6 | sanitizeOtpDigits |
+| `apps/mobile/src/features/otp/otpInput.test.ts` | 8 | sanitizeOtpDigits |
 | `apps/mobile/src/features/profile/addressForm.test.ts` | 34 | validateAddressForm — a complete address |
 | `apps/mobile/src/features/profile/customerName.test.ts` | 28 | normalizeCustomerName |
 | `apps/mobile/src/features/profile/dataExport.test.ts` | 22 | shouldStartExport |

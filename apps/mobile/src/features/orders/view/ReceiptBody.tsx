@@ -77,7 +77,7 @@ export function ReceiptBody({ order }: { order: Order }) {
       {note ? <Notice title={note} tone="warning" /> : null}
 
       <View style={{ gap: space.s2 }}>
-        <Text variant="title">{t('orderSummary')}</Text>
+        <Text variant="title" heading={2}>{t('orderSummary')}</Text>
         <View style={styles.card}>
           {order.items.map((it) => (
             <View key={it.id} style={[styles.itemRow, rtlRow]}>

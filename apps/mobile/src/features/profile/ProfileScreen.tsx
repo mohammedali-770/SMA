@@ -1,18 +1,21 @@
 /** Profile hub: personal info, loyalty, preferences, social links and support. */
 import { router, useFocusEffect } from 'expo-router';
 import React from 'react';
-import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { AwardIcon, SignOutIcon } from '../../components/Icons';
 import { InstagramIcon, SnapchatIcon, TikTokIcon, WhatsAppIcon } from '../../components/SocialIcons';
 import { Screen } from '../../components/Screen';
 import { radius, space } from '../../design-system/generated/tokens';
 import { SelectableChip } from '../../design-system/ui/Chip';
 import { columnStyles } from '../../design-system/ui/ContentColumn';
+import { Notice } from '../../design-system/ui/Notice';
+import { RowChevron } from '../../design-system/ui/RowChevron';
 import { Text } from '../../design-system/ui/Text';
 import { useI18n } from '../../i18n/I18nProvider';
 import { catalog as catalogApi } from '../../services/api';
 import { useAddressBook, useAuth, useCatalog } from '../../store';
 import { SignInPrompt } from '../auth/SignInPrompt';
+import { signOutFailureCopy, signOutFailureSurface } from '../auth/signOutFailure';
 import { expiryNotice } from './loyaltyExpiry';
 import { useTheme, type ThemePreference } from '../../theme/ThemeProvider';
 import { makeStyles } from '../../theme/makeStyles';
@@ -85,16 +88,18 @@ export function ProfileScreen() {
   // with the sign-in prompt and the menu stays browsable (App Store 5.1.1(v)).
   // It used to replace to /(auth)/login, which became a dead end once login
   // stopped being the only way in.
+  // Shown inline on the web, where Alert.alert does nothing (F-DELTA-10-001).
+  const [signOutFailed, setSignOutFailed] = React.useState(false);
   const onSignOut = async () => {
+    setSignOutFailed(false);
     try {
       await signOut();
     } catch {
       // The session is still stored when the server call fails, so stay signed in
       // and say so rather than showing the guest screen over a live session.
-      Alert.alert(
-        pick('Could not sign out', 'تعذّر تسجيل الخروج'),
-        pick('Check your connection and try again.', 'تحقق من اتصالك وحاول مرة أخرى.'),
-      );
+      const copy = signOutFailureCopy(pick);
+      if (signOutFailureSurface(Platform.OS) === 'alert') Alert.alert(copy.title, copy.body);
+      else setSignOutFailed(true);
     }
   };
   const signedIn = status === 'signed_in';
@@ -109,7 +114,7 @@ export function ProfileScreen() {
     <Screen>
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         <View style={[columnStyles.column, s.column]}>
-          <Text variant="display">{t('profile')}</Text>
+          <Text variant="display" heading={1}>{t('profile')}</Text>
           {/* A guest has no name or points to show (guest browsing, App Store
               5.1.1(v)); they get the way in instead. Language, appearance,
               socials and the legal pages below stay usable either way. */}
@@ -172,7 +177,7 @@ export function ProfileScreen() {
               onPress={() => router.push('/profile/notifications')}
             />
           ) : null}
-          <Text variant="title" style={s.sectionTitle}>
+          <Text variant="title" heading={2} style={s.sectionTitle}>
             {pick('Follow us', 'تابعنا')}
           </Text>
           <View style={[s.socialRow, rtlRow]}>
@@ -180,7 +185,7 @@ export function ProfileScreen() {
               <SocialButton key={x.key} label={x.label} icon={<x.Icon />} onPress={() => openUrl(x.url)} />
             ))}
           </View>
-          <Text variant="title" style={s.sectionTitle}>
+          <Text variant="title" heading={2} style={s.sectionTitle}>
             {t('language')}
           </Text>
           <View style={s.langRow}>
@@ -197,7 +202,7 @@ export function ProfileScreen() {
               style={s.langChip}
             />
           </View>
-          <Text variant="title" style={s.sectionTitle}>
+          <Text variant="title" heading={2} style={s.sectionTitle}>
             {pick('Appearance', 'المظهر')}
           </Text>
           <View style={s.appearanceRow}>
@@ -211,7 +216,7 @@ export function ProfileScreen() {
               />
             ))}
           </View>
-          <Text variant="title" style={s.sectionTitle}>
+          <Text variant="title" heading={2} style={s.sectionTitle}>
             {t('legalSupport')}
           </Text>
           <MenuRow
@@ -260,6 +265,12 @@ export function ProfileScreen() {
               </Text>
             </Pressable>
           ) : null}
+          {signedIn && signOutFailed ? (
+            <Notice
+              title={signOutFailureCopy(pick).title}
+              action={signOutFailureCopy(pick).body}
+            />
+          ) : null}
           <Text variant="caption" tone="tertiary" align="center" style={s.version}>
             {pick('Spicy Meal · v1.0.0', 'سبايسي ميل · الإصدار 1.0.0')}
           </Text>
@@ -269,7 +280,7 @@ export function ProfileScreen() {
   );
 }
 function MenuRow({ label, subtitle, onPress }: { label: string; subtitle?: string; onPress: () => void }) {
-  const { lang, rtlRow } = useI18n();
+  const { rtlRow } = useI18n();
   const s = useStyles();
   return (
     <Pressable
@@ -285,9 +296,7 @@ function MenuRow({ label, subtitle, onPress }: { label: string; subtitle?: strin
           </Text>
         ) : null}
       </View>
-      <Text variant="title" tone="ember">
-        {lang === 'ar' ? '‹' : '›'}
-      </Text>
+      <RowChevron tone="ember" />
     </Pressable>
   );
 }

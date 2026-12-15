@@ -36,3 +36,42 @@ export function selectedRadioState(
     ? { 'aria-checked': selected }
     : { 'aria-checked': selected, 'aria-selected': selected };
 }
+
+/** Heading levels the app uses: 1 is the screen title, 2 a section title. */
+export type HeadingLevel = 1 | 2 | 3;
+
+/**
+ * A heading, on BOTH native and the web export (F-X14-003).
+ *
+ * `accessibilityRole="header"` is what VoiceOver's heading rotor and TalkBack's
+ * heading navigation read. react-native-web 0.21 maps that role to `heading`
+ * and renders `h<aria-level>`, defaulting to `h1` when no level is given, so the
+ * level is passed too or every section title on the web would be an `h1`.
+ * React Native ignores `aria-level` natively. Opt-in rather than tied to a
+ * `Text` variant: `title` and `heading` also draw chevrons, emoji, row labels
+ * and button text, none of which is a heading.
+ */
+export function headingA11y(level: HeadingLevel): {
+  accessibilityRole: 'header';
+  'aria-level': HeadingLevel;
+} {
+  return { accessibilityRole: 'header', 'aria-level': level };
+}
+
+/**
+ * A decorative glyph inside a row that already has an accessible name, such as
+ * a `›` chevron (F-X14-009): hidden from VoiceOver
+ * (`accessibilityElementsHidden`), TalkBack (`importantForAccessibility`) and
+ * the web (`aria-hidden`), so the row's spoken name does not end with the
+ * character's name.
+ */
+export const decorativeA11y = {
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+  'aria-hidden': true,
+} as const;
+
+/** The row chevron, pointing toward the row's trailing edge in either language. */
+export function rowChevronGlyph(isRTL: boolean): '‹' | '›' {
+  return isRTL ? '‹' : '›';
+}

@@ -479,7 +479,7 @@ export function HomeMenuScreen({
               }: {
                 section: SectionListData<MenuSectionItem, MenuSection>;
               }) => (
-                <Text variant="title" style={styles.sectionTitle}>
+                <Text variant="title" heading={2} style={styles.sectionTitle}>
                   {pick(section.category.nameEn, section.category.nameAr)}
                 </Text>
               )}

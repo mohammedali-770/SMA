@@ -54,7 +54,7 @@ export function SignInScreen({ heading, ...prompt }: PromptProps & { heading: st
     <Screen>
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         <View style={[columnStyles.column, s.column]}>
-          <Text variant="display">{heading}</Text>
+          <Text variant="display" heading={1}>{heading}</Text>
           <SignInPrompt {...prompt} />
         </View>
       </ScrollView>

@@ -85,7 +85,12 @@ export function Button({
     >
       <View style={styles.row}>
         {state.showSpinner ? <ActivityIndicator size="small" color={fg} style={styles.spinner} /> : leading}
-        <Text style={[styles.label, { color: fg, fontFamily: family }]} numberOfLines={1}>{label}</Text>
+        {/* Up to two lines, centred (F-X14-012): one line cut long labels to an
+            ellipsis at large font sizes or on narrow phones, including the
+            destructive "Remove unavailable items and continue". */}
+        <Text style={[styles.label, { color: fg, fontFamily: family }]} numberOfLines={2}>
+          {label}
+        </Text>
       </View>
     </Pressable>
   );
@@ -97,13 +102,22 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.s5,
+    // Room above and below a wrapped label. A one-line label is shorter than
+    // either minHeight with this padding, so single-line buttons keep their size.
+    paddingVertical: space.s2,
     borderWidth: 0,
   },
   lg: { minHeight: 52 },
   md: { minHeight: hitTarget },
   bordered: { borderWidth: 1.5 },
   pressed: { opacity: motion.pressedOpacity, transform: [{ scale: motion.pressedScale }] },
-  row: { flexDirection: 'row', alignItems: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%' },
   spinner: { marginEnd: space.s2 },
-  label: { fontSize: type.button.size, lineHeight: type.button.lineHeight },
+  // flexShrink lets the label wrap inside the row instead of overflowing it.
+  label: {
+    fontSize: type.button.size,
+    lineHeight: type.button.lineHeight,
+    textAlign: 'center',
+    flexShrink: 1,
+  },
 }));

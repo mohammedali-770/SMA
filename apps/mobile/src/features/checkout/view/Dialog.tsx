@@ -30,7 +30,7 @@ export function Dialog({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onRequestClose}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
-          <Text variant="title" align="center">{title}</Text>
+          <Text variant="title" align="center" heading={2}>{title}</Text>
           {children}
         </View>
       </View>

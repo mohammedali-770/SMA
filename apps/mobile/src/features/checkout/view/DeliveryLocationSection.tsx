@@ -37,6 +37,7 @@ import { LocationPickerMap } from '../../../components/LocationPickerMap';
 import { radius, space } from '../../../design-system/generated/tokens';
 import { Button } from '../../../design-system/ui/Button';
 import { Notice } from '../../../design-system/ui/Notice';
+import { RowChevron } from '../../../design-system/ui/RowChevron';
 import { Text } from '../../../design-system/ui/Text';
 import { useI18n } from '../../../i18n/I18nProvider';
 import { SavedAddressList } from './SavedAddressList';
@@ -104,7 +105,7 @@ export function DeliveryLocationSection({
   mapLabels: { locateHint: string; useMyLocation: string; setupRequired: string };
 }) {
   const styles = useStyles();
-  const { isRTL, rtlRow } = useI18n();
+  const { rtlRow } = useI18n();
 
   if (changing) {
     return (
@@ -131,7 +132,7 @@ export function DeliveryLocationSection({
             <Text variant="label">{labels.manageTitle}</Text>
             <Text variant="caption" tone="tertiary">{labels.manageSubtitle}</Text>
           </View>
-          <Text variant="title" tone="tertiary">{isRTL ? '‹' : '›'}</Text>
+          <RowChevron tone="tertiary" />
         </Pressable>
 
         <View style={{ gap: space.s2 }}>

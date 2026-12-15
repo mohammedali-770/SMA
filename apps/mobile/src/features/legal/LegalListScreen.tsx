@@ -17,6 +17,7 @@ import {
 import { legal } from '../../services/api';
 import { useCatalog } from '../../store';
 import { radius, space, type as typeScale } from '../../design-system/generated/tokens';
+import { RowChevron } from '../../design-system/ui/RowChevron';
 import { Text } from '../../design-system/ui/Text';
 import type { DbLegalDocument } from '../../types/db';
 import { makeStyles } from '../../theme/makeStyles';
@@ -27,7 +28,7 @@ const CHANNEL_EMOJI: Record<SupportChannelKind, string> = { phone: '📞', whats
 export function LegalListScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
-  const { t, pick, lang, isRTL, rtlRow } = useI18n();
+  const { t, pick, lang, rtlRow } = useI18n();
   const { support } = useCatalog();
   const [docs, setDocs] = useState<DbLegalDocument[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +62,7 @@ export function LegalListScreen() {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {channels.length > 0 || hours || desc ? (
           <View style={styles.supportCard}>
-            <Text variant="title">{t('supportTitle')}</Text>
+            <Text variant="title" heading={2}>{t('supportTitle')}</Text>
             {desc ? (
               <Text variant="caption" tone="secondary">
                 {desc}
@@ -84,9 +85,7 @@ export function LegalListScreen() {
                     {c.display}
                   </Text>
                 </View>
-                <Text variant="title" tone="ember">
-                  {isRTL ? '‹' : '›'}
-                </Text>
+                <RowChevron tone="ember" />
               </Pressable>
             ))}
             {hours ? (
@@ -142,9 +141,7 @@ export function LegalListScreen() {
             <Text variant="label" style={styles.rowText} numberOfLines={2}>
               {pick(d.title_en, d.title_ar)}
             </Text>
-            <Text variant="title" tone="ember">
-              {isRTL ? '‹' : '›'}
-            </Text>
+            <RowChevron tone="ember" />
           </Pressable>
         ))}
         {docs?.length === 0 ? (
@@ -161,9 +158,7 @@ export function LegalListScreen() {
           <Text variant="label" style={styles.rowText}>
             {pick('Account & privacy', 'الحساب والخصوصية')}
           </Text>
-          <Text variant="title" tone="ember">
-            {isRTL ? '‹' : '›'}
-          </Text>
+          <RowChevron tone="ember" />
         </Pressable>
       </ScrollView>
     </Screen>

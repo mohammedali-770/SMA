@@ -131,7 +131,7 @@ export function ProductDetailScreen({ productId, cartItemId }: { productId: stri
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
         {product.imageUrl ? <Image source={{ uri: product.imageUrl }} style={styles.hero} contentFit="cover" transition={150} /> : null}
         <View style={styles.body}>
-          <Text variant="display">{pick(product.nameEn, product.nameAr)}</Text>
+          <Text variant="display" heading={1}>{pick(product.nameEn, product.nameAr)}</Text>
           {pick(product.descriptionEn, product.descriptionAr) ? <Text variant="body" tone="secondary" style={{ marginTop: space.s1 }}>{pick(product.descriptionEn, product.descriptionAr)}</Text> : null}
           <View style={[styles.metaRow, rtlRow]}><Price amount={activeTier?.price ?? product.price} size={typeScale.title.size} color={colors.appText} weight="700" />{(activeTier?.calories ?? product.calories) ? <Text variant="caption" tone="tertiary">{activeTier?.calories ?? product.calories} {t('kcal')}</Text> : null}</View>
           {!orderable ? <View style={styles.blockedNotice}>
