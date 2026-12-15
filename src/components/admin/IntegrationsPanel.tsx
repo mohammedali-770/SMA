@@ -82,7 +82,7 @@ export const IntegrationsPanel: React.FC = () => {
             <>
               <IntegrationCard providerType="whatsapp" row={rowFor('whatsapp')} disabled={isAccountant} onSave={saveIntegration} isRTL={isRTL} />
               <WhatsAppOtpPanel disabled={isAccountant} />
-              <IntegrationCard providerType="sms" row={rowFor('sms')} disabled={isAccountant} onSave={saveIntegration} />
+              <IntegrationCard providerType="sms" row={rowFor('sms')} disabled={isAccountant} onSave={saveIntegration} isRTL={isRTL} />
               <IntegrationCard providerType="email" row={rowFor('email')} disabled={isAccountant} onSave={saveIntegration} isRTL={isRTL} />
               <EmailServerPanel disabled={isAccountant} />
               <IntegrationCard providerType="push" row={rowFor('push')} disabled={isAccountant} onSave={saveIntegration} isRTL={isRTL} />
@@ -93,7 +93,7 @@ export const IntegrationsPanel: React.FC = () => {
           {group === 'pos' && (
             <>
               <IntegrationCard providerType="lazywait" row={rowFor('lazywait')} disabled={isAccountant} onSave={saveIntegration} isRTL={isRTL} />
-              <LazywaitPanel disabled={isAccountant} />
+              <LazywaitPanel disabled={isAccountant} isRTL={isRTL} />
             </>
           )}
         </div>

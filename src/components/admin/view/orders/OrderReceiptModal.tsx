@@ -191,10 +191,10 @@ export function OrderReceiptModal({
           </div>
 
           <div className="space-y-2 rounded-[var(--radius-ds-md)] border border-con-line bg-con-surface-2 p-3">
-            <DetailRow label="Customer">
+            <DetailRow label={isRTL ? 'العميل' : 'Customer'}>
               <Text variant="label" as="span">{order.customerName}</Text>
             </DetailRow>
-            <DetailRow label="Phone">
+            <DetailRow label={isRTL ? 'رقم الجوال' : 'Phone'}>
               <Text variant="label" tone={hasPhone ? 'primary' : 'warning'} numeric={hasPhone} as="span">
                 {phoneLabel(order.customerPhone)}
               </Text>
@@ -275,13 +275,13 @@ export function OrderReceiptModal({
           </div>
 
           <div className="space-y-1 border-t border-con-line pt-3">
-            <DetailRow label="Subtotal">
+            <DetailRow label={isRTL ? 'المجموع الفرعي' : 'Subtotal'}>
               <Text variant="body" tone="secondary" as="span">
                 <Price amount={order.subtotal} lang={adminLang} />
               </Text>
             </DetailRow>
             {order.deliveryFee > 0 && (
-              <DetailRow label="Delivery Fee">
+              <DetailRow label={isRTL ? 'رسوم التوصيل' : 'Delivery Fee'}>
                 <Text variant="body" tone="secondary" as="span">
                   <Price amount={order.deliveryFee} prefix="+" lang={adminLang} />
                 </Text>
@@ -302,7 +302,9 @@ export function OrderReceiptModal({
               </DetailRow>
             )}
             <div className="flex items-center justify-between gap-2 border-t border-con-line pt-1">
-              <Text variant="label" as="span">Grand Total (VAT Inclusive)</Text>
+              <Text variant="label" as="span">
+                {isRTL ? 'الإجمالي (شامل ضريبة القيمة المضافة)' : 'Grand Total (VAT Inclusive)'}
+              </Text>
               <Text variant="title" as="span"><Price amount={order.total} lang={adminLang} /></Text>
             </div>
           </div>
@@ -316,10 +318,10 @@ export function OrderReceiptModal({
           </div>
 
           <div className="space-y-2 rounded-[var(--radius-ds-md)] bg-con-surface-2 p-3">
-            <DetailRow label="Payment method">
+            <DetailRow label={isRTL ? 'طريقة الدفع' : 'Payment method'}>
               <Text variant="label" tone="secondary" as="span">{methodLabelText(order)}</Text>
             </DetailRow>
-            <DetailRow label="Payment status">
+            <DetailRow label={isRTL ? 'حالة الدفع' : 'Payment status'}>
               <StatusPill label={paymentBadgeText(order)} tone={paymentTone(paymentState)} />
             </DetailRow>
           </div>
@@ -327,11 +329,11 @@ export function OrderReceiptModal({
           <PaymentDetails order={order} isAccountant={isAccountant} isRTL={isRTL} />
 
           <div className="space-y-2 rounded-[var(--radius-ds-md)] bg-con-surface-2 p-3">
-            <DetailRow label="POS sync status">
+            <DetailRow label={isRTL ? 'حالة المزامنة مع الكاشير' : 'POS sync status'}>
               <StatusPill label={sync} tone={syncTone(sync)} />
             </DetailRow>
             {order.syncBlockedReason && (
-              <DetailRow label="Reason">
+              <DetailRow label={isRTL ? 'السبب' : 'Reason'}>
                 <Text variant="label" tone="danger" as="span">{order.syncBlockedReason}</Text>
               </DetailRow>
             )}

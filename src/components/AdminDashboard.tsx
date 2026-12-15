@@ -373,7 +373,7 @@ export const AdminDashboard: React.FC = () => {
           {/* TAB: ORDER INTEGRITY WATCHDOG (observe-only monitoring; read + ack/suppress).
               Only mounted when the capability probe confirms the RPCs exist, and
               triage controls only for admins (accountants are read-only). */}
-          {activeTab === 'integrity' && watchdogVisible && <OrderIntegrityPanel canTriage={canTriage} />}
+          {activeTab === 'integrity' && watchdogVisible && <OrderIntegrityPanel canTriage={canTriage} lang={adminLang} />}
 
           {/* TAB 7: SYSTEM SETTINGS (brand, payment methods, maps, loyalty) */}
           {activeTab === 'settings' && <SettingsPanel />}

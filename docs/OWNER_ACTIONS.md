@@ -7132,6 +7132,258 @@ and the canonical one does not; the file's own checks use the canonical one.
 No deploy and no app build. An image URL with an IPv6 address as its host is
 now refused; none is expected.
 
+## 85. Native Arabic read of the staff console's new Arabic (audit item 24, batch B)
+
+**Status: OPEN 2026-12-15. Read before the pull request merges.** Merging
+deploys the staff console (CLAUDE.md §13), so every string below reaches
+administrators the moment the pull request lands. Merge it only after the read,
+or after recording here that the owner chose to merge first.
+
+**What changed.** Screens of the staff console that showed English in the Arabic
+console now follow its language (audit F-X14-005, F-X14-006): the staff sign-in
+security screen (TOTP), the Order Integrity panel, the Lazywait sync monitor and
+the integration cards (labels, buttons, messages, the LIVE-mode question). The
+receipt's remaining English labels, the branch editor's ON/OFF chips and two
+menu-table words were translated. Four other changes add Arabic: the category
+delete confirmation names the points campaigns deleted with it
+(F-DELTA-14-002); the menu import refuses an image cell the menu's own rule
+would refuse (F-DELTA-04-003, F-DELTA-15-001); the loyalty summary writes its
+rate with Latin digits (F-X14-011); and `docs/STAFF_MANUAL.md` describes the
+import's image rule in both languages.
+
+Every Arabic string here is engineering-drafted, written in Modern Standard
+Arabic reusing the console's existing terms (الكاشير for the POS, المنيو,
+التصنيف, الويب هوك). Staff-facing, not customer-facing: none of it is consent
+or legal copy. Digits are Latin, as everywhere in the console. Codes shown as
+stored (sync states such as `blocked`, rule codes, provider names, field values)
+are not translated on purpose.
+
+**How to read.** Tick a row when the Arabic is right. Where it is wrong, write
+the correction in the row; the engineer changes the file named in the first
+column. Points worth a native eye: «تم الاطلاع» for "acknowledged",
+«إخفاء مؤقت» for "suppress", «عولج يدوياً» for "handled by hand", and whether
+«مضبوط» reads as "configured".
+
+### Staff sign-in security screen (`src/components/ops/opsStrings.ts`, `OPS_STRINGS.ar`)
+
+| Key / location | English | Draft Arabic | Read |
+| --- | --- | --- | --- |
+| `mfaTitle` (`opsStrings.ts:56`) | Staff multi-factor authentication | المصادقة متعددة العوامل للموظفين | [ ] |
+| `mfaIntro` (`opsStrings.ts:57`) | Admin and accountant access requires a TOTP authenticator and an AAL2 session. | يتطلب دخول المشرف والمحاسب تطبيق مصادقة (TOTP) وجلسة بمستوى AAL2. | [ ] |
+| `mfaFailed` (`opsStrings.ts:58`) | MFA action failed | تعذّر إتمام خطوة المصادقة | [ ] |
+| `mfaChecking` (`opsStrings.ts:59`) | Checking session assurance… | جارٍ التحقق من مستوى أمان الجلسة… | [ ] |
+| `mfaSetupRequiredTitle` (`opsStrings.ts:60`) | Authenticator setup required | يلزم إعداد تطبيق المصادقة | [ ] |
+| `mfaSetupRequiredBody` (`opsStrings.ts:61`) | Use an authenticator app such as 1Password, Google Authenticator, Microsoft Authenticator, or another TOTP-compatible app. | استخدم تطبيق مصادقة مثل 1Password أو Google Authenticator أو Microsoft Authenticator، أو أي تطبيق آخر يدعم TOTP. | [ ] |
+| `mfaStartingSetup` (`opsStrings.ts:63`) | Starting setup… | جارٍ بدء الإعداد… | [ ] |
+| `mfaSetUp` (`opsStrings.ts:64`) | Set up authenticator | إعداد تطبيق المصادقة | [ ] |
+| `mfaScanPrompt` (`opsStrings.ts:65`) | Scan this QR code, then enter the current 6-digit code to finish enrollment. | امسح رمز QR هذا، ثم أدخل الرمز الحالي المكوّن من 6 أرقام لإكمال التسجيل. | [ ] |
+| `mfaQrAlt` (`opsStrings.ts:66`) | TOTP authenticator QR code | رمز QR لتطبيق المصادقة (TOTP) | [ ] |
+| `mfaManualKey` (`opsStrings.ts:67`) | Manual setup key | مفتاح الإعداد اليدوي | [ ] |
+| `mfaAwaitTitle` (`opsStrings.ts:68`) | Waiting for an administrator to confirm your authenticator | بانتظار أن يؤكد أحد المشرفين تطبيق المصادقة لديك | [ ] |
+| `mfaAwaitBody` (`opsStrings.ts:69`) | Your authenticator works, but admin and accountant access starts only after another administrator confirms it in Integrations › Staff Access. Contact them directly so they can check it is you, then select Check again. | تطبيق المصادقة لديك يعمل، لكن صلاحيات المشرف والمحاسب لا تبدأ إلا بعد أن يؤكده مشرف آخر من «الربط والتكاملات» › «صلاحيات الموظفين». تواصل معه مباشرة ليتأكد أنك صاحب الحساب، ثم اختر «تحقّق مرة أخرى». | [ ] |
+| `mfaCheckAgain` (`opsStrings.ts:71`) | Check again | تحقّق مرة أخرى | [ ] |
+| `mfaChallengePrompt` (`opsStrings.ts:72`) | Enter the current code from your authenticator app. | أدخل الرمز الحالي من تطبيق المصادقة. | [ ] |
+| `mfaCodeLabel` (`opsStrings.ts:73`) | Authenticator code | رمز تطبيق المصادقة | [ ] |
+| `mfaVerifying` (`opsStrings.ts:74`) | Verifying… | جارٍ التحقق… | [ ] |
+| `mfaFinish` (`opsStrings.ts:75`) | Finish MFA setup | إكمال إعداد المصادقة | [ ] |
+| `mfaVerify` (`opsStrings.ts:76`) | Verify and continue | تحقّق ومتابعة | [ ] |
+| `mfaLostAccess` (`opsStrings.ts:77`) | Lost access to your authenticator? Sign out and use the organization’s account-recovery process. MFA is not bypassed from this screen. | فقدت الوصول إلى تطبيق المصادقة؟ سجّل الخروج واتبع إجراءات استعادة الحساب المعتمدة لدى المنشأة. لا يمكن تجاوز المصادقة من هذه الشاشة. | [ ] |
+| `mfaEnterSixDigits` (`opsStrings.ts:79`) | Enter the 6-digit code from your authenticator app. | أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة. | [ ] |
+| `mfaNoFactor` (`opsStrings.ts:80`) | No authenticator factor is available. Start MFA setup again. | لا يوجد تطبيق مصادقة مسجَّل. ابدأ إعداد المصادقة من جديد. | [ ] |
+| `mfaNoSetupCode` (`opsStrings.ts:81`) | Authenticator enrollment did not return a TOTP setup code. | لم يُرجع تسجيل تطبيق المصادقة رمز إعداد TOTP. | [ ] |
+| `mfaNotAal2` (`opsStrings.ts:82`) | MFA verification completed but the session did not reach AAL2. | اكتمل التحقق، لكن الجلسة لم تبلغ مستوى AAL2. | [ ] |
+
+### Order Integrity panel (`src/components/admin/adminLocales.ts`, `ADMIN_LOCALES.ar`)
+
+| Key / location | English | Draft Arabic | Read |
+| --- | --- | --- | --- |
+| `integ_title` (`adminLocales.ts:351`) | Order Integrity Watchdog | مراقب سلامة الطلبات | [ ] |
+| `integ_sub` (`adminLocales.ts:352`) | Observe-only shadow mode — no automatic remediation. Alerts are not dispatched in v1. | وضع المراقبة فقط — لا إصلاح تلقائي. لا تُرسَل التنبيهات في الإصدار الأول. | [ ] |
+| `integ_refresh` (`adminLocales.ts:353`) | Refresh | تحديث | [ ] |
+| `integ_load_failed` (`adminLocales.ts:354`) | Failed to load order integrity data | تعذّر تحميل بيانات سلامة الطلبات | [ ] |
+| `integ_acknowledged_msg` (`adminLocales.ts:355`) | Incident acknowledged | تم تأكيد الاطلاع على الحادثة | [ ] |
+| `integ_ack_failed` (`adminLocales.ts:356`) | Acknowledge failed | تعذّر تأكيد الاطلاع | [ ] |
+| `integ_reason_required` (`adminLocales.ts:357`) | A suppression reason is required | يلزم ذكر سبب الإخفاء | [ ] |
+| `integ_suppressed_msg` (`adminLocales.ts:358`) | Incident suppressed | تم إخفاء الحادثة مؤقتاً | [ ] |
+| `integ_suppress_failed` (`adminLocales.ts:359`) | Suppress failed | تعذّر الإخفاء | [ ] |
+| `integ_timeline_failed` (`adminLocales.ts:360`) | Failed to load timeline | تعذّر تحميل السجل الزمني | [ ] |
+| `integ_affected` (`adminLocales.ts:361`) | Affected branches: | الفروع المتأثرة: | [ ] |
+| `integ_footer` (`adminLocales.ts:362`) | Detection only. Investigate and remediate through the existing order / payment / Lazywait tools — this panel never creates, cancels, resends, refunds, or marks orders paid. | للرصد فقط. تحقّق من المشكلة وعالجها من أدوات الطلبات والدفع وLazywait الحالية — هذه اللوحة لا تُنشئ الطلبات ولا تلغيها ولا تعيد إرسالها ولا تسترد مبالغها ولا تعلّمها مدفوعة. | [ ] |
+| `integ_severity` (`adminLocales.ts:364`) | Severity | الخطورة | [ ] |
+| `integ_all_severities` (`adminLocales.ts:365`) | All severities | كل الدرجات | [ ] |
+| `integ_sev_critical` (`adminLocales.ts:366`) | Critical | حرج | [ ] |
+| `integ_sev_warning` (`adminLocales.ts:367`) | Warning | تحذير | [ ] |
+| `integ_status` (`adminLocales.ts:368`) | Status | الحالة | [ ] |
+| `integ_unresolved` (`adminLocales.ts:369`) | Unresolved (active) | غير محلولة (نشطة) | [ ] |
+| `integ_all_statuses` (`adminLocales.ts:370`) | All statuses | كل الحالات | [ ] |
+| `integ_st_open` (`adminLocales.ts:371`) | Open | قائمة | [ ] |
+| `integ_st_acknowledged` (`adminLocales.ts:372`) | Acknowledged | تم الاطلاع | [ ] |
+| `integ_st_suppressed` (`adminLocales.ts:373`) | Suppressed | مخفية مؤقتاً | [ ] |
+| `integ_st_resolved` (`adminLocales.ts:374`) | Resolved | محلولة | [ ] |
+| `integ_rule` (`adminLocales.ts:375`) | Rule | القاعدة | [ ] |
+| `integ_all_rules` (`adminLocales.ts:376`) | All rules | كل القواعد | [ ] |
+| `integ_overall` (`adminLocales.ts:377`) | Overall State | الحالة العامة | [ ] |
+| `integ_cron_active` (`adminLocales.ts:378`) | cron active | الجدولة نشطة | [ ] |
+| `integ_cron_inactive` (`adminLocales.ts:379`) | cron inactive | الجدولة متوقفة | [ ] |
+| `integ_stranded` (`adminLocales.ts:380`) | stranded orders | طلبات عالقة | [ ] |
+| `integ_dead_letter` (`adminLocales.ts:381`) | dead-letter | استُنفدت محاولاتها | [ ] |
+| `integ_missing_mapping` (`adminLocales.ts:382`) | missing mapping | ربط ناقص | [ ] |
+| `integ_oldest` (`adminLocales.ts:383`) | oldest | الأقدم | [ ] |
+| `integ_list_sep` (`adminLocales.ts:384`) | ,  | ،  | [ ] |
+| `integ_open_critical` (`adminLocales.ts:385`) | Open Critical | حرجة قائمة | [ ] |
+| `integ_open_warning` (`adminLocales.ts:386`) | Open Warning | تحذيرات قائمة | [ ] |
+| `integ_ack_short` (`adminLocales.ts:387`) | ack | تم الاطلاع | [ ] |
+| `integ_suppressed_short` (`adminLocales.ts:388`) | suppressed | مخفية | [ ] |
+| `integ_last_scan` (`adminLocales.ts:389`) | Last Scan | آخر فحص | [ ] |
+| `integ_ago` (`adminLocales.ts:390`) | {age} ago | منذ {age} | [ ] |
+| `integ_24h` (`adminLocales.ts:391`) | 24h | آخر 24 ساعة | [ ] |
+| `integ_col_rule` (`adminLocales.ts:392`) | Rule | القاعدة | [ ] |
+| `integ_col_sev` (`adminLocales.ts:393`) | Sev | الخطورة | [ ] |
+| `integ_col_status` (`adminLocales.ts:394`) | Status | الحالة | [ ] |
+| `integ_col_order` (`adminLocales.ts:395`) | Order | الطلب | [ ] |
+| `integ_col_branch` (`adminLocales.ts:396`) | Branch | الفرع | [ ] |
+| `integ_col_last_seen` (`adminLocales.ts:397`) | Last seen | آخر رصد | [ ] |
+| `integ_col_occ` (`adminLocales.ts:398`) | Occ | التكرار | [ ] |
+| `integ_none` (`adminLocales.ts:399`) | No incidents match the current filters. | لا توجد حوادث تطابق عوامل التصفية الحالية. | [ ] |
+| `integ_timeline` (`adminLocales.ts:400`) | Timeline | السجل الزمني | [ ] |
+| `integ_ack_btn` (`adminLocales.ts:401`) | Ack | تأكيد الاطلاع | [ ] |
+| `integ_suppress_btn` (`adminLocales.ts:402`) | Suppress | إخفاء مؤقت | [ ] |
+| `integ_reason` (`adminLocales.ts:403`) | Reason | السبب | [ ] |
+| `integ_reason_ph` (`adminLocales.ts:404`) | Why is this being hidden? | لماذا تُخفى هذه الحادثة؟ | [ ] |
+| `integ_hours` (`adminLocales.ts:405`) | For (hours) | المدة (بالساعات) | [ ] |
+| `integ_confirm_suppress` (`adminLocales.ts:406`) | Confirm suppress | تأكيد الإخفاء | [ ] |
+| `integ_loading_timeline` (`adminLocales.ts:407`) | Loading timeline… | جارٍ تحميل السجل الزمني… | [ ] |
+
+### Lazywait sync monitor (`adminLocales.ts` and `src/lib/lazywaitRequeue.ts`)
+
+| Key / location | English | Draft Arabic | Read |
+| --- | --- | --- | --- |
+| `lw_title` (`adminLocales.ts:409`) | Lazywait POS — Sync Monitor | كاشير Lazywait — مراقبة المزامنة | [ ] |
+| `lw_sub` (`adminLocales.ts:410`) | Catalog id mapping + per-order sync status & retry | ربط معرّفات الكتالوج، وحالة مزامنة كل طلب وإعادة المحاولة | [ ] |
+| `lw_refresh` (`adminLocales.ts:411`) | Refresh | تحديث | [ ] |
+| `lw_load_failed` (`adminLocales.ts:412`) | Failed to load Lazywait status | تعذّر تحميل حالة Lazywait | [ ] |
+| `lw_requeued` (`adminLocales.ts:413`) | Order re-queued for Lazywait sync | أُعيد الطلب إلى قائمة المزامنة مع Lazywait | [ ] |
+| `lw_retry_failed` (`adminLocales.ts:414`) | Retry failed | تعذّرت إعادة المحاولة | [ ] |
+| `lw_handled_prompt` (`adminLocales.ts:415`) | Handled by hand / verified in POS. Say what was done (3 to 500 characters). It is kept in the admin audit log, and this order will never be sent to the POS again. | عولج يدوياً / تم التحقق منه في الكاشير. اذكر ما الذي تم (من 3 إلى 500 حرف). يُحفظ ذلك في سجل تدقيق المشرف، ولن يُرسَل هذا الطلب إلى الكاشير مرة أخرى أبداً. | [ ] |
+| `lw_already_handled` (`adminLocales.ts:417`) | Already marked handled by hand | سبق تعليمه كمعالَج يدوياً | [ ] |
+| `lw_marked_handled` (`adminLocales.ts:418`) | Marked handled by hand. Its alerts clear after the next two watchdog scans. | عُلِّم كمعالَج يدوياً. تزول تنبيهاته بعد الفحصين التاليين للمراقب. | [ ] |
+| `lw_mark_failed` (`adminLocales.ts:419`) | Could not mark the order handled | تعذّر تعليم الطلب كمعالَج | [ ] |
+| `lw_recent` (`adminLocales.ts:420`) | Recent Order Sync | آخر مزامنات الطلبات | [ ] |
+| `lw_none` (`adminLocales.ts:421`) | No orders queued for Lazywait sync yet. | لا توجد طلبات في قائمة المزامنة مع Lazywait بعد. | [ ] |
+| `lw_col_order` (`adminLocales.ts:422`) | Order | الطلب | [ ] |
+| `lw_col_state` (`adminLocales.ts:423`) | State | الحالة | [ ] |
+| `lw_col_ref` (`adminLocales.ts:424`) | POS Ref / # | مرجع الكاشير / الرقم | [ ] |
+| `lw_col_attempts` (`adminLocales.ts:425`) | Attempts | المحاولات | [ ] |
+| `lw_col_reason` (`adminLocales.ts:426`) | Reason / Error | السبب / الخطأ | [ ] |
+| `lw_ok` (`adminLocales.ts:427`) | OK | سليم | [ ] |
+| `lw_no_usable_ref` (`adminLocales.ts:428`) | synced without usable POS ref — verify | مُزامَن دون مرجع كاشير صالح — تحقّق منه | [ ] |
+| `lw_retry` (`adminLocales.ts:429`) | Retry | إعادة المحاولة | [ ] |
+| `lw_handled_btn` (`adminLocales.ts:430`) | Handled by hand | عولج يدوياً | [ ] |
+| `lw_footer` (`adminLocales.ts:431`) | Delivery orders sync like pickup. The destination is sent as `delivery_address` and repeated in the ticket note; an order with no usable address is held as `missing_delivery_address`. Blocked = missing mapping or config; dead-letter = exhausted retries. Configure credentials in the Lazywait card above. Handled by hand ends a stuck order's alerts once the branch has it (made by hand, or found in the POS); it never sends the order. | تُزامَن طلبات التوصيل مثل طلبات الاستلام. يُرسَل العنوان في الحقل `delivery_address` ويتكرر في ملاحظة التذكرة، ويُحتجز الطلب الذي ليس له عنوان صالح بالسبب `missing_delivery_address`. الحالة blocked تعني ربطاً أو إعداداً ناقصاً، والحالة dead_letter تعني استنفاد محاولات الإعادة. اضبط بيانات الاعتماد في بطاقة Lazywait أعلاه. «عولج يدوياً» يُنهي تنبيهات الطلب العالق بعد أن يتسلّمه الفرع (أُعدّ يدوياً أو وُجد في الكاشير)، ولا يُرسل الطلب أبداً. | [ ] |
+| `requeueEligibilityMessage` `deadline_expired` (`lazywaitRequeue.ts:108`) | Automatic POS retry window has expired. Verify the order manually. | انتهت مهلة إعادة المحاولة التلقائية مع الكاشير. تحقّق من الطلب يدوياً. | [ ] |
+| `requeueEligibilityMessage` `confirmation_required` (`lazywaitRequeue.ts:109`) | Needs manual verification; automatic retry is disabled. | يحتاج إلى تحقق يدوي؛ إعادة المحاولة التلقائية معطّلة. | [ ] |
+| `requeueEligibilityMessage` `already_synced` (`lazywaitRequeue.ts:110`) | Already has a usable POS reference / synced; never resend. | لديه مرجع كاشير صالح / تمت مزامنته؛ لا تُعد إرساله أبداً. | [ ] |
+| `requeueEligibilityMessage` `ref_present_unverified` (`lazywaitRequeue.ts:111`) | An existing POS reference marker requires manual verification; automatic resend is disabled. | يوجد مؤشر لمرجع كاشير سابق يحتاج إلى تحقق يدوي؛ إعادة الإرسال التلقائية معطّلة. | [ ] |
+| `requeueEligibilityMessage` `may_have_sent` (`lazywaitRequeue.ts:113`) | Create Order may already have been sent; verify manually. | ربما أُرسل طلب الإنشاء إلى الكاشير مسبقاً؛ تحقّق يدوياً. | [ ] |
+| `requeueEligibilityMessage` `attempt_limit_reached` (`lazywaitRequeue.ts:114`) | Maximum POS retry attempts reached. Verify manually. | بلغ الطلب الحد الأقصى لمحاولات الإعادة مع الكاشير. تحقّق يدوياً. | [ ] |
+| `requeueEligibilityMessage` `not_retryable` (`lazywaitRequeue.ts:115`) | Not in a safe, retryable state. | الطلب ليس في حالة آمنة لإعادة المحاولة. | [ ] |
+
+### Integration cards (`adminLocales.ts` and `src/components/admin/IntegrationCard.tsx`)
+
+| Key / location | English | Draft Arabic | Read |
+| --- | --- | --- | --- |
+| `card_provider` (`adminLocales.ts:434`) | Provider | المزوّد | [ ] |
+| `card_yes` (`adminLocales.ts:435`) | Yes | نعم | [ ] |
+| `card_no` (`adminLocales.ts:436`) | No | لا | [ ] |
+| `card_configured` (`adminLocales.ts:437`) | configured | مضبوط | [ ] |
+| `card_secret_keep` (`adminLocales.ts:438`) | •••••••• (leave blank to keep) | •••••••• (اتركه فارغاً للإبقاء عليه) | [ ] |
+| `card_secret_unset` (`adminLocales.ts:439`) | not set — enter to configure | غير مضبوط — أدخله للضبط | [ ] |
+| `card_secrets_note` (`adminLocales.ts:440`) | Secrets are stored server-side and never returned to the browser. Leave blank to keep the saved value. | تُحفظ الأسرار على الخادم ولا تُعاد إلى المتصفح أبداً. اترك الحقل فارغاً للإبقاء على القيمة المحفوظة. | [ ] |
+| `card_enable` (`adminLocales.ts:442`) | Enable this integration | تفعيل هذا التكامل | [ ] |
+| `card_save` (`adminLocales.ts:443`) | Save | حفظ | [ ] |
+| `card_saved` (`adminLocales.ts:444`) | Saved securely | تم الحفظ بأمان | [ ] |
+| `card_save_failed` (`adminLocales.ts:445`) | Save failed | تعذّر الحفظ | [ ] |
+| `card_enabled` (`adminLocales.ts:446`) | ENABLED | مفعّل | [ ] |
+| `card_disabled` (`adminLocales.ts:447`) | DISABLED | معطّل | [ ] |
+| `card_live_confirm` (`adminLocales.ts:448`) | Switch Moyasar to LIVE mode? Real customer payments will be processed. Make sure the LIVE secret key and the LIVE webhook secret token are configured. | تحويل Moyasar إلى الوضع المباشر (LIVE)؟ ستُعالَج مدفوعات حقيقية من العملاء. تأكد من ضبط المفتاح السري المباشر ورمز الويب هوك السري المباشر. | [ ] |
+| title (`IntegrationCard.tsx:52`) | Payment Gateway | بوابة الدفع | [ ] |
+| subtitle (`IntegrationCard.tsx:54`) | Moyasar hosted checkout. It offers the methods enabled on the Moyasar account (mada, Visa/Mastercard, Apple Pay). Secrets server-side only. Set TEST mode first — switching to LIVE asks for confirmation. | دفع Moyasar عبر صفحة الدفع المستضافة. تُعرَض طرق الدفع المفعّلة في حساب Moyasar (مدى، وفيزا/ماستركارد، وApple Pay). الأسرار على الخادم فقط. ابدأ بالوضع التجريبي (TEST)، والتحويل إلى الوضع المباشر (LIVE) يطلب تأكيداً. | [ ] |
+| title (`IntegrationCard.tsx:85`) | SMS / OTP Gateway | بوابة الرسائل النصية / رمز التحقق | [ ] |
+| subtitle (`IntegrationCard.tsx:87`) | Transactional SMS provider — stored only, not activated yet | مزوّد الرسائل النصية التشغيلية — يُحفظ فقط ولم يُفعَّل بعد | [ ] |
+| title (`IntegrationCard.tsx:95`) | Push Notifications | الإشعارات الفورية | [ ] |
+| subtitle (`IntegrationCard.tsx:97`) | Expo Push sender (push-dispatch). EAS credentials are configured (iOS APNs + Android FCM V1). Enabling this starts real delivery to opted-in devices on a build that ships the notifications plugin — see docs/OWNER_ACTIONS.md §10 | مُرسِل Expo Push (push-dispatch). بيانات اعتماد EAS مضبوطة (APNs لنظام iOS وFCM V1 لنظام Android). تفعيل هذا يبدأ إرسالاً حقيقياً إلى الأجهزة التي وافقت على الإشعارات، في أي إصدار من التطبيق يتضمن إضافة الإشعارات — انظر docs/OWNER_ACTIONS.md §10 | [ ] |
+| title (`IntegrationCard.tsx:108`) | Lazywait POS | كاشير Lazywait | [ ] |
+| subtitle (`IntegrationCard.tsx:110`) | POS order sync — server-side only. Secrets never leave the server. | مزامنة الطلبات مع الكاشير — على الخادم فقط. الأسرار لا تغادر الخادم أبداً. | [ ] |
+| title (`IntegrationCard.tsx:131`) | Email Server (SMTP) | خادم البريد (SMTP) | [ ] |
+| subtitle (`IntegrationCard.tsx:133`) | Transactional email (receipts / notifications) — server-side only. Password never leaves the server. | البريد التشغيلي (الإيصالات / الإشعارات) — على الخادم فقط. كلمة المرور لا تغادر الخادم أبداً. | [ ] |
+| title (`IntegrationCard.tsx:151`) | WhatsApp OTP (Meta Cloud API) | التحقق عبر واتساب (Meta Cloud API) | [ ] |
+| subtitle (`IntegrationCard.tsx:153`) | Customer login + phone verification via WhatsApp — server-side only. Tokens never leave the server. | تسجيل دخول العملاء والتحقق من الجوال عبر واتساب — على الخادم فقط. الرموز لا تغادر الخادم أبداً. | [ ] |
+| `mode` label (`IntegrationCard.tsx:67`) | Mode (test / live) | الوضع (test / live) | [ ] |
+| `currency` label (`IntegrationCard.tsx:68`) | Currency | العملة | [ ] |
+| `invoice_expiry_minutes` label (`IntegrationCard.tsx:69`) | Invoice expiry (minutes, 5–60) | مدة صلاحية الفاتورة (بالدقائق، 5–60) | [ ] |
+| `moyasar_test_publishable_key` label (`IntegrationCard.tsx:70`) | Test Publishable Key (pk_test_…) | المفتاح العام التجريبي (pk_test_…) | [ ] |
+| `moyasar_live_publishable_key` label (`IntegrationCard.tsx:71`) | Live Publishable Key (pk_live_…) | المفتاح العام المباشر (pk_live_…) | [ ] |
+| `moyasar_test_secret_key` label (`IntegrationCard.tsx:74`) | Test Secret Key (sk_test_…) | المفتاح السري التجريبي (sk_test_…) | [ ] |
+| `moyasar_live_secret_key` label (`IntegrationCard.tsx:75`) | Live Secret Key (sk_live_…) | المفتاح السري المباشر (sk_live_…) | [ ] |
+| `moyasar_test_webhook_secret_token` label (`IntegrationCard.tsx:79`) | Test Webhook Secret Token | رمز الويب هوك السري التجريبي | [ ] |
+| `moyasar_live_webhook_secret_token` label (`IntegrationCard.tsx:80`) | Live Webhook Secret Token | رمز الويب هوك السري المباشر | [ ] |
+| `sender_id` label (`IntegrationCard.tsx:90`) | Approved Sender ID | اسم المرسل المعتمد | [ ] |
+| `api_key` label (`IntegrationCard.tsx:91`) | API Key | مفتاح API | [ ] |
+| `base_url` label (`IntegrationCard.tsx:121`) | API Base URL | عنوان API الأساسي | [ ] |
+| `client_id` label (`IntegrationCard.tsx:122`) | Client ID | معرّف العميل (Client ID) | [ ] |
+| `api_token` label (`IntegrationCard.tsx:125`) | API Token (lw_live_…) | رمز API (lw_live_…) | [ ] |
+| `webhook_secret` label (`IntegrationCard.tsx:126`) | Webhook Secret | سر الويب هوك | [ ] |
+| `host` label (`IntegrationCard.tsx:137`) | SMTP Host | خادم SMTP (Host) | [ ] |
+| `port` label (`IntegrationCard.tsx:138`) | SMTP Port | منفذ SMTP | [ ] |
+| `secure` label (`IntegrationCard.tsx:139`) | Use TLS/SSL | استخدام TLS/SSL | [ ] |
+| `username` label (`IntegrationCard.tsx:140`) | SMTP Username | اسم مستخدم SMTP | [ ] |
+| `from_email` label (`IntegrationCard.tsx:141`) | From Email | بريد المُرسِل | [ ] |
+| `from_name` label (`IntegrationCard.tsx:142`) | From Name | اسم المُرسِل | [ ] |
+| `reply_to` label (`IntegrationCard.tsx:143`) | Reply-To Email (optional) | بريد الرد (اختياري) | [ ] |
+| `password` label (`IntegrationCard.tsx:146`) | SMTP Password | كلمة مرور SMTP | [ ] |
+| `graph_api_version` label (`IntegrationCard.tsx:157`) | Graph API Version | إصدار Graph API | [ ] |
+| `phone_number_id` label (`IntegrationCard.tsx:158`) | Phone Number ID | معرّف رقم الهاتف (Phone Number ID) | [ ] |
+| `business_account_id` label (`IntegrationCard.tsx:159`) | Business Account ID (optional) | معرّف حساب الأعمال (اختياري) | [ ] |
+| `otp_template_name_en` label (`IntegrationCard.tsx:160`) | OTP Template Name (EN) | اسم قالب رمز التحقق (الإنجليزي) | [ ] |
+| `otp_template_language_en` label (`IntegrationCard.tsx:161`) | OTP Template Language (EN) | لغة قالب رمز التحقق (الإنجليزي) | [ ] |
+| `otp_template_name_ar` label (`IntegrationCard.tsx:162`) | OTP Template Name (AR) | اسم قالب رمز التحقق (العربي) | [ ] |
+| `otp_template_language_ar` label (`IntegrationCard.tsx:163`) | OTP Template Language (AR) | لغة قالب رمز التحقق (العربي) | [ ] |
+| `otp_template_has_copy_button` label (`IntegrationCard.tsx:164`) | Template has copy-code button | القالب يحتوي زر نسخ الرمز | [ ] |
+| `whatsapp_login_enabled` label (`IntegrationCard.tsx:165`) | Enable WhatsApp customer LOGIN (Send SMS Hook) | تفعيل تسجيل دخول العملاء عبر واتساب (Send SMS Hook) | [ ] |
+| `otp_default_language` label (`IntegrationCard.tsx:166`) | Login OTP default language (en/ar) | اللغة الافتراضية لرمز الدخول (en/ar) | [ ] |
+| `access_token` label (`IntegrationCard.tsx:169`) | Access Token | رمز الوصول (Access Token) | [ ] |
+| `app_secret` label (`IntegrationCard.tsx:170`) | App Secret (webhook signature) | سر التطبيق (توقيع الويب هوك) | [ ] |
+| `webhook_verify_token` label (`IntegrationCard.tsx:171`) | Webhook Verify Token | رمز التحقق من الويب هوك | [ ] |
+| `send_sms_hook_secret` label (`IntegrationCard.tsx:172`) | Send SMS Hook Secret (v1,whsec_…) | سر Send SMS Hook (v1,whsec_…) | [ ] |
+
+### Other console strings
+
+| Key / location | English | Draft Arabic | Read |
+| --- | --- | --- | --- |
+| `deleteCategoryConfirmMessage`, added sentence (`src/lib/confirmCopy.ts:77`) | Any points campaign for it is deleted too. This cannot be undone. | وسيتم أيضاً حذف أي حملة نقاط مرتبطة بها، ولا يمكن التراجع عن ذلك. | [ ] |
+| loyalty summary rate line (`src/lib/loyaltyRulesSummary.ts:77`), digit changed only | Customers earn N point(s) per 1 SAR, … | … نقطة لكل 1 ريال … (was «لكل ١ ريال») | [ ] |
+| `MENU_CSV_TEXT.badImage` (`src/utils/calculations.ts:383`) | Row N was skipped: its image cell is not an https image address the menu accepts: "…". Use a full address that starts with https:// and has no spaces, or leave the cell empty. | تم تخطي الصف N: خلية الصورة ليست عنوان صورة https يقبله المنيو: "…". اكتب عنواناً كاملاً يبدأ بـ https:// وبلا مسافات، أو اترك الخلية فارغة. | [ ] |
+| `importImageRefusal` (`src/utils/calculations.ts:415`) | Nothing was imported: N product(s) have an image that is not an https image address the menu accepts (names). Correct or empty the image cell, then parse and import the sheet again. | لم يُستورد أي شيء: صورة N من المنتجات ليست عنوان صورة https يقبله المنيو (names). صحّح خلية الصورة أو أفرغها، ثم افحص الجدول واستورده من جديد. | [ ] |
+| import refused note (`src/components/admin/MenuManagementPanel.tsx:344`) | Nothing was imported. See the message above. | لم يُستورد أي شيء. انظر الرسالة أعلاه. | [ ] |
+| products table heading (`MenuManagementPanel.tsx:449`) | Photo | الصورة | [ ] |
+| product with no category (`MenuManagementPanel.tsx:508`) | No Category | بلا تصنيف | [ ] |
+| receipt label (`src/components/admin/view/orders/OrderReceiptModal.tsx:194`) | Customer | العميل | [ ] |
+| receipt label (`OrderReceiptModal.tsx:197`) | Phone | رقم الجوال | [ ] |
+| receipt label (`OrderReceiptModal.tsx:278`) | Subtotal | المجموع الفرعي | [ ] |
+| receipt label (`OrderReceiptModal.tsx:284`) | Delivery Fee | رسوم التوصيل | [ ] |
+| receipt label (`OrderReceiptModal.tsx:306`) | Grand Total (VAT Inclusive) | الإجمالي (شامل ضريبة القيمة المضافة) | [ ] |
+| receipt label (`OrderReceiptModal.tsx:321`) | Payment method | طريقة الدفع | [ ] |
+| receipt label (`OrderReceiptModal.tsx:324`) | Payment status | حالة الدفع | [ ] |
+| receipt label (`OrderReceiptModal.tsx:332`) | POS sync status | حالة المزامنة مع الكاشير | [ ] |
+| receipt label (`OrderReceiptModal.tsx:336`) | Reason | السبب | [ ] |
+| branch editor chip (`src/components/admin/BranchEditModal.tsx:252-254`) | Delivery · ON · OFF | التوصيل · مفعّل · معطّل | [ ] |
+| branch editor chip (`BranchEditModal.tsx:260-262`) | Pickup · ON · OFF | الاستلام · مفعّل · معطّل | [ ] |
+| branch editor chip (`BranchEditModal.tsx:268-270`) | Open · ON · OFF | الفرع · مفتوح · مغلق | [ ] |
+| `docs/STAFF_MANUAL.md`, menu import step 5 (Arabic half) | An image is a full address that starts with `https://` … import again. | الصورة عنوان كامل يبدأ بـ `https://` … ثم استورد من جديد. | [ ] |
+
+No deploy beyond the console's own, no migration and no app build. Nothing a
+customer sees changes.
+
 ## Owner-action closeout rule
 
 When an item is completed:

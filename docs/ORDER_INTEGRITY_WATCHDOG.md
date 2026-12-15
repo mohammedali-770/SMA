@@ -9,7 +9,12 @@ never acts.
 
 Migration: `supabase/migrations/20260721170000_order_integrity_watchdog.sql`
 Tests: `supabase/tests/order_integrity_watchdog_test.sql`
-Admin UI: **Admin → Order Integrity** (`src/components/admin/OrderIntegrityPanel.tsx`)
+Admin UI: **Admin → Order Integrity** (`src/components/admin/OrderIntegrityPanel.tsx`).
+Since 2026-12-15 the panel follows the console's language (audit F-X14-005):
+its labels, filters, summary, table headings, severity and status names and
+messages come from `ADMIN_LOCALES` (`integ_*`). Rule codes, order numbers and
+the evidence a rule recorded are shown as stored. Nothing the panel reads or
+writes changed.
 
 ---
 

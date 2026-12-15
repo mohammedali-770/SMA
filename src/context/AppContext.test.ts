@@ -159,3 +159,15 @@ describe('refreshAfterSavedWrite (F-DELTA-14-001)', () => {
     expect(body.match(/setWriteError\(/g)).toHaveLength(1);
   });
 });
+
+describe('bulkUploadMenu checks every row before its first write (F-DELTA-15-001)', () => {
+  it('calls importImageRefusal before creating any category or product', () => {
+    const src = readFileSync(join(__dirname, 'AppContext.tsx'), 'utf8');
+    const body = src.slice(src.indexOf('const bulkUploadMenu = async'));
+    const check = body.indexOf('importImageRefusal(newProds, adminLang)');
+    expect(check).toBeGreaterThan(-1);
+    expect(check).toBeLessThan(body.indexOf('adminApi.createCategory'));
+    expect(check).toBeLessThan(body.indexOf('adminApi.createProduct'));
+    expect(body.slice(check, body.indexOf('adminApi.createCategory'))).toMatch(/refused: true/);
+  });
+});

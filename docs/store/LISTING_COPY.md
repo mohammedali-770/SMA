@@ -39,6 +39,11 @@ against the Data Safety form and the privacy policy it links.
 | **C-NOPROMO** | *(absent by design)* | **no promo-code claim is made** | campaigns have no customer-facing UI | [`../DISCOUNTS_CAMPAIGNS.md`](../DISCOUNTS_CAMPAIGNS.md) · `GO_LIVE_READINESS.md` G6 |
 | **C-NOBRANCH** | *(absent by design)* | **no branch count is stated** | the marketing site says 16; Production has **1 active** of 40 | live `branches` |
 
+*2026-12-15: `src/lib/loyaltyRulesSummary.ts` changed only the digit form of
+its Arabic rate line («لكل 1 ريال» instead of «لكل ١ ريال», audit F-X14-011).
+That text is the staff console's summary, not listing text, and the rate it
+reports did not change, so no claim above moves.*
+
 **C-CASH becomes false the day online payment is switched on.** On 2026-11-11 the
 owner chose Moyasar as the payment provider, and on the branch
 `feat/moyasar-only-20261111` the app can take a card through Moyasar's page. The

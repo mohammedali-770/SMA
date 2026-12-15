@@ -525,6 +525,13 @@ Import**. An accountant can preview a file but cannot commit it.
    number, such as `1200`, or empty. A row with `1,200`, `29 SAR` or anything
    in a tenth column is refused with its row number, and the other rows still
    import.
+5. An image is a full address that starts with `https://`, has a host, and
+   holds no space or invisible character, or the cell is empty. The menu's own
+   rule refuses anything else, so the import skips such a row with its row
+   number before it creates anything, including the row's category. If an
+   address still reaches the commit step and fails that rule, nothing in the
+   file is imported and the console says so; correct or empty the cell and
+   import again.
 
 **Report exports** — Financial Reports → **Export Active Audit CSV**. The file
 opens in Excel with Arabic names readable, because it starts with a UTF-8
@@ -556,6 +563,11 @@ before you type.
 4. السعر رقم مجرد مثل `29` أو `29.00`. والسعرات الحرارية رقم صحيح مثل `1200` أو
    خلية فارغة. الصف الذي فيه `1,200` أو `29 SAR` أو أي قيمة في عمود عاشر يُرفض
    مع ذكر رقمه، وتُستورد بقية الصفوف.
+5. الصورة عنوان كامل يبدأ بـ `https://` وفيه اسم خادم، ولا يحتوي مسافة ولا حرفاً
+   غير مرئي، أو خلية فارغة. قاعدة المنيو نفسها ترفض ما عدا ذلك، فيتخطى الاستيراد
+   مثل هذا الصف مع ذكر رقمه قبل أن يُنشئ أي شيء، حتى تصنيفه. وإن وصل عنوان كهذا
+   إلى خطوة الاعتماد، لا يُستورد شيء من الملف وتوضّح لوحة الإدارة ذلك؛ صحّح الخلية
+   أو أفرغها ثم استورد من جديد.
 
 **تصدير التقارير** — التقارير والتحليلات المالية ← **تصدير التقرير كـ Excel/CSV**.
 يُفتح الملف في Excel والأسماء العربية مقروءة، لأنه يبدأ بعلامة ترتيب البايت

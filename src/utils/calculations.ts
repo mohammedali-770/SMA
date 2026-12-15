@@ -6,6 +6,7 @@
 import { formatAmount } from '../design-system/generated/money';
 import { Product, Category } from '../types';
 import { readCsv } from './csvReader';
+import { isHttpsImageUrl } from '../lib/httpsImageUrl';
 
 /**
  * Calculates distance in kilometers between two coordinates using the Haversine formula.
@@ -371,6 +372,18 @@ const MENU_CSV_TEXT = {
       ? `تم تخطي الصف ${row}: «${name}» مكرر في هذا الملف ضمن التصنيف «${category}».`
       : `تم تخطي الصف ${row}: «${name}» موجود أصلاً في المنيو ضمن التصنيف «${category}».`,
   }),
+  badImage: (row: number, raw: string) => {
+    // A long or invisible-character value is cut and quoted, never echoed whole.
+    const shown = Array.from(raw).length > 80 ? `${Array.from(raw).slice(0, 80).join('')}…` : raw;
+    return {
+      en:
+        `Row ${row} was skipped: its image cell is not an https image address the menu accepts: "${shown}". ` +
+        'Use a full address that starts with https:// and has no spaces, or leave the cell empty.',
+      ar:
+        `تم تخطي الصف ${row}: خلية الصورة ليست عنوان صورة https يقبله المنيو: "${shown}". ` +
+        'اكتب عنواناً كاملاً يبدأ بـ https:// وبلا مسافات، أو اترك الخلية فارغة.',
+    };
+  },
   badCalories: (row: number, raw: string) => ({
     en:
       `Row ${row} has an invalid calories value: "${raw}". ` +
@@ -380,6 +393,30 @@ const MENU_CSV_TEXT = {
       'اكتب رقماً صحيحاً بدون فواصل، مثل 1200، أو اترك الخلية فارغة.',
   }),
 };
+
+/**
+ * The import's check before its first write (F-DELTA-15-001). The import is
+ * not one transaction: it inserts row by row, so a row the database refuses
+ * leaves the rows before it live. `parseCSVMenu` already skips a row whose
+ * image would be refused; this checks EVERY product again right before the
+ * write, so a list that did not come from the parser cannot start a partial
+ * import over an image. Returns the refusal to show, or null when all pass.
+ * A failure the browser cannot foresee (a network drop, another constraint)
+ * can still stop an import part-way; only a server transaction closes that.
+ */
+export function importImageRefusal(
+  products: readonly Pick<Product, 'nameEn' | 'imageUrl'>[],
+  lang: 'en' | 'ar',
+): string | null {
+  const bad = products.filter((p) => (p.imageUrl ?? '') !== '' && !isHttpsImageUrl(p.imageUrl));
+  if (bad.length === 0) return null;
+  const names = bad.slice(0, 5).map((p) => `"${p.nameEn}"`).join(', ') + (bad.length > 5 ? ', …' : '');
+  return lang === 'ar'
+    ? `لم يُستورد أي شيء: صورة ${bad.length} من المنتجات ليست عنوان صورة https يقبله المنيو (${names}). ` +
+      'صحّح خلية الصورة أو أفرغها، ثم افحص الجدول واستورده من جديد.'
+    : `Nothing was imported: ${bad.length} product(s) have an image that is not an https image address ` +
+      `the menu accepts (${names}). Correct or empty the image cell, then parse and import the sheet again.`;
+}
 
 /**
  * Parses a CSV string and returns new categories and products.
@@ -503,6 +540,16 @@ export function parseCSVMenu(
       continue;
     }
     const calories = caloriesRaw === '' ? 0 : Number(caloriesRaw);
+
+    // The database refuses a non-empty image that is not an https URL
+    // (products_image_url_safe, public.is_https_image_url). The import writes
+    // row by row, so that refusal used to arrive part-way through, after the
+    // rows before it were live (F-DELTA-04-003, F-DELTA-15-001). The same rule
+    // is checked here, before anything is written, and the row is skipped.
+    if (imageUrl !== '' && !isHttpsImageUrl(imageUrl)) {
+      errors.push(MENU_CSV_TEXT.badImage(i + 1, imageUrl)[lang]);
+      continue;
+    }
 
     // Find or create category
     let category = newCategories.find(c => c.nameEn.toLowerCase() === catNameEn.toLowerCase());

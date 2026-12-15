@@ -16,6 +16,7 @@ import { Clock } from 'lucide-react';
 import { Card } from '../../../../design-system/ui/Card';
 import { StatusPill } from '../../../../design-system/ui/StatusPill';
 import { Text } from '../../../../design-system/ui/Text';
+import type { AdminLocale } from '../../adminLocales';
 import { ageLabel, stateTone } from './integrityView';
 
 export interface IntegrityHealthLike {
@@ -44,7 +45,7 @@ function Tile({ label, children }: { label: React.ReactNode; children: React.Rea
   );
 }
 
-export function IntegritySummary({ health }: { health: IntegrityHealthLike | null }) {
+export function IntegritySummary({ health, t }: { health: IntegrityHealthLike | null; t: AdminLocale }) {
   const state = health?.overall_state ?? 'healthy';
   // Stranded orders alone turn the state to 'failing' with no incident row
   // beside them, so the cause has to be on the card (F-X11-004).
@@ -55,48 +56,50 @@ export function IntegritySummary({ health }: { health: IntegrityHealthLike | nul
 
   return (
     <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-      <Tile label="Overall State">
+      <Tile label={t.integ_overall}>
         <span><StatusPill label={state} tone={stateTone(state)} /></span>
         <Text variant="caption" tone="tertiary" as="p">
-          cron {health?.watchdog_cron_active ? 'active' : 'inactive'}
+          {health?.watchdog_cron_active ? t.integ_cron_active : t.integ_cron_inactive}
         </Text>
         {strandedKnown && (
           <Text variant="caption" tone={stranded > 0 ? 'danger' : 'tertiary'} as="p">
             {stranded > 0
-              ? `stranded orders ${stranded} (dead-letter ${health?.stranded_dead_letter_count ?? 0}, `
-                + `missing mapping ${health?.stranded_missing_mapping_count ?? 0}) · `
-                + `oldest ${ageLabel(health?.oldest_stranded_order_at ?? null)}`
-              : 'stranded orders 0'}
+              ? `${t.integ_stranded} ${stranded} (${t.integ_dead_letter} ${health?.stranded_dead_letter_count ?? 0}`
+                + `${t.integ_list_sep}${t.integ_missing_mapping} ${health?.stranded_missing_mapping_count ?? 0}) · `
+                + `${t.integ_oldest} ${ageLabel(health?.oldest_stranded_order_at ?? null)}`
+              : `${t.integ_stranded} 0`}
           </Text>
         )}
       </Tile>
 
-      <Tile label="Open Critical">
+      <Tile label={t.integ_open_critical}>
         <Text variant="display" tone="danger" numeric as="p">{health?.open_critical_count ?? 0}</Text>
         <Text variant="caption" tone="tertiary" as="p">
-          oldest {ageLabel(health?.oldest_open_critical_at ?? null)}
+          {t.integ_oldest} {ageLabel(health?.oldest_open_critical_at ?? null)}
         </Text>
       </Tile>
 
-      <Tile label="Open Warning">
+      <Tile label={t.integ_open_warning}>
         <Text variant="display" tone="warning" numeric as="p">{health?.open_warning_count ?? 0}</Text>
         <Text variant="caption" tone="tertiary" as="p">
-          ack {health?.acknowledged_count ?? 0} · suppressed {health?.suppressed_count ?? 0}
+          {t.integ_ack_short} {health?.acknowledged_count ?? 0} · {t.integ_suppressed_short} {health?.suppressed_count ?? 0}
         </Text>
       </Tile>
 
       <Tile
         label={
           <span className="inline-flex items-center gap-1">
-            <Clock className="size-3" aria-hidden="true" /> Last Scan
+            <Clock className="size-3" aria-hidden="true" /> {t.integ_last_scan}
           </span>
         }
       >
         <Text variant="heading" as="p">
-          {health?.latest_successful_run_at ? `${ageLabel(health.latest_successful_run_at)} ago` : '—'}
+          {health?.latest_successful_run_at
+            ? t.integ_ago.replace('{age}', ageLabel(health.latest_successful_run_at))
+            : '—'}
         </Text>
         <Text variant="caption" tone="tertiary" as="p">
-          24h: +{health?.incidents_opened_last_24h ?? 0} / −{health?.incidents_resolved_last_24h ?? 0}
+          {t.integ_24h}: +{health?.incidents_opened_last_24h ?? 0} / −{health?.incidents_resolved_last_24h ?? 0}
         </Text>
       </Tile>
     </div>

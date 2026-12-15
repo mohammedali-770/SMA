@@ -194,3 +194,16 @@ describe('BranchEditModal — sends only what was changed (F-WAD-01-002)', () =>
     expect(onSave).not.toHaveBeenCalled();
   });
 });
+
+describe('BranchEditModal — Arabic state words (F-X14-006)', () => {
+  it('shows the three switches in Arabic, with no English ON/OFF', async () => {
+    render(
+      <BranchEditModal branch={{ ...branch, isActive: false }} isRTL disabled={false} onClose={vi.fn()} onSave={vi.fn()} />,
+    );
+    await waitFor(() => expect(config.workingHours).toHaveBeenCalledWith('b1'));
+    const pressed = screen.getAllByRole('button').filter((b) => b.hasAttribute('aria-pressed'));
+    const texts = pressed.map((b) => b.textContent ?? '');
+    expect(texts).toEqual(expect.arrayContaining(['التوصيل مفعّل', 'الاستلام مفعّل', 'الفرع مغلق']));
+    for (const t of texts) expect(t).not.toMatch(/\b(ON|OFF)\b/);
+  });
+});

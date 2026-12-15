@@ -335,6 +335,16 @@ export const MenuManagementPanel: React.FC = () => {
           : ` تم تخطي ${result.skipped} منتج لعدم إمكانية مطابقة تصنيفها.`)
         : '';
 
+      if (result.refused) {
+        // Refused before the first write: the menu is untouched, and the reason
+        // is in the console's error banner. "Failed after writing 0" would be
+        // read as a partial import.
+        setCsvMsg(adminLang === 'en'
+          ? 'Nothing was imported. See the message above.'
+          : 'لم يُستورد أي شيء. انظر الرسالة أعلاه.');
+        return;
+      }
+
       if (!result.success) {
         // count > 0 here means the menu is now partially imported. Say so plainly:
         // the admin has to reconcile it, and re-running would duplicate those rows.
@@ -436,7 +446,7 @@ export const MenuManagementPanel: React.FC = () => {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-con-line">
-                      {[isRTL ? 'الترتيب' : 'Order', 'Photo', t.product_name_en, t.product_name_ar, t.category, t.price, t.calories, t.actions].map((h, i) => (
+                      {[isRTL ? 'الترتيب' : 'Order', isRTL ? 'الصورة' : 'Photo', t.product_name_en, t.product_name_ar, t.category, t.price, t.calories, t.actions].map((h, i) => (
                         <th key={h || `sp-${i}`} className={TH}>
                           <Text variant="caption" tone="tertiary" as="span">{h}</Text>
                         </th>
@@ -495,7 +505,7 @@ export const MenuManagementPanel: React.FC = () => {
                                 warning rather than as grey filler. */}
                             {catMatch
                               ? <Text variant="body" tone="secondary" as="span">{isRTL ? catMatch.nameAr : catMatch.nameEn}</Text>
-                              : <StatusPill label="No Category" tone="warning" />}
+                              : <StatusPill label={isRTL ? 'بلا تصنيف' : 'No Category'} tone="warning" />}
                           </td>
                           <td className={TD}>
                             {/* With price tiers the product's own price is the

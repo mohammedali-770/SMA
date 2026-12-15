@@ -22,7 +22,21 @@ import { Button } from '../../../../design-system/ui/Button';
 import { Field } from '../../../../design-system/ui/Field';
 import { StatusPill } from '../../../../design-system/ui/StatusPill';
 import { Text } from '../../../../design-system/ui/Text';
+import type { AdminLocale } from '../../adminLocales';
 import { ageLabel, severityTone, shortId, statusTone } from './integrityView';
+
+/** A severity or status as a word in the console's language; an unknown value as stored. */
+function valueLabel(t: AdminLocale, value: string): string {
+  const words: Record<string, string> = {
+    critical: t.integ_sev_critical,
+    warning: t.integ_sev_warning,
+    open: t.integ_st_open,
+    acknowledged: t.integ_st_acknowledged,
+    suppressed: t.integ_st_suppressed,
+    resolved: t.integ_st_resolved,
+  };
+  return words[value] ?? value;
+}
 
 export interface IntegrityIncidentLike {
   id: string;
@@ -54,6 +68,7 @@ export function IntegrityTable({
   onSuppressReason,
   onSuppressHours,
   onSubmitSuppress,
+  t,
 }: {
   incidents: IntegrityIncidentLike[];
   busyId: string | null;
@@ -71,11 +86,13 @@ export function IntegrityTable({
   onSuppressReason: (v: string) => void;
   onSuppressHours: (v: number) => void;
   onSubmitSuppress: (id: string) => void;
+  /** The admin console's copy, in its language (F-X14-005). */
+  t: AdminLocale;
 }) {
   if (incidents.length === 0) {
     return (
       <Text variant="body" tone="tertiary" className="py-3">
-        No incidents match the current filters.
+        {t.integ_none}
       </Text>
     );
   }
@@ -85,7 +102,10 @@ export function IntegrityTable({
       <table className="w-full">
         <thead>
           <tr className="border-b border-con-line">
-            {['Rule', 'Sev', 'Status', 'Order', 'Branch', 'Last seen', 'Occ', ''].map((h, i) => (
+            {[
+              t.integ_col_rule, t.integ_col_sev, t.integ_col_status, t.integ_col_order,
+              t.integ_col_branch, t.integ_col_last_seen, t.integ_col_occ, '',
+            ].map((h, i) => (
               <th key={h || `sp-${i}`} className={TH}>
                 <Text variant="caption" tone="tertiary" as="span">{h}</Text>
               </th>
@@ -97,8 +117,8 @@ export function IntegrityTable({
             <React.Fragment key={i.id}>
               <tr className="border-t border-con-line">
                 <td className={TD}><Text variant="caption" numeric as="span">{i.rule_code}</Text></td>
-                <td className={TD}><StatusPill label={i.severity} tone={severityTone(i.severity)} /></td>
-                <td className={TD}><StatusPill label={i.status} tone={statusTone(i.status)} /></td>
+                <td className={TD}><StatusPill label={valueLabel(t, i.severity)} tone={severityTone(i.severity)} /></td>
+                <td className={TD}><StatusPill label={valueLabel(t, i.status)} tone={statusTone(i.status)} /></td>
                 <td className={TD}>
                   <Text variant="caption" tone="secondary" numeric as="span">{i.order_number ?? '—'}</Text>
                 </td>
@@ -123,7 +143,7 @@ export function IntegrityTable({
                         className={`size-3 transition-transform ${expandedId === i.id ? 'rotate-180' : ''}`}
                         aria-hidden="true"
                       />
-                      <Text variant="caption" tone="secondary" as="span">Timeline</Text>
+                      <Text variant="caption" tone="secondary" as="span">{t.integ_timeline}</Text>
                     </button>
 
                     {/* HIDDEN, not disabled, without permission — see the docblock. */}
@@ -137,7 +157,7 @@ export function IntegrityTable({
                         {busyId === i.id
                           ? <Loader2 className="size-3 animate-spin text-sky" aria-hidden="true" />
                           : <CheckCircle2 className="size-3 text-sky" aria-hidden="true" />}
-                        <Text variant="caption" tone="info" as="span">Ack</Text>
+                        <Text variant="caption" tone="info" as="span">{t.integ_ack_btn}</Text>
                       </button>
                     )}
 
@@ -149,7 +169,7 @@ export function IntegrityTable({
                         className="ds-motion inline-flex min-h-8 items-center gap-0.5 rounded-[var(--radius-ds-sm)] px-2 hover:bg-con-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2"
                       >
                         <EyeOff className="size-3" aria-hidden="true" />
-                        <Text variant="caption" tone="secondary" as="span">Suppress</Text>
+                        <Text variant="caption" tone="secondary" as="span">{t.integ_suppress_btn}</Text>
                       </button>
                     )}
                   </span>
@@ -162,16 +182,16 @@ export function IntegrityTable({
                     <div className="flex flex-wrap items-end gap-3">
                       <Field
                         id={`suppress-reason-${i.id}`}
-                        label="Reason"
+                        label={t.integ_reason}
                         required
                         value={suppressReason}
                         onValueChange={onSuppressReason}
-                        placeholder="Why is this being hidden?"
+                        placeholder={t.integ_reason_ph}
                         className="min-w-[200px] flex-1"
                       />
                       <Field
                         id={`suppress-hours-${i.id}`}
-                        label="For (hours)"
+                        label={t.integ_hours}
                         type="number"
                         min={1}
                         numeric
@@ -180,7 +200,7 @@ export function IntegrityTable({
                         className="w-24"
                       />
                       <Button
-                        label="Confirm suppress"
+                        label={t.integ_confirm_suppress}
                         onClick={() => onSubmitSuppress(i.id)}
                         disabled={busyId === i.id}
                         loading={busyId === i.id}
@@ -196,7 +216,7 @@ export function IntegrityTable({
                 <tr className="bg-con-surface-2">
                   <td colSpan={8} className="px-2 py-2">
                     <pre className="whitespace-pre-wrap break-all font-ds-num text-[11.5px] text-con-text-2">
-                      {timeline ? JSON.stringify(timeline, null, 2) : 'Loading timeline…'}
+                      {timeline ? JSON.stringify(timeline, null, 2) : t.integ_loading_timeline}
                     </pre>
                   </td>
                 </tr>

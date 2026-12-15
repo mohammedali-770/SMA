@@ -208,7 +208,7 @@ export function AppContent() {
       <AppHeader lang={shell.lang} dir={shell.dir} />
       <WriteErrorBanner lang={shell.lang} dir={shell.dir} />
       {audience === 'admin' ? (
-        <StaffMfaGate>
+        <StaffMfaGate lang={shell.lang}>
           {dataError ? (
             <DataErrorPanel lang={shell.lang} dir={shell.dir} />
           ) : dataLoading ? (

@@ -8,6 +8,7 @@ import { showAcknowledge, showSuppress } from '../../lib/orderIntegrityTriage';
 import { Card } from '../../design-system/ui/Card';
 import { Notice } from '../../design-system/ui/Notice';
 import { Text } from '../../design-system/ui/Text';
+import { ADMIN_LOCALES } from './adminLocales';
 import { IntegrityFilters } from './view/integrity/IntegrityFilters';
 import { IntegritySummary } from './view/integrity/IntegritySummary';
 import { IntegrityTable } from './view/integrity/IntegrityTable';
@@ -34,8 +35,13 @@ import {
  *   gated and return 42501 otherwise). Accountants get read-only access, so the
  *   triage controls are not rendered for them — the UI never offers an action the
  *   caller cannot perform.
+ * @param lang  The admin console's language (F-X14-005). Rule codes, order
+ *   numbers and the server's own error text stay as they are.
  */
-export const OrderIntegrityPanel: React.FC<{ canTriage?: boolean }> = ({ canTriage = false }) => {
+export const OrderIntegrityPanel: React.FC<{ canTriage?: boolean; lang?: 'en' | 'ar' }> = ({
+  canTriage = false, lang = 'en',
+}) => {
+  const t = ADMIN_LOCALES[lang];
   const [health, setHealth] = useState<OrderIntegrityHealth | null>(null);
   const [incidents, setIncidents] = useState<OrderIntegrityIncident[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,47 +70,47 @@ export const OrderIntegrityPanel: React.FC<{ canTriage?: boolean }> = ({ canTria
       ]);
       setHealth(h); setIncidents(list);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load order integrity data');
+      setError(e instanceof Error ? e.message : t.integ_load_failed);
     } finally {
       setLoading(false);
     }
-  }, [fSeverity, fStatus, fRule]);
+  }, [fSeverity, fStatus, fRule, t]);
   useEffect(() => { load(); }, [load]);
 
   const affectedBranches = useMemo(() => deriveAffectedBranches(incidents), [incidents]);
 
   const acknowledge = async (id: string) => {
     setBusy(id); setMsg(null); setError(null);
-    try { await orderIntegrity.acknowledge(id); setMsg('Incident acknowledged'); await load(); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Acknowledge failed'); }
+    try { await orderIntegrity.acknowledge(id); setMsg(t.integ_acknowledged_msg); await load(); }
+    catch (e) { setError(e instanceof Error ? e.message : t.integ_ack_failed); }
     finally { setBusy(null); }
   };
   const submitSuppress = async (id: string) => {
-    if (!isSuppressReasonValid(supReason)) { setError('A suppression reason is required'); return; }
+    if (!isSuppressReasonValid(supReason)) { setError(t.integ_reason_required); return; }
     setBusy(id); setMsg(null); setError(null);
     try {
       const until = suppressUntilIso(supHours);
       await orderIntegrity.suppress(id, until, supReason.trim());
-      setMsg('Incident suppressed'); setSuppressFor(null); setSupReason(''); await load();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Suppress failed'); }
+      setMsg(t.integ_suppressed_msg); setSuppressFor(null); setSupReason(''); await load();
+    } catch (e) { setError(e instanceof Error ? e.message : t.integ_suppress_failed); }
     finally { setBusy(null); }
   };
   const toggleTimeline = async (id: string) => {
     if (expanded === id) { setExpanded(null); setTimeline(null); return; }
     setExpanded(id); setTimeline(null);
     try { setTimeline(await orderIntegrity.timeline(id)); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Failed to load timeline'); }
+    catch (e) { setError(e instanceof Error ? e.message : t.integ_timeline_failed); }
   };
 
   return (
-    <Card className="space-y-4">
+    <Card className="space-y-4" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <div className="flex items-center justify-between gap-3 border-b border-con-line pb-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <ShieldAlert className="size-4 shrink-0 text-ember" aria-hidden="true" />
           <div className="min-w-0">
-            <Text variant="heading" as="h4">Order Integrity Watchdog</Text>
+            <Text variant="heading" as="h4">{t.integ_title}</Text>
             <Text variant="caption" tone="tertiary" as="p">
-              Observe-only shadow mode — no automatic remediation. Alerts are not dispatched in v1.
+              {t.integ_sub}
             </Text>
           </div>
         </div>
@@ -115,7 +121,7 @@ export const OrderIntegrityPanel: React.FC<{ canTriage?: boolean }> = ({ canTria
           className="ds-motion inline-flex min-h-9 shrink-0 items-center gap-1 rounded-[var(--radius-ds-md)] px-2 hover:bg-con-surface-2 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <RefreshCw className={`size-3.5 text-ember ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-          <Text variant="label" tone="ember" as="span">Refresh</Text>
+          <Text variant="label" tone="ember" as="span">{t.integ_refresh}</Text>
         </button>
       </div>
 
@@ -130,11 +136,11 @@ export const OrderIntegrityPanel: React.FC<{ canTriage?: boolean }> = ({ canTria
         </span>
       )}
 
-      <IntegritySummary health={health} />
+      <IntegritySummary health={health} t={t} />
 
       {affectedBranches.length > 0 && (
         <Text variant="caption" tone="tertiary" as="p">
-          Affected branches:{' '}
+          {t.integ_affected}{' '}
           {affectedBranches.map((b) => (
             <span key={b} className="font-ds-num">{shortId(b)} </span>
           ))}
@@ -148,6 +154,7 @@ export const OrderIntegrityPanel: React.FC<{ canTriage?: boolean }> = ({ canTria
         onStatus={setFStatus}
         rule={fRule}
         onRule={setFRule}
+        t={t}
       />
 
       <IntegrityTable
@@ -166,11 +173,11 @@ export const OrderIntegrityPanel: React.FC<{ canTriage?: boolean }> = ({ canTria
         onSuppressReason={setSupReason}
         onSuppressHours={(v) => setSupHours(clampSuppressHours(v))}
         onSubmitSuppress={submitSuppress}
+        t={t}
       />
 
       <Text variant="caption" tone="tertiary" as="p">
-        Detection only. Investigate and remediate through the existing order / payment / Lazywait tools — this panel never
-        creates, cancels, resends, refunds, or marks orders paid.
+        {t.integ_footer}
       </Text>
     </Card>
   );

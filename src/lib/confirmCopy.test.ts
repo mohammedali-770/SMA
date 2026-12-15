@@ -48,4 +48,11 @@ describe('delete confirmations', () => {
     expect(deleteCategoryConfirmMessage(false)).toMatch(/still has products cannot be deleted/);
     expect(deleteCategoryConfirmMessage(true)).toMatch(/منتجات/);
   });
+  it('category: names the points campaigns deleted with it (F-DELTA-14-002)', () => {
+    // loyalty_multipliers.category_id is ON DELETE CASCADE.
+    expect(deleteCategoryConfirmMessage(false)).toMatch(/points campaign for it is deleted too/);
+    expect(deleteCategoryConfirmMessage(false)).toMatch(/cannot be undone/);
+    expect(deleteCategoryConfirmMessage(true)).toMatch(/حملة نقاط/);
+    expect(deleteCategoryConfirmMessage(true)).toMatch(/لا يمكن التراجع/);
+  });
 });

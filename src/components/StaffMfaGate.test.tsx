@@ -315,3 +315,58 @@ describe('StaffMfaGate', () => {
     expect(mocks.unsubscribe).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('StaffMfaGate in Arabic (F-X14-005)', () => {
+  it('shows the challenge screen in the shell language', async () => {
+    mocks.getAal.mockResolvedValue(aal('aal1', 'aal2'));
+    mocks.listFactors.mockResolvedValue(factors([{ id: 'factor-1', status: 'verified' }]));
+
+    render(<StaffMfaGate lang="ar"><div>Protected staff console</div></StaffMfaGate>);
+    expect(await screen.findByText('أدخل الرمز الحالي من تطبيق المصادقة.')).toBeTruthy();
+    expect(screen.getByText('المصادقة متعددة العوامل للموظفين')).toBeTruthy();
+    expect(screen.getByLabelText('رمز تطبيق المصادقة')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'تحقّق ومتابعة' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'تسجيل الخروج' })).toBeTruthy();
+    expect(screen.getByRole('main').getAttribute('dir')).toBe('rtl');
+    expect(screen.queryByText('Enter the current code from your authenticator app.')).toBeNull();
+  });
+
+  it('shows the enrolment screen and the QR image name in Arabic', async () => {
+    mocks.getAal.mockResolvedValue(aal('aal1', 'aal1'));
+    mocks.listFactors.mockResolvedValue(factors([]));
+    mocks.enroll.mockResolvedValue({
+      data: {
+        id: 'factor-new',
+        type: 'totp',
+        totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg"></svg>', secret: 'ABCDEF123456', uri: 'otpauth://totp/test' },
+      },
+      error: null,
+    });
+
+    render(<StaffMfaGate lang="ar"><div>Protected staff console</div></StaffMfaGate>);
+    expect(await screen.findByText('يلزم إعداد تطبيق المصادقة')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'إعداد تطبيق المصادقة' }));
+    expect(await screen.findByAltText('رمز QR لتطبيق المصادقة (TOTP)')).toBeTruthy();
+    expect(screen.getByText('مفتاح الإعداد اليدوي')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'إكمال إعداد المصادقة' })).toBeTruthy();
+  });
+
+  it('shows the waiting screen in Arabic, naming where the confirmation is made', async () => {
+    mocks.getAal.mockResolvedValue(aal('aal2'));
+    mocks.rpc.mockResolvedValue({ data: { role: 'accountant', pinned: false, verified_factors: 1 }, error: null });
+
+    render(<StaffMfaGate lang="ar"><div>Protected staff console</div></StaffMfaGate>);
+    expect(await screen.findByText('بانتظار أن يؤكد أحد المشرفين تطبيق المصادقة لديك')).toBeTruthy();
+    expect(screen.getByText(/«الربط والتكاملات» › «صلاحيات الموظفين»/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'تحقّق مرة أخرى' })).toBeTruthy();
+  });
+});
+
+describe('StaffMfaGate wiring', () => {
+  it('is given the console shell language by App', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const app = readFileSync(join(__dirname, '..', 'App.tsx'), 'utf8');
+    expect(app).toContain('<StaffMfaGate lang={shell.lang}>');
+  });
+});
