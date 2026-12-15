@@ -7106,6 +7106,8 @@ is a separate decision.
 
 ## 84. The image URL rule refuses what it said it refused (audit F-DELTA-04-002)
 
+**Status: DONE 2026-12-15.** Merged as #624 (`92fc875`) and applied at 10:52:06 UTC on the owner's word "apply 20261215120000" (live `20261215105206`, `docs/MIGRATIONS.md` §92). Nothing is left to do.
+
 **What it fixes.** The database rule for product and banner image URLs let
 through a URL with no host before its port (`https://:443/x.png`), a host
 starting with a dot, and invisible characters (no-break spaces, zero-width and
