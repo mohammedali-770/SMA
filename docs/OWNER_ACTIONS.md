@@ -65,14 +65,32 @@ Authoritative decision until 2026-11-11: `docs/PAYMENT_POSTPONEMENT.md`.
 
 ## 3. Backup / PITR / restore capability
 
-**Status:** OWNER DECISION. Read live 2026-11-11: **there is no backup.**
+**Status:** OWNER DECISION, partly done. **Updated 2026-12-15: the organisation is
+on Supabase Pro** (owner, 2026-12-15: "I have upgrade supabase"; plan read live as
+`pro` the same day, about 05:21 UTC; the upgrade date itself was not read). Pro
+includes daily backups, but **no backup has been confirmed yet**: whether the first
+one exists, its retention, PITR, the spend cap and the compute size were not read.
+Remaining owner checks, detail in `docs/BACKUP_RECOVERY.md` §2a:
 
-The organisation is on the Supabase **Free** plan (`get_organization`,
+- ☐ confirm the first daily backup appears under **Database → Backups**, and record
+  its time and retention in `docs/BACKUP_RECOVERY.md` §1;
+- ☐ decide on PITR (a separate paid add-on; the upgrade does not enable it);
+- ☐ review the spend cap;
+- ☐ now possible on Pro: decide whether to enable leaked-password protection
+  (`docs/SECURITY_REVIEW.md`).
+
+Steps 1, 2, 4 and 5 below still stand. Step 3's upgrade is done; an off-platform dump
+is now optional, as the only copy outside Supabase. The rest of this section is the
+2026-11-11 reading, true until 2026-12-15.
+
+*History:* read live 2026-11-11: **there was no backup.**
+
+The organisation was on the Supabase **Free** plan (`get_organization`,
 2026-11-11). Supabase takes no automatic backup of a Free project: daily backups
 are for Pro, Team and Enterprise, and PITR is an add-on on top of a paid plan. No
 off-platform dump is known, and nothing in the repository makes one. Losing the
-database today loses everything since the project was created on 2026-07-08. No
-restore has ever been rehearsed. Facts and sources: `docs/BACKUP_RECOVERY.md`
+database then would have lost everything since the project was created on
+2026-07-08. No restore has ever been rehearsed. Facts and sources: `docs/BACKUP_RECOVERY.md`
 §1-3.
 
 Required owner actions, in this order:
@@ -81,7 +99,8 @@ Required owner actions, in this order:
    If one does, record it in `docs/BACKUP_RECOVERY.md` §1.
 2. **Decide the RPO and RTO targets** (`docs/BACKUP_RECOVERY.md` §2). The honest
    values today are "everything since 2026-07-08" and "undefined".
-3. **Choose the capability that meets them, and set it up.** Either upgrade the
+3. **Choose the capability that meets them, and set it up.** *(Upgrade DONE
+   2026-12-15, owner; backup confirmation pending, above.)* Either upgrade the
    organisation to Pro (daily backups, 7 kept; PITR as a further add-on; it also
    lifts the 500 MB cap), or schedule off-platform logical dumps with
    `supabase db dump`, stored encrypted because they hold customer personal data and
@@ -90,6 +109,10 @@ Required owner actions, in this order:
 4. **Name who can start a restore, and who stands in for them.**
 5. **Run the drill** against a disposable project (`docs/BACKUP_RECOVERY.md` §6)
    and record the measured result in §7.
+
+*Since 2026-12-15 the Free plan's 500 MB read-only cap no longer applies (Pro;
+database 111 MB that day). The paragraph below is history; the prune job it
+describes stays, for performance (`docs/BACKUP_RECOVERY.md` §3).*
 
 A nearer outage needs no data loss at all. At 500 MB a Free project goes
 read-only and no order can be placed; the database was 207 MB on 2026-11-11 and

@@ -86,7 +86,7 @@ Production database changes are forward-only:
 - never run `supabase migration repair` to force history alignment;
 - create a new corrective migration and apply it only through the approved process.
 
-If the problem is **data loss/corruption**, a corrective DDL migration may not recover data. Follow `BACKUP_RECOVERY.md` before promising recovery: on 2026-11-11 the project is on Supabase's Free plan, which keeps no backups at all.
+If the problem is **data loss/corruption**, a corrective DDL migration may not recover data. Follow `BACKUP_RECOVERY.md` before promising recovery. Since 2026-12-15 the organisation is on Supabase Pro, which includes daily backups, but no backup has yet been confirmed in the dashboard (`BACKUP_RECOVERY.md` §2a); until 2026-12-15 it was on the Free plan, which keeps no backups at all.
 
 For the current applied and unapplied migrations, read CLAUDE.md §8 and `MIGRATIONS.md` §1. The counts move with every apply.
 

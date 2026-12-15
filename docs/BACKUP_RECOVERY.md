@@ -1,17 +1,28 @@
 # Backup and Recovery
 
-> **Read live 2026-11-11: there is no backup to restore from.** The Supabase
-> organisation is on the **Free plan**, and Supabase takes no automatic backup of
-> a Free-plan project: no daily backups and no point-in-time recovery. No
-> off-platform copy is known to exist, and nothing in this repository makes one.
-> If the Production database were lost today, every order, customer account and
-> loyalty balance since the project was created on **2026-07-08** would go with
-> it, unless the owner holds a dump this document does not know about. No restore
-> has ever been rehearsed, and no recovery targets are set.
+> **Current position 2026-12-15: the organisation is on Supabase Pro, and no
+> backup has yet been confirmed.** Read live about 05:21 UTC, read-only, by an
+> agent session through the Supabase connector: organisation "Spicy Meal Org" is
+> on plan `pro` (`tier_pro`); the owner said in conversation "I have upgrade
+> supabase". The date of the upgrade itself was not read. Pro includes daily
+> backups (§1), but **whether the first one exists, how long it is kept, whether
+> PITR is on, the spend-cap setting and the compute size were NOT read.** Until
+> the owner sees a backup listed under **Database → Backups** (§2a), do not say
+> the project can be restored. No restore has ever been rehearsed, and no recovery
+> targets are set.
+>
+> *History, true until 2026-12-15:* the organisation was on the **Free plan**
+> (read live 2026-11-11), and Supabase takes no automatic backup of a Free-plan
+> project: no daily backups and no point-in-time recovery. No off-platform copy
+> was known to exist, and nothing in this repository makes one. Losing the
+> Production database then would have lost every order, customer account and
+> loyalty balance since the project was created on **2026-07-08**.
 
-Do not treat this document as evidence of a working backup. Until §1 and §2 hold
-the owner's answers and §7 holds a completed drill, the honest statement is: **the
-project cannot be restored.**
+Do not treat this document as evidence of a working backup. Until a backup is
+confirmed in the dashboard (§2a), §2 holds the owner's targets and §7 holds a
+completed drill, the honest statement is: **a restore is unproven.** *(Until
+2026-12-15 this read "the project cannot be restored", which was true on the Free
+plan.)*
 
 ## 1. Live facts
 
@@ -19,22 +30,26 @@ These are dashboard and provider facts. Source cannot prove them, so each carrie
 the date it was read. The plan is an organisation setting and can change without a
 commit: re-read it before relying on this table.
 
+*Updated 2026-12-15: the plan row and the three capability rows below now describe
+the Pro plan. Their 2026-11-11 Free-plan readings are kept in each cell as history.*
+
 | Question | Answer | How it was verified |
 | --- | --- | --- |
-| Supabase plan | **Free** (`tier_free`) | `get_organization`, 2026-11-11; also read 2026-09-02 |
-| Automatic daily backups | **None.** Supabase backs up Pro, Team and Enterprise projects daily, and recommends that Free projects export their own data with `supabase db dump` and keep it off-site | Supabase docs, [Database Backups](https://supabase.com/docs/guides/platform/backups), read 2026-11-11 |
-| Point-in-time recovery | **Not available.** It is an add-on for Pro, Team and Enterprise projects, and needs at least the Small compute add-on | same page |
-| Restore to a new project | **Not available.** Paid plans with physical backups only | Supabase docs, [Restore to a new project](https://supabase.com/docs/guides/platform/clone-project), read 2026-11-11 |
-| Any database dump kept off-platform | **Unknown. Owner to answer.** Nothing in the repository makes one: no workflow, script or package script runs `pg_dump` or `supabase db dump` | repository search, 2026-11-11 |
+| Supabase plan | **Pro** (`tier_pro`), organisation "Spicy Meal Org". The upgrade date was not read; the owner said "I have upgrade supabase". *Until 2026-12-15: **Free** (`tier_free`)* | `get_organization`, 2026-12-15 about 05:21 UTC; Free read 2026-09-02 and 2026-11-11 |
+| Automatic daily backups | **Included with Pro, NOT yet confirmed.** Supabase backs up Pro, Team and Enterprise projects daily; for Pro it documents the last 7 days kept. Whether the first backup exists and its actual retention were not read: confirm under **Database → Backups** (§2a). *Until 2026-12-15 (Free): none; Supabase recommends that Free projects export their own data with `supabase db dump` and keep it off-site* | Supabase docs, [Database Backups](https://supabase.com/docs/guides/platform/backups), read 2026-11-11; plan read 2026-12-15 |
+| Point-in-time recovery | **Not enabled by the upgrade; current state NOT read.** It is a separate paid add-on for Pro, Team and Enterprise projects, and needs at least the Small compute add-on. Compute size was not read. Enabling it is an owner spending decision (§2a). *Until 2026-12-15 (Free): not available* | same page; 2026-12-15 read |
+| Restore to a new project | **Possible on paid plans with physical backups, per that page; not checked for this project.** *Until 2026-12-15 (Free): not available* | Supabase docs, [Restore to a new project](https://supabase.com/docs/guides/platform/clone-project), read 2026-11-11 |
+| Any database dump kept off-platform | **Unknown. Owner to answer.** Optional on Pro (§2a), but still the only copy outside Supabase. Nothing in the repository makes one: no workflow, script or package script runs `pg_dump` or `supabase db dump` | repository search, 2026-11-11 |
 | Storage files | **In no database backup or dump.** Two public buckets: `banner-images` (4 objects, about 2.2 MB) and `product-images` (4 objects, about 3.1 MB) | Supabase docs (Database Backups); live read 2026-11-11 |
 | What is at stake | 80 orders, 16 Auth users and 5 push devices, plus the loyalty ledger, addresses, catalog and configuration | live row counts, 2026-11-11 |
-| Project | `wxfmmnihidsdyemasstf`, `eu-central-1`, Postgres 17.6.1.141, created 2026-07-08 | `get_project`, 2026-11-11 |
+| Project | `spicy-meal-ordering` (`wxfmmnihidsdyemasstf`), `eu-central-1`, `ACTIVE_HEALTHY`, Postgres 17.6 (engine 17), created 2026-07-08. *2026-11-11 read: Postgres 17.6.1.141* | `get_project`, 2026-12-15; 2026-11-11 |
 | Who can start a restore | ☐ owner to answer | |
 | Who stands in if they are unavailable | ☐ owner to answer | |
 
 Supabase's general Features page says "Projects are backed up daily". The Backups
-page is the one that names the plans, and it leaves Free out. Do not read the
-first as covering this project.
+page is the one that names the plans, and it leaves Free out. *Until 2026-12-15
+that meant neither page covered this project; on Pro the Backups page does, but a
+plan that includes backups is not a backup that has been seen (§2a).*
 
 ## 2. Recovery objectives: NOT SET (owner decision)
 
@@ -42,8 +57,11 @@ A backup setting is not a recovery plan until the business accepts targets.
 
 **What is true today, with no decision made:**
 
-- **RPO** (the data you would lose) is **everything since 2026-07-08**, the day the
-  project was created. If a dump exists, it is the dump's age instead.
+- **RPO** (the data you would lose) is **unknown until a backup is confirmed**
+  (§2a). Once one is, it is everything written since the newest daily backup, up to
+  about a day.
+  *Until 2026-12-15 (Free plan) it was everything since 2026-07-08, the day the
+  project was created, or a dump's age if one existed.*
 - **RTO** (the time back to usable service) is **undefined**. No restore path has
   ever been run, let alone timed.
 
@@ -66,10 +84,12 @@ Record the values and the owner's approval here.
 The capability has to match the targets, and choosing it is the owner's too
 (`OWNER_ACTIONS.md` §3). Supabase documents two routes:
 
-- **Upgrade the organisation to Pro.** Daily backups, the last 7 kept. PITR then
-  becomes available as a further add-on. Pro also lifts the 500 MB cap in §3: its
-  quota is 8 GB of disk per project.
-- **Scheduled off-platform logical dumps** with `supabase db dump`, as three files:
+- **Upgrade the organisation to Pro.** **Done: read live as `pro` on 2026-12-15
+  (§2a).** Daily backups, the last 7 kept. PITR then becomes available as a further
+  add-on. Pro also lifts the 500 MB cap in §3: its quota is 8 GB of disk per project.
+- **Optional on Pro: scheduled off-platform logical dumps** with `supabase db dump`.
+  Supabase's backups live inside Supabase; a dump is the only copy that survives
+  losing the organisation or the account. It is made as three files:
   roles, schema and data ([Backup and Restore using the CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)).
   A dump holds every customer's personal data and the provider credentials kept in
   the database (§4.3), so the PDPL covers it as it covers the database, and it must
@@ -79,7 +99,47 @@ The capability has to match the targets, and choosing it is the owner's too
 Either route is a spending or credential decision. Neither is something this
 repository can do.
 
-## 3. Capacity: the Free plan's 500 MB cap
+### 2a. Current position 2026-12-15: Pro plan, backup not yet confirmed
+
+Read live 2026-12-15 about 05:21 UTC, read-only, by an agent session through the
+Supabase connector:
+
+- organisation "Spicy Meal Org": plan **`pro`** (`tier_pro`). The owner said in
+  conversation "I have upgrade supabase". The upgrade date itself was not read;
+- project `spicy-meal-ordering` (`wxfmmnihidsdyemasstf`): `ACTIVE_HEALTHY`,
+  Postgres 17.6 (engine 17), `eu-central-1`;
+- database size **111 MB** (`pg_database_size`).
+
+**Not read, so not claimed:** whether a daily backup exists yet, its retention,
+whether PITR is enabled, the spend-cap setting, and the compute size. The Pro plan
+includes daily backups, the last 7 days kept per Supabase's
+[Database Backups](https://supabase.com/docs/guides/platform/backups) page (read
+2026-11-11). **PITR is a separate paid add-on; the upgrade does not turn it on.**
+
+Owner checks, in this order:
+
+1. ☐ **Confirm the first daily backup appears** under **Database → Backups**, and
+   note its time and the retention shown. Record both in §1. Until then the RPO in
+   §2 is unknown.
+2. ☐ **Decide on PITR** against the RPO target. It is a spending decision and needs
+   at least the Small compute add-on.
+3. ☐ **Review the spend cap** in the organisation's billing settings, and record
+   whether it is on, and what Supabase says it does when usage passes the plan's
+   quota.
+4. ☐ Optional: decide whether to keep an off-platform dump as well (above).
+
+Then the remaining items stand as before: targets (§2), who can start a restore
+(§1), and the drill (§6, §7).
+
+## 3. Capacity: the Free plan's 500 MB cap (history, until 2026-12-15)
+
+*Updated 2026-12-15: the organisation is on Pro (§2a), so the Free plan's 500 MB
+read-only cap no longer applies; Pro's documented quota is 8 GB of disk per
+project. The database read 111 MB on 2026-12-15. The section below is kept as the
+record of why the prune job exists. **Keep the prune job**
+(`20261001120000_prune_operational_run_history`): it still keeps the alerts
+evaluator fast, since every lookup in `cron.job_run_details` scans the whole table
+(`MIGRATIONS.md` §53), and it keeps disk use, and so cost, down. Do not remove it.*
 
 This outage loses no data and still stops every order. Supabase puts a Free-plan project into
 **read-only mode** when its database size passes **500 MB**. Every write then fails
@@ -367,8 +427,10 @@ If it is active when it should not be, do not allow the restored environment to 
 ## 6. Restore drill: not yet recorded
 
 Run the drill against a **disposable project**, never by experimenting on
-Production. On the Free plan the only thing there is to drill is a dump the owner
-made. If none exists, record that in §7 and stop.
+Production. On Pro the source is a daily backup restored to a new project, once
+§2a step 1 has confirmed one exists. *Until 2026-12-15 (Free plan) the only thing
+there was to drill was a dump the owner made; if none existed, that was to be
+recorded in §7.*
 
 1. **Pick the source**: the dump, or after an upgrade the backup, that you are
    testing. Note its age; that age is the RPO the drill measures.
