@@ -5,10 +5,11 @@
  * and the login hook's use of this module, are pinned at source level by
  * `whatsappLoginSendWiring.test.ts`.
  *
- * Bundled into five functions: `auth-send-sms-whatsapp` (customer login),
- * `whatsapp-send-otp` (phone verification), `account-delete-request` (deletion
- * re-verification), `whatsapp-test-config` (admin test send) and
- * `whatsapp-verify-otp` (pepper only; it never sends). Supabase bundles a
+ * Bundled into three functions: `auth-send-sms-whatsapp` (customer login),
+ * `account-delete-request` (deletion re-verification) and
+ * `whatsapp-test-config` (admin test send). The `whatsapp-send-otp` and
+ * `whatsapp-verify-otp` functions that also bundled it were removed from the
+ * repository on 2026-12-15 (docs/WHATSAPP_LOGIN.md §9). Supabase bundles a
  * function's imports at deploy time, so a change here reaches Production only
  * through a redeploy of each function that uses it. NEVER logs the OTP or the
  * access token; only a sanitized provider response is persisted.
@@ -138,8 +139,10 @@ export async function resolveWhatsAppConfig(
 
 /**
  * Generate + hash + rate-limit + send one OTP. Returns an outcome; the caller
- * decides what to expose (send-otp always returns a generic message except for
- * the global `disabled` state, to prevent phone enumeration).
+ * decides what to expose. Neither remaining caller sends to a number an
+ * anonymous visitor chose: `account-delete-request` sends to the signed-in
+ * account's own phone, `whatsapp-test-config` to a number an AAL2 administrator
+ * typed.
  */
 export async function sendOtpViaWhatsApp(
   admin: SupabaseClient,

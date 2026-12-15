@@ -585,15 +585,25 @@ on PR #272 and fixed there:
 | --- | --- | --- |
 | `handle_new_user()` | signup, when the phone arrives already confirmed | yes |
 | `handle_auth_user_phone_confirmed()` | `auth.users.phone_confirmed_at` transitions | yes |
-| `mark_phone_verified()` | `whatsapp-verify-otp`, which never touches Supabase Auth | yes |
+| `mark_phone_verified()` | was `whatsapp-verify-otp`, which never touches Supabase Auth; **no caller in the repository since 2026-12-15** | yes |
 
-The third one is the one that is easy to miss: `whatsapp-verify-otp` verifies
-the code itself and records the result by writing `profiles` only, so
-`on_auth_user_phone_confirmed` never fires. Without a claim there, a customer
+The third one is the one that is easy to miss: `whatsapp-verify-otp` verified
+the code itself and recorded the result by writing `profiles` only, so
+`on_auth_user_phone_confirmed` never fired. Without a claim there, a customer
 who verified that way would sit unclaimed and be **charged in full forever**.
 Claiming there is safe because ownership is already proven when it runs — the
-function is EXECUTE-able by `service_role` alone, and its only caller checks the
+function is EXECUTE-able by `service_role` alone, and its only caller checked the
 requested number against `auth.users.phone` before consuming a matching OTP.
+
+**2026-12-15: that caller is gone from the repository.** On the owner's decision
+the source of `whatsapp-send-otp` and `whatsapp-verify-otp` was removed (neither
+had a caller; `docs/WHATSAPP_LOGIN.md` §9). The deployed copies stay until the
+owner deletes them (`docs/OWNER_ACTIONS.md` §83). `mark_phone_verified()` and its
+claim are unchanged in the database, and are now reached by nothing in this
+repository. Comp binding does not depend on it: the other two paths,
+`handle_new_user()` and `handle_auth_user_phone_confirmed()`, fire on sign-in and
+are untouched. Dropping `mark_phone_verified()` is a separate future decision; no
+migration was written.
 
 **An unconfirmed number binds nothing.** `auth.users.phone` is populated when an
 OTP is *requested* and confirmed only when it is *answered*, so a row can hold an

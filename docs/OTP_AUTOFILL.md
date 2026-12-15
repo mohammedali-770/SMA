@@ -13,10 +13,11 @@ Supabase Auth remains the sole authority.
 > OTP surface in the app**, which costs nothing: the
 > `handle_auth_user_phone_confirmed` trigger sets `profiles.phone_verified` on
 > every successful login, so the card was verifying something login had already
-> proven. The Edge Function is still deployed and has no caller — see
-> `docs/WHATSAPP_LOGIN.md` §9. *(Corrected 2026-11-26: this said "untouched". It
-> was redeployed on 2026-11-18 for the API-key switch-over, v5 to v6, per that
-> section.)*
+> proven. The Edge Function had no caller, and its source was removed from the
+> repository on 2026-12-15 on the owner's decision; the deployed copy stays until
+> the owner deletes it — see `docs/WHATSAPP_LOGIN.md` §9. *(Corrected 2026-11-26:
+> this said "untouched". It was redeployed on 2026-11-18 for the API-key
+> switch-over, v5 to v6, per that section.)*
 
 ## What shipped in this slice
 

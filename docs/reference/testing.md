@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**353 TypeScript test files declaring 5119 test blocks, plus 122 SQL suites.**
+**351 TypeScript test files declaring 5096 test blocks, plus 122 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -468,7 +468,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-85 files, 1512 declared test blocks.
+83 files, 1489 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -548,9 +548,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/webPush.test.ts` | 29 | base64url |
 | `supabase/functions/_shared/whatsapp.test.ts` | 18 | normalizePhoneE164 |
 | `supabase/functions/_shared/whatsappLoginSendWiring.test.ts` | 14 | whatsappSend.ts — the Meta send has a deadline |
-| `supabase/functions/_shared/whatsappSendOtpHandler.test.ts` | 10 | whatsapp-send-otp refuses before any provider work |
 | `supabase/functions/_shared/whatsappTestConfigHandler.test.ts` | 12 | whatsapp-test-config admin gate |
-| `supabase/functions/_shared/whatsappVerifyOtpHandler.test.ts` | 13 | whatsapp-verify-otp gate |
 | `supabase/functions/_shared/whatsappWebhookHandler.test.ts` | 13 | whatsapp-webhook GET (subscription handshake) |
 | `supabase/functions/payment-return/returnLink.test.ts` | 11 | sanitizeUuid |
 | `supabase/functions/push-dispatch/broadcastLog.test.ts` | 9 | broadcast log row |

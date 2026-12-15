@@ -13,8 +13,8 @@
  * and the hook all agree on the same string. The hook re-checks Saudi-ness
  * server-side — this screen is convenience, not the enforcement point.
  *
- * This screen never generates a code, never calls the custom whatsapp-verify-otp
- * function, and never fakes a session — Supabase Auth is the login authority.
+ * This screen never generates a code, never verifies one outside Supabase Auth,
+ * and never fakes a session — Supabase Auth is the login authority.
  */
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';

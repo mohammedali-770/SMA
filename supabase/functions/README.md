@@ -32,12 +32,10 @@ Lazywait is the active operational POS integration. Ambiguous Create Order outco
 | Function | `verify_jwt` | Status | Responsibility |
 | --- | --- | --- | --- |
 | `auth-send-sms-whatsapp` | false | active | Supabase Auth Send-SMS hook: delivers the **Auth-generated** login OTP over WhatsApp |
-| `whatsapp-send-otp` | true | active secondary path | Signed-in profile-phone verification send; not the login authority |
-| `whatsapp-verify-otp` | true | active secondary path | Verifies the signed-in profile-phone challenge; never creates an Auth session |
 | `whatsapp-webhook` | false | active | Meta webhook verification/status callbacks with app-secret signature checks |
 | `whatsapp-test-config` | true | admin-only | Configuration/status/test tooling without returning secrets |
 
-The login and profile-verification paths are intentionally separate. Do not merge them as cleanup: Supabase Auth owns login session issuance, while the custom verification path only verifies a signed-in user's phone.
+Supabase Auth owns login session issuance; no function here issues a session. The custom profile-verification pair, `whatsapp-send-otp` and `whatsapp-verify-otp`, had no caller and was removed from the repository on 2026-12-15 on the owner's decision. Both stay deployed until the owner deletes them in the Supabase dashboard (`docs/WHATSAPP_LOGIN.md` §9, `docs/OWNER_ACTIONS.md` §83).
 
 ### Account deletion
 
