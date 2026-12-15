@@ -10897,13 +10897,23 @@ Function). A support delete waits for the checkout like the console.
   CASCADE). A session priced in the same instant as the delete is not locked
   against; closing that needs a lock inside `begin_checkout_session`, which this
   file does not redefine.
-- **A separate defect found while testing, not fixed here:** a product whose
-  size has ever been **ordered** cannot be hard-deleted at all, before or after
-  this file. The product's `SET NULL` rewrites the order line while the cascaded
-  size delete has not yet nulled `variant_id`, and the rewrite fails on
-  `order_items_variant_id_fkey`. Deleting the size first works. It refuses
-  rather than corrupts, so it costs an administrator a confusing error, not
-  money.
+- **Corrected 2026-12-15 (audit F-DELTA-05-004): this bullet first called a
+  test-harness effect a defect.** It said a product whose size has ever been
+  **ordered** cannot be hard-deleted at all. That holds only when the order
+  line was written by **the same transaction** that deletes the product, which
+  is how the paired suite runs (one `begin` around everything): the product's
+  `SET NULL` updates the line first, PostgreSQL re-checks every foreign key of a
+  row the current transaction wrote, and the cascaded size delete has not yet
+  nulled `variant_id`, so the re-check fails with `23503` on
+  `order_items_variant_id_fkey`. For a line an earlier transaction wrote, that
+  re-check is skipped. **The console's delete is one PostgREST statement in its
+  own transaction, and every order line was saved by an earlier checkout, so
+  the product-first delete succeeds:** the sizes go with the product, and the
+  line keeps its names, size names and prices with both ids `NULL`. No server
+  path deletes a product in a transaction that also writes order lines. No
+  migration was needed; the suite's CASE 12 now pins the console shape
+  through a second session (dblink, committed fixtures, deleted again). This
+  file's own header never made the wrong claim and is unchanged.
 
 ### What the file checks
 
@@ -10935,6 +10945,14 @@ pre-image hashes.
   product, size and option allowed and still finalizes; `UPDATE OF id` refused;
   an unrelated product deletable; `service_role` and owner refused; the message
   alone carries the instruction. **On the base chain CASE 1 fails.**
+  CASE 12, added 2026-12-15 with the correction above, is the console's
+  product-first delete of a product whose size an earlier transaction ordered;
+  it passes before and after this file, since it pins existing foreign-key
+  behaviour, not the guard. Seven mutants run against CASE 12 alone are all
+  killed: `order_items_variant_id_fkey` or `order_items_product_id_fkey` made
+  RESTRICT (23503) or CASCADE (line lost), `product_variants_product_id_fkey`
+  made RESTRICT, a trigger rewriting a snapshot field, and the admin's DELETE
+  grant revoked.
 - All 100 suites on a clone with the file: 97 passed, 2 quarantined
   (`known-failing.txt`), and `server_input_bounds_test` failed at its dblink
   step on peer authentication, identically on the base chain (this sandbox's
