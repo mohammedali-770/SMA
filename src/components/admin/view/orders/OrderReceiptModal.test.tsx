@@ -65,14 +65,14 @@ const baseOrder: Order = {
   ],
 };
 
-function renderReceipt(over: Partial<Order> = {}) {
+function renderReceipt(over: Partial<Order> = {}, isRTL = false) {
   const branches: Branch[] = [];
   return render(
     <OrderReceiptModal
       order={{ ...baseOrder, ...over }}
       branches={branches}
-      isRTL={false}
-      adminLang="en"
+      isRTL={isRTL}
+      adminLang={isRTL ? 'ar' : 'en'}
       isAccountant={false}
       vatPercentage={15}
       methodLabelText={() => 'Cash'}
@@ -136,5 +136,32 @@ describe('OrderReceiptModal — online payment details', () => {
     expect(await screen.findByText('Moyasar')).toBeTruthy();
     expect(screen.getByText('pay_7f3a')).toBeTruthy();
     expect(paymentRecord).toHaveBeenCalledWith('o1');
+  });
+});
+
+describe('OrderReceiptModal — Arabic labels (F-X14-006)', () => {
+  // The receipt is printed for the kitchen and the driver; in Arabic it showed
+  // these labels in English beside Arabic ones.
+  const ENGLISH = [
+    'Customer', 'Phone', 'Subtotal', 'Delivery Fee', 'Grand Total (VAT Inclusive)',
+    'Payment method', 'Payment status', 'POS sync status', 'Reason',
+  ];
+
+  it('shows no English label in the Arabic receipt', () => {
+    paymentRecord.mockResolvedValue(null);
+    renderReceipt({ deliveryFee: 10, syncBlockedReason: 'missing_mapping' }, true);
+    for (const label of ENGLISH) expect(screen.queryByText(label), label).toBeNull();
+    for (const label of [
+      'العميل', 'رقم الجوال', 'المجموع الفرعي', 'رسوم التوصيل', 'الإجمالي (شامل ضريبة القيمة المضافة)',
+      'طريقة الدفع', 'حالة الدفع', 'حالة المزامنة مع الكاشير', 'السبب',
+    ]) {
+      expect(screen.getByText(label), label).toBeTruthy();
+    }
+  });
+
+  it('keeps the English labels in the English receipt', () => {
+    paymentRecord.mockResolvedValue(null);
+    renderReceipt({ deliveryFee: 10, syncBlockedReason: 'missing_mapping' });
+    for (const label of ENGLISH) expect(screen.getByText(label), label).toBeTruthy();
   });
 });

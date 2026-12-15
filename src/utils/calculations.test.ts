@@ -6,6 +6,7 @@ import {
   generateId,
   getCSVTemplateData,
   parseCSVMenu,
+  importImageRefusal,
   isCalendarDate,
   formatRiyadhDateTime,
   formatRiyadhDateTimeSeconds,
@@ -154,7 +155,7 @@ describe('parseCSVMenu', () => {
     'category_name_en,category_name_ar,product_name_en,product_name_ar,description_en,description_ar,price_sar,calories,image_url';
 
   it('parses a valid row into a product and creates its category', () => {
-    const csv = `${HEADER}\nBurgers,برجر,Test Burger,برجر تجريبي,tasty,لذيذ,25.50,600,http://img`;
+    const csv = `${HEADER}\nBurgers,برجر,Test Burger,برجر تجريبي,tasty,لذيذ,25.50,600,https://cdn.example.test/img.jpg`;
     const { products, categories, errors } = parseCSVMenu(csv, []);
 
     expect(errors).toEqual([]);
@@ -175,7 +176,7 @@ describe('parseCSVMenu', () => {
     const existing: Category[] = [
       { id: 'cat-1', nameEn: 'Burgers', nameAr: 'برجر', sortOrder: 1 },
     ];
-    const csv = `${HEADER}\nBurgers,برجر,Another,آخر,d,و,10,100,http://img`;
+    const csv = `${HEADER}\nBurgers,برجر,Another,آخر,d,و,10,100,https://cdn.example.test/img.jpg`;
     const { products, categories } = parseCSVMenu(csv, existing);
 
     expect(categories.filter(c => c.nameEn === 'Burgers')).toHaveLength(1);
@@ -189,7 +190,7 @@ describe('parseCSVMenu', () => {
   });
 
   it('reports an error for an invalid price and skips the row', () => {
-    const csv = `${HEADER}\nBurgers,برجر,X,Y,d,و,not-a-number,600,http://img`;
+    const csv = `${HEADER}\nBurgers,برجر,X,Y,d,و,not-a-number,600,https://cdn.example.test/img.jpg`;
     const { products, errors } = parseCSVMenu(csv, []);
     expect(products).toHaveLength(0);
     expect(errors.some(e => /invalid price/i.test(e))).toBe(true);
@@ -197,7 +198,7 @@ describe('parseCSVMenu', () => {
 
   it('reports an error for a row missing required fields', () => {
     // Empty product_name_en.
-    const csv = `${HEADER}\nBurgers,برجر,,Y,d,و,25,600,http://img`;
+    const csv = `${HEADER}\nBurgers,برجر,,Y,d,و,25,600,https://cdn.example.test/img.jpg`;
     const { products, errors } = parseCSVMenu(csv, []);
     expect(products).toHaveLength(0);
     expect(errors.some(e => /missing required fields/i.test(e))).toBe(true);
@@ -217,6 +218,26 @@ describe('parseCSVMenu — image and duplicates (F-TAA4-007)', () => {
   it('keeps an image the sheet actually supplies', () => {
     const { products } = parseCSVMenu(`${HEADER}\n${row('A', 'https://cdn.example/a.jpg')}`, []);
     expect(products[0].imageUrl).toBe('https://cdn.example/a.jpg');
+  });
+
+  it('skips a row whose image the database would refuse, before anything is written (F-DELTA-04-003)', () => {
+    // products_image_url_safe refuses these; the import used to send them and
+    // fail part-way, after the rows before them were live.
+    for (const bad of ['http://cdn.example/a.jpg', 'burger.jpg', 'C:\\menu\\a.jpg', 'https://:443/a.png',
+      'https://cdn.example/a b.jpg', 'https://cdn.example/a\u200Fb.jpg']) {
+      const csv = `${HEADER}\n${row('Good One', 'https://cdn.example/1.jpg')}\n"Burgers","برجر","Bad","اسم","d","و","10","100","${bad}"\n${row('Good Two')}`;
+      const en = parseCSVMenu(csv, [], 'en');
+      expect(en.products.map(p => p.nameEn), bad).toEqual(['Good One', 'Good Two']);
+      expect(en.errors, bad).toEqual([expect.stringMatching(/^Row 3 was skipped: its image cell is not an https image address/)]);
+      const ar = parseCSVMenu(csv, [], 'ar');
+      expect(ar.errors[0], bad).toMatch(/^تم تخطي الصف 3: خلية الصورة ليست عنوان صورة https/);
+    }
+  });
+
+  it('does not create a category for a row skipped for its image', () => {
+    const r = parseCSVMenu(`${HEADER}\n${row('Only', 'http://x.example/a.jpg', 'Brand New')}`, []);
+    expect(r.products).toEqual([]);
+    expect(r.categories.map(c => c.nameEn)).not.toContain('Brand New');
   });
 
   it('the shipped template no longer puts a burger photo on the orange juice', () => {
@@ -250,6 +271,20 @@ describe('parseCSVMenu — image and duplicates (F-TAA4-007)', () => {
     const r = parseCSVMenu(`${HEADER}\n${row('Twin')}\n${row('TWIN')}\n${row('Other')}`, []);
     expect(r.products.map(p => p.nameEn)).toEqual(['Twin', 'Other']);
     expect(r.errors).toEqual([expect.stringMatching(/Row 3 was skipped.*appears earlier in this file/)]);
+  });
+});
+
+describe('importImageRefusal (F-DELTA-15-001)', () => {
+  const p = (nameEn: string, imageUrl: string) => ({ nameEn, imageUrl });
+
+  it('passes a list whose images are empty or https', () => {
+    expect(importImageRefusal([p('A', ''), p('B', 'https://cdn.example.test/b.jpg')], 'en')).toBeNull();
+  });
+
+  it('refuses the whole list, naming the products, when any image would be refused', () => {
+    const list = [p('A', 'https://cdn.example.test/a.jpg'), p('B', 'http://cdn.example.test/b.jpg'), p('C', 'c.jpg')];
+    expect(importImageRefusal(list, 'en')).toMatch(/^Nothing was imported: 2 product\(s\).*"B", "C"/);
+    expect(importImageRefusal(list, 'ar')).toMatch(/^لم يُستورد أي شيء: صورة 2 من المنتجات/);
   });
 });
 
@@ -399,7 +434,7 @@ describe('parseCSVMenu — what spreadsheets actually write', () => {
   it('refuses a row with content past the ninth column — an unquoted comma', () => {
     // Hand-typed, unquoted: every cell after "Wings" moves one column right,
     // so the image URL lands in a tenth column that the template does not have.
-    const csv = `${HEADER}\nWings,أجنحة,Wings, 12 pcs,أجنحة دجاج,Hot wings,12 قطعة حارة,29.00,450,http://img`;
+    const csv = `${HEADER}\nWings,أجنحة,Wings, 12 pcs,أجنحة دجاج,Hot wings,12 قطعة حارة,29.00,450,https://cdn.example.test/img.jpg`;
     const r = parseCSVMenu(csv, []);
     expect(r.products).toEqual([]);
     expect(r.errors).toEqual([
@@ -469,7 +504,7 @@ describe('parseCSVMenu — what spreadsheets actually write', () => {
   });
 
   it('accepts EMPTY cells past the ninth column, which spreadsheets add', () => {
-    const csv = `${HEADER}\nBurgers,برجر,A,أ,d,و,10,100,http://img,,,`;
+    const csv = `${HEADER}\nBurgers,برجر,A,أ,d,و,10,100,https://cdn.example.test/img.jpg,,,`;
     expect(summary(parseCSVMenu(csv, [])).errors).toEqual([]);
   });
 

@@ -9,6 +9,7 @@ import { orders as ordersApi, LazywaitMonitorRow } from '../../lib/api';
 import {
   canMarkHandledManually, lazywaitRequeueEligibility, requeueEligibilityMessage, isUsablePosRef,
 } from '../../lib/lazywaitRequeue';
+import { ADMIN_LOCALES } from './adminLocales';
 import { LazywaitCatalogMapping } from './LazywaitCatalogMapping';
 
 /**
@@ -43,14 +44,17 @@ const RETRYABLE = new Set(['failed', 'blocked', 'dead_letter', 'skipped']);
 export const LAZYWAIT_MONITOR_ROWS = 50;
 
 /** The prompt for "Handled by hand". Exported so the test reads the same words. */
-export const HANDLED_PROMPT =
-  'Handled by hand / verified in POS. Say what was done (3 to 500 characters). '
-  + 'It is kept in the admin audit log, and this order will never be sent to the POS again.';
+export const HANDLED_PROMPT = ADMIN_LOCALES.en.lw_handled_prompt;
 
 const TH = 'py-1 pe-2 text-start';
 const TD = 'py-1.5 pe-2 align-top';
 
-export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => {
+export const LazywaitPanel: React.FC<{ disabled: boolean; isRTL?: boolean }> = ({
+  disabled,
+  isRTL = false,
+}) => {
+  const lang = isRTL ? 'ar' : 'en';
+  const t = ADMIN_LOCALES[lang];
   const [orderRows, setOrderRows] = useState<LazywaitMonitorRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,11 +67,11 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
     try {
       setOrderRows(await ordersApi.lazywaitMonitor(LAZYWAIT_MONITOR_ROWS));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load Lazywait status');
+      setError(e instanceof Error ? e.message : t.lw_load_failed);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
   useEffect(() => { load(); }, [load]);
 
   const retry = async (id: string) => {
@@ -76,17 +80,17 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
     setError(null);
     try {
       await ordersApi.requeueLazywait(id);
-      setMsg('Order re-queued for Lazywait sync');
+      setMsg(t.lw_requeued);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Retry failed');
+      setError(e instanceof Error ? e.message : t.lw_retry_failed);
     } finally {
       setBusy(null);
     }
   };
 
   const markHandled = async (id: string) => {
-    const note = window.prompt(HANDLED_PROMPT);
+    const note = window.prompt(t.lw_handled_prompt);
     if (note === null) return;
     setBusy(`handled:${id}`);
     setMsg(null);
@@ -94,25 +98,25 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
     try {
       const res = await ordersApi.markPosHandledManually(id, note);
       setMsg(res.outcome === 'already_handled'
-        ? 'Already marked handled by hand'
-        : 'Marked handled by hand. Its alerts clear after the next two watchdog scans.');
+        ? t.lw_already_handled
+        : t.lw_marked_handled);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not mark the order handled');
+      setError(e instanceof Error ? e.message : t.lw_mark_failed);
     } finally {
       setBusy(null);
     }
   };
 
   return (
-    <Card className="space-y-4">
+    <Card className="space-y-4" dir={isRTL ? 'rtl' : 'ltr'}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-con-line pb-3">
         <div className="flex min-w-0 items-center gap-2">
           <PlugZap className="size-4 shrink-0 text-ember" aria-hidden="true" />
           <div className="min-w-0">
-            <Text variant="heading" as="h4">Lazywait POS — Sync Monitor</Text>
+            <Text variant="heading" as="h4">{t.lw_title}</Text>
             <Text variant="caption" tone="tertiary" as="p" className="mt-0.5">
-              Catalog id mapping + per-order sync status &amp; retry
+              {t.lw_sub}
             </Text>
           </div>
         </div>
@@ -123,7 +127,7 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
           className="ds-motion inline-flex min-h-9 shrink-0 items-center gap-1 rounded-[var(--radius-ds-md)] px-2 transition-colors duration-150 hover:bg-con-surface-2 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <RefreshCw className={`size-3.5 text-ember ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-          <Text variant="caption" tone="ember" as="span">Refresh</Text>
+          <Text variant="caption" tone="ember" as="span">{t.lw_refresh}</Text>
         </button>
       </div>
 
@@ -134,17 +138,19 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
       <LazywaitCatalogMapping disabled={disabled} />
 
       <div className="border-t border-con-line pt-3">
-        <Text variant="caption" tone="secondary" as="p">Recent Order Sync</Text>
+        <Text variant="caption" tone="secondary" as="p">{t.lw_recent}</Text>
         {orderRows.length === 0 ? (
           <Text variant="caption" tone="tertiary" as="p" className="mt-2">
-            No orders queued for Lazywait sync yet.
+            {t.lw_none}
           </Text>
         ) : (
           <div className="mt-2 overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-con-line">
-                  {['Order', 'State', 'POS Ref / #', 'Attempts', 'Reason / Error', ''].map((h, i) => (
+                  {[
+                    t.lw_col_order, t.lw_col_state, t.lw_col_ref, t.lw_col_attempts, t.lw_col_reason, '',
+                  ].map((h, i) => (
                     <th key={h || `sp-${i}`} className={TH}>
                       <Text variant="caption" tone="tertiary" as="span">{h}</Text>
                     </th>
@@ -159,7 +165,7 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
                   // ambiguous / already-sent / attempt-exhausted order.
                   const elig = lazywaitRequeueEligibility(o);
                   const canRetry = !disabled && elig === 'requeued';
-                  const eligMsg = RETRYABLE.has(state) ? requeueEligibilityMessage(elig) : null;
+                  const eligMsg = RETRYABLE.has(state) ? requeueEligibilityMessage(elig, lang) : null;
                   return (
                     <tr key={o.id} className="border-t border-con-line">
                       <td className={TD}>
@@ -185,8 +191,8 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
                           // 'synced' is only truly confirmed WITH a USABLE POS ref;
                           // flag a marker-only / ref-less synced row instead of "OK".
                           isUsablePosRef(o.lazywait_ref)
-                            ? <Text variant="caption" tone="success" as="span">OK</Text>
-                            : <Text variant="caption" tone="warning" as="span">synced without usable POS ref — verify</Text>
+                            ? <Text variant="caption" tone="success" as="span">{t.lw_ok}</Text>
+                            : <Text variant="caption" tone="warning" as="span">{t.lw_no_usable_ref}</Text>
                         ) : (
                           <Text variant="caption" tone="tertiary" as="span">—</Text>
                         )}
@@ -202,7 +208,7 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
                             {busy === `order:${o.id}`
                               ? <Loader2 className="size-3 animate-spin text-ember" aria-hidden="true" />
                               : <RefreshCw className="size-3 text-ember" aria-hidden="true" />}
-                            <Text variant="caption" tone="ember" as="span">Retry</Text>
+                            <Text variant="caption" tone="ember" as="span">{t.lw_retry}</Text>
                           </button>
                         ) : eligMsg ? (
                           // No Retry action for an expired / ambiguous order — show a
@@ -221,7 +227,7 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
                             {busy === `handled:${o.id}`
                               ? <Loader2 className="size-3 animate-spin text-ember" aria-hidden="true" />
                               : <CheckCircle2 className="size-3 text-ember" aria-hidden="true" />}
-                            <Text variant="caption" tone="ember" as="span">Handled by hand</Text>
+                            <Text variant="caption" tone="ember" as="span">{t.lw_handled_btn}</Text>
                           </button>
                         )}
                       </td>
@@ -235,9 +241,7 @@ export const LazywaitPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => 
       </div>
 
       <Text variant="caption" tone="tertiary" as="p">
-        Delivery orders sync like pickup. The destination is sent as `delivery_address` and repeated in the ticket note; an order with no usable address is held as `missing_delivery_address`.
-        Blocked = missing mapping or config; dead-letter = exhausted retries. Configure credentials in the Lazywait card above.
-        Handled by hand ends a stuck order&apos;s alerts once the branch has it (made by hand, or found in the POS); it never sends the order.
+        {t.lw_footer}
       </Text>
     </Card>
   );

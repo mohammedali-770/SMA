@@ -244,9 +244,31 @@ export const BranchEditModal: React.FC<Props> = ({ branch, disabled, isRTL, onCl
 
       {/* Channel toggles */}
       <div className="grid grid-cols-3 gap-2 border-t border-con-line pt-3">
-        <ToggleChip on={deliveryEnabled} disabled={disabled} onToggle={() => setDeliveryEnabled(v => !v)} label={label('Delivery', 'التوصيل')} />
-        <ToggleChip on={pickupEnabled} disabled={disabled} onToggle={() => setPickupEnabled(v => !v)} label={label('Pickup', 'الاستلام')} />
-        <ToggleChip on={isActive} disabled={disabled} onToggle={() => setIsActive(v => !v)} label={label('Open', 'مفتوح')} />
+        {/* The state words match BranchCard's chips (F-X14-006). */}
+        <ToggleChip
+          on={deliveryEnabled}
+          disabled={disabled}
+          onToggle={() => setDeliveryEnabled(v => !v)}
+          label={label('Delivery', 'التوصيل')}
+          onLabel={label('ON', 'مفعّل')}
+          offLabel={label('OFF', 'معطّل')}
+        />
+        <ToggleChip
+          on={pickupEnabled}
+          disabled={disabled}
+          onToggle={() => setPickupEnabled(v => !v)}
+          label={label('Pickup', 'الاستلام')}
+          onLabel={label('ON', 'مفعّل')}
+          offLabel={label('OFF', 'معطّل')}
+        />
+        <ToggleChip
+          on={isActive}
+          disabled={disabled}
+          onToggle={() => setIsActive(v => !v)}
+          label={label('Open', 'الفرع')}
+          onLabel={label('ON', 'مفتوح')}
+          offLabel={label('OFF', 'مغلق')}
+        />
       </div>
 
       {hoursError ? (

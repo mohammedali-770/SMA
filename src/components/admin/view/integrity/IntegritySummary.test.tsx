@@ -9,7 +9,10 @@ import { cleanup, render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { ADMIN_LOCALES } from '../../adminLocales';
 import { IntegritySummary } from './IntegritySummary';
+
+const t = ADMIN_LOCALES.en;
 
 afterEach(cleanup);
 
@@ -25,6 +28,7 @@ describe('IntegritySummary stranded orders', () => {
           stranded_missing_mapping_count: 1,
           oldest_stranded_order_at: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
         }}
+        t={t}
       />,
     );
     const line = screen.getByText(/stranded orders 3/);
@@ -34,12 +38,38 @@ describe('IntegritySummary stranded orders', () => {
   });
 
   it('says zero when the server reports none stranded', () => {
-    render(<IntegritySummary health={{ overall_state: 'healthy', stranded_order_count: 0 }} />);
+    render(<IntegritySummary health={{ overall_state: 'healthy', stranded_order_count: 0 }} t={t} />);
     expect(screen.getByText('stranded orders 0')).toBeTruthy();
   });
 
   it('shows no line, not a reassuring zero, when the server does not return the field', () => {
-    render(<IntegritySummary health={{ overall_state: 'failing', open_critical_count: 0 }} />);
+    render(<IntegritySummary health={{ overall_state: 'failing', open_critical_count: 0 }} t={t} />);
     expect(screen.queryByText(/stranded orders/)).toBeNull();
+  });
+});
+
+describe('IntegritySummary in Arabic (F-X14-005)', () => {
+  it('labels the tiles and the stranded line in Arabic', () => {
+    render(
+      <IntegritySummary
+        health={{
+          overall_state: 'failing',
+          watchdog_cron_active: true,
+          stranded_order_count: 3,
+          stranded_dead_letter_count: 2,
+          stranded_missing_mapping_count: 1,
+          oldest_stranded_order_at: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
+          latest_successful_run_at: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+        }}
+        t={ADMIN_LOCALES.ar}
+      />,
+    );
+    for (const label of ['الحالة العامة', 'حرجة قائمة', 'تحذيرات قائمة', 'الجدولة نشطة', 'منذ 5m']) {
+      expect(screen.getByText(label), label).toBeTruthy();
+    }
+    expect(screen.getByText(/^طلبات عالقة 3 \(استُنفدت محاولاتها 2، ربط ناقص 1\) · الأقدم 3h$/)).toBeTruthy();
+    for (const english of ['Overall State', 'Open Critical', 'Open Warning', 'Last Scan']) {
+      expect(screen.queryByText(english), english).toBeNull();
+    }
   });
 });

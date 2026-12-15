@@ -220,3 +220,39 @@ describe('LazywaitPanel', () => {
     await waitFor(() => expect(screen.getByText(/Only staff may read/)).toBeTruthy());
   });
 });
+
+describe('LazywaitPanel in Arabic (F-X14-005)', () => {
+  it('renders its headings, columns, actions and reasons in Arabic', async () => {
+    lazywaitMonitor.mockResolvedValue([
+      row({ id: 'a', order_number: 'SM-2026-000101' }),
+      row({
+        id: 'b',
+        order_number: 'SM-2026-000102',
+        pos_sync_deadline_at: new Date(Date.now() - HOUR).toISOString(),
+      }),
+    ]);
+    render(<LazywaitPanel disabled={false} isRTL />);
+    expect(await screen.findByText('SM-2026-000101')).toBeTruthy();
+    expect(screen.getByText('كاشير Lazywait — مراقبة المزامنة')).toBeTruthy();
+    expect(screen.getByText('آخر مزامنات الطلبات')).toBeTruthy();
+    expect(screen.getByText('مرجع الكاشير / الرقم')).toBeTruthy();
+    expect(screen.getByText('إعادة المحاولة')).toBeTruthy();
+    expect(screen.getByText(/انتهت مهلة إعادة المحاولة التلقائية/)).toBeTruthy();
+    for (const en of ['Lazywait POS — Sync Monitor', 'Recent Order Sync', 'Retry', 'Refresh']) {
+      expect(screen.queryByText(en)).toBeNull();
+    }
+    expect(screen.queryByText(/retry window has expired/i)).toBeNull();
+  });
+
+  it('asks for the handled-by-hand note in Arabic', async () => {
+    lazywaitMonitor.mockResolvedValue([
+      row({ lazywait_sync_state: 'blocked', sync_blocked_reason: 'missing_branch_mapping' }),
+    ]);
+    const prompt = vi.spyOn(window, 'prompt').mockReturnValue(null);
+    render(<LazywaitPanel disabled={false} isRTL />);
+    fireEvent.click(await screen.findByText('عولج يدوياً'));
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(prompt.mock.calls[0][0]).toMatch(/^عولج يدوياً \/ تم التحقق منه في الكاشير/);
+    expect(prompt.mock.calls[0][0]).not.toBe(HANDLED_PROMPT);
+  });
+});

@@ -132,6 +132,18 @@ describe('lazywaitRequeueEligibility (mirror of SQL rule)', () => {
       expect(requeueEligibilityMessage(e)).toBeTruthy();
     }
   });
+
+  it('has an Arabic message for every refusal, different from the English (F-X14-005)', () => {
+    expect(requeueEligibilityMessage('requeued', 'ar')).toBeNull();
+    for (const e of ['deadline_expired', 'confirmation_required', 'already_synced', 'ref_present_unverified', 'may_have_sent', 'attempt_limit_reached', 'not_retryable'] as const) {
+      const ar = requeueEligibilityMessage(e, 'ar');
+      expect(ar).toMatch(/[\u0600-\u06FF]/);
+      expect(ar).not.toBe(requeueEligibilityMessage(e, 'en'));
+    }
+    expect(requeueEligibilityMessage('deadline_expired')).toBe(
+      'Automatic POS retry window has expired. Verify the order manually.',
+    );
+  });
 });
 
 describe('canMarkHandledManually (20261210120000)', () => {

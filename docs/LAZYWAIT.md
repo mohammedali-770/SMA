@@ -1431,6 +1431,15 @@ Admin → Settings → Integrations → **Lazywait Sync Monitor**: branch mappin
 are retryable since `20260827120000`, except one parked at
 `delivery_schema_unconfirmed`, which is `not_retryable` by design). Accountants can view but not edit. Secrets are never shown.
 
+**The monitor follows the console's language since 2026-12-15** (audit
+F-X14-005): its headings, columns, buttons, messages, the reason shown instead
+of Retry (`requeueEligibilityMessage`, `src/lib/lazywaitRequeue.ts`) and the
+Handled-by-hand prompt are Arabic in the Arabic console. Sync states, blocked
+reasons and POS errors are shown as stored, in English, because they are codes
+an administrator searches for. The Lazywait integration card's labels follow the
+language too; the catalog-mapping block below the monitor is still English.
+Nothing the monitor does changed.
+
 **The monitor lists the 50 newest orders whose sync state is set and not
 `skipped`**, read through `admin_lazywait_sync_monitor` (migration
 `20261009120000`). The server filters them and returns twelve sync columns and

@@ -67,12 +67,16 @@ export function deleteProductConfirmMessage(isRTL: boolean): string {
 
 /**
  * products.category_id is ON DELETE RESTRICT, so deleting a category that still
- * has products fails; it never disables them.
+ * has products fails; it never disables them. loyalty_multipliers.category_id
+ * is ON DELETE CASCADE (20260910120000), so an empty category takes any points
+ * campaign scoped to it, running or scheduled, with it (F-DELTA-14-002).
  */
 export function deleteCategoryConfirmMessage(isRTL: boolean): string {
   return isRTL
-    ? 'حذف هذه الفئة؟ لا يمكن حذف فئة ما دامت تحتوي على منتجات؛ انقل منتجاتها أو احذفها أولاً.'
-    : 'Delete this category? A category that still has products cannot be deleted; move or delete its products first.';
+    ? 'حذف هذه الفئة؟ لا يمكن حذف فئة ما دامت تحتوي على منتجات؛ انقل منتجاتها أو احذفها أولاً. '
+      + 'وسيتم أيضاً حذف أي حملة نقاط مرتبطة بها، ولا يمكن التراجع عن ذلك.'
+    : 'Delete this category? A category that still has products cannot be deleted; move or delete its products first. '
+      + 'Any points campaign for it is deleted too. This cannot be undone.';
 }
 
 // ---------------------------------------------------------------------------

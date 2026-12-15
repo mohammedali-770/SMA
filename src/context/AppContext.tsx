@@ -30,6 +30,7 @@ import { isBranchDependencyError, branchDeletionBlockedMessage } from '../lib/br
 import { isOpsConsoleRole } from '../lib/roles';
 import { runStaffInitialLoad } from './staffInitialLoad';
 import { addSafeWebBreadcrumb } from '../lib/observability';
+import { importImageRefusal } from '../utils/calculations';
 
 // Patch keys whose write changes the trigger-computed expiry date. Listed
 // rather than "any loyalty key" so an unrelated edit -- the points rate, the
@@ -97,6 +98,8 @@ export interface BulkUploadResult {
   success: boolean;
   count: number;
   skipped: number;
+  /** True when the import was refused before its first write: nothing changed. */
+  refused?: boolean;
 }
 
 interface AppContextType {
@@ -1258,6 +1261,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const bulkUploadMenu = async (newCats: Category[], newProds: Product[]): Promise<BulkUploadResult> => {
     let count = 0;
     let skipped = 0;
+    // Every row is checked BEFORE the first write, so a row the image CHECK
+    // would refuse cannot leave the rows before it live (F-DELTA-15-001).
+    const refusal = importImageRefusal(newProds, adminLang);
+    if (refusal) {
+      setWriteError(refusal);
+      return { success: false, count: 0, skipped: 0, refused: true };
+    }
     try {
       // Insert categories not already present (match by English name), then map
       // the parsed products' category ids to the real inserted category ids.

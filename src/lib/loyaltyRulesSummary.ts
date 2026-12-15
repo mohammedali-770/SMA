@@ -74,7 +74,7 @@ export function loyaltyRulesSummary(
     {
       id: 'rate',
       en: `Customers earn ${num(s.pointsPerRiyal)} point(s) per 1 SAR, and each point is worth ${num(s.discountPerPoint)} SAR at redemption.`,
-      ar: `يكتسب العميل ${num(s.pointsPerRiyal)} نقطة لكل ١ ريال، وقيمة كل نقطة ${num(s.discountPerPoint)} ريال عند الاستبدال.`,
+      ar: `يكتسب العميل ${num(s.pointsPerRiyal)} نقطة لكل 1 ريال، وقيمة كل نقطة ${num(s.discountPerPoint)} ريال عند الاستبدال.`,
       tone: 'info',
     },
     {

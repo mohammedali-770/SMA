@@ -142,4 +142,14 @@ describe('loyaltyRulesSummary — campaigns', () => {
       );
     }
   });
+
+  it('writes its Arabic with Latin digits, like every figure beside it (F-X14-011)', () => {
+    // The console shows money, counts and dates in Latin digits
+    // (design-system/generated/money.ts). A literal Arabic-Indic digit in the
+    // rate line sat next to a Latin dynamic number in the same sentence.
+    const arabicIndic = /[\u0660-\u0669\u06F0-\u06F9]/;
+    const all = loyaltyRulesSummary({ ...base, expiryEnabled: true, expiryNextRunOn: '2027-01-01' });
+    for (const l of all) expect(l.ar, l.id).not.toMatch(arabicIndic);
+    expect(line(base, 'rate').ar).toContain('لكل 1 ريال');
+  });
 });

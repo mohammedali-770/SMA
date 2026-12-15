@@ -17,16 +17,20 @@ import { Text } from '../../../../design-system/ui/Text';
 export function ToggleChip({
   on,
   label,
-  onLabel = 'ON',
-  offLabel = 'OFF',
+  onLabel,
+  offLabel,
   disabled,
   onToggle,
   className = '',
 }: {
   on: boolean;
   label: string;
-  onLabel?: string;
-  offLabel?: string;
+  /**
+   * The state words, in the console's language. Required: an English 'ON'/'OFF'
+   * default put "التوصيل ON" in the Arabic branch editor (F-X14-006).
+   */
+  onLabel: string;
+  offLabel: string;
   disabled?: boolean;
   onToggle: () => void;
   className?: string;

@@ -8,6 +8,7 @@ import { Notice } from '../design-system/ui/Notice';
 import { Text } from '../design-system/ui/Text';
 import { supabase } from '../lib/supabase';
 import { sanitizeCodeDigits } from '../lib/otpDigits';
+import { opsT, type OpsLang, type OpsStringKey } from './ops/opsStrings';
 
 type GateMode = 'checking' | 'needs_enrollment' | 'enrolling' | 'challenge' | 'awaiting_confirmation' | 'ready';
 
@@ -48,8 +49,14 @@ function qrSource(raw: string): string {
   return value;
 }
 
-export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) => {
+/**
+ * @param lang the console shell's language (`useShellLang` in App.tsx), so this
+ *   screen reads in the language the header above it does (F-X14-005). English
+ *   when omitted.
+ */
+export const StaffMfaGate: React.FC<React.PropsWithChildren<{ lang?: OpsLang }>> = ({ children, lang = 'en' }) => {
   const { reload, signOut } = useApp();
+  const t = (key: OpsStringKey) => opsT(lang, key);
   const [mode, setMode] = useState<GateMode>('checking');
   const [factorId, setFactorId] = useState<string | null>(null);
   const [enrollment, setEnrollment] = useState<EnrollmentState | null>(null);
@@ -180,7 +187,7 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
       });
       if (result.error) throw result.error;
       if (!result.data.totp?.qr_code || !result.data.totp.secret) {
-        throw new Error('Authenticator enrollment did not return a TOTP setup code.');
+        throw new Error(t('mfaNoSetupCode'));
       }
       setEnrollment({
         factorId: result.data.id,
@@ -201,11 +208,11 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
     // any other way (F-X14-010).
     const normalized = sanitizeCodeDigits(code, 6);
     if (!/^\d{6}$/.test(normalized)) {
-      setError('Enter the 6-digit code from your authenticator app.');
+      setError(t('mfaEnterSixDigits'));
       return;
     }
     if (!factorId) {
-      setError('No authenticator factor is available. Start MFA setup again.');
+      setError(t('mfaNoFactor'));
       return;
     }
 
@@ -223,7 +230,7 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
       const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (assurance.error) throw assurance.error;
       if (assurance.data.currentLevel !== 'aal2') {
-        throw new Error('MFA verification completed but the session did not reach AAL2.');
+        throw new Error(t('mfaNotAal2'));
       }
 
       // The original AAL1 bootstrap may have been denied by staff RLS/RPCs.
@@ -243,38 +250,38 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
   if (mode === 'ready') return <>{children}</>;
 
   return (
-    <main className="flex-grow p-4 md:p-6">
+    <main className="flex-grow p-4 md:p-6" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <Card className="mx-auto max-w-md space-y-4">
         <div className="flex items-start gap-3">
           <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-ds-md)] bg-ember/10 text-ember">
             <ShieldCheck className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <Text variant="title" as="h2">Staff multi-factor authentication</Text>
+            <Text variant="title" as="h2">{t('mfaTitle')}</Text>
             <Text variant="body" tone="secondary" as="p" className="mt-1">
-              Admin and accountant access requires a TOTP authenticator and an AAL2 session.
+              {t('mfaIntro')}
             </Text>
           </div>
         </div>
 
-        {error ? <Notice title="MFA action failed" action={error} tone="blocking" /> : null}
+        {error ? <Notice title={t('mfaFailed')} action={error} tone="blocking" /> : null}
 
         {mode === 'checking' ? (
           <div className="flex items-center justify-center gap-2 py-8">
             <Loader2 className="size-5 animate-spin text-ember" aria-hidden="true" />
-            <Text variant="body" tone="tertiary" as="span">Checking session assurance…</Text>
+            <Text variant="body" tone="tertiary" as="span">{t('mfaChecking')}</Text>
           </div>
         ) : null}
 
         {mode === 'needs_enrollment' ? (
           <div className="space-y-3">
             <Notice
-              title="Authenticator setup required"
-              action="Use an authenticator app such as 1Password, Google Authenticator, Microsoft Authenticator, or another TOTP-compatible app."
+              title={t('mfaSetupRequiredTitle')}
+              action={t('mfaSetupRequiredBody')}
               tone="warning"
             />
             <Button
-              label={busy ? 'Starting setup…' : 'Set up authenticator'}
+              label={busy ? t('mfaStartingSetup') : t('mfaSetUp')}
               onClick={() => { void beginEnrollment(); }}
               disabled={busy}
               leading={<KeyRound className="size-4" aria-hidden="true" />}
@@ -286,13 +293,13 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
         {mode === 'enrolling' && enrollment ? (
           <div className="space-y-4">
             <Text variant="body" as="p">
-              Scan this QR code, then enter the current 6-digit code to finish enrollment.
+              {t('mfaScanPrompt')}
             </Text>
             {qr ? (
-              <img src={qr} alt="TOTP authenticator QR code" className="mx-auto size-52 rounded-lg bg-white p-2" />
+              <img src={qr} alt={t('mfaQrAlt')} className="mx-auto size-52 rounded-lg bg-white p-2" />
             ) : null}
             <div className="rounded-[var(--radius-ds-md)] border border-con-line bg-con-surface-2 p-3">
-              <Text variant="caption" tone="tertiary" as="p">Manual setup key</Text>
+              <Text variant="caption" tone="tertiary" as="p">{t('mfaManualKey')}</Text>
               <Text variant="body" numeric as="p" className="mt-1 break-all select-all">{enrollment.secret}</Text>
             </div>
           </div>
@@ -301,12 +308,12 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
         {mode === 'awaiting_confirmation' ? (
           <div className="space-y-3">
             <Notice
-              title="Waiting for an administrator to confirm your authenticator"
-              action="Your authenticator works, but admin and accountant access starts only after another administrator confirms it in Settings › Staff access. Contact them directly so they can check it is you, then select Check again."
+              title={t('mfaAwaitTitle')}
+              action={t('mfaAwaitBody')}
               tone="warning"
             />
             <Button
-              label="Check again"
+              label={t('mfaCheckAgain')}
               onClick={() => { void inspect().catch((e) => setError(e instanceof Error ? e.message : String(e))); }}
               className="w-full"
             />
@@ -316,10 +323,10 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
         {(mode === 'challenge' || mode === 'enrolling') ? (
           <div className="space-y-3">
             {mode === 'challenge' ? (
-              <Text variant="body" as="p">Enter the current code from your authenticator app.</Text>
+              <Text variant="body" as="p">{t('mfaChallengePrompt')}</Text>
             ) : null}
             <input
-              aria-label="Authenticator code"
+              aria-label={t('mfaCodeLabel')}
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}
@@ -330,7 +337,7 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
               className="min-h-12 w-full rounded-[var(--radius-ds-md)] border border-con-line bg-con-surface px-3 text-center font-ds-num text-xl tracking-[0.3em] text-con-text focus-visible:outline-2 focus-visible:outline-offset-2"
             />
             <Button
-              label={busy ? 'Verifying…' : mode === 'enrolling' ? 'Finish MFA setup' : 'Verify and continue'}
+              label={busy ? t('mfaVerifying') : mode === 'enrolling' ? t('mfaFinish') : t('mfaVerify')}
               onClick={() => { void verify(); }}
               disabled={busy || code.length !== 6}
               className="w-full"
@@ -340,14 +347,14 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
 
         <div className="border-t border-con-line pt-3">
           <Button
-            label="Sign out"
+            label={t('signOut')}
             onClick={() => { void signOut(); }}
             variant="secondary"
             leading={<LogOut className="size-4" aria-hidden="true" />}
             className="w-full"
           />
           <Text variant="caption" tone="tertiary" as="p" className="mt-2 text-center">
-            Lost access to your authenticator? Sign out and use the organization’s account-recovery process. MFA is not bypassed from this screen.
+            {t('mfaLostAccess')}
           </Text>
         </div>
       </Card>

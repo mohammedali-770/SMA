@@ -228,8 +228,8 @@ describe('CSV bulk upload', () => {
     'category_name_en,category_name_ar,product_name_en,product_name_ar,description_en,description_ar,price_sar,calories,image_url';
   const TWO_ROWS =
     `${HEADER}\n`
-    + 'Burgers,برجر,Test Burger,برجر تجريبي,tasty,لذيذ,25.50,600,http://img\n'
-    + 'Burgers,برجر,Second Burger,برجر ثاني,also tasty,لذيذ,30.00,700,http://img2';
+    + 'Burgers,برجر,Test Burger,برجر تجريبي,tasty,لذيذ,25.50,600,https://cdn.example.test/img.jpg\n'
+    + 'Burgers,برجر,Second Burger,برجر ثاني,also tasty,لذيذ,30.00,700,https://cdn.example.test/img2.jpg';
 
   function parseTwoRows() {
     fireEvent.click(tab('Excel/CSV Bulk Import'));
@@ -284,6 +284,19 @@ describe('CSV bulk upload', () => {
     expect(msg).toContain('1 of 2');
 
     // The parsed result survives, so the admin can inspect or retry it.
+    expect(screen.getByRole('button', { name: 'Commit Bulk Upload to Menu' })).toBeTruthy();
+  });
+
+  it('says nothing was imported when the import is refused before its first write', async () => {
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    bulkUploadMenu.mockResolvedValue({ success: false, count: 0, skipped: 0, refused: true });
+    render(<MenuManagementPanel />);
+    parseTwoRows();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Commit Bulk Upload to Menu' }));
+    expect(await screen.findByText('Nothing was imported. See the message above.')).toBeTruthy();
+    // Not the "partially imported" alert: nothing was written.
+    expect(alertSpy).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Commit Bulk Upload to Menu' })).toBeTruthy();
   });
 
@@ -385,5 +398,14 @@ describe('CSV import — what a chosen FILE really contains', () => {
     expect(products[0]).toMatchObject({
       nameEn: 'Wings, 12 pcs', nameAr: 'أجنحة دجاج', price: 29, calories: 450,
     });
+  });
+});
+
+describe('the products table in Arabic (F-X14-006)', () => {
+  it('labels the photo column in the console language', () => {
+    mockContext({ adminLang: 'ar' });
+    render(<MenuManagementPanel />);
+    expect(screen.getByText('الصورة')).toBeTruthy();
+    expect(screen.queryByText('Photo')).toBeNull();
   });
 });

@@ -579,7 +579,11 @@ product-delete confirmation says so (it names "any points campaign for it",
 `src/lib/confirmCopy.ts`); a product can be switched off per branch in the branch
 policies panel, but there is no single switch for every branch, so delete is the
 only one-step way to take one off the whole menu (audit finding F-TAA4-004;
-corrected 2026-12-10, audit F-DELTA-19-004).
+corrected 2026-12-10, audit F-DELTA-19-004). **The category-delete confirmation
+says the same since 2026-12-15** (audit F-DELTA-14-002): it warns that any points
+campaign for the category is deleted too and cannot be restored
+(`deleteCategoryConfirmMessage`, `src/lib/confirmCopy.ts`). Until then it named
+only the products that go with the category.
 
 ### Why a separate table from `campaigns`
 
@@ -686,7 +690,7 @@ Production read-only and found 0 campaigns, so no live campaign was shown wrong.
 | `apps/mobile/src/features/checkout/loyaltySettingsReread.test.ts` | Checkout's fresh redemption settings: the four-column read, a row with a missing minimum or point value treated as unread (never as 0), the fallback to the launch-time values, the summary computed from the fresh values, and a submission refused when they would change the points figures in either direction |
 | `supabase/tests/checkout_preview_parity_test.sql` | The server half of that check: the same carts through `compute_order_snapshot` and `place_order`, which must agree, reduced to a digest that must match the fixture's. A server change that moves any of these totals fails here first |
 | `apps/mobile/src/features/checkout/checkoutGuards.test.ts` | `decideLoyaltyChannelChange` — all four outcomes of the rule changing mid-checkout |
-| `src/lib/loyaltyRulesSummary.test.ts` | The admin "rules in force" summary: silent when the programme is off, flags only the rules that REMOVE value, never prints a bare `null` |
+| `src/lib/loyaltyRulesSummary.test.ts` | The admin "rules in force" summary: silent when the programme is off, flags only the rules that REMOVE value, never prints a bare `null`, and writes its Arabic with the console's Latin digits («نقطة لكل 1 ريال», not «١»; audit F-X14-011, 2026-12-15) |
 | `supabase/tests/loyalty_multipliers_test.sql` · `loyaltyCampaignState.test.ts` | Campaigns: neutral when empty, **identical to §3 with none live**, clamp-safe (points may exceed the total), specificity, windows, branch scope, composition with the channel gate and the comp, preview parity, and the bounds |
 | `supabase/tests/loyalty_expiry_test.sql` · `loyaltyExpiry.test.ts` | Expiry: off by default, never retroactive (a hand-written past due date on enable, **and** a direct write while already enabled), the trigger and driver converging on one date, once per reset, a missed day caught up, one auditable row each, and when the customer is told nothing |
 | `supabase/tests/loyalty_item_exclusion_test.sql` | The eligible base end to end: mixed carts, earn-side-only redemption, pro-rata sharing, the comp trap, preview/actual parity, the PII boundary, the delivery fee, and the importer |

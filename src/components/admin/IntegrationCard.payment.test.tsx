@@ -123,3 +123,39 @@ describe('stale form (F-X09-004)', () => {
     expect(onSave.mock.calls[1][0]).toMatchObject({ expectedUpdatedAt: latest.updated_at, enabled: true });
   });
 });
+
+describe('payment card in Arabic (F-X14-005)', () => {
+  const renderAr = () => {
+    const onSave = vi.fn(async (input: UpsertIntegrationInput) => ({
+      ...staleTapRow,
+      provider_name: input.providerName,
+    }));
+    render(
+      <IntegrationCard providerType="payment" row={staleTapRow} disabled={false} isRTL onSave={onSave} />,
+    );
+    return { onSave };
+  };
+
+  it('labels the card, its fields and its controls in Arabic', () => {
+    renderAr();
+    expect(screen.getByText('بوابة الدفع')).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'بوابة الدفع — المزوّد' })).toBeTruthy();
+    expect(screen.getByLabelText('الوضع (test / live)')).toBeTruthy();
+    expect(screen.getByLabelText('رمز الويب هوك السري المباشر')).toBeTruthy();
+    expect(screen.getByText('تفعيل هذا التكامل')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'حفظ' })).toBeTruthy();
+    for (const en of ['Payment Gateway', 'Provider', 'Enable this integration', 'DISABLED']) {
+      expect(screen.queryByText(en)).toBeNull();
+    }
+  });
+
+  it('asks the LIVE question in Arabic, and a decline still saves nothing', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { onSave } = renderAr();
+    fireEvent.change(screen.getByLabelText('الوضع (test / live)'), { target: { value: 'live' } });
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ' }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(confirm.mock.calls[0][0]).toMatch(/^تحويل Moyasar إلى الوضع المباشر \(LIVE\)/);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+});

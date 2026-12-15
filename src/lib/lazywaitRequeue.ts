@@ -90,16 +90,39 @@ export function canMarkHandledManually(row: RequeueRow): boolean {
     .includes(row.sync_blocked_reason ?? '');
 }
 
-/** Short internal (admin-facing) message for an ineligible requeue; null when requeuable. */
-export function requeueEligibilityMessage(e: RequeueEligibility): string | null {
-  switch (e) {
-    case 'requeued': return null;
-    case 'deadline_expired': return 'Automatic POS retry window has expired. Verify the order manually.';
-    case 'confirmation_required': return 'Needs manual verification; automatic retry is disabled.';
-    case 'already_synced': return 'Already has a usable POS reference / synced; never resend.';
-    case 'ref_present_unverified': return 'An existing POS reference marker requires manual verification; automatic resend is disabled.';
-    case 'may_have_sent': return 'Create Order may already have been sent; verify manually.';
-    case 'attempt_limit_reached': return 'Maximum POS retry attempts reached. Verify manually.';
-    case 'not_retryable': return 'Not in a safe, retryable state.';
-  }
+const REQUEUE_MESSAGES: Record<
+  'en' | 'ar',
+  Record<Exclude<RequeueEligibility, 'requeued'>, string>
+> = {
+  en: {
+    deadline_expired: 'Automatic POS retry window has expired. Verify the order manually.',
+    confirmation_required: 'Needs manual verification; automatic retry is disabled.',
+    already_synced: 'Already has a usable POS reference / synced; never resend.',
+    ref_present_unverified:
+      'An existing POS reference marker requires manual verification; automatic resend is disabled.',
+    may_have_sent: 'Create Order may already have been sent; verify manually.',
+    attempt_limit_reached: 'Maximum POS retry attempts reached. Verify manually.',
+    not_retryable: 'Not in a safe, retryable state.',
+  },
+  ar: {
+    deadline_expired: 'انتهت مهلة إعادة المحاولة التلقائية مع الكاشير. تحقّق من الطلب يدوياً.',
+    confirmation_required: 'يحتاج إلى تحقق يدوي؛ إعادة المحاولة التلقائية معطّلة.',
+    already_synced: 'لديه مرجع كاشير صالح / تمت مزامنته؛ لا تُعد إرساله أبداً.',
+    ref_present_unverified:
+      'يوجد مؤشر لمرجع كاشير سابق يحتاج إلى تحقق يدوي؛ إعادة الإرسال التلقائية معطّلة.',
+    may_have_sent: 'ربما أُرسل طلب الإنشاء إلى الكاشير مسبقاً؛ تحقّق يدوياً.',
+    attempt_limit_reached: 'بلغ الطلب الحد الأقصى لمحاولات الإعادة مع الكاشير. تحقّق يدوياً.',
+    not_retryable: 'الطلب ليس في حالة آمنة لإعادة المحاولة.',
+  },
+};
+
+/**
+ * Short internal (admin-facing) message for an ineligible requeue, in the
+ * console's language; null when requeuable.
+ */
+export function requeueEligibilityMessage(
+  e: RequeueEligibility,
+  lang: 'en' | 'ar' = 'en',
+): string | null {
+  return e === 'requeued' ? null : REQUEUE_MESSAGES[lang][e];
 }

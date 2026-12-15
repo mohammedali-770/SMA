@@ -52,6 +52,35 @@ export const OPS_STRINGS = {
     appearanceLight: 'فاتح',
     appearanceDark: 'داكن',
 
+    // staff MFA gate (admin and accountant, before the console) — F-X14-005
+    mfaTitle: 'المصادقة متعددة العوامل للموظفين',
+    mfaIntro: 'يتطلب دخول المشرف والمحاسب تطبيق مصادقة (TOTP) وجلسة بمستوى AAL2.',
+    mfaFailed: 'تعذّر إتمام خطوة المصادقة',
+    mfaChecking: 'جارٍ التحقق من مستوى أمان الجلسة…',
+    mfaSetupRequiredTitle: 'يلزم إعداد تطبيق المصادقة',
+    mfaSetupRequiredBody:
+      'استخدم تطبيق مصادقة مثل 1Password أو Google Authenticator أو Microsoft Authenticator، أو أي تطبيق آخر يدعم TOTP.',
+    mfaStartingSetup: 'جارٍ بدء الإعداد…',
+    mfaSetUp: 'إعداد تطبيق المصادقة',
+    mfaScanPrompt: 'امسح رمز QR هذا، ثم أدخل الرمز الحالي المكوّن من 6 أرقام لإكمال التسجيل.',
+    mfaQrAlt: 'رمز QR لتطبيق المصادقة (TOTP)',
+    mfaManualKey: 'مفتاح الإعداد اليدوي',
+    mfaAwaitTitle: 'بانتظار أن يؤكد أحد المشرفين تطبيق المصادقة لديك',
+    mfaAwaitBody:
+      'تطبيق المصادقة لديك يعمل، لكن صلاحيات المشرف والمحاسب لا تبدأ إلا بعد أن يؤكده مشرف آخر من «الربط والتكاملات» › «صلاحيات الموظفين». تواصل معه مباشرة ليتأكد أنك صاحب الحساب، ثم اختر «تحقّق مرة أخرى».',
+    mfaCheckAgain: 'تحقّق مرة أخرى',
+    mfaChallengePrompt: 'أدخل الرمز الحالي من تطبيق المصادقة.',
+    mfaCodeLabel: 'رمز تطبيق المصادقة',
+    mfaVerifying: 'جارٍ التحقق…',
+    mfaFinish: 'إكمال إعداد المصادقة',
+    mfaVerify: 'تحقّق ومتابعة',
+    mfaLostAccess:
+      'فقدت الوصول إلى تطبيق المصادقة؟ سجّل الخروج واتبع إجراءات استعادة الحساب المعتمدة لدى المنشأة. لا يمكن تجاوز المصادقة من هذه الشاشة.',
+    mfaEnterSixDigits: 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.',
+    mfaNoFactor: 'لا يوجد تطبيق مصادقة مسجَّل. ابدأ إعداد المصادقة من جديد.',
+    mfaNoSetupCode: 'لم يُرجع تسجيل تطبيق المصادقة رمز إعداد TOTP.',
+    mfaNotAal2: 'اكتمل التحقق، لكن الجلسة لم تبلغ مستوى AAL2.',
+
     // sections
     closedNow: 'الأصناف الموقوفة',
     closedNoneTitle: 'كل الأصناف متاحة',
@@ -295,6 +324,34 @@ export const OPS_STRINGS = {
     appearanceSystem: 'System',
     appearanceLight: 'Light',
     appearanceDark: 'Dark',
+
+    mfaTitle: 'Staff multi-factor authentication',
+    mfaIntro: 'Admin and accountant access requires a TOTP authenticator and an AAL2 session.',
+    mfaFailed: 'MFA action failed',
+    mfaChecking: 'Checking session assurance…',
+    mfaSetupRequiredTitle: 'Authenticator setup required',
+    mfaSetupRequiredBody:
+      'Use an authenticator app such as 1Password, Google Authenticator, Microsoft Authenticator, or another TOTP-compatible app.',
+    mfaStartingSetup: 'Starting setup…',
+    mfaSetUp: 'Set up authenticator',
+    mfaScanPrompt: 'Scan this QR code, then enter the current 6-digit code to finish enrollment.',
+    mfaQrAlt: 'TOTP authenticator QR code',
+    mfaManualKey: 'Manual setup key',
+    mfaAwaitTitle: 'Waiting for an administrator to confirm your authenticator',
+    mfaAwaitBody:
+      'Your authenticator works, but admin and accountant access starts only after another administrator confirms it in Integrations › Staff Access. Contact them directly so they can check it is you, then select Check again.',
+    mfaCheckAgain: 'Check again',
+    mfaChallengePrompt: 'Enter the current code from your authenticator app.',
+    mfaCodeLabel: 'Authenticator code',
+    mfaVerifying: 'Verifying…',
+    mfaFinish: 'Finish MFA setup',
+    mfaVerify: 'Verify and continue',
+    mfaLostAccess:
+      'Lost access to your authenticator? Sign out and use the organization’s account-recovery process. MFA is not bypassed from this screen.',
+    mfaEnterSixDigits: 'Enter the 6-digit code from your authenticator app.',
+    mfaNoFactor: 'No authenticator factor is available. Start MFA setup again.',
+    mfaNoSetupCode: 'Authenticator enrollment did not return a TOTP setup code.',
+    mfaNotAal2: 'MFA verification completed but the session did not reach AAL2.',
 
     closedNow: 'Closed items',
     closedNoneTitle: 'Everything is available',

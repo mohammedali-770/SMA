@@ -15,6 +15,7 @@ import React from 'react';
 
 import { Text } from '../../../../design-system/ui/Text';
 import { useDsFontClass } from '../../../../design-system/ui/useDsLang';
+import type { AdminLocale } from '../../adminLocales';
 import { RULE_CODES } from './integrityView';
 
 const SELECT = [
@@ -30,6 +31,7 @@ export function IntegrityFilters({
   onStatus,
   rule,
   onRule,
+  t,
 }: {
   severity: string;
   onSeverity: (v: string) => void;
@@ -37,49 +39,51 @@ export function IntegrityFilters({
   onStatus: (v: string) => void;
   rule: string;
   onRule: (v: string) => void;
+  /** The admin console's copy, in its language (F-X14-005). */
+  t: AdminLocale;
 }) {
   const family = useDsFontClass();
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <label className="inline-flex items-center gap-1.5">
-        <Text variant="caption" tone="tertiary" as="span">Severity</Text>
+        <Text variant="caption" tone="tertiary" as="span">{t.integ_severity}</Text>
         <select
           value={severity}
           onChange={(e) => onSeverity(e.target.value)}
           className={`${SELECT} ${family}`}
         >
-          <option value="">All severities</option>
-          <option value="critical">Critical</option>
-          <option value="warning">Warning</option>
+          <option value="">{t.integ_all_severities}</option>
+          <option value="critical">{t.integ_sev_critical}</option>
+          <option value="warning">{t.integ_sev_warning}</option>
         </select>
       </label>
 
       <label className="inline-flex items-center gap-1.5">
-        <Text variant="caption" tone="tertiary" as="span">Status</Text>
+        <Text variant="caption" tone="tertiary" as="span">{t.integ_status}</Text>
         <select
           value={status}
           onChange={(e) => onStatus(e.target.value)}
           className={`${SELECT} ${family}`}
         >
-          <option value="unresolved">Unresolved (active)</option>
-          <option value="">All statuses</option>
-          <option value="open">Open</option>
-          <option value="acknowledged">Acknowledged</option>
-          <option value="suppressed">Suppressed</option>
-          <option value="resolved">Resolved</option>
+          <option value="unresolved">{t.integ_unresolved}</option>
+          <option value="">{t.integ_all_statuses}</option>
+          <option value="open">{t.integ_st_open}</option>
+          <option value="acknowledged">{t.integ_st_acknowledged}</option>
+          <option value="suppressed">{t.integ_st_suppressed}</option>
+          <option value="resolved">{t.integ_st_resolved}</option>
         </select>
       </label>
 
       <label className="inline-flex items-center gap-1.5">
-        <Text variant="caption" tone="tertiary" as="span">Rule</Text>
+        <Text variant="caption" tone="tertiary" as="span">{t.integ_rule}</Text>
         {/* Rule codes are identifiers, so they read mono. */}
         <select
           value={rule}
           onChange={(e) => onRule(e.target.value)}
           className={`${SELECT} font-ds-num max-w-[240px]`}
         >
-          <option value="">All rules</option>
+          <option value="">{t.integ_all_rules}</option>
           {RULE_CODES.map((r) => <option key={r} value={r}>{r}</option>)}
         </select>
       </label>

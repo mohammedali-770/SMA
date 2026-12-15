@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**358 TypeScript test files declaring 5147 test blocks, plus 123 SQL suites.**
+**360 TypeScript test files declaring 5180 test blocks, plus 123 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -311,25 +311,26 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-158 files, 2106 declared test blocks.
+160 files, 2139 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
 | `src/App.test.tsx` | 22 | console shell — unknown identity (#415 P1) |
 | `src/components/admin/AccountDeletionReviewPanel.test.tsx` | 9 | AccountDeletionReviewPanel |
+| `src/components/admin/adminLocales.test.ts` | 3 | admin console copy (ADMIN_LOCALES) |
 | `src/components/admin/BranchDataImportPanel.test.tsx` | 12 | BranchDataImportPanel — working hours |
 | `src/components/admin/branchDeletion.test.ts` | 7 | branchDeletionConfirmation |
-| `src/components/admin/BranchEditModal.test.tsx` | 15 | BranchEditModal — working hours |
+| `src/components/admin/BranchEditModal.test.tsx` | 16 | BranchEditModal — working hours |
 | `src/components/admin/BranchPoliciesPanel.test.tsx` | 18 | BranchPoliciesPanel — branch deletion |
 | `src/components/admin/CandidateIdentity.test.tsx` | 5 | CandidateIdentity (audit F-X01-002) |
 | `src/components/admin/CompMembersPanel.test.tsx` | 13 | CompMembersPanel |
 | `src/components/admin/CouponsPanel.test.tsx` | 27 | the standing answer to |
 | `src/components/admin/DeliveryZoneModal.test.tsx` | 8 | Clear delivery area |
-| `src/components/admin/IntegrationCard.payment.test.tsx` | 7 | payment card |
+| `src/components/admin/IntegrationCard.payment.test.tsx` | 9 | payment card |
 | `src/components/admin/IntegrationCard.switches.test.tsx` | 16 | Lazywait POS |
-| `src/components/admin/IntegrationCard.test.ts` | 9 | Lazywait base_url placeholder |
+| `src/components/admin/IntegrationCard.test.ts` | 10 | Lazywait base_url placeholder |
 | `src/components/admin/IntegrationsPanel.test.tsx` | 1 | Integrations → Payments |
-| `src/components/admin/LazywaitPanel.test.tsx` | 13 | LazywaitPanel |
+| `src/components/admin/LazywaitPanel.test.tsx` | 15 | LazywaitPanel |
 | `src/components/admin/LegalDocumentsPanel.save.test.tsx` | 11 | Save |
 | `src/components/admin/LegalDocumentsPanel.test.tsx` | 1 | requires-acceptance control |
 | `src/components/admin/LiveOrdersPanel.test.tsx` | 25 | permission gate |
@@ -337,7 +338,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/loyaltyCampaignState.test.ts` | 10 | campaignState |
 | `src/components/admin/LoyaltyLedgerSection.test.tsx` | 13 | LoyaltyLedgerSection |
 | `src/components/admin/MenuManagementPanel.image.test.tsx` | 4 | old product image cleanup |
-| `src/components/admin/MenuManagementPanel.test.tsx` | 21 | product price validation — the money contract |
+| `src/components/admin/MenuManagementPanel.test.tsx` | 23 | product price validation — the money contract |
 | `src/components/admin/MoyasarPaymentPanel.test.tsx` | 14 | against the payment-test-config deployed before Moyasar |
 | `src/components/admin/OperationsAlertsPanel.states.test.tsx` | 20 | in-flight states |
 | `src/components/admin/OperationsAlertsPanel.test.tsx` | 19 | OperationsAlertsPanel — summary + inbox |
@@ -360,10 +361,10 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/view/health/HealthSystemCard.test.tsx` | 11 | branch_availability health card |
 | `src/components/admin/view/health/healthView.test.ts` | 25 | polling contract |
 | `src/components/admin/view/integrity/integrityRuleParity.test.ts` | 7 | admin rule filter ↔ watchdog rule set |
-| `src/components/admin/view/integrity/IntegritySummary.test.tsx` | 3 | IntegritySummary stranded orders |
+| `src/components/admin/view/integrity/IntegritySummary.test.tsx` | 4 | IntegritySummary stranded orders |
 | `src/components/admin/view/integrity/integrityView.test.ts` | 21 | ageLabel |
 | `src/components/admin/view/NumericCommitField.test.tsx` | 14 | NumericCommitField |
-| `src/components/admin/view/orders/OrderReceiptModal.test.tsx` | 4 | OrderReceiptModal — customer note |
+| `src/components/admin/view/orders/OrderReceiptModal.test.tsx` | 6 | OrderReceiptModal — customer note |
 | `src/components/admin/view/orders/OrdersRequiringVerificationCard.test.tsx` | 4 | OrdersRequiringVerificationCard |
 | `src/components/admin/view/orders/ordersView.test.ts` | 28 | needsPaymentConfirm — the money contract |
 | `src/components/admin/view/orders/PaymentDetails.test.tsx` | 7 | a Moyasar payment |
@@ -388,8 +389,8 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/Price.contract.test.tsx` | 15 | digits render mono |
 | `src/components/Price.test.tsx` | 6 | Price (web) |
 | `src/components/PriceMigration.test.tsx` | 10 | Price migration — displayed values are byte-identical to toFixed(2) |
-| `src/components/StaffMfaGate.test.tsx` | 17 | StaffMfaGate |
-| `src/context/AppContext.test.ts` | 17 | ORDER_STATUS_TRANSITIONS |
+| `src/components/StaffMfaGate.test.tsx` | 21 | StaffMfaGate |
+| `src/context/AppContext.test.ts` | 18 | ORDER_STATUS_TRANSITIONS |
 | `src/context/consoleLoadWiring.test.ts` | 9 | Lazywait monitor |
 | `src/context/signOutWiring.test.ts` | 2 | sign-out only resets the screen after the session really ended |
 | `src/context/staffInitialLoad.test.ts` | 5 | runStaffInitialLoad |
@@ -418,7 +419,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/bundleForbiddenLibs.test.ts` | 12 | forbidden-library signatures — positive control |
 | `src/lib/campaigns.test.ts` | 12 | selectLiveCampaigns (mirrors the public RLS) |
 | `src/lib/codePins.test.ts` | 12 | check-workflow-pins |
-| `src/lib/confirmCopy.test.ts` | 5 | cancel-order confirmation |
+| `src/lib/confirmCopy.test.ts` | 6 | cancel-order confirmation |
 | `src/lib/consoleAudience.test.ts` | 12 | console audience |
 | `src/lib/consoleLoadApi.test.ts` | 15 | orders.lazywaitMonitor |
 | `src/lib/couponsApi.test.ts` | 43 | normaliseCode — the difference between a working code and a dead one |
@@ -426,14 +427,15 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/e2eServeDist.test.ts` | 3 | e2e/serve-dist.mjs source patterns |
 | `src/lib/geo.test.ts` | 11 | pointInPolygon (UX pre-check) |
 | `src/lib/googleMaps.test.ts` | 14 | closeRing / openRing — GeoJSON rings are closed, editor paths are open |
+| `src/lib/httpsImageUrl.test.ts` | 7 | isHttpsImageUrl mirrors public.is_https_image_url |
 | `src/lib/imageUpload.test.ts` | 21 | fitWithin |
 | `src/lib/immutableAssetNames.test.ts` | 3 | findUnhashedAssets |
 | `src/lib/integrationProvider.test.ts` | 4 | initialProviderName |
 | `src/lib/integrationsUpsertStale.test.ts` | 6 | integrations.upsert stale-form guard |
 | `src/lib/lazywaitMatch.test.ts` | 11 | normalizeName |
-| `src/lib/lazywaitRequeue.test.ts` | 14 | lazywaitRequeueEligibility (mirror of SQL rule) |
+| `src/lib/lazywaitRequeue.test.ts` | 15 | lazywaitRequeueEligibility (mirror of SQL rule) |
 | `src/lib/legal.test.ts` | 6 | legal document registry |
-| `src/lib/loyaltyRulesSummary.test.ts` | 14 | loyaltyRulesSummary |
+| `src/lib/loyaltyRulesSummary.test.ts` | 15 | loyaltyRulesSummary |
 | `src/lib/loyaltyStats.test.ts` | 8 | loyaltyTiles |
 | `src/lib/mappers.test.ts` | 32 | catalog mappers |
 | `src/lib/maps.test.ts` | 8 | isPlottable |
@@ -471,7 +473,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/supportContact.test.ts` | 15 | placeholder guard (no placeholder ever reaches a customer) |
 | `src/lib/vercelConfig.test.ts` | 13 | vercel.json is expressible by this model |
 | `src/lib/webBudget.test.ts` | 8 | startupFontNames |
-| `src/utils/calculations.test.ts` | 75 | getVATBreakdown |
+| `src/utils/calculations.test.ts` | 79 | getVATBreakdown |
 | `src/utils/csvReader.test.ts` | 15 | readCsv — fields and records |
 
 ### `supabase/functions/`

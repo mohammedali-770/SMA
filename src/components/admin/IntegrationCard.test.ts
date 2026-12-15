@@ -118,3 +118,14 @@ describe('payment card — Moyasar only', () => {
     for (const key of secretKeys) expect(serverSecret).toContain(key);
   });
 });
+
+describe('every integration card has its Arabic words (F-X14-005)', () => {
+  const arabic = /[؀-ۿ]/;
+  it.each(Object.entries(PROVIDER_SPECS))('%s', (_type, spec) => {
+    expect(spec.titleAr).toMatch(arabic);
+    expect(spec.subtitleAr).toMatch(arabic);
+    for (const f of [...spec.publicFields, ...spec.secretFields]) {
+      expect(f.labelAr, f.key).toMatch(arabic);
+    }
+  });
+});
