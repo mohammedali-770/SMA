@@ -583,7 +583,10 @@ corrected 2026-12-10, audit F-DELTA-19-004). **The category-delete confirmation
 says the same since 2026-12-15** (audit F-DELTA-14-002): it warns that any points
 campaign for the category is deleted too and cannot be restored
 (`deleteCategoryConfirmMessage`, `src/lib/confirmCopy.ts`). Until then it named
-only the products that go with the category.
+only the products that go with the category. The menu editor's add/edit product
+and category forms, which were English in the Arabic console, follow its
+language since the same day (audit F-X14-006, `docs/OWNER_ACTIONS.md` §86); no
+field, rule or confirmation changed with them.
 
 ### Why a separate table from `campaigns`
 

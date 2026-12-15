@@ -1437,8 +1437,13 @@ of Retry (`requeueEligibilityMessage`, `src/lib/lazywaitRequeue.ts`) and the
 Handled-by-hand prompt are Arabic in the Arabic console. Sync states, blocked
 reasons and POS errors are shown as stored, in English, because they are codes
 an administrator searches for. The Lazywait integration card's labels follow the
-language too; the catalog-mapping block below the monitor is still English.
-Nothing the monitor does changed.
+language too. **So does the catalog-mapping block below it, since the batch-D
+change of 2026-12-15** (`LazywaitCatalogMapping`, `lwm_*` keys in
+`src/components/admin/adminLocales.ts`, read in `docs/OWNER_ACTIONS.md` §86):
+headings, readiness lines, buttons, the import question and its result, the
+match-confidence words and the footer. Lazywait names and ids, local names and
+the price tier ids are shown as stored. Nothing the monitor or the mapping does
+changed.
 
 **The monitor lists the 50 newest orders whose sync state is set and not
 `skipped`**, read through `admin_lazywait_sync_monitor` (migration

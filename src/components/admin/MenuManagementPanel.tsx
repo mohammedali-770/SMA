@@ -607,7 +607,12 @@ export const MenuManagementPanel: React.FC = () => {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-con-line">
-                      {[isRTL ? 'الترتيب' : 'Order', 'Category Name (EN)', 'Category Name (AR)', t.actions].map((h, i) => (
+                      {[
+                        isRTL ? 'الترتيب' : 'Order',
+                        isRTL ? 'اسم التصنيف (إنجليزي)' : 'Category Name (EN)',
+                        isRTL ? 'اسم التصنيف (عربي)' : 'Category Name (AR)',
+                        t.actions,
+                      ].map((h, i) => (
                         <th key={h || `sp-${i}`} className={TH}>
                           <Text variant="caption" tone="tertiary" as="span">{h}</Text>
                         </th>
@@ -685,7 +690,9 @@ export const MenuManagementPanel: React.FC = () => {
               >
                 <FileSpreadsheet className="mx-auto size-8 text-con-text-3" aria-hidden="true" />
                 <Text variant="label" as="p">{t.drag_drop}</Text>
-                <Text variant="caption" tone="tertiary" as="p">supports raw text sheets</Text>
+                <Text variant="caption" tone="tertiary" as="p">
+                  {isRTL ? 'يقبل ملفات النص الخام' : 'supports raw text sheets'}
+                </Text>
               </button>
             </div>
 
@@ -730,7 +737,11 @@ export const MenuManagementPanel: React.FC = () => {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-con-line">
-                        {['Parsed Name (EN)', 'Price', 'Calories'].map((h) => (
+                        {[
+                          isRTL ? 'الاسم المستخرج (إنجليزي)' : 'Parsed Name (EN)',
+                          isRTL ? 'السعر' : 'Price',
+                          isRTL ? 'السعرات' : 'Calories',
+                        ].map((h) => (
                           <th key={h} className="px-3 py-2 text-start">
                             <Text variant="caption" tone="tertiary" as="span">{h}</Text>
                           </th>
@@ -745,7 +756,7 @@ export const MenuManagementPanel: React.FC = () => {
                             <Text variant="caption" as="span"><Price amount={cp.price} lang={adminLang} /></Text>
                           </td>
                           <td className="px-3 py-1.5">
-                            <Text variant="caption" tone="secondary" numeric as="span">{cp.calories} kcal</Text>
+                            <Text variant="caption" tone="secondary" numeric as="span">{cp.calories} {isRTL ? 'سعرة' : 'kcal'}</Text>
                           </td>
                         </tr>
                       ))}
@@ -769,7 +780,9 @@ export const MenuManagementPanel: React.FC = () => {
 
       {isCategoryModalOpen && (
         <AdminModal
-          title={editingCategory ? 'Edit Menu Category' : 'Create Menu Category'}
+          title={editingCategory
+            ? (isRTL ? 'تعديل تصنيف المنيو' : 'Edit Menu Category')
+            : (isRTL ? 'إنشاء تصنيف في المنيو' : 'Create Menu Category')}
           isRTL={isRTL}
           onClose={() => setIsCategoryModalOpen(false)}
           size="md"
@@ -779,14 +792,14 @@ export const MenuManagementPanel: React.FC = () => {
               keep working exactly as they did. */}
           <form onSubmit={handleSaveCategory} className="space-y-3">
             <Field
-              label="Category English Name"
+              label={isRTL ? 'اسم التصنيف بالإنجليزية' : 'Category English Name'}
               required
               value={catNameEn}
               onValueChange={setCatNameEn}
-              placeholder="e.g., Crunchy Sides"
+              placeholder={isRTL ? 'مثال: Crunchy Sides' : 'e.g., Crunchy Sides'}
             />
             <Field
-              label="Category Arabic Name"
+              label={isRTL ? 'اسم التصنيف بالعربية' : 'Category Arabic Name'}
               required
               value={catNameAr}
               onValueChange={setCatNameAr}
@@ -805,7 +818,9 @@ export const MenuManagementPanel: React.FC = () => {
 
       {isProductModalOpen && (
         <AdminModal
-          title={editingProduct ? 'Edit Menu Product' : 'Create Menu Product'}
+          title={editingProduct
+            ? (isRTL ? 'تعديل منتج في المنيو' : 'Edit Menu Product')
+            : (isRTL ? 'إنشاء منتج في المنيو' : 'Create Menu Product')}
           isRTL={isRTL}
           onClose={closeProductModal}
         >
@@ -817,22 +832,28 @@ export const MenuManagementPanel: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-2.5">
               <label className="flex flex-col gap-2">
-                <span className="text-start text-[13px] font-semibold text-con-text-2">Description (EN)</span>
+                <span className="text-start text-[13px] font-semibold text-con-text-2">
+                  {isRTL ? 'الوصف (إنجليزي)' : 'Description (EN)'}
+                </span>
                 <textarea rows={2} value={prodDescEn} onChange={(e) => setProdDescEn(e.target.value)} className={`${TEXTAREA} ${family}`} />
               </label>
               <label className="flex flex-col gap-2">
-                <span className="text-start text-[13px] font-semibold text-con-text-2">Description (AR)</span>
+                <span className="text-start text-[13px] font-semibold text-con-text-2">
+                  {isRTL ? 'الوصف (عربي)' : 'Description (AR)'}
+                </span>
                 <textarea rows={2} dir="rtl" value={prodDescAr} onChange={(e) => setProdDescAr(e.target.value)} className={`${TEXTAREA} font-ds-ar`} />
               </label>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5">
-              <Field label="Price (SAR)" type="number" step="0.01" required numeric value={prodPrice} onValueChange={setProdPrice} />
-              <Field label="Calories" type="number" required numeric value={prodCalories} onValueChange={setProdCalories} />
+              <Field label={isRTL ? 'السعر (ر.س)' : 'Price (SAR)'} type="number" step="0.01" required numeric value={prodPrice} onValueChange={setProdPrice} />
+              <Field label={t.calories} type="number" required numeric value={prodCalories} onValueChange={setProdCalories} />
               <label className="flex flex-col gap-2">
-                <span className="text-start text-[13px] font-semibold text-con-text-2">Category</span>
+                <span className="text-start text-[13px] font-semibold text-con-text-2">
+                  {t.category}
+                </span>
                 <select required value={prodCatId} onChange={(e) => setProdCatId(e.target.value)} className={`${SELECT} ${family}`}>
-                  <option value="">-- Choose --</option>
+                  <option value="">{isRTL ? '-- اختر --' : '-- Choose --'}</option>
                   {categories.map(c => <option key={c.id} value={c.id}>{isRTL ? c.nameAr : c.nameEn}</option>)}
                 </select>
               </label>
@@ -891,7 +912,7 @@ export const MenuManagementPanel: React.FC = () => {
               </Text>
             </div>
 
-            <Field label="Image URL" value={prodImg} onValueChange={setProdImg} placeholder="https://…" />
+            <Field label={isRTL ? 'رابط الصورة' : 'Image URL'} value={prodImg} onValueChange={setProdImg} placeholder="https://…" />
 
             <button
               type="submit"

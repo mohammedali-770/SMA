@@ -154,6 +154,17 @@ describe('LoyaltyLedgerSection', () => {
       expect(screen.getByTestId('loyalty-ledger-empty').textContent).toBe('لا يوجد عملاء بعد.'),
     );
   });
+
+  it('labels the live tile and the points box in Arabic', async () => {
+    stats.mockResolvedValue({ member_count: 1, points_total: 120 });
+    ledgerPage.mockResolvedValue({ rows: [customer(1, 120)], total: 1 });
+    renderSection({ adminLang: 'ar' });
+    await waitFor(() => expect(screen.getByText('Customer 1')).toBeTruthy());
+    expect(screen.getByText('● قاعدة البيانات المباشرة')).toBeTruthy();
+    expect(screen.queryByText(/Live Database/)).toBeNull();
+    expect(screen.getByPlaceholderText('نقاط')).toBeTruthy();
+    expect(screen.queryByPlaceholderText('Pts')).toBeNull();
+  });
 });
 
 describe('point adjustments are confirmed and bounded (F-WAD-04-001)', () => {

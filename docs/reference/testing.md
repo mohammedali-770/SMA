@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**360 TypeScript test files declaring 5181 test blocks, plus 123 SQL suites.**
+**361 TypeScript test files declaring 5193 test blocks, plus 123 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -311,7 +311,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-160 files, 2140 declared test blocks.
+161 files, 2152 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -330,18 +330,19 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/IntegrationCard.switches.test.tsx` | 16 | Lazywait POS |
 | `src/components/admin/IntegrationCard.test.ts` | 10 | Lazywait base_url placeholder |
 | `src/components/admin/IntegrationsPanel.test.tsx` | 1 | Integrations → Payments |
-| `src/components/admin/LazywaitPanel.test.tsx` | 15 | LazywaitPanel |
+| `src/components/admin/LazywaitCatalogMapping.test.tsx` | 4 | LazywaitCatalogMapping in Arabic |
+| `src/components/admin/LazywaitPanel.test.tsx` | 16 | LazywaitPanel |
 | `src/components/admin/LegalDocumentsPanel.save.test.tsx` | 11 | Save |
 | `src/components/admin/LegalDocumentsPanel.test.tsx` | 1 | requires-acceptance control |
 | `src/components/admin/LiveOrdersPanel.test.tsx` | 25 | permission gate |
 | `src/components/admin/LoyaltyCampaignsPanel.test.tsx` | 3 | LoyaltyCampaignsPanel — the dates in the list |
 | `src/components/admin/loyaltyCampaignState.test.ts` | 10 | campaignState |
-| `src/components/admin/LoyaltyLedgerSection.test.tsx` | 13 | LoyaltyLedgerSection |
+| `src/components/admin/LoyaltyLedgerSection.test.tsx` | 14 | LoyaltyLedgerSection |
 | `src/components/admin/MenuManagementPanel.image.test.tsx` | 4 | old product image cleanup |
-| `src/components/admin/MenuManagementPanel.test.tsx` | 23 | product price validation — the money contract |
+| `src/components/admin/MenuManagementPanel.test.tsx` | 25 | product price validation — the money contract |
 | `src/components/admin/MoyasarPaymentPanel.test.tsx` | 14 | against the payment-test-config deployed before Moyasar |
 | `src/components/admin/OperationsAlertsPanel.states.test.tsx` | 20 | in-flight states |
-| `src/components/admin/OperationsAlertsPanel.test.tsx` | 19 | OperationsAlertsPanel — summary + inbox |
+| `src/components/admin/OperationsAlertsPanel.test.tsx` | 20 | OperationsAlertsPanel — summary + inbox |
 | `src/components/admin/OperationsHealthPanel.test.tsx` | 7 | OperationsHealthPanel — push failure metrics |
 | `src/components/admin/PushToolsPanel.test.tsx` | 10 | PushToolsPanel device counts |
 | `src/components/admin/ReportsPanel.test.tsx` | 19 | CSV export — the machine contract |
@@ -364,10 +365,10 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/view/integrity/IntegritySummary.test.tsx` | 4 | IntegritySummary stranded orders |
 | `src/components/admin/view/integrity/integrityView.test.ts` | 21 | ageLabel |
 | `src/components/admin/view/NumericCommitField.test.tsx` | 14 | NumericCommitField |
-| `src/components/admin/view/orders/OrderReceiptModal.test.tsx` | 6 | OrderReceiptModal — customer note |
+| `src/components/admin/view/orders/OrderReceiptModal.test.tsx` | 7 | OrderReceiptModal — customer note |
 | `src/components/admin/view/orders/OrdersRequiringVerificationCard.test.tsx` | 4 | OrdersRequiringVerificationCard |
 | `src/components/admin/view/orders/ordersView.test.ts` | 28 | needsPaymentConfirm — the money contract |
-| `src/components/admin/view/orders/PaymentDetails.test.tsx` | 7 | a Moyasar payment |
+| `src/components/admin/view/orders/PaymentDetails.test.tsx` | 8 | a Moyasar payment |
 | `src/components/admin/view/orders/paymentsAttentionView.test.ts` | 8 | which failed reads hide the card |
 | `src/components/admin/view/orders/PaymentsNeedingAttentionCard.test.tsx` | 10 | what staff are shown |
 | `src/components/admin/view/PushBell.test.tsx` | 9 | pushBellLabel |
@@ -473,7 +474,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/supportContact.test.ts` | 15 | placeholder guard (no placeholder ever reaches a customer) |
 | `src/lib/vercelConfig.test.ts` | 13 | vercel.json is expressible by this model |
 | `src/lib/webBudget.test.ts` | 8 | startupFontNames |
-| `src/utils/calculations.test.ts` | 79 | getVATBreakdown |
+| `src/utils/calculations.test.ts` | 80 | getVATBreakdown |
 | `src/utils/csvReader.test.ts` | 15 | readCsv — fields and records |
 
 ### `supabase/functions/`

@@ -8,6 +8,7 @@ import {
   LazywaitCatalogEntity, LazywaitMappingEntity, LazywaitPriceRef,
 } from '../../lib/api';
 import { suggestBestMatch, MatchLevel } from '../../lib/lazywaitMatch';
+import { ADMIN_LOCALES, type AdminLocale } from './adminLocales';
 import { exactTime } from './view/adminTime';
 import { Button } from '../../design-system/ui/Button';
 import { Card } from '../../design-system/ui/Card';
@@ -27,14 +28,28 @@ import { useDsFontClass } from '../../design-system/ui/useDsLang';
  * `setMapping(entity, id, lazywaitId, priceRef)` with its price-selection
  * fallback to `prices[0]`, and `clearMapping(entity, id)`. The Lazywait
  * integration itself is untouched.
+ *
+ * Copy is in the console's language (F-X14-005), from ADMIN_LOCALES. Names and
+ * ids from Lazywait and from the menu are shown as stored.
  */
-const ENTITIES: { key: LazywaitMappingEntity; catalogType: LazywaitCatalogEntity; label: string }[] = [
-  { key: 'branch', catalogType: 'branch', label: 'Branches' },
-  { key: 'category', catalogType: 'category', label: 'Categories' },
-  { key: 'product', catalogType: 'item', label: 'Products' },
-  { key: 'modifier_group', catalogType: 'addon_group', label: 'Groups' },
-  { key: 'modifier', catalogType: 'addon', label: 'Modifiers' },
+const ENTITIES: {
+  key: LazywaitMappingEntity;
+  catalogType: LazywaitCatalogEntity;
+  label: keyof AdminLocale;
+}[] = [
+  { key: 'branch', catalogType: 'branch', label: 'lwm_ent_branch' },
+  { key: 'category', catalogType: 'category', label: 'lwm_ent_category' },
+  { key: 'product', catalogType: 'item', label: 'lwm_ent_product' },
+  { key: 'modifier_group', catalogType: 'addon_group', label: 'lwm_ent_modifier_group' },
+  { key: 'modifier', catalogType: 'addon', label: 'lwm_ent_modifier' },
 ];
+
+const LEVEL_LABEL: Record<MatchLevel, keyof AdminLocale> = {
+  high: 'lwm_level_high',
+  medium: 'lwm_level_medium',
+  low: 'lwm_level_low',
+  none: 'lwm_level_none',
+};
 
 /**
  * Match confidence → pill tone.
@@ -61,11 +76,21 @@ const TD = 'py-1.5 pe-2 align-top';
 
 interface LocalRow { id: string; nameEn: string; nameAr: string; currentId: string | null; product?: DbProduct }
 
-function catalogLabel(c: DbLazywaitCatalogItem): string {
-  return `${c.name_en || c.name_ar || c.name_other || '(unnamed)'} — ${c.lazywait_id}`;
+function catalogLabel(c: DbLazywaitCatalogItem, t: AdminLocale): string {
+  return `${c.name_en || c.name_ar || c.name_other || t.lwm_unnamed} — ${c.lazywait_id}`;
 }
 
-export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabled }) => {
+/** Fills `{name}` placeholders in a locale string. */
+function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (all, key: string) =>
+    key in values ? String(values[key]) : all);
+}
+
+export const LazywaitCatalogMapping: React.FC<{ disabled: boolean; lang?: 'en' | 'ar' }> = ({
+  disabled,
+  lang = 'en',
+}) => {
+  const t = ADMIN_LOCALES[lang];
   const [branches, setBranches] = useState<DbBranch[]>([]);
   const [categories, setCategories] = useState<DbCategory[]>([]);
   const [products, setProducts] = useState<DbProduct[]>([]);
@@ -99,11 +124,11 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
       setBranches(b); setCategories(c); setProducts(p); setGroups(g); setModifiers(m);
       setItems(it); setStatus(st);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load catalog mapping');
+      setError(e instanceof Error ? e.message : t.lwm_load_failed);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
   useEffect(() => { load(); }, [load]);
 
   const runPull = async () => {
@@ -112,35 +137,31 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
       const res = await lazywaitCatalog.pull();
       setPull(res);
       const total = Object.values(res.counts).reduce((a, n) => a + n, 0);
-      if (res.status === 'error') setError('Catalog pull failed — see endpoint errors below.');
-      else setMsg(`Pulled Lazywait catalog (${total} records${res.status === 'partial' ? ', some endpoints failed' : ''})`);
+      if (res.status === 'error') setError(t.lwm_pull_error);
+      else setMsg(fill(res.status === 'partial' ? t.lwm_pulled_partial : t.lwm_pulled, { n: total }));
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Pull failed');
+      setError(e instanceof Error ? e.message : t.lwm_pull_failed);
     } finally {
       setPulling(false);
     }
   };
 
   const runImport = async () => {
-    if (!window.confirm(
-      'Import the Lazywait catalog into your app menu?\n\n' +
-      'Lazywait becomes the menu source: categories & products are created/updated ' +
-      'from the latest pull, and any local items NOT in Lazywait are hidden ' +
-      '(deactivated, not deleted). Branch delivery settings are kept. Continue?'
-    )) return;
+    if (!window.confirm(t.lwm_import_confirm)) return;
     setImporting(true); setError(null); setMsg(null);
     try {
       const r: LazywaitImportResult = await lazywaitCatalog.importToApp();
-      setMsg(
-        `Imported from Lazywait — products: +${r.products.created} new / ${r.products.updated} updated` +
-        `${r.products.deactivated ? ` / ${r.products.deactivated} hidden` : ''}; ` +
-        `categories: +${r.categories.created} / ${r.categories.updated} updated` +
-        `${r.categories.deactivated ? ` / ${r.categories.deactivated} hidden` : ''}.`
-      );
+      const hidden = (n: number) => (n ? fill(t.lwm_imported_hidden, { n }) : '');
+      setMsg(fill(t.lwm_imported, {
+        products: fill(t.lwm_imported_products, { created: r.products.created, updated: r.products.updated }) + hidden(r.products.deactivated),
+        categories: fill(t.lwm_imported_categories, {
+          created: r.categories.created, updated: r.categories.updated,
+        }) + hidden(r.categories.deactivated),
+      }));
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Import failed');
+      setError(e instanceof Error ? e.message : t.lwm_import_failed);
     } finally {
       setImporting(false);
     }
@@ -176,10 +197,10 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
         }
       }
       await lazywaitCatalog.setMapping(entity, row.id, lwId, priceRef);
-      setMsg('Mapping confirmed');
+      setMsg(t.lwm_confirmed);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Confirm failed');
+      setError(e instanceof Error ? e.message : t.lwm_confirm_failed);
     } finally {
       setBusy(null);
     }
@@ -189,10 +210,10 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
     setBusy(row.id); setError(null); setMsg(null);
     try {
       await lazywaitCatalog.clearMapping(entity, row.id);
-      setMsg('Mapping cleared');
+      setMsg(t.lwm_cleared);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Clear failed');
+      setError(e instanceof Error ? e.message : t.lwm_clear_failed);
     } finally {
       setBusy(null);
     }
@@ -203,24 +224,26 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
   const rows = localRows(tab);
 
   const readinessItems = status ? [
-    { ok: status.readiness.secrets, label: 'Lazywait secrets configured' },
-    { ok: status.readiness.branch_mapped, label: 'At least one branch mapped' },
-    { ok: status.readiness.active_products_mapped, label: 'All active products mapped' },
-    { ok: status.readiness.no_blocked_orders, label: 'No orders blocked by missing mapping' },
+    { ok: status.readiness.secrets, label: t.lwm_ready_secrets },
+    { ok: status.readiness.branch_mapped, label: t.lwm_ready_branch },
+    { ok: status.readiness.active_products_mapped, label: t.lwm_ready_products },
+    { ok: status.readiness.no_blocked_orders, label: t.lwm_ready_blocked },
   ] : [];
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <Text variant="label" tone="secondary" as="p">Catalog Mapping</Text>
+          <Text variant="label" tone="secondary" as="p">{t.lwm_title}</Text>
           <Text variant="caption" tone="tertiary" numeric as="p" className="mt-0.5">
-            {status?.last_pull_at ? `Last pull ${exactTime(status.last_pull_at, 'en')}` : 'Not pulled yet'}
+            {status?.last_pull_at
+              ? fill(t.lwm_last_pull, { time: exactTime(status.last_pull_at, lang) })
+              : t.lwm_not_pulled}
           </Text>
         </div>
         <div className="flex items-center gap-1.5">
           <Button
-            label="Pull from Lazywait"
+            label={t.lwm_pull_btn}
             onClick={() => { void runPull(); }}
             disabled={disabled || pulling || importing || loading}
             loading={pulling}
@@ -231,7 +254,7 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
               Lazywait and hides local items — so it carries the primary weight
               and its own typed confirmation. */}
           <Button
-            label="Import to App"
+            label={t.lwm_import_btn}
             onClick={() => { void runImport(); }}
             disabled={disabled || importing || pulling || loading || items.length === 0}
             loading={importing}
@@ -254,9 +277,9 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
           <Card className="space-y-1.5">
             <div className="flex items-center gap-1.5">
-              <Text variant="caption" tone="secondary" as="span">Pickup sync readiness</Text>
+              <Text variant="caption" tone="secondary" as="span">{t.lwm_readiness}</Text>
               <StatusPill
-                label={status.readiness.ready ? 'READY' : 'NOT READY'}
+                label={status.readiness.ready ? t.lwm_ready : t.lwm_not_ready}
                 tone={status.readiness.ready ? 'success' : 'warning'}
               />
             </div>
@@ -271,15 +294,15 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
           </Card>
 
           <Card className="space-y-1.5">
-            <Text variant="caption" tone="secondary" as="p">Mapping status</Text>
+            <Text variant="caption" tone="secondary" as="p">{t.lwm_status}</Text>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-              <SummaryRow label="Branches" c={status.branches} />
-              <SummaryRow label="Categories" c={status.categories} />
-              <SummaryRow label="Products" c={status.products} />
-              <SummaryRow label="Groups" c={status.modifier_groups} />
-              <SummaryRow label="Modifiers" c={status.modifiers} />
+              <SummaryRow label={t.lwm_ent_branch} c={status.branches} />
+              <SummaryRow label={t.lwm_ent_category} c={status.categories} />
+              <SummaryRow label={t.lwm_ent_product} c={status.products} />
+              <SummaryRow label={t.lwm_ent_modifier_group} c={status.modifier_groups} />
+              <SummaryRow label={t.lwm_ent_modifier} c={status.modifiers} />
               <div className="flex justify-between gap-2">
-                <Text variant="caption" tone="secondary" as="span">Blocked orders</Text>
+                <Text variant="caption" tone="secondary" as="span">{t.lwm_blocked_orders}</Text>
                 <Text variant="caption" tone={status.blocked_orders ? 'danger' : 'success'} numeric as="span">
                   {status.blocked_orders}
                 </Text>
@@ -305,7 +328,7 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
               ].join(' ')}
             >
               <Text variant="caption" tone={tab === e.key ? 'onEmber' : 'secondary'} as="span">
-                {e.label}{c ? ` ${c.mapped}/${c.total}` : ''}
+                {t[e.label]}{c ? ` ${c.mapped}/${c.total}` : ''}
               </Text>
             </button>
           );
@@ -314,18 +337,20 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
 
       {loading ? (
         <Text variant="caption" tone="tertiary" as="p" className="flex items-center gap-1.5">
-          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> Loading…
+          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> {t.lwm_loading}
         </Text>
       ) : cands.length === 0 ? (
         <Text variant="caption" tone="tertiary" as="p">
-          No Lazywait {active.label.toLowerCase()} pulled yet — click “Pull from Lazywait”.
+          {fill(t.lwm_none_pulled, {
+            entity: lang === 'en' ? t[active.label].toLowerCase() : t[active.label],
+          })}
         </Text>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-con-line">
-                {['Local (EN / AR)', 'Suggested match', 'Map to Lazywait', ''].map((h, i) => (
+                {[t.lwm_col_local, t.lwm_col_suggested, t.lwm_col_map, ''].map((h, i) => (
                   <th key={h || `sp-${i}`} className={TH}>
                     <Text variant="caption" tone="tertiary" as="span">{h}</Text>
                   </th>
@@ -346,7 +371,9 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
                       {row.currentId && (
                         <span className="mt-0.5 inline-flex items-center gap-1">
                           <Check className="size-2.5 text-mint" aria-hidden="true" />
-                          <Text variant="caption" tone="success" numeric as="span">mapped: {row.currentId}</Text>
+                          <Text variant="caption" tone="success" numeric as="span">
+                            {fill(t.lwm_mapped, { id: row.currentId })}
+                          </Text>
                         </span>
                       )}
                     </td>
@@ -354,15 +381,15 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
                     <td className={TD}>
                       {suggestion ? (
                         <div>
-                          <Text variant="caption" tone="secondary" as="p">{catalogLabel(suggestion.candidate)}</Text>
+                          <Text variant="caption" tone="secondary" as="p">{catalogLabel(suggestion.candidate, t)}</Text>
                           <StatusPill
                             className="mt-0.5"
-                            label={`${suggestion.level}${suggestion.requiresConfirmation ? ' · review' : ''}`}
+                            label={`${t[LEVEL_LABEL[suggestion.level]]}${suggestion.requiresConfirmation ? t.lwm_review : ''}`}
                             tone={LEVEL_TONE[suggestion.level]}
                           />
                         </div>
                       ) : (
-                        <Text variant="caption" tone="tertiary" as="span">no suggestion</Text>
+                        <Text variant="caption" tone="tertiary" as="span">{t.lwm_no_suggestion}</Text>
                       )}
                     </td>
 
@@ -370,24 +397,24 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
                       <select
                         value={selectedId}
                         disabled={disabled}
-                        aria-label={`Lazywait mapping for ${row.nameEn || row.id}`}
+                        aria-label={fill(t.lwm_aria_map, { name: row.nameEn || row.id })}
                         onChange={(e) => setChosen((m) => ({ ...m, [row.id]: e.target.value }))}
                         className={`${SELECT} ${family}`}
                       >
-                        <option value="">— select —</option>
-                        {cands.map((c) => <option key={c.id} value={c.lazywait_id}>{catalogLabel(c)}</option>)}
+                        <option value="">{t.lwm_select}</option>
+                        {cands.map((c) => <option key={c.id} value={c.lazywait_id}>{catalogLabel(c, t)}</option>)}
                       </select>
                       {tab === 'product' && prices.length > 1 && (
                         <select
                           value={chosenPrice[row.id] ?? prices[0].price_id ?? ''}
                           disabled={disabled}
-                          aria-label={`Price for ${row.nameEn || row.id}`}
+                          aria-label={fill(t.lwm_aria_price, { name: row.nameEn || row.id })}
                           onChange={(e) => setChosenPrice((m) => ({ ...m, [row.id]: e.target.value }))}
                           className={`${SELECT} ${family}`}
                         >
                           {prices.map((pr, i) => (
                             <option key={i} value={pr.price_id ?? ''}>
-                              {(pr.name || 'price')}{pr.price_with_vat != null ? ` — ${pr.price_with_vat}` : ''}{pr.price_id ? ` (${pr.price_id})` : ''}
+                              {(pr.name || t.lwm_price_fallback)}{pr.price_with_vat != null ? ` — ${pr.price_with_vat}` : ''}{pr.price_id ? ` (${pr.price_id})` : ''}
                             </option>
                           ))}
                         </select>
@@ -405,7 +432,7 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
                           {busy === row.id
                             ? <Loader2 className="size-3 animate-spin text-on-ember" aria-hidden="true" />
                             : <Check className="size-3 text-on-ember" aria-hidden="true" />}
-                          <Text variant="caption" tone="onEmber" as="span">Confirm</Text>
+                          <Text variant="caption" tone="onEmber" as="span">{t.lwm_confirm_btn}</Text>
                         </button>
                         {row.currentId && (
                           <button
@@ -415,7 +442,7 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
                             className="ds-motion inline-flex min-h-8 items-center gap-1 rounded-[var(--radius-ds-sm)] px-2 transition-colors duration-150 hover:bg-danger-tint disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2"
                           >
                             <X className="size-3 text-danger-ds" aria-hidden="true" />
-                            <Text variant="caption" tone="danger" as="span">Clear</Text>
+                            <Text variant="caption" tone="danger" as="span">{t.lwm_clear_btn}</Text>
                           </button>
                         )}
                       </span>
@@ -429,12 +456,7 @@ export const LazywaitCatalogMapping: React.FC<{ disabled: boolean }> = ({ disabl
       )}
 
       <Text variant="caption" tone="tertiary" as="p">
-        <b>Import to App</b> makes Lazywait the menu source: it creates/updates your categories &amp; products from
-        the latest pull (prices from Lazywait), hides local items not in Lazywait, and keeps branch delivery settings.
-        Individual <b>Confirm</b> mappings below only link IDs (they never overwrite local data). A confirmed
-        mapping is used when an order is sent to the POS: the mapped price tier (price_id) and add-ons go in
-        Create Order, and delivery orders go with their address. An add-on with no mapping is not dropped; it is
-        written into the item&apos;s kitchen note instead.
+        <b>{t.lwm_import_btn}</b>{t.lwm_footer_1}<b>{t.lwm_confirm_btn}</b>{t.lwm_footer_2}
       </Text>
     </div>
   );

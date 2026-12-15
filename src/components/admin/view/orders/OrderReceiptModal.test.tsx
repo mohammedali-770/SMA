@@ -164,4 +164,17 @@ describe('OrderReceiptModal — Arabic labels (F-X14-006)', () => {
     renderReceipt({ deliveryFee: 10, syncBlockedReason: 'missing_mapping' });
     for (const label of ENGLISH) expect(screen.getByText(label), label).toBeTruthy();
   });
+
+  it('names the order statuses in Arabic, in the select and on the printed line', () => {
+    paymentRecord.mockResolvedValue(null);
+    renderReceipt({ status: 'received' }, true);
+    const select = screen.getByRole('combobox', { name: 'حالة الطلب' });
+    const options = Array.from(select.querySelectorAll('option')).map((o) => o.textContent);
+    expect(options).toEqual([
+      'تم الاستلام', 'قيد التحضير', 'جاهز (جرس الكاشير)', 'خرج للتوصيل', 'تم التسليم',
+    ]);
+    // The print-only line beside the select.
+    expect(screen.getAllByText('تم الاستلام')).toHaveLength(2);
+    expect(screen.queryByText('Received')).toBeNull();
+  });
 });

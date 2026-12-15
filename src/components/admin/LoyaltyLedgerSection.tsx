@@ -191,7 +191,9 @@ export const LoyaltyLedgerSection: React.FC<LoyaltyLedgerSectionProps> = ({
           <p className="text-sm font-black text-con-text mt-1" data-testid="loyalty-tile-members">
             {tiles.members === null ? DASH : formatCount(tiles.members)} {isRTL ? 'عميل' : 'Users'}
           </p>
-          <span className="text-[8px] text-mint-ink font-bold block mt-0.5">● Live Database</span>
+          <span className="text-[8px] text-mint-ink font-bold block mt-0.5">
+            ● {isRTL ? 'قاعدة البيانات المباشرة' : 'Live Database'}
+          </span>
         </div>
 
         <div className="bg-con-surface p-3 rounded-xl border border-con-line">
@@ -330,7 +332,7 @@ export const LoyaltyLedgerSection: React.FC<LoyaltyLedgerSectionProps> = ({
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
-                      placeholder="Pts"
+                      placeholder={isRTL ? 'نقاط' : 'Pts'}
                       value={adjustmentValue}
                       onChange={(e) =>
                         setPointAdjustments((prev) => ({ ...prev, [customer.id]: e.target.value }))

@@ -336,8 +336,7 @@ const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE
 const ANY_LETTER = /\p{L}/u;
 
 /**
- * The import's refusals, in both console languages. The older row messages
- * below are still English-only; these are new and are not.
+ * The import's refusals and row messages, in both console languages.
  */
 const MENU_CSV_TEXT = {
   notUtf8: {
@@ -384,6 +383,22 @@ const MENU_CSV_TEXT = {
         'اكتب عنواناً كاملاً يبدأ بـ https:// وبلا مسافات، أو اترك الخلية فارغة.',
     };
   },
+  empty: {
+    en: 'The CSV file is empty or missing headers.',
+    ar: 'ملف CSV فارغ أو ينقصه صف العناوين.',
+  },
+  tooFewColumns: (row: number) => ({
+    en: `Row ${row} has insufficient columns (expected at least 7 columns).`,
+    ar: `أعمدة الصف ${row} أقل من المطلوب (7 أعمدة على الأقل).`,
+  }),
+  missingFields: (row: number) => ({
+    en: `Row ${row} contains missing required fields.`,
+    ar: `في الصف ${row} حقول مطلوبة فارغة.`,
+  }),
+  badPrice: (row: number, raw: string) => ({
+    en: `Row ${row} has an invalid price: "${raw}".`,
+    ar: `السعر في الصف ${row} غير صالح: "${raw}".`,
+  }),
   badCalories: (row: number, raw: string) => ({
     en:
       `Row ${row} has an invalid calories value: "${raw}". ` +
@@ -464,7 +479,7 @@ export function parseCSVMenu(
   if (unclosedQuoteRow !== null) return refuse(MENU_CSV_TEXT.unclosedQuote(unclosedQuoteRow)[lang]);
 
   const isBlank = (cells: string[]) => cells.every((c) => c.trim() === '');
-  if (rows.slice(1).every(isBlank)) return refuse('The CSV file is empty or missing headers.');
+  if (rows.slice(1).every(isBlank)) return refuse(MENU_CSV_TEXT.empty[lang]);
 
   // The same mistake on a computer whose legacy code page has no Arabic at all
   // (English Windows, windows-1252): Excel writes "?" for every Arabic letter.
@@ -488,7 +503,7 @@ export function parseCSVMenu(
     if (isBlank(cells)) continue;
 
     if (cells.length < 7) {
-      errors.push(`Row ${i + 1} has insufficient columns (expected at least 7 columns).`);
+      errors.push(MENU_CSV_TEXT.tooFewColumns(i + 1)[lang]);
       continue;
     }
 
@@ -517,7 +532,7 @@ export function parseCSVMenu(
     const imageUrl = cells[8] ?? '';
 
     if (!catNameEn || !catNameAr || !prodNameEn || !prodNameAr || !priceRaw) {
-      errors.push(`Row ${i + 1} contains missing required fields.`);
+      errors.push(MENU_CSV_TEXT.missingFields(i + 1)[lang]);
       continue;
     }
 
@@ -526,7 +541,7 @@ export function parseCSVMenu(
     // "1,000.00" became 1, and a description shifted into this column by an
     // unquoted comma ("12 قطعة") became 12, each a wrong price on the live menu.
     if (!MENU_CSV_PRICE.test(priceRaw) || Number(priceRaw) <= 0) {
-      errors.push(`Row ${i + 1} has an invalid price: "${priceRaw}".`);
+      errors.push(MENU_CSV_TEXT.badPrice(i + 1, priceRaw)[lang]);
       continue;
     }
     const price = Number(priceRaw);

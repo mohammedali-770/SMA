@@ -133,3 +133,20 @@ describe('an order with nothing to show', () => {
     await waitFor(() => expect(container.textContent).toBe(''));
   });
 });
+
+describe('in the Arabic console (F-X14-006)', () => {
+  it('labels every row in Arabic and keeps the stored values as they are', async () => {
+    record.mockResolvedValue(rec({ failure_message_safe: 'Card declined' }));
+    render(<PaymentDetails order={order} isAccountant={false} isRTL />);
+
+    expect(await screen.findByText('Moyasar')).toBeTruthy();
+    for (const label of ['مزوّد الدفع', 'رقم الدفعة', 'الحالة لدى المزوّد', 'البطاقة', 'ملاحظة']) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+    for (const english of ['Payment provider', 'Payment ID', 'Provider status', 'Card', 'Note']) {
+      expect(screen.queryByText(english)).toBeNull();
+    }
+    expect(screen.getByText('pay_7f3a')).toBeTruthy();
+    expect(screen.getByText('mada •••• 4242')).toBeTruthy();
+  });
+});
