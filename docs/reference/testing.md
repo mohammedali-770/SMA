@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**360 TypeScript test files declaring 5180 test blocks, plus 123 SQL suites.**
+**360 TypeScript test files declaring 5181 test blocks, plus 123 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -311,13 +311,13 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-160 files, 2139 declared test blocks.
+160 files, 2140 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
 | `src/App.test.tsx` | 22 | console shell — unknown identity (#415 P1) |
 | `src/components/admin/AccountDeletionReviewPanel.test.tsx` | 9 | AccountDeletionReviewPanel |
-| `src/components/admin/adminLocales.test.ts` | 3 | admin console copy (ADMIN_LOCALES) |
+| `src/components/admin/adminLocales.test.ts` | 4 | admin console copy (ADMIN_LOCALES) |
 | `src/components/admin/BranchDataImportPanel.test.tsx` | 12 | BranchDataImportPanel — working hours |
 | `src/components/admin/branchDeletion.test.ts` | 7 | branchDeletionConfirmation |
 | `src/components/admin/BranchEditModal.test.tsx` | 16 | BranchEditModal — working hours |

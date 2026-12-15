@@ -30,4 +30,13 @@ describe('admin console copy (ADMIN_LOCALES)', () => {
     expect(ADMIN_LOCALES.en.integ_ago).toContain('{age}');
     expect(ADMIN_LOCALES.ar.integ_ago).toContain('{age}');
   });
+
+  // F-WAD-07-017: the Order Integrity caption claimed alerts are never sent
+  // "in v1", which turns false the moment external alert email is enabled.
+  it('does not claim integrity alerts are never sent', () => {
+    expect(ADMIN_LOCALES.en.integ_sub).not.toMatch(/v1|not dispatched/i);
+    expect(ADMIN_LOCALES.ar.integ_sub).not.toContain('الإصدار الأول');
+    expect(ADMIN_LOCALES.en.integ_sub).toContain('Alerts inbox');
+    expect(ADMIN_LOCALES.ar.integ_sub).toContain('صندوق التنبيهات');
+  });
 });
