@@ -43,13 +43,38 @@ const KEY = 'sm-ops-lang-v2';
  */
 export const OPS_LANG_EVENT = 'sm-ops-lang-change';
 
-function readStored(fallback: OpsLang): OpsLang {
+function asLang(v: unknown): OpsLang | null {
+  return v === 'en' || v === 'ar' ? v : null;
+}
+
+/** The stored CHOICE, or null when none was made or storage is unavailable. */
+function readChoice(): OpsLang | null {
   try {
-    const v = window.localStorage.getItem(KEY);
-    return v === 'en' || v === 'ar' ? v : fallback;
+    return asLang(window.localStorage.getItem(KEY));
   } catch {
-    return fallback;
+    return null;
   }
+}
+
+function readStored(fallback: OpsLang): OpsLang {
+  return readChoice() ?? fallback;
+}
+
+/**
+ * Call `onChoice` when ANOTHER tab records a language choice. The `storage`
+ * event fires only in other tabs, so this never echoes this tab's own write.
+ * A cleared or corrupt value is ignored: it is not a choice (F-DELTA-13-001).
+ */
+function useOtherTabChoice(onChoice: (lang: OpsLang) => void): void {
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== KEY) return;
+      const next = asLang(e.newValue);
+      if (next) onChoice(next);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [onChoice]);
 }
 
 export interface OpsLangValue {
@@ -84,6 +109,10 @@ export function useOpsLang(fallback: OpsLang = 'ar'): OpsLangValue {
     chosen.current = true;
     setLang((p) => (p === 'ar' ? 'en' : 'ar'));
   }, []);
+  // A choice made in another tab moves this console too, as it moves the shell
+  // (F-DELTA-13-001). Adopting it is not a new choice here, so nothing is
+  // re-announced unless this tab had chosen before, and then only the same value.
+  useOtherTabChoice(setLang);
   const t = useCallback((key: OpsStringKey) => opsT(lang, key), [lang]);
 
   return useMemo(
@@ -107,24 +136,29 @@ export interface OpsLangFollower {
  * access notices) already does both, and a second writer mounted ABOVE the admin
  * dashboard would run its effect after the dashboard's and put the document
  * back on the wrong language. `fallback` is read on every render, so it may
- * change with the audience without remounting anything.
+ * change with the audience without remounting anything; storage is not.
  */
 export function useOpsLangFollower(fallback: OpsLang): OpsLangFollower {
-  const [chosen, setChosen] = useState<OpsLang | null>(null);
+  // The latest choice this page has seen: the stored one at mount, then a toggle
+  // in this page (the custom event) or in another tab (the `storage` event).
+  //
+  // Storage is read ONCE, at mount, like `useOpsLang` (F-DELTA-13-001). Reading
+  // it on every render let the shell take a language another tab had written
+  // while the console it wraps kept its own, so one screen showed both.
+  const [chosen, setChosen] = useState<OpsLang | null>(readChoice);
 
   useEffect(() => {
     const onChange = (e: Event) => {
-      const next = (e as CustomEvent<OpsLang>).detail;
-      if (next === 'en' || next === 'ar') setChosen(next);
+      const next = asLang((e as CustomEvent<OpsLang>).detail);
+      if (next) setChosen(next);
     };
     window.addEventListener(OPS_LANG_EVENT, onChange);
     return () => window.removeEventListener(OPS_LANG_EVENT, onChange);
   }, []);
+  useOtherTabChoice(setChosen);
 
-  const stored = readStored(fallback);
-  // A choice made in this page wins over storage (which may be unavailable);
-  // before any choice, the stored value, then the audience's fallback.
-  const lang: OpsLang = chosen ?? stored;
+  // Before any choice, the audience's fallback.
+  const lang: OpsLang = chosen ?? fallback;
   return useMemo(
     () => ({
       lang,

@@ -256,6 +256,19 @@ describe('StaffMfaGate', () => {
     expect(mocks.getAal).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps a code typed in Arabic-Indic or Extended Arabic-Indic digits (F-X14-010)', async () => {
+    mocks.getAal.mockResolvedValue(aal('aal1', 'aal2'));
+    mocks.listFactors.mockResolvedValue(factors([{ id: 'factor-1', status: 'verified' }]));
+
+    render(<StaffMfaGate><div>Protected staff console</div></StaffMfaGate>);
+    const input = await screen.findByLabelText('Authenticator code');
+    fireEvent.change(input, { target: { value: '١٢٣٤٥٦' } });
+    expect((screen.getByLabelText('Authenticator code') as HTMLInputElement).value).toBe('123456');
+    fireEvent.change(input, { target: { value: '۶۵۴۳۲۱' } });
+    expect((screen.getByLabelText('Authenticator code') as HTMLInputElement).value).toBe('654321');
+    expect((screen.getByRole('button', { name: 'Verify and continue' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it('keeps the console up when the re-check itself fails', async () => {
     mocks.getAal
       .mockResolvedValueOnce(aal('aal2'))

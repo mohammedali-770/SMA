@@ -1,6 +1,14 @@
-import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { describe, it, expect, vi } from 'vitest';
+
+const breadcrumbs = vi.hoisted(() => ({ add: vi.fn() }));
+vi.mock('../lib/observability', () => ({ addSafeWebBreadcrumb: breadcrumbs.add }));
+
 import {
-  ORDERS_BUMP_FLOOR_MS, ORDER_STATUS_TRANSITIONS, canTransitionOrder, trimOrderWindow,
+  ORDERS_BUMP_FLOOR_MS, ORDER_STATUS_TRANSITIONS, canTransitionOrder, refreshAfterSavedWrite,
+  trimOrderWindow,
 } from './AppContext';
 import { Order, OrderStatus } from '../types';
 
@@ -122,5 +130,32 @@ describe('the realtime refetch floor', () => {
     // row. The previous 500ms debounce turned a rush into roughly two full
     // order refetches per second.
     expect(ORDERS_BUMP_FLOOR_MS).toBe(3_000);
+  });
+});
+
+describe('refreshAfterSavedWrite (F-DELTA-14-001)', () => {
+  it('resolves when the refresh fails, recording a breadcrumb rather than an error to show', async () => {
+    breadcrumbs.add.mockClear();
+    await expect(refreshAfterSavedWrite(() => Promise.reject(new Error('offline')))).resolves.toBeUndefined();
+    expect(breadcrumbs.add).toHaveBeenCalledTimes(1);
+    expect(breadcrumbs.add.mock.calls[0][0]).toMatchObject({ level: 'warning' });
+    // The event name only: no error text reaches the breadcrumb.
+    expect(JSON.stringify(breadcrumbs.add.mock.calls[0][0])).not.toContain('offline');
+  });
+
+  it('records nothing when the refresh succeeds', async () => {
+    breadcrumbs.add.mockClear();
+    const refresh = vi.fn().mockResolvedValue(undefined);
+    await refreshAfterSavedWrite(refresh);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(breadcrumbs.add).not.toHaveBeenCalled();
+  });
+
+  it('updateProduct refreshes through it, so a failed refresh never reaches the "Save failed" banner', () => {
+    const src = readFileSync(join(__dirname, 'AppContext.tsx'), 'utf8');
+    const body = src.slice(src.indexOf('const updateProduct = async'), src.indexOf('const setProductEarnsPoints'));
+    expect(body).toMatch(/await refreshAfterSavedWrite\(refreshCatalog\)/);
+    // setWriteError appears once: for the failed WRITE, not for the refresh.
+    expect(body.match(/setWriteError\(/g)).toHaveLength(1);
   });
 });

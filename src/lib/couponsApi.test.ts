@@ -202,10 +202,14 @@ describe('toIso', () => {
     expect(toIso('')).toBeNull();
   });
 
-  it('interprets the wall-clock string in the operator browser zone', () => {
-    // The point of the helper: a bare 'YYYY-MM-DDTHH:mm' sent to timestamptz
-    // would be read in the DATABASE zone instead.
-    expect(toIso('2026-09-10T09:00')).toBe(new Date('2026-09-10T09:00').toISOString());
+  it('interprets the wall-clock string as Riyadh time, whatever the browser zone (F-X14-014)', async () => {
+    // A bare 'YYYY-MM-DDTHH:mm' sent to timestamptz would be read in the
+    // DATABASE zone; read in the browser's zone it moved with the administrator.
+    for (const zone of ['Asia/Riyadh', 'UTC', 'Europe/London', 'America/Los_Angeles']) {
+      await inZone(zone, () => {
+        expect(toIso('2026-09-10T09:00')).toBe('2026-09-10T06:00:00.000Z');
+      });
+    }
   });
 });
 
@@ -356,47 +360,36 @@ async function inZone<T>(zone: string, fn: () => T | Promise<T>): Promise<T> {
   }
 }
 
-describe('toLocalInputValue — the exact inverse of toIso, in every zone', () => {
-  // Riyadh midnight; both 2026 daylight-saving changes in London and Los
-  // Angeles, either side of each; seconds and milliseconds; and UTC.
-  const CASES: [zone: string, iso: string, shown: string][] = [
-    ['Asia/Riyadh', '2026-11-30T21:00:00Z', '2026-12-01T00:00'],
-    ['Asia/Riyadh', '2026-12-31T20:59:00Z', '2026-12-31T23:59'],
-    ['Asia/Riyadh', '2026-11-30T21:00:30Z', '2026-12-01T00:00:30'],
-    ['Asia/Riyadh', '2026-11-30T21:00:00.250Z', '2026-12-01T00:00:00.250'],
-    ['Europe/London', '2026-03-29T00:59:00Z', '2026-03-29T00:59'],
-    ['Europe/London', '2026-03-29T01:00:00Z', '2026-03-29T02:00'],
-    ['Europe/London', '2026-07-01T23:00:00Z', '2026-07-02T00:00'],
-    ['Europe/London', '2026-10-25T00:30:00Z', '2026-10-25T01:30'],
-    ['Europe/London', '2026-10-25T02:00:00Z', '2026-10-25T02:00'],
-    ['Europe/London', '2026-12-01T00:00:00Z', '2026-12-01T00:00'],
-    ['America/Los_Angeles', '2026-03-08T09:59:00Z', '2026-03-08T01:59'],
-    ['America/Los_Angeles', '2026-03-08T10:00:00Z', '2026-03-08T03:00'],
-    ['America/Los_Angeles', '2026-11-01T08:30:00Z', '2026-11-01T01:30'],
-    ['America/Los_Angeles', '2026-11-01T10:00:00Z', '2026-11-01T02:00'],
-    ['America/Los_Angeles', '2026-12-01T08:00:00Z', '2026-12-01T00:00'],
-    ['UTC', '2026-11-30T21:00:00Z', '2026-11-30T21:00'],
+describe('toLocalInputValue — the exact inverse of toIso, in Riyadh time, in every zone', () => {
+  // Riyadh midnight and the last minute of a year; seconds and milliseconds;
+  // read from browsers in four zones, two of them across a daylight-saving
+  // change. The field shows the same Riyadh wall clock in every one (F-X14-014).
+  const ZONES = ['Asia/Riyadh', 'UTC', 'Europe/London', 'America/Los_Angeles'];
+  const CASES: [iso: string, shown: string][] = [
+    ['2026-11-30T21:00:00Z', '2026-12-01T00:00'],
+    ['2026-12-31T20:59:00Z', '2026-12-31T23:59'],
+    ['2026-11-30T21:00:30Z', '2026-12-01T00:00:30'],
+    ['2026-11-30T21:00:00.250Z', '2026-12-01T00:00:00.250'],
+    // London and Los Angeles change their clocks at these instants; Riyadh does not.
+    ['2026-03-29T01:00:00Z', '2026-03-29T04:00'],
+    ['2026-10-25T00:30:00Z', '2026-10-25T03:30'],
+    ['2026-11-01T09:30:00Z', '2026-11-01T12:30'],
   ];
 
-  it.each(CASES)('%s: %s shows as %s and converts back to the same instant', async (zone, iso, shown) => {
-    await inZone(zone, () => {
-      expect(toLocalInputValue(iso)).toBe(shown);
-      expect(toIso(toLocalInputValue(iso))).toBe(new Date(iso).toISOString());
+  for (const zone of ZONES) {
+    it.each(CASES)(`${zone}: %s shows as %s and converts back to the same instant`, async (iso, shown) => {
+      await inZone(zone, () => {
+        expect(toLocalInputValue(iso)).toBe(shown);
+        expect(toIso(toLocalInputValue(iso))).toBe(new Date(iso).toISOString());
+      });
     });
-  });
+  }
 
-  it('cannot round-trip the second pass of a repeated hour — the one thing a wall clock cannot name', async () => {
-    // London's clocks go back at 02:00 BST on 25 October 2026, so 01:30 happens
-    // twice. The field can only say "01:30", and new Date() reads that as the
-    // first one. This is why an UNTOUCHED field is not re-parsed on save.
-    await inZone('Europe/London', () => {
-      expect(toLocalInputValue('2026-10-25T01:30:00Z')).toBe('2026-10-25T01:30');
-      expect(toIso('2026-10-25T01:30')).toBe('2026-10-25T00:30:00.000Z');
-    });
-    await inZone('America/Los_Angeles', () => {
-      expect(toLocalInputValue('2026-11-01T09:30:00Z')).toBe('2026-11-01T01:30');
-      expect(toIso('2026-11-01T01:30')).toBe('2026-11-01T08:30:00.000Z');
-    });
+  it('a time typed in another zone is stored as the same instant as in Riyadh', async () => {
+    const stored = await Promise.all(
+      ZONES.map((zone) => inZone(zone, () => toIso('2026-12-01T23:00'))),
+    );
+    expect(new Set(stored)).toEqual(new Set(['2026-12-01T20:00:00.000Z']));
   });
 
   it('is blank for no value or a value that is not an instant', () => {
@@ -420,8 +413,9 @@ describe('a Bounds save writes an untouched expiry back exactly, in every zone',
   const STORED: [zone: string, stored: string][] = [
     // The shape PostgREST returns, for 00:00 on 1 December in Riyadh.
     ['Asia/Riyadh', '2026-11-30T21:00:00+00:00'],
-    // The second 01:30 of the night the clocks go back: the round trip alone
-    // would write it an hour earlier.
+    // Browsers in zones that repeat an hour each autumn, at that hour. The
+    // field is Riyadh time, so nothing is ambiguous, but the stored value is
+    // still what is written back.
     ['Europe/London', '2026-10-25T01:30:00+00:00'],
     ['America/Los_Angeles', '2026-11-01T09:30:00+00:00'],
     // Microseconds, which a JavaScript Date cannot even hold.
@@ -456,9 +450,9 @@ describe('a Bounds save writes an untouched expiry back exactly, in every zone',
 
   it('boundsEndsAt is the rule on its own', async () => {
     await inZone('Europe/London', () => {
-      const stored = '2026-10-25T01:30:00+00:00';
+      const stored = '2026-10-25T01:30:00.123456+00:00';
       expect(boundsEndsAt(toLocalInputValue(stored), stored)).toBe(stored);
-      expect(boundsEndsAt('2026-10-25T01:30', null)).toBe('2026-10-25T00:30:00.000Z');
+      expect(boundsEndsAt('2026-10-25T04:30', null)).toBe('2026-10-25T01:30:00.000Z');
       expect(boundsEndsAt('', stored)).toBeNull();
     });
   });

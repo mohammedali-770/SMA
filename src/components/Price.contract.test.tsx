@@ -14,6 +14,7 @@ import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { Price } from './Price';
+import { SaudiRiyalSymbol } from './SaudiRiyalSymbol';
 
 afterEach(cleanup);
 
@@ -101,6 +102,22 @@ describe('accessibility label', () => {
   it('announces the amount in Arabic when the language is passed', () => {
     render(<Price amount={93} lang="ar" />);
     expect(screen.getByLabelText(/ريال سعودي/)).toBeTruthy();
+  });
+
+  it('exposes the label as the accessible NAME, not an unsupported attribute (F-X14-008)', () => {
+    // aria-label on a role-less span is ignored by most assistive technology;
+    // role="img" makes it the element's name. The glyph inside is decorative.
+    const { container } = render(<Price amount={93} />);
+    expect(screen.getByRole('img', { name: /93.*Saudi Riyal/ })).toBe(priceEl());
+    const svg = container.querySelector('svg')!;
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    expect(svg.hasAttribute('role')).toBe(false);
+    expect(svg.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('a standalone symbol with a title is still a named image', () => {
+    render(<SaudiRiyalSymbol />);
+    expect(screen.getByRole('img', { name: 'Saudi Riyal' })).toBeTruthy();
   });
 
   it('includes the prefix so a discount is not announced as a charge', () => {

@@ -167,6 +167,8 @@ export function riyadhMonthRange(now: Date = new Date()): { start: string; end: 
  * would only ever return this value and the constant is checkable by eye.
  */
 const RIYADH_UTC_OFFSET = '+03:00';
+/** The same offset in milliseconds, for reading an instant as Riyadh wall time. */
+const RIYADH_UTC_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 /**
  * The UTC instant at which a Riyadh calendar day ("YYYY-MM-DD") begins.
@@ -186,6 +188,59 @@ export function riyadhNextDay(date: string): string {
   const [year, month, day] = date.split('-').map(Number);
   // Date.UTC normalises an out-of-range day, so day+1 past the month end rolls.
   return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+}
+
+/** The shapes an `<input type="datetime-local">` produces: minutes, seconds or milliseconds. */
+const DATETIME_LOCAL = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/;
+
+/**
+ * A `datetime-local` value read as RIYADH wall time, as the instant it names
+ * (ISO, UTC); `null` for an empty field (F-X14-014).
+ *
+ * The field yields a wall clock with no offset. The console shows every stored
+ * window in Riyadh (`riyadhDateOnly`, `formatRiyadhDateTimeSeconds`), so the
+ * field is read in Riyadh too, whatever zone the administrator's browser is in.
+ * Reading it in the browser's zone meant an administrator abroad typed one clock
+ * and the list then showed another. Riyadh has no daylight saving, so every wall
+ * time names exactly one instant, and this and `isoToRiyadhInput` are exact
+ * inverses.
+ *
+ * Throws on a value that is not a `datetime-local` shape rather than returning
+ * `null`, which would silently clear a bound.
+ */
+export function riyadhInputToIso(value: string): string | null {
+  if (value === '') return null;
+  const m = DATETIME_LOCAL.exec(value);
+  const instant = m
+    ? new Date(`${m[1]}T${m[2]}:${m[3]}:${m[4] ?? '00'}.${(m[5] ?? '0').padEnd(3, '0')}${RIYADH_UTC_OFFSET}`)
+    : null;
+  if (!instant || Number.isNaN(instant.getTime())) {
+    throw new Error(`riyadhInputToIso: expected a datetime-local value, received ${JSON.stringify(value)}`);
+  }
+  return instant.toISOString();
+}
+
+/**
+ * A stored instant as the `datetime-local` value that names it in RIYADH wall
+ * time: the inverse of `riyadhInputToIso`. Blank for no value or a value that is
+ * not an instant. Seconds and milliseconds are appended only when present: a
+ * value the console wrote is minute-aligned and renders as `YYYY-MM-DDTHH:mm`,
+ * the shape a browser normalises such a value to.
+ */
+export function isoToRiyadhInput(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  // Shift by the fixed offset and read the UTC fields: that IS Riyadh wall time.
+  const r = new Date(d.getTime() + RIYADH_UTC_OFFSET_MS);
+  const two = (n: number) => String(n).padStart(2, '0');
+  const date = `${String(r.getUTCFullYear()).padStart(4, '0')}-${two(r.getUTCMonth() + 1)}-${two(r.getUTCDate())}`;
+  let value = `${date}T${two(r.getUTCHours())}:${two(r.getUTCMinutes())}`;
+  const seconds = r.getUTCSeconds();
+  const millis = r.getUTCMilliseconds();
+  if (seconds !== 0 || millis !== 0) value += `:${two(seconds)}`;
+  if (millis !== 0) value += `.${String(millis).padStart(3, '0')}`;
+  return value;
 }
 
 /** "YYYY-MM-DD", the shape an `<input type="date">` produces when it has a value. */

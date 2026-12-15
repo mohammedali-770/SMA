@@ -29,8 +29,6 @@ function mockContext(lang: 'en' | 'ar', over: Record<string, unknown> = {}) {
       primaryColor: '#422e87',
       secondaryColor: '#e02d3d',
       vatPercentage: 15,
-      instagram: '',
-      twitter: '',
     },
     updateBrandSettings: vi.fn(),
     loyaltySettings: {

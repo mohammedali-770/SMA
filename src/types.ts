@@ -261,8 +261,6 @@ export interface BrandSettings {
   primaryColor: string;
   secondaryColor: string;
   vatPercentage: number;
-  instagram: string;
-  twitter: string;
 }
 
 // (Removed ProductBranchAvailability, LazywaitSettings, SmsSettings,

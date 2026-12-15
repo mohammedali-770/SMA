@@ -160,3 +160,60 @@ describe('useOpsLangFollower (the console shell)', () => {
     expect(document.documentElement.lang).toBe('fr');
   });
 });
+
+describe('another tab changes the language (F-DELTA-13-001)', () => {
+  function otherTabWrites(value: string | null) {
+    // What another tab's write looks like here: storage already holds the value
+    // and a `storage` event arrives; this tab's own writes raise no such event.
+    if (value === null) window.localStorage.removeItem(KEY);
+    else window.localStorage.setItem(KEY, value);
+    window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: value }));
+  }
+
+  it('the shell does not re-read storage on render, so it cannot leave the console behind', () => {
+    const shell = renderHook(() => useOpsLangFollower('ar'));
+    const console_ = renderHook(() => useOpsLang('ar'));
+    // Storage changes with no event (the audit's reproduction), then both render.
+    window.localStorage.setItem(KEY, 'en');
+    shell.rerender();
+    console_.rerender();
+    expect(shell.result.current.lang).toBe(console_.result.current.lang);
+    expect(shell.result.current.lang).toBe('ar');
+  });
+
+  it('a choice made in another tab moves the console and the shell together', () => {
+    const shell = renderHook(() => useOpsLangFollower('ar'));
+    const console_ = renderHook(() => useOpsLang('ar'));
+    act(() => otherTabWrites('en'));
+    expect(console_.result.current.lang).toBe('en');
+    expect(shell.result.current.lang).toBe('en');
+
+    act(() => otherTabWrites('ar'));
+    expect(console_.result.current.lang).toBe('ar');
+    expect(shell.result.current.lang).toBe('ar');
+  });
+
+  it('another tab wins over an earlier choice made in this tab', () => {
+    const shell = renderHook(() => useOpsLangFollower('ar'));
+    const console_ = renderHook(() => useOpsLang('ar'));
+    act(() => console_.result.current.toggle());
+    expect(shell.result.current.lang).toBe('en');
+
+    act(() => otherTabWrites('ar'));
+    expect(console_.result.current.lang).toBe('ar');
+    expect(shell.result.current.lang).toBe('ar');
+  });
+
+  it('ignores a cleared or corrupt value, and events for other keys', () => {
+    const shell = renderHook(() => useOpsLangFollower('ar'));
+    const console_ = renderHook(() => useOpsLang('ar'));
+    act(() => otherTabWrites('en'));
+    act(() => otherTabWrites(null));
+    act(() => otherTabWrites('fr'));
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: 'something-else', newValue: 'ar' }));
+    });
+    expect(console_.result.current.lang).toBe('en');
+    expect(shell.result.current.lang).toBe('en');
+  });
+});

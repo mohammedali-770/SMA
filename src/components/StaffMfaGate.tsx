@@ -7,6 +7,7 @@ import { Card } from '../design-system/ui/Card';
 import { Notice } from '../design-system/ui/Notice';
 import { Text } from '../design-system/ui/Text';
 import { supabase } from '../lib/supabase';
+import { sanitizeCodeDigits } from '../lib/otpDigits';
 
 type GateMode = 'checking' | 'needs_enrollment' | 'enrolling' | 'challenge' | 'awaiting_confirmation' | 'ready';
 
@@ -196,7 +197,9 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
   };
 
   const verify = async () => {
-    const normalized = code.replace(/\s/g, '');
+    // Already digits-only from the field; folded again in case `code` was set
+    // any other way (F-X14-010).
+    const normalized = sanitizeCodeDigits(code, 6);
     if (!/^\d{6}$/.test(normalized)) {
       setError('Enter the 6-digit code from your authenticator app.');
       return;
@@ -321,7 +324,7 @@ export const StaffMfaGate: React.FC<React.PropsWithChildren> = ({ children }) =>
               autoComplete="one-time-code"
               maxLength={6}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={(e) => setCode(sanitizeCodeDigits(e.target.value, 6))}
               onKeyDown={(e) => { if (e.key === 'Enter') void verify(); }}
               placeholder="000000"
               className="min-h-12 w-full rounded-[var(--radius-ds-md)] border border-con-line bg-con-surface px-3 text-center font-ds-num text-xl tracking-[0.3em] text-con-text focus-visible:outline-2 focus-visible:outline-offset-2"

@@ -74,9 +74,12 @@ describe('console typography follows the active language', () => {
   });
 
   it('numeric wins over language — a structured number is mono in both', () => {
+    // The text sits in the bidi isolate `numeric` adds (F-X14-007); the family
+    // class is on the Text element around it.
     withLang('ar', <Text numeric>1042</Text>);
-    expect(screen.getByText('1042').className).toContain(NUM);
-    expect(screen.getByText('1042').className).not.toContain(AR);
+    const el = screen.getByText('1042').closest('p')!;
+    expect(el.className).toContain(NUM);
+    expect(el.className).not.toContain(AR);
   });
 
   it('renders OUTSIDE a provider without throwing, falling back to Latin', () => {

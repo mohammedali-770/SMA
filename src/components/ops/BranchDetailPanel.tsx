@@ -65,6 +65,10 @@ export const BranchDetailPanel: React.FC<{
   // rendered "Mild، Hot" to an English-speaking operator.
   const joinNames = (names: string[]) => names.join(isRTL ? '، ' : ', ');
   const name = isRTL ? branch.nameAr : branch.nameEn;
+  // Each contact is rendered in its own left-to-right isolate (F-X14-007).
+  // Joined into one string, the phone's leading plus and the email could be
+  // reordered against each other inside an Arabic panel.
+  const contacts = [branch.phone, branch.email].filter((v): v is string => Boolean(v));
 
   return (
     <AdminModal title={name} isRTL={isRTL} onClose={onClose} size="lg" dismissable={!busy}>
@@ -75,7 +79,14 @@ export const BranchDetailPanel: React.FC<{
         <div className="space-y-1">
           <Text variant="label" as="h3">{t('contactLabel')}</Text>
           <Text variant="caption" tone="secondary" as="p" numeric>
-            {[branch.phone, branch.email].filter(Boolean).join(' · ') || '—'}
+            {contacts.length > 0
+              ? contacts.map((v, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 ? ' · ' : null}
+                    <span dir="ltr">{v}</span>
+                  </React.Fragment>
+                ))
+              : '—'}
           </Text>
           <Text variant="caption" tone="tertiary" as="p">
             {isRTL ? branch.addressAr : branch.addressEn}

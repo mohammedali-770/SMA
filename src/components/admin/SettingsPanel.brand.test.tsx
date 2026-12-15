@@ -32,8 +32,6 @@ function mockContext(lang: 'en' | 'ar') {
       primaryColor: '#422e87',
       secondaryColor: '#e02d3d',
       vatPercentage: 15,
-      instagram: '',
-      twitter: '',
     },
     updateBrandSettings,
     loyaltySettings: {},

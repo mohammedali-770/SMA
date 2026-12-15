@@ -17,8 +17,6 @@ export const INITIAL_BRAND_SETTINGS: BrandSettings = {
   primaryColor: '#422e87',
   secondaryColor: '#e02d3d',
   vatPercentage: 15,
-  instagram: 'spicymeal_sa',
-  twitter: 'spicymeal_sa',
 };
 
 // (Removed INITIAL_LAZYWAIT_SETTINGS, INITIAL_PAYMENT_SETTINGS, INITIAL_SMS_SETTINGS

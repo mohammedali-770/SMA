@@ -80,10 +80,18 @@ would have rendered those two codes perfectly and told the operator nothing:
   field, and the save read the field back as the browser's own time. In Riyadh
   every save moved the expiry **three hours earlier**, a save that changed only
   the usage limit included, and the shift added up with each save. The field
-  now shows the stored instant on the browser's clock (`toLocalInputValue`, the
+  now shows the stored instant on the Riyadh clock (`toLocalInputValue`, the
   exact inverse of `toIso`). An expiry left as it was loaded is written back as
-  the stored value itself (`boundsEndsAt`), so it cannot move even in the one
-  hour a year that a daylight-saving zone repeats.
+  the stored value itself (`boundsEndsAt`), so a stored value with microseconds
+  is not rounded by the round trip.
+- **The start and end fields are Riyadh time, in every browser (since
+  2026-12-15, audit F-X14-014).** They used to be read and shown in the
+  browser's own zone while the list showed Riyadh dates, so an administrator
+  abroad typed one clock and read another. The create form and the Bounds editor
+  now convert through `riyadhInputToIso` and `isoToRiyadhInput`
+  (`src/utils/calculations.ts`); in Riyadh nothing changes. Stored values are
+  instants and are not rewritten; the server compares instants, so only what a
+  new entry means moved.
 - **The list's dates are Riyadh calendar dates.** It sliced the UTC string, so a
   code starting or ending between 00:00 and 02:59 Riyadh, midnight included,
   was listed on the day before.

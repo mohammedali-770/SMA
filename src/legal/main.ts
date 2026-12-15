@@ -70,7 +70,9 @@ const COPY: Record<Lang, Copy> = {
   ar: {
     heading: 'السياسات والأحكام',
     intro: 'سبايسي ميل — سياسات التطبيق والمطاعم.',
-    back: '← جميع المستندات',
+    // Points RIGHT: the page is right to left, so "back" is towards the start
+    // of the line, and the arrow is not a mirrored character (F-X14-013).
+    back: '→ جميع المستندات',
     loading: 'جارٍ التحميل…',
     failed: 'تعذّر تحميل المستندات الآن. يُرجى المحاولة مرة أخرى أو التواصل معنا أدناه.',
     missing: 'هذا المستند غير متاح. اختر مستنداً من القائمة أدناه.',
