@@ -37,10 +37,16 @@ export function Price({
   // number in the product, and the console had it mono in some tables and
   // proportional in others depending on who remembered the class. Tabular
   // figures also stop a column of totals jittering as digits change.
+  //
+  // `role="img"` is what makes the label the element's NAME (F-X14-008): on a
+  // role-less span `aria-label` is not supported, so a screen reader ignored it
+  // and read the bare digits with no currency. The symbol inside is decorative
+  // (`title=""`), so it is hidden rather than announced as a nameless image.
   return (
     <span
       className={`num${className ? ` ${className}` : ''}`}
       dir="ltr"
+      role="img"
       aria-label={priceAccessibilityLabel(amount, lang, prefix)}
       style={{ unicodeBidi: 'isolate', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '0.2em' }}
     >

@@ -8,13 +8,13 @@
  * before, and an operator checking "does double points start on Friday?" read
  * Thursday. Only the network call is mocked; the panel renders for real.
  */
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LoyaltyCampaign } from '../../lib/loyaltyCampaignsApi';
 
-const api = vi.hoisted(() => ({ list: vi.fn() }));
+const api = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn() }));
 vi.mock('../../lib/loyaltyCampaignsApi', () => ({ loyaltyCampaigns: api }));
 vi.mock('../../context/AppContext', () => ({
   AppContext: React.createContext(undefined),
@@ -63,5 +63,32 @@ describe('LoyaltyCampaignsPanel — the dates in the list', () => {
     render(<LoyaltyCampaignsPanel isRTL={false} readOnly />);
     await screen.findByText('Double points');
     expect(screen.getByText('2026-12-04 → —')).toBeTruthy();
+  });
+});
+
+describe('the create form reads its window as Riyadh time (F-X14-014)', () => {
+  it('stores the same instant from a browser in another zone', async () => {
+    const before = process.env.TZ;
+    process.env.TZ = 'America/Los_Angeles';
+    try {
+      api.list.mockResolvedValue([]);
+      api.create.mockResolvedValue(undefined);
+      const { container } = render(<LoyaltyCampaignsPanel isRTL={false} readOnly={false} />);
+      const set = (id: string, value: string) =>
+        fireEvent.change(container.querySelector(`#${id}`)!, { target: { value } });
+      set('lc-en', 'Double points');
+      set('lc-ar', 'نقاط مضاعفة');
+      set('lc-s', '2026-12-04T00:00');
+      set('lc-e', '2026-12-05T23:59');
+      fireEvent.click(screen.getByRole('button', { name: 'Create campaign' }));
+      await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
+      expect(api.create.mock.calls[0][0]).toMatchObject({
+        starts_at: '2026-12-03T21:00:00.000Z',
+        ends_at: '2026-12-05T20:59:00.000Z',
+      });
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
   });
 });

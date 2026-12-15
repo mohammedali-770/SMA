@@ -52,7 +52,11 @@ interface Props extends React.HTMLAttributes<HTMLElement> {
    * label is still a label — so the element is always explicit.
    */
   as?: Element;
-  /** Structured numbers (money, counts, refs, timestamps) render mono. */
+  /**
+   * Structured numbers (money, counts, refs, phones, timestamps) render mono,
+   * and their content is bidi-isolated with its direction taken from the
+   * content itself (F-X14-007). See the comment in the body.
+   */
   numeric?: boolean;
   className?: string;
   children: React.ReactNode;
@@ -71,12 +75,25 @@ export function Text({
   // provider, which would make this primitive unrenderable in a unit test.
   const family = useDsFontClass(numeric);
 
+  // A numeric run is wrapped in `<bdi dir="auto">` (F-X14-007). Without it, a
+  // phone such as "+9665…" inside an Arabic paragraph is resolved right to
+  // left and its plus sign is drawn after the digits.
+  //
+  // NOT the `.num` class, deliberately. `.num` forces `direction: ltr`, and many
+  // `numeric` call sites hold a number INSIDE an Arabic phrase ("3 عناصر غير
+  // متاحة", "12.00 ر.س", "يعود خلال 5 د"); forcing those left to right would
+  // reverse the phrase's word order. `dir="auto"` takes the direction from the
+  // first strong character instead: a run with none (a phone, a date, a time,
+  // a count) or a Latin first letter (an order number, an email) reads left to
+  // right, and a run that starts with an Arabic word stays right to left as
+  // before. The wrapper is inline and inside the element, so the element keeps
+  // the page's direction and its alignment does not move.
   return (
     <Tag
       {...rest}
       className={[family, VARIANT[variant], TONE[tone], className].filter(Boolean).join(' ')}
     >
-      {children}
+      {numeric ? <bdi dir="auto">{children}</bdi> : children}
     </Tag>
   );
 }

@@ -11,6 +11,8 @@ import {
   formatRiyadhDateTimeSeconds,
   formatRiyadhTimeSeconds,
   riyadhDateOnly,
+  riyadhInputToIso,
+  isoToRiyadhInput,
   riyadhDayStartIso,
   riyadhMonthRange,
   riyadhNextDay,
@@ -679,5 +681,65 @@ describe('the converters fail with a description, not RangeError', () => {
 
   it('does not throw RangeError any more', () => {
     expect(() => riyadhDayStartIso('')).not.toThrow(RangeError);
+  });
+});
+
+describe('riyadhInputToIso / isoToRiyadhInput (F-X14-014)', () => {
+  /** Run `fn` with the process in `zone`; Node re-reads TZ when it is assigned. */
+  function inZone<T>(zone: string, fn: () => T): T {
+    const before = process.env.TZ;
+    process.env.TZ = zone;
+    try {
+      return fn();
+    } finally {
+      if (before === undefined) delete process.env.TZ;
+      else process.env.TZ = before;
+    }
+  }
+  const ZONES = ['Asia/Riyadh', 'UTC', 'Europe/London', 'America/Los_Angeles', 'Asia/Tokyo'];
+
+  it('reads a datetime-local value as Riyadh wall time, in every browser zone', () => {
+    for (const zone of ZONES) {
+      inZone(zone, () => {
+        expect(riyadhInputToIso('2026-12-01T00:00')).toBe('2026-11-30T21:00:00.000Z');
+        expect(riyadhInputToIso('2026-07-01T23:00')).toBe('2026-07-01T20:00:00.000Z');
+      });
+    }
+  });
+
+  it('accepts the seconds and milliseconds shapes a browser can produce', () => {
+    expect(riyadhInputToIso('2026-12-01T00:00:30')).toBe('2026-11-30T21:00:30.000Z');
+    expect(riyadhInputToIso('2026-12-01T00:00:00.25')).toBe('2026-11-30T21:00:00.250Z');
+  });
+
+  it('is null for an empty field and throws on anything else that is not a datetime-local value', () => {
+    expect(riyadhInputToIso('')).toBeNull();
+    expect(() => riyadhInputToIso('2026-12-01')).toThrow(/datetime-local/);
+    expect(() => riyadhInputToIso('2026-02-30T25:00')).toThrow(/datetime-local/);
+  });
+
+  it('shows a stored instant on the Riyadh clock, in every browser zone', () => {
+    for (const zone of ZONES) {
+      inZone(zone, () => {
+        expect(isoToRiyadhInput('2026-11-30T21:00:00+00:00')).toBe('2026-12-01T00:00');
+        expect(isoToRiyadhInput('2026-12-31T20:59:59.5Z')).toBe('2026-12-31T23:59:59.500');
+      });
+    }
+    expect(isoToRiyadhInput(null)).toBe('');
+    expect(isoToRiyadhInput('nope')).toBe('');
+  });
+
+  it('round-trips exactly, including across the daylight-saving changes of other zones', () => {
+    const instants = [
+      '2026-03-29T01:00:00.000Z',
+      '2026-10-25T00:30:00.000Z',
+      '2026-11-01T09:30:00.000Z',
+      '2026-11-30T21:00:00.250Z',
+    ];
+    for (const zone of ZONES) {
+      inZone(zone, () => {
+        for (const iso of instants) expect(riyadhInputToIso(isoToRiyadhInput(iso))).toBe(iso);
+      });
+    }
   });
 });

@@ -200,9 +200,11 @@ describe('settings mappers', () => {
     // that saved nothing. They are gone from the type; if one comes back, the
     // console can offer it again, so it must come back WITH a column and a patch.
     expect(Object.keys(mapBrandSettings(s)).sort()).toEqual(
-      ['instagram', 'primaryColor', 'secondaryColor', 'twitter', 'vatPercentage'],
+      ['primaryColor', 'secondaryColor', 'vatPercentage'],
     );
-    for (const gone of ['logoUrl', 'vatIncluded', 'supportPhone', 'whatsappNumber', 'privacyPolicyEn', 'privacyPolicyAr', 'termsEn', 'termsAr']) {
+    // The two social handles had no column, no patch and no reader either
+    // (F-DELTA-14-003 / F-DELTA-15-003); they went with the rest.
+    for (const gone of ['logoUrl', 'vatIncluded', 'supportPhone', 'whatsappNumber', 'privacyPolicyEn', 'privacyPolicyAr', 'termsEn', 'termsAr', 'instagram', 'twitter']) {
       expect(mapBrandSettings(s)).not.toHaveProperty(gone);
     }
   });
@@ -259,7 +261,6 @@ describe('reverse patch mappers (app -> DB)', () => {
   it('only includes provided brand fields', () => {
     expect(brandPatchToDb({ primaryColor: '#abc' })).toEqual({ primary_color: '#abc' });
     expect(brandPatchToDb({ vatPercentage: 15, secondaryColor: '#def' })).toEqual({ vat_percentage: 15, secondary_color: '#def' });
-    expect(brandPatchToDb({ instagram: 'x' })).toEqual({}); // not backed
   });
   it('maps loyalty patches', () => {
     expect(loyaltyPatchToDb({ pointsPerRiyal: 2, isEnabled: false })).toEqual({ points_per_riyal: 2, loyalty_enabled: false });

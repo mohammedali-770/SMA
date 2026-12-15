@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**351 TypeScript test files declaring 5096 test blocks, plus 122 SQL suites.**
+**356 TypeScript test files declaring 5128 test blocks, plus 122 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -308,7 +308,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-153 files, 2074 declared test blocks.
+158 files, 2106 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -330,7 +330,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/LegalDocumentsPanel.save.test.tsx` | 11 | Save |
 | `src/components/admin/LegalDocumentsPanel.test.tsx` | 1 | requires-acceptance control |
 | `src/components/admin/LiveOrdersPanel.test.tsx` | 25 | permission gate |
-| `src/components/admin/LoyaltyCampaignsPanel.test.tsx` | 2 | LoyaltyCampaignsPanel — the dates in the list |
+| `src/components/admin/LoyaltyCampaignsPanel.test.tsx` | 3 | LoyaltyCampaignsPanel — the dates in the list |
 | `src/components/admin/loyaltyCampaignState.test.ts` | 10 | campaignState |
 | `src/components/admin/LoyaltyLedgerSection.test.tsx` | 13 | LoyaltyLedgerSection |
 | `src/components/admin/MenuManagementPanel.image.test.tsx` | 4 | old product image cleanup |
@@ -373,6 +373,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/ObservabilityErrorBoundary.test.tsx` | 4 | admin ObservabilityErrorBoundary |
 | `src/components/ops/branchConsole.test.ts` | 56 | duration and reason vocabularies |
 | `src/components/ops/BranchConsole.test.tsx` | 43 | BranchConsole |
+| `src/components/ops/BranchDetailPanel.test.tsx` | 2 | BranchDetailPanel contact line (F-X14-007) |
 | `src/components/ops/branchReference.test.ts` | 20 | delivery request state |
 | `src/components/ops/BranchReferenceCard.test.tsx` | 9 | BranchReferenceCard |
 | `src/components/ops/callCentre.test.ts` | 66 | buildClosureSummaries and closed price tiers |
@@ -380,12 +381,12 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/ops/opsRefreshQueue.test.ts` | 5 | makeRefreshQueue |
 | `src/components/ops/opsStrings.test.ts` | 4 | ops console copy |
 | `src/components/ops/RequestsWaitingCard.test.tsx` | 7 | RequestsWaitingCard |
-| `src/components/ops/useOpsLang.test.ts` | 13 | useOpsLang |
-| `src/components/Price.contract.test.tsx` | 13 | digits render mono |
+| `src/components/ops/useOpsLang.test.ts` | 17 | useOpsLang |
+| `src/components/Price.contract.test.tsx` | 15 | digits render mono |
 | `src/components/Price.test.tsx` | 6 | Price (web) |
 | `src/components/PriceMigration.test.tsx` | 10 | Price migration — displayed values are byte-identical to toFixed(2) |
-| `src/components/StaffMfaGate.test.tsx` | 16 | StaffMfaGate |
-| `src/context/AppContext.test.ts` | 14 | ORDER_STATUS_TRANSITIONS |
+| `src/components/StaffMfaGate.test.tsx` | 17 | StaffMfaGate |
+| `src/context/AppContext.test.ts` | 17 | ORDER_STATUS_TRANSITIONS |
 | `src/context/consoleLoadWiring.test.ts` | 9 | Lazywait monitor |
 | `src/context/signOutWiring.test.ts` | 2 | sign-out only resets the screen after the session really ended |
 | `src/context/staffInitialLoad.test.ts` | 5 | runStaffInitialLoad |
@@ -398,7 +399,9 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/design-system/ui/Field.test.tsx` | 9 | Field (web) — accessibility |
 | `src/design-system/ui/FieldAccessibility.test.tsx` | 12 | required indicator is excluded from the accessible name |
 | `src/design-system/ui/statusInkWiring.test.ts` | 5 | Text tones resolve to the inks |
+| `src/design-system/ui/Text.bidi.test.tsx` | 4 | Text numeric isolates its content (F-X14-007) |
 | `src/design-system/ui/typographyLanguage.test.tsx` | 10 | console typography follows the active language |
+| `src/legal/backLink.test.ts` | 2 | legal page back link direction |
 | `src/legal/legalPage.test.ts` | 26 | slugForType |
 | `src/legal/prerender.test.ts` | 17 | escapeHtml — the whole reason this module can use string concatenation |
 | `src/lib/accountDeletionReviewApi.test.ts` | 7 | accountDeletionReview.list |
@@ -446,6 +449,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/opsVariantClosing.test.ts` | 11 | branchVariantAvailability |
 | `src/lib/orderIntegrityCapability.test.ts` | 17 | classifyWatchdogProbe |
 | `src/lib/orderIntegrityTriage.test.ts` | 7 | canTriageRole (admin-only triage) |
+| `src/lib/otpDigits.test.ts` | 7 | foldArabicDigits |
 | `src/lib/payment.test.ts` | 17 | checkout payment availability |
 | `src/lib/paymentGatewayApi.test.ts` | 5 | paymentGateway.testCheckoutResult |
 | `src/lib/productEditMapper.test.ts` | 2 | product write mapping |
@@ -456,6 +460,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/pwa/pushSupport.test.ts` | 16 | pushReadiness |
 | `src/lib/pwa/serviceWorkerPush.test.ts` | 21 | sw.js — push handler |
 | `src/lib/reports.test.ts` | 12 | buildCouponUsage |
+| `src/lib/riyadhWindowWiring.test.ts` | 1 | scheduling windows are Riyadh time |
 | `src/lib/roles.test.ts` | 6 | role surface routing |
 | `src/lib/sessionPersistence.test.ts` | 3 | supabase client session persistence |
 | `src/lib/staleAssetRecovery.test.ts` | 15 | failedAssetUrl |
@@ -463,7 +468,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/supportContact.test.ts` | 15 | placeholder guard (no placeholder ever reaches a customer) |
 | `src/lib/vercelConfig.test.ts` | 13 | vercel.json is expressible by this model |
 | `src/lib/webBudget.test.ts` | 8 | startupFontNames |
-| `src/utils/calculations.test.ts` | 70 | getVATBreakdown |
+| `src/utils/calculations.test.ts` | 75 | getVATBreakdown |
 | `src/utils/csvReader.test.ts` | 15 | readCsv — fields and records |
 
 ### `supabase/functions/`

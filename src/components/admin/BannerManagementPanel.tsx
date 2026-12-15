@@ -11,6 +11,7 @@ import { Notice } from '../../design-system/ui/Notice';
 import { StatusPill } from '../../design-system/ui/StatusPill';
 import { Text } from '../../design-system/ui/Text';
 import { useDsFontClass } from '../../design-system/ui/useDsLang';
+import { riyadhInputToIso } from '../../utils/calculations';
 import { BannerRow } from './view/banners/BannerRow';
 
 /**
@@ -37,8 +38,12 @@ const EMPTY_DRAFT: Draft = {
   sort_order: '0', starts_at: '', ends_at: '', action_type: 'none', action_value: '',
 };
 
-/** datetime-local value ("YYYY-MM-DDTHH:mm") -> ISO string, or null when empty. */
-const toIso = (v: string): string | null => (v ? new Date(v).toISOString() : null);
+/**
+ * datetime-local value ("YYYY-MM-DDTHH:mm") -> ISO string, or null when empty.
+ * Read as RIYADH wall time (F-X14-014), the zone the banner list shows its dates
+ * in, not the browser's zone. Same helper as `couponsApi.toIso`.
+ */
+const toIso = riyadhInputToIso;
 
 /** Native select, styled to match the design-system Field it sits beside. */
 const SELECT = [

@@ -247,6 +247,29 @@ interface AppContextType {
  * which is correct for app code but wrong for a primitive that must also render
  * in a unit test or a storybook. Application code uses `useApp`.
  */
+/**
+ * Re-read a list after a write that has ALREADY succeeded, without letting a
+ * failed re-read pose as a failed save (F-DELTA-14-001).
+ *
+ * The console's only banner for `writeError` is headed "Save failed", and no
+ * existing string in both languages says "saved, but the list could not be
+ * refreshed". So the refresh failure is not shown at all: it is recorded as a
+ * breadcrumb (the event name only, per the observability privacy contract),
+ * and the stale list is corrected by the next poll or reload. Showing nothing
+ * is true; showing "Save failed" over a saved row was not.
+ */
+export async function refreshAfterSavedWrite(refresh: () => Promise<unknown>): Promise<void> {
+  try {
+    await refresh();
+  } catch {
+    addSafeWebBreadcrumb({
+      category: 'catalog',
+      message: 'list refresh after a saved write failed',
+      level: 'warning',
+    });
+  }
+}
+
 export const AppContext = createContext<AppContextType | undefined>(undefined);
 
 /**
@@ -1127,7 +1150,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await adminApi.updateProduct(p.id, productToDbUpdate(p));
     } catch (e) { setWriteError(e instanceof Error ? e.message : String(e)); return false; }
     // The row is saved; a failed refresh must not read as a failed save.
-    try { await refreshCatalog(); } catch (e) { setWriteError(e instanceof Error ? e.message : String(e)); }
+    await refreshAfterSavedWrite(refreshCatalog);
     return true;
   };
   // Narrow and explicit; see adminApi.setProductEarnsPoints. Refreshes the

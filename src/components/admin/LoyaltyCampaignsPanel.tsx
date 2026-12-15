@@ -26,7 +26,7 @@ import { Notice } from '../../design-system/ui/Notice';
 import { StatusPill } from '../../design-system/ui/StatusPill';
 import { Text } from '../../design-system/ui/Text';
 import { loyaltyCampaigns, type LoyaltyCampaign } from '../../lib/loyaltyCampaignsApi';
-import { riyadhDateOnly } from '../../utils/calculations';
+import { riyadhDateOnly, riyadhInputToIso } from '../../utils/calculations';
 
 const INPUT = [
   'ds-motion min-h-10 w-full rounded-[var(--radius-ds-md)] border border-con-line',
@@ -39,15 +39,13 @@ const LABEL = 'block text-[9px] font-black text-con-text-3 uppercase mb-1';
 /**
  * `datetime-local` yields a wall-clock string with NO offset ("2026-09-10T09:00").
  * Sent as-is to a `timestamptz` column, Postgres reads it in the DATABASE session
- * timezone rather than the administrator's, so a campaign scheduled from Riyadh
- * would start and end three hours out — paying double points at the wrong times,
- * in both directions. `new Date(v)` parses the string in the browser's zone,
- * which is the one the operator was actually looking at.
- *
- * Same helper, same reason, as `BannerManagementPanel.toIso`. Review caught the
- * omission on #338.
+ * timezone, so a campaign scheduled from Riyadh would start and end three hours
+ * out, paying double points at the wrong times. It is converted as RIYADH wall
+ * time (F-X14-014), the zone the list's dates are shown in, whatever zone the
+ * administrator's browser is in; it used to be read in the browser's zone.
+ * Same helper as `couponsApi.toIso` and `BannerManagementPanel`.
  */
-const toIso = (v: string): string | null => (v ? new Date(v).toISOString() : null);
+const toIso = riyadhInputToIso;
 const TD = 'px-3 py-2 align-middle';
 
 /**

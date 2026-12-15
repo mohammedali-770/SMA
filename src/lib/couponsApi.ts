@@ -37,6 +37,7 @@
  * pricing — they describe and edit a row, which is why no money-path function
  * changes alongside them.
  */
+import { isoToRiyadhInput, riyadhInputToIso } from '../utils/calculations';
 import { supabase } from './supabase';
 
 export type CouponType = 'percentage' | 'fixed';
@@ -94,43 +95,29 @@ export function normaliseCode(raw: string): string {
 /**
  * `datetime-local` yields a wall-clock string with no offset
  * ("2026-09-10T09:00"). Sent as-is to a `timestamptz`, Postgres reads it in the
- * DATABASE session timezone rather than the operator's, so a code scheduled
- * from Riyadh would start and end three hours out — in both directions.
- * `new Date(v)` parses it in the browser's zone, which is the one the operator
- * was looking at. Same helper and same reason as `LoyaltyCampaignsPanel.toIso`
- * and `BannerManagementPanel.toIso`.
+ * DATABASE session timezone, so a code scheduled from Riyadh would start and end
+ * three hours out. It is converted here, and read as RIYADH wall time
+ * (F-X14-014): the coupon list shows its dates in Riyadh, the business runs on
+ * Riyadh time, and an administrator abroad must not type one clock and read
+ * another. It used to be read in the browser's own zone. The shared helper is
+ * also what `LoyaltyCampaignsPanel` and `BannerManagementPanel` use.
  */
 export function toIso(v: string): string | null {
-  return v ? new Date(v).toISOString() : null;
+  return riyadhInputToIso(v);
 }
 
 /**
  * The exact inverse of `toIso`: a stored instant as the `datetime-local` value
- * that names it in the operator's browser zone.
+ * that names it in Riyadh wall time.
  *
  * The Bounds editor used to load `ends_at.slice(0, 16)`. PostgREST returns a
  * timestamptz in the DATABASE session zone, which is UTC in Production, so the
- * field showed the UTC wall clock and `toIso` then read it back as browser-zone
- * time. In Riyadh every save moved the expiry three hours EARLIER — including a
- * save that only changed the usage limit — and the shift compounded.
- *
- * Built from the local getters for exactly that reason. Seconds and
- * milliseconds are appended only when present: a value the console wrote is
- * always minute-aligned and renders as `YYYY-MM-DDTHH:mm`, which is also the
- * shape a browser normalises such a value to.
+ * field showed the UTC wall clock and the save then read it back as local
+ * time. In Riyadh every save moved the expiry three hours EARLIER, including a
+ * save that only changed the usage limit, and the shift compounded.
  */
 export function toLocalInputValue(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const two = (n: number) => String(n).padStart(2, '0');
-  const date = `${String(d.getFullYear()).padStart(4, '0')}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
-  let value = `${date}T${two(d.getHours())}:${two(d.getMinutes())}`;
-  const seconds = d.getSeconds();
-  const millis = d.getMilliseconds();
-  if (seconds !== 0 || millis !== 0) value += `:${two(seconds)}`;
-  if (millis !== 0) value += `.${String(millis).padStart(3, '0')}`;
-  return value;
+  return isoToRiyadhInput(iso);
 }
 
 /**
@@ -138,13 +125,10 @@ export function toLocalInputValue(iso: string | null | undefined): string {
  *
  * An expiry the operator left exactly as it was loaded is written back as the
  * stored instant itself, not re-parsed from the wall clock the field showed.
- * The two are the same instant everywhere except in the hour a daylight-saving
- * zone repeats each autumn: there one wall-clock string names two instants and
- * `new Date()` picks the earlier, so the round trip alone would move the
- * second one back an hour. Riyadh has no daylight saving, so only an operator
- * abroad could reach that — but "a save that changed only the usage limit moved
- * the expiry" is the defect `toLocalInputValue` replaced, and it should not
- * survive in any zone.
+ * Now that the field is Riyadh time (no daylight saving) the round trip is
+ * exact to the millisecond, but a stored value can carry MICROSECONDS, which a
+ * JavaScript Date cannot hold, and "a save that changed only the usage limit
+ * moved the expiry" is the defect `toLocalInputValue` replaced.
  */
 export function boundsEndsAt(input: string, stored: string | null): string | null {
   if (stored && input === toLocalInputValue(stored)) return stored;
