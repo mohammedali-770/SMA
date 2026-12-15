@@ -94,7 +94,7 @@ export function OrdersScreen() {
     <Screen background={colors.appBg}>
       <View style={styles.headerBar}>
         <View style={columnStyles.column}>
-          <Text variant="display">{t('orderHistory')}</Text>
+          <Text variant="display" heading={1}>{t('orderHistory')}</Text>
         </View>
       </View>
       {!loading && !error && list.length > 0 ? (

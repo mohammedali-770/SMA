@@ -42,7 +42,7 @@ export function SuggestionStrip({ title, items, isRTL, onPress }: {
 
   return (
     <View style={styles.section}>
-      <Text variant="title" style={styles.sectionTitle}>{title}</Text>
+      <Text variant="title" heading={2} style={styles.sectionTitle}>{title}</Text>
       <ScrollView
         ref={railRef}
         horizontal

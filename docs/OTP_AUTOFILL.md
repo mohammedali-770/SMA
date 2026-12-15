@@ -28,6 +28,7 @@ so one implementation covers all three targets.
 | File | Role |
 | --- | --- |
 | `src/features/otp/otpAutofill.ts` | PURE, framework-free logic: code normalization/extraction (Arabic-Indic aware) and the WebOTP capability guard + read (dependency-injected navigator). |
+| `src/features/otp/otpInput.ts` | `sanitizeOtpDigits`, the account-deletion code field's sanitizer, and the resend cooldown. Since 2026-12-15 it folds Arabic-Indic digits through `normalizeCode`, as the sign-in field does; it used to drop them (audit F-X14-010). |
 | `src/features/otp/otpAutofill.test.ts` | Unit tests for the above (parsing, extraction, capability guard with a mock `navigator.credentials`). Runs under the root Node vitest suite. |
 | `src/features/otp/useOtpAutofill.ts` | React hook: WebOTP on web (guarded, `AbortController` cleaned up on unmount); no-op on native (autofill there is declarative on the input). |
 | `src/features/otp/OtpCodeInput.tsx` | **One real `TextInput`** carrying the autofill contract, drawn to look like separate digit cells. |

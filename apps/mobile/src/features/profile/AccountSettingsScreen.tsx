@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Share, View } from 'react-native';
 import { Header } from '../../components/Header';
 import { Screen } from '../../components/Screen';
 import { radius, space } from '../../design-system/generated/tokens';
+import { RowChevron } from '../../design-system/ui/RowChevron';
 import { Text } from '../../design-system/ui/Text';
 import { useI18n } from '../../i18n/I18nProvider';
 import { makeStyles } from '../../theme/makeStyles';
@@ -64,13 +65,15 @@ export function AccountSettingsScreen() {
           on #343. */}
       <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false}>
         <View style={s.card}>
-          <Text variant="title">{pick('Account management', 'إدارة الحساب')}</Text>
+          <Text variant="title" heading={2}>
+            {pick('Account management', 'إدارة الحساب')}
+          </Text>
           <Text variant="body" tone="secondary">
             {pick('Manage sensitive account actions here.', 'يمكنك إدارة إجراءات الحساب الحساسة من هنا.')}
           </Text>
         </View>
         <View style={s.card}>
-          <Text variant="title">{pick('Your data', 'بياناتك')}</Text>
+          <Text variant="title" heading={2}>{pick('Your data', 'بياناتك')}</Text>
           <Text variant="body" tone="secondary">
             {pick(
               'Get a copy of everything we hold about you — your account, addresses, orders and loyalty history.',
@@ -94,7 +97,7 @@ export function AccountSettingsScreen() {
                 ? pick('Preparing…', 'جارٍ التجهيز…')
                 : pick('Get a copy of my data', 'احصل على نسخة من بياناتي')}
             </Text>
-            <Text variant="title">›</Text>
+            <RowChevron />
           </Pressable>
           {exportNote ? (
             <Text variant="caption" tone={exportState === 'error' ? 'danger' : 'secondary'}>
@@ -103,7 +106,7 @@ export function AccountSettingsScreen() {
           ) : null}
         </View>
         <View style={s.dangerCard}>
-          <Text variant="title" tone="danger">
+          <Text variant="title" tone="danger" heading={2}>
             {pick('Danger zone', 'إجراءات حساسة')}
           </Text>
           <Text variant="caption" tone="secondary">
@@ -115,14 +118,13 @@ export function AccountSettingsScreen() {
           <Pressable
             onPress={() => router.push('/account/delete')}
             accessibilityRole="button"
+            accessibilityLabel={t('delAccount')}
             style={({ pressed }) => [s.deleteRow, rtlRow, pressed && s.pressed]}
           >
             <Text variant="heading" tone="danger">
               {t('delAccount')}
             </Text>
-            <Text variant="title" tone="danger">
-              ›
-            </Text>
+            <RowChevron tone="danger" />
           </Pressable>
         </View>
       </ScrollView>

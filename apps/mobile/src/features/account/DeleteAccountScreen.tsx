@@ -17,7 +17,16 @@
  */
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Alert,
+  BackHandler,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import {
   canSubmitDeletion, chooseReverifyMethod, deletionStatusMessageKey, isDeletionLockedPhase,
@@ -29,8 +38,10 @@ import { LoadingView } from '../../components/StateViews';
 import { color, radius, space } from '../../design-system/generated/tokens';
 import { Button } from '../../design-system/ui/Button';
 import { Field } from '../../design-system/ui/Field';
+import { Notice } from '../../design-system/ui/Notice';
 import { Text } from '../../design-system/ui/Text';
 import { useI18n } from '../../i18n/I18nProvider';
+import { signOutFailureCopy, signOutFailureSurface } from '../auth/signOutFailure';
 import { OTP_RESEND_COOLDOWN_SECONDS, sanitizeOtpDigits } from '../otp/otpInput';
 import { useOtpCooldown } from '../otp/useOtpCooldown';
 import { deactivateThisDevice } from '../notifications/pushRegistration';
@@ -63,6 +74,8 @@ export function DeleteAccountScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // A failed sign-out after acceptance, shown inline on the web (F-DELTA-10-001).
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const { cooldown, startCooldown, resetCooldown } = useOtpCooldown();
   const finishedRef = useRef(false);
@@ -145,6 +158,7 @@ export function DeleteAccountScreen() {
   const finish = useCallback(async () => {
     if (finishedRef.current) return; // once only — the auto-timer and Done may both fire
     finishedRef.current = true;
+    setSignOutFailed(false);
     // Sign-out ONLY after the request is accepted. Silence this device first so a
     // shared phone never keeps this account's push registration.
     try { await deactivateThisDevice(); } catch { /* best-effort */ }
@@ -158,7 +172,10 @@ export function DeleteAccountScreen() {
       // Still signed in (the server call failed): allow Done to be pressed again
       // instead of leaving for the login screen over a live session.
       finishedRef.current = false;
-      Alert.alert(pick('Could not sign out', 'تعذّر تسجيل الخروج'), pick('Check your connection and try again.', 'تحقق من اتصالك وحاول مرة أخرى.'));
+      // Inline on the web, where Alert.alert does nothing (F-DELTA-10-001).
+      const copy = signOutFailureCopy(pick);
+      if (signOutFailureSurface(Platform.OS) === 'alert') Alert.alert(copy.title, copy.body);
+      else setSignOutFailed(true);
       return;
     }
     router.replace('/(auth)/login');
@@ -243,7 +260,7 @@ export function DeleteAccountScreen() {
           ) : (
             /* phase === 'reverify' */
             <>
-              <Text variant="title">{t('delReverifyTitle')}</Text>
+              <Text variant="title" heading={2}>{t('delReverifyTitle')}</Text>
               <Text variant="body" tone="secondary">
                 {method === 'reauth' ? t('delReverifyReauthSub') : t('delReverifyOtpSub')}
               </Text>
@@ -319,7 +336,7 @@ export function DeleteAccountScreen() {
       {confirmVisible ? (
         <View style={styles.overlay} accessibilityViewIsModal>
           <View style={styles.modal}>
-            <Text variant="title">{t('delFinalTitle')}</Text>
+            <Text variant="title" heading={2}>{t('delFinalTitle')}</Text>
             <Text variant="body" tone="secondary">{t('delFinalBody')}</Text>
             <View style={styles.modalActions}>
               <Button
@@ -336,16 +353,23 @@ export function DeleteAccountScreen() {
     </Screen>
   );
 
+  function SignOutFailedNotice() {
+    if (!signOutFailed) return null;
+    const copy = signOutFailureCopy(pick);
+    return <Notice title={copy.title} action={copy.body} />;
+  }
+
   function SuccessCard() {
     const styles = useStyles();
     return (
       <View accessible accessibilityLiveRegion="polite" style={styles.phaseCard}>
         <View style={[styles.card, styles.successCard]}>
-          <Text variant="title">{t('delSuccessTitle')}</Text>
+          <Text variant="title" heading={2}>{t('delSuccessTitle')}</Text>
           <Text variant="body">{t('delSuccessBody')}</Text>
           {/* Honest: no completion message is sent (no operational channel). */}
           <Text variant="caption" tone="secondary">{t('delNoNotice')}</Text>
         </View>
+        <SignOutFailedNotice />
         <Button label={t('delDone')} onPress={() => void finish()} variant="primary" />
         <SupportBlock onOpen={openSupport} />
       </View>
@@ -359,9 +383,10 @@ export function DeleteAccountScreen() {
     return (
       <View accessible accessibilityLiveRegion="polite" style={styles.phaseCard}>
         <View style={styles.card}>
-          <Text variant="title">{t('delPendingTitle')}</Text>
+          <Text variant="title" heading={2}>{t('delPendingTitle')}</Text>
           <Text variant="body">{t(statusKey)}</Text>
         </View>
+        <SignOutFailedNotice />
         <Button label={t('signOut')} onPress={() => void finish()} variant="secondary" />
         <SupportBlock onOpen={openSupport} />
       </View>
@@ -373,7 +398,7 @@ export function DeleteAccountScreen() {
     return (
       <View accessible accessibilityLiveRegion="polite" style={styles.phaseCard}>
         <View style={styles.card}>
-          <Text variant="title">{t('delTitle')}</Text>
+          <Text variant="title" heading={2}>{t('delTitle')}</Text>
           <Text variant="body">{t('delUnavailable')}</Text>
         </View>
         <Button label={t('back')} onPress={() => router.back()} variant="secondary" />

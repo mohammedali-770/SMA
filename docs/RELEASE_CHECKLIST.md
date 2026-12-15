@@ -284,6 +284,15 @@ and then Arabic.
       chosen pickup branch, the loyalty switch, the delete-account checkbox and a
       saved address. These now use `aria-*` props instead of
       `accessibilityState`; the announcement should be unchanged from before.
+- [ ] **Screens have headings.** With the heading rotor (VoiceOver) or heading
+      navigation (TalkBack), move by heading on Profile, the cart, checkout, a
+      receipt and the delete-account screen: the screen title, then each section
+      title, is reached; no row, button or chevron is. On the web export the
+      screen title is the page's `h1` and section titles are `h2` (audit
+      F-X14-003, 2026-12-15).
+- [ ] **Row chevrons are silent and point the right way.** In Arabic, Account &
+      privacy's two rows show `‹`, like every other row; with the screen reader
+      on, no row's name ends with a chevron's character name (F-X14-009).
 - [ ] **Status pills and red text are readable** in light and dark appearance:
       Open/Closed, Pickup, order statuses, Required, the cart's Remove. The inks
       changed colour (`mintInk`, `skyInk`, `dangerInk`, `emberText`); the

@@ -185,7 +185,7 @@ export function PhoneOtpLogin({ returnTo }: { returnTo?: string } = {}) {
   // leaves the six boxes as the only thing competing for attention.
   return (
     <View style={styles.stack}>
-      <Text variant="display" align="center">{t('enterCodeTitle')}</Text>
+      <Text variant="display" align="center" heading={1}>{t('enterCodeTitle')}</Text>
 
       <View style={styles.sentToRow}>
         <Text variant="body" style={styles.sentTo}>{formatSaudiE164(e164)}</Text>

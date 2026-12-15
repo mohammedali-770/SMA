@@ -57,7 +57,9 @@ export function LegalDocScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          <Text variant="display" style={styles.title}>{pick(state.doc.title_en, state.doc.title_ar)}</Text>
+          <Text variant="display" heading={2} style={styles.title}>
+            {pick(state.doc.title_en, state.doc.title_ar)}
+          </Text>
           <Text variant="body">{pick(state.doc.content_en, state.doc.content_ar)}</Text>
           <View style={styles.metaWrap}>
             <Text variant="caption" tone="tertiary">

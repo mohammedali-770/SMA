@@ -110,7 +110,7 @@ function NotificationSettingsCard() {
 
   return (
     <View style={styles.card}>
-      <Text variant="title">{t('notificationsTitle')}</Text>
+      <Text variant="title" heading={2}>{t('notificationsTitle')}</Text>
       <Text variant="caption" tone="secondary">{t('notificationsSub')}</Text>
 
       <View style={[styles.row, rtlRow]}>

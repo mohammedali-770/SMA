@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, space, type as typeScale } from '../design-system/generated/tokens';
+import { headingA11y } from '../design-system/ui/a11yState';
 import { HOME_ROUTE } from '../features/auth/returnPath';
 import { useI18n } from '../i18n/I18nProvider';
 import { makeStyles } from '../theme/makeStyles';
@@ -45,7 +46,11 @@ export function Header({ title, showBack, onBack, right, left, safeTop }: Props)
           </Pressable>
         ) : left ?? null}
       </View>
-      <Text numberOfLines={1} style={styles.title}>{title}</Text>
+      {/* The screen title is the screen's one level-1 heading (F-X14-003). No
+          title, no heading: an empty heading is worse than none. */}
+      <Text numberOfLines={1} style={styles.title} {...(title ? headingA11y(1) : null)}>
+        {title}
+      </Text>
       <View style={[styles.side, styles.right, isRTL && styles.rightRTL]}>{right ?? null}</View>
     </View>
   );
