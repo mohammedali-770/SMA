@@ -31,6 +31,7 @@ npm --prefix apps/mobile ci
 npm run lint
 npm test
 npm --prefix apps/mobile run typecheck
+npm --prefix apps/mobile run lint
 npm run design-system:check
 npm run build
 ```
