@@ -184,7 +184,10 @@ lives only in `integration_settings`; the admin UI reads the non-secret projecti
   free**. Supabase's docs, read 2026-11-10: *"Leaked password protection is
   available on the Pro Plan and above."* It applies only to password sign-in,
   which here means staff accounts. Customers sign in with a WhatsApp code and have
-  no password, so it does not protect them.
+  no password, so it does not protect them. *Updated 2026-12-15: the organisation
+  is now on Pro (`BACKUP_RECOVERY.md` §2a), so this can be enabled; whether it has
+  been was not read. Enabling it is an Auth configuration change and the owner's
+  (CLAUDE.md §5).*
 - **Coupon/loyalty cross-account abuse beyond the counter** is bounded by the fixes
   above; monitor coupon redemption vs. limits in reporting.
 

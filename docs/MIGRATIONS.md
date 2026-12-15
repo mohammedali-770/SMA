@@ -8023,6 +8023,11 @@ file asserts it** (`12b6816d…` / `22e2d429…`).
 
 ### Why, measured live 2026-11-11
 
+*Note added 2026-12-15: the organisation is now on Supabase Pro (read live
+2026-12-15; database 111 MB), so the 500 MB read-only cap below no longer applies.
+The reasoning is kept as history. The job stays: the evaluator-speed reason below
+still holds.*
+
 The organisation is on the **Free** plan (`get_organization`), and a Free project
 goes **read-only** once its database passes **500 MB**. From then on every INSERT
 fails, so no order can be placed
