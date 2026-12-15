@@ -7104,6 +7104,32 @@ the repository; comp membership still binds at sign-in through
 `handle_new_user` and `handle_auth_user_phone_confirmed`. Dropping any of these
 is a separate decision.
 
+## 84. The image URL rule refuses what it said it refused (audit F-DELTA-04-002)
+
+**What it fixes.** The database rule for product and banner image URLs let
+through a URL with no host before its port (`https://:443/x.png`), a host
+starting with a dot, and invisible characters (no-break spaces, zero-width and
+right-to-left marks) that a person reading the URL cannot see. Now it refuses
+them, whatever the database's locale. Nothing a customer sees changes; an
+administrator saving such a URL gets the CHECK's refusal.
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head; no live effect |
+| 2 | Apply `20261215120000` | your word, naming the version | history +1; the file checks itself: the post-image `2b50266d…` (canonical form, see `docs/MIGRATIONS.md` §92), both image CHECKs re-added and validated, grants and money path unmoved |
+
+**If step 2 refuses** with "existing rows would fail the stricter image URL
+rule", nothing was changed: a stored image URL breaks the new rule. The message
+gives a count per table, never the value; read those rows read-only, fix or
+clear the URL in the console, then apply again.
+
+**Inline apply.** The file writes its character list as `\u` escapes on
+purpose. If the transport decodes them, the raw stored hash differs from §92's
+and the canonical one does not; the file's own checks use the canonical one.
+
+No deploy and no app build. An image URL with an IPv6 address as its host is
+now refused; none is expected.
+
 ## Owner-action closeout rule
 
 When an item is completed:
