@@ -7198,7 +7198,7 @@ column. Points worth a native eye: «تم الاطلاع» for "acknowledged",
 | Key / location | English | Draft Arabic | Read |
 | --- | --- | --- | --- |
 | `integ_title` (`adminLocales.ts:351`) | Order Integrity Watchdog | مراقب سلامة الطلبات | [ ] |
-| `integ_sub` (`adminLocales.ts:352`) | Observe-only shadow mode — no automatic remediation. Alerts are not dispatched in v1. | وضع المراقبة فقط — لا إصلاح تلقائي. لا تُرسَل التنبيهات في الإصدار الأول. | [ ] |
+| `integ_sub` (`adminLocales.ts`; reworded 2026-12-15, F-WAD-07-017: the v1 claim was dropped) | Observe-only — no automatic remediation. Unresolved incidents raise alerts in the Alerts inbox, which can also send them by email when external alert email is on. | للمراقبة فقط — لا إصلاح تلقائي. ترفع الحوادث غير المحلولة تنبيهات في «صندوق التنبيهات»، الذي قد يرسلها بالبريد أيضاً عند تفعيل البريد الخارجي للتنبيهات. | [ ] |
 | `integ_refresh` (`adminLocales.ts:353`) | Refresh | تحديث | [ ] |
 | `integ_load_failed` (`adminLocales.ts:354`) | Failed to load order integrity data | تعذّر تحميل بيانات سلامة الطلبات | [ ] |
 | `integ_acknowledged_msg` (`adminLocales.ts:355`) | Incident acknowledged | تم تأكيد الاطلاع على الحادثة | [ ] |

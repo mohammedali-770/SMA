@@ -126,7 +126,8 @@ export const ADMIN_LOCALES = {
 
     // Order Integrity tab (OrderIntegrityPanel, view/integrity/*) — F-X14-005
     integ_title: 'Order Integrity Watchdog',
-    integ_sub: 'Observe-only shadow mode — no automatic remediation. Alerts are not dispatched in v1.',
+    integ_sub:
+      'Observe-only — no automatic remediation. Unresolved incidents raise alerts in the Alerts inbox, which can also send them by email when external alert email is on.',
     integ_refresh: 'Refresh',
     integ_load_failed: 'Failed to load order integrity data',
     integ_acknowledged_msg: 'Incident acknowledged',
@@ -349,7 +350,8 @@ export const ADMIN_LOCALES = {
     brand_saved_note: 'يُحفظ اللونان ونسبة الضريبة تلقائياً.',
 
     integ_title: 'مراقب سلامة الطلبات',
-    integ_sub: 'وضع المراقبة فقط — لا إصلاح تلقائي. لا تُرسَل التنبيهات في الإصدار الأول.',
+    integ_sub:
+      'للمراقبة فقط — لا إصلاح تلقائي. ترفع الحوادث غير المحلولة تنبيهات في «صندوق التنبيهات»، الذي قد يرسلها بالبريد أيضاً عند تفعيل البريد الخارجي للتنبيهات.',
     integ_refresh: 'تحديث',
     integ_load_failed: 'تعذّر تحميل بيانات سلامة الطلبات',
     integ_acknowledged_msg: 'تم تأكيد الاطلاع على الحادثة',
