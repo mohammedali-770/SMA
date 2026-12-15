@@ -148,5 +148,11 @@ jobs:
       - name: Typecheck (mobile)
         run: npm --prefix apps/mobile run typecheck
 
+      # ESLint over the customer app (audit F-DYN-gates-001). Errors fail;
+      # warnings do not. apps/mobile/eslint.config.js says which rules are
+      # warnings and why (the React Compiler rules: the compiler is not enabled).
+      - name: Lint (mobile)
+        run: npm --prefix apps/mobile run lint
+
       - name: Unit tests
         run: npm test
