@@ -1,5 +1,55 @@
 # Payment policy: card payment through Moyasar (draft)
 
+> **State note, 2026-12-16 (audit item 21, finding HB4; it supersedes the
+> 2026-11-26 note below and the publishing plan wherever they disagree.
+> Nothing in this file has been published).**
+>
+> - **Live read, read-only, 2026-12-16 04:52 UTC (Production).**
+>   `app_settings.online_payment_enabled` is `true`. The four active legal
+>   documents are unchanged and say cash only: `payment_policy` v2.0 (effective
+>   2026-08-18, last updated 2026-08-18 11:37:52 UTC),
+>   `cancellation_refund_policy` v2.0 (2026-08-18), `terms_conditions` v2.0
+>   (2026-08-18) and `privacy_policy` v2.3 (effective 2026-09-16, updated
+>   2026-09-16 08:39:10 UTC). None names Moyasar, in either language. The
+>   English says, among other things: payment policy "Online card payment is not
+>   currently available in the app." and "We have not yet selected an online
+>   payment provider. If we add card payment, we will name the provider in this
+>   policy and in the Privacy Policy before the option appears in the app";
+>   privacy policy "Online card payment is not available. If we add it, we will
+>   name the payment provider in this policy before the option appears in the
+>   app", with a sharing list that does not name Moyasar and says Lazywait
+>   receives "your order"; cancellation and refund policy "Orders are paid in
+>   cash at pickup or on delivery, so there is nothing to refund…" and "Online
+>   card payment is not available in the app. If we add it, this policy will be
+>   updated … before the option appears."; terms "Orders are paid in cash at
+>   pickup or on delivery." **So the app offers card payment while every
+>   published policy says it is not available and names no card processor, and
+>   the published promise to name the provider before the option appeared has
+>   been broken.** Not read that day: the payment row's mode and enabled state
+>   (last read `test` and enabled on 2026-11-30, with the testing-phase secrets
+>   set for two of the owner's accounts, `CLAUDE.md` §6), and the stored texts'
+>   hashes. Whether an ordinary customer can complete a card payment today,
+>   rather than only see the option, therefore turns on the row's mode; either
+>   way the option appears in the app.
+> - **Publishing plan replaced** (the revised plan precedes the old one in the
+>   Status block). Every "while online payment is still off" reason in this file
+>   is history.
+> - **The proposed text was checked against current behaviour** (`docs/PAYMENTS.md`
+>   §2, §4, §6): Moyasar's hosted page opened by the app; mada, Visa and
+>   Mastercard; a card or wallet refund through Moyasar; the cancellation and
+>   automatic refund rules left to the Cancellation & Refund Policy, which now
+>   says a cancelled paid order is refunded automatically. No customer sentence
+>   needed changing for card payment being on: each is conditional.
+> - **Apple Pay (HOW YOU PAY bracket).** Option (a) rested on the device check
+>   being impossible before publication. Online payment is on, so the check in
+>   `RELEASE_CHECKLIST.md` §7 can be run now, and Apple Pay is enabled on the
+>   Moyasar account (`CLAUDE.md` §6). If the in-app page offers Apple Pay on
+>   iPhone, (a) would publish a policy silent about a method customers can
+>   already use; choose (b) once the check shows it [OWNER DECISION]. The same
+>   choice governs the privacy draft's PAYMENT section and Lazywait line.
+> - **Effective-date examples** ("e.g. 20 November 2026") are stale examples
+>   only; the date is the publication date.
+
 > **State note, 2026-11-26 (added by a document review; the proposed text below is unchanged and nothing in this file has been published).** The Status block, the "Current (live) text" context, the "What changed and why" evidence column, "Product gaps found" and the Fix log were written on 2026-11-13 and 2026-11-14 against `04eb351`. Where a note below disagrees with this block, this block is newer.
 >
 > - **The publishing plan's premise has been overtaken.** The plan is "publish together, before online payment is switched on", and the text is kept true "while online payment is still off". Read live 2026-11-24, `app_settings.online_payment_enabled` is TRUE, the `payment-refund-worker` cron job is ACTIVE (switched on 2026-11-19) and 19 online orders have `payment_status` paid (`CLAUDE.md` §6). Whether the live `privacy_policy`, `payment_policy`, `cancellation_refund_policy` and `terms_conditions` rows already name Moyasar is **not known from the repository**. The v2.0 promise this plan exists to keep ("we will name the provider in this policy and in the Privacy Policy before the option appears in the app") may already have been passed. The live-context lines ("`online_payment_enabled` false", "payment row in TEST mode"), row 2, the fix-log S1 line, items 10 to 13 of "Claims the drafter could not verify" and "71 of 71 synced orders" are 2026-11-13 values, not current.
@@ -32,7 +82,36 @@
 > ADDED, which is replaced by PAYING ONLINE in the same position. PRICES AND VAT,
 > PAYING IN CASH and CONTACT stay byte-for-byte as they are.
 >
-> **Publishing plan (proposed; the owner decides).** `privacy_policy`, `payment_policy`,
+> **Publishing plan, revised 2026-12-16 (the owner decides; every
+> publication is a `CLAUDE.md` §5 action). It supersedes the plan in the next
+> paragraph, which assumed online payment was still off.** Card payment is
+> already on, and the live texts (read 2026-12-16) still say cash only. The
+> true sequence now:
+>
+> 1. settle this draft's brackets and placeholders, get the native Arabic read,
+>    and counsel's read where it is used;
+> 2. publish the four corrected texts, `privacy_policy`, `payment_policy`,
+>    `cancellation_refund_policy` and `terms_conditions`, **together, in both
+>    languages, in one owner-approved session, as soon as the owner (and
+>    counsel, if used) approves, as a correction** of texts that are already
+>    wrong, not as notice given in advance. This one is the provider-naming half of the broken promise. Never one alone and never
+>    one language first: each points at the others;
+> 3. rebuild the public legal page and check its no-JavaScript copy
+>    (`OWNER_ACTIONS.md` §47.15 step 3), then the store answers
+>    (`docs/store/CARD_PAYMENTS_STORE_ANSWERS_DRAFT.md`).
+>
+> **The alternative the owner may choose instead:** switch online payment off
+> (Settings → Payment Methods, `app_settings.online_payment_enabled` false;
+> itself a §5 action) until the corrected texts are published, then switch it
+> back on. That restores the order the live texts promise, at the cost of card
+> payment in the meantime. It does not undo the period already passed: whether
+> customers who paid by card while the texts said cash only need to be told
+> anything, and whether the new version should say it corrects the old one, are
+> questions for counsel. The proposed text is conditional ("where the app
+> offers it"), so it is true under either option.
+>
+>
+> **Publishing plan (proposed 2026-11-13; superseded 2026-12-16, kept as history).** `privacy_policy`, `payment_policy`,
 > `cancellation_refund_policy` and `terms_conditions` are published
 > **together, in both languages, in one owner-approved session**, before
 > `OWNER_ACTIONS.md` §47.18 (online payment on). This document is never
@@ -52,6 +131,8 @@
 ---
 
 ## Current (live) text
+
+*Re-read live 2026-12-16 04:52 UTC: `payment_policy` v2.0 is still the active row, effective 2026-08-18, last updated 2026-08-18 11:37:52 UTC; `online_payment_enabled` is **true**. Hashes were not re-read; see the 2026-12-16 state note at the top.*
 
 Read-only from Production (`public.legal_documents`, `document_type =
 'payment_policy'`, `is_active = true`) on **2026-11-13**:

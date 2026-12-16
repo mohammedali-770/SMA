@@ -1,5 +1,42 @@
 # Terms & Conditions: online card payment (draft)
 
+> **State note, 2026-12-16 (audit item 21, finding HB4; it supersedes the
+> 2026-11-26 note below and the publishing plan wherever they disagree.
+> Nothing in this file has been published).**
+>
+> - **Live read, read-only, 2026-12-16 04:52 UTC (Production).**
+>   `app_settings.online_payment_enabled` is `true`. The four active legal
+>   documents are unchanged and say cash only: `payment_policy` v2.0 (effective
+>   2026-08-18, last updated 2026-08-18 11:37:52 UTC),
+>   `cancellation_refund_policy` v2.0 (2026-08-18), `terms_conditions` v2.0
+>   (2026-08-18) and `privacy_policy` v2.3 (effective 2026-09-16, updated
+>   2026-09-16 08:39:10 UTC). None names Moyasar, in either language. The
+>   English says, among other things: payment policy "Online card payment is not
+>   currently available in the app." and "We have not yet selected an online
+>   payment provider. If we add card payment, we will name the provider in this
+>   policy and in the Privacy Policy before the option appears in the app";
+>   privacy policy "Online card payment is not available. If we add it, we will
+>   name the payment provider in this policy before the option appears in the
+>   app", with a sharing list that does not name Moyasar and says Lazywait
+>   receives "your order"; cancellation and refund policy "Orders are paid in
+>   cash at pickup or on delivery, so there is nothing to refund…" and "Online
+>   card payment is not available in the app. If we add it, this policy will be
+>   updated … before the option appears."; terms "Orders are paid in cash at
+>   pickup or on delivery." **So the app offers card payment while every
+>   published policy says it is not available and names no card processor, and
+>   the published promise to name the provider before the option appeared has
+>   been broken.** Not read that day: the payment row's mode and enabled state
+>   (last read `test` and enabled on 2026-11-30, with the testing-phase secrets
+>   set for two of the owner's accounts, `CLAUDE.md` §6), and the stored texts'
+>   hashes. Whether an ordinary customer can complete a card payment today,
+>   rather than only see the option, therefore turns on the row's mode; either
+>   way the option appears in the app.
+> - **Publishing plan replaced** (the revised plan precedes the old one in the
+>   Status block). The proposed PAYMENT line needs no change: it is
+>   conditional ("where the app offers it") and true today. The live line it
+>   replaces, "Orders are paid in cash at pickup or on delivery.", is false
+>   while card payment is on.
+
 > **State note, 2026-11-26 (added by a document review; the proposed text below is unchanged and nothing in this file has been published).** The proposed PAYMENT line is conditional ("where the app offers it") and is not contradicted by the current state. Several drafting notes are. Where a note below disagrees with this block, this block is newer.
 >
 > - **The premise (online payment still off) has been overtaken.** Read live 2026-11-24, `app_settings.online_payment_enabled` is TRUE, the `payment-refund-worker` cron job is ACTIVE (switched on 2026-11-19) and 19 online orders have `payment_status` paid (`CLAUDE.md` §6). Whether the live `privacy_policy`, `payment_policy`, `cancellation_refund_policy` and `terms_conditions` rows already name Moyasar is **not known from the repository**.
@@ -28,7 +65,36 @@
 > Cancellation and Refund Policy, and every clause that touches payment was read
 > against the code and kept (see "Left unchanged on purpose").
 >
-> **Publishing plan (proposed; the owner decides).** `privacy_policy`, `payment_policy`,
+> **Publishing plan, revised 2026-12-16 (the owner decides; every
+> publication is a `CLAUDE.md` §5 action). It supersedes the plan in the next
+> paragraph, which assumed online payment was still off.** Card payment is
+> already on, and the live texts (read 2026-12-16) still say cash only. The
+> true sequence now:
+>
+> 1. settle this draft's brackets and placeholders, get the native Arabic read,
+>    and counsel's read where it is used;
+> 2. publish the four corrected texts, `privacy_policy`, `payment_policy`,
+>    `cancellation_refund_policy` and `terms_conditions`, **together, in both
+>    languages, in one owner-approved session, as soon as the owner (and
+>    counsel, if used) approves, as a correction** of texts that are already
+>    wrong, not as notice given in advance. This one carries the PAYMENT line the other three point back to. Never one alone and never
+>    one language first: each points at the others;
+> 3. rebuild the public legal page and check its no-JavaScript copy
+>    (`OWNER_ACTIONS.md` §47.15 step 3), then the store answers
+>    (`docs/store/CARD_PAYMENTS_STORE_ANSWERS_DRAFT.md`).
+>
+> **The alternative the owner may choose instead:** switch online payment off
+> (Settings → Payment Methods, `app_settings.online_payment_enabled` false;
+> itself a §5 action) until the corrected texts are published, then switch it
+> back on. That restores the order the live texts promise, at the cost of card
+> payment in the meantime. It does not undo the period already passed: whether
+> customers who paid by card while the texts said cash only need to be told
+> anything, and whether the new version should say it corrects the old one, are
+> questions for counsel. The proposed text is conditional ("where the app
+> offers it"), so it is true under either option.
+>
+>
+> **Publishing plan (proposed 2026-11-13; superseded 2026-12-16, kept as history).** `privacy_policy`, `payment_policy`,
 > `cancellation_refund_policy` and `terms_conditions` are published **together,
 > in both languages, in one owner-approved session**, before `OWNER_ACTIONS.md`
 > §47.18 (online payment on). This document is never published alone, and never
@@ -47,6 +113,8 @@
 ---
 
 ## Current (live) text
+
+*Re-read live 2026-12-16 04:52 UTC: `terms_conditions` v2.0 is still the active row, effective 2026-08-18; its PAYMENT line says cash only. Hashes were not re-read; see the 2026-12-16 state note at the top.*
 
 Read-only from Production (`public.legal_documents`, `document_type =
 'terms_conditions'`, `is_active = true`) on **2026-11-13**:

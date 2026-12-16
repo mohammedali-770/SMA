@@ -150,7 +150,12 @@ them; the owner can.
    (read-only, 2026-11-11), but the policy must name Moyasar before it is switched
    on. **Read live 2026-11-24, online payment is on (`online_payment_enabled`
    true, 19 online orders paid), so activity 15 is in use; whether the live policy
-   has been edited to name Moyasar was not read** (`OWNER_ACTIONS.md` §65). Editing the live policy is an owner action (`OWNER_ACTIONS.md` §47.15).
+   has been edited to name Moyasar was not read** (`OWNER_ACTIONS.md` §65).
+   **Read live 2026-12-16 04:52 UTC: it has not.** `privacy_policy` v2.3
+   (effective 2026-09-16) is still active, says online card payment is not
+   available, and its sharing list does not name Moyasar; online payment is on.
+   The payment, cancellation and terms documents are unchanged too
+   (`OWNER_ACTIONS.md` §47.15). Editing the live policy is an owner action (`OWNER_ACTIONS.md` §47.15).
 
 7. **Erasure does not reach the POS, and what Lazywait keeps is unknown** (added
    2026-11-24). `account-delete-process` anonymises our database and deletes

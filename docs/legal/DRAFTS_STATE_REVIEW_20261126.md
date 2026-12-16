@@ -8,6 +8,63 @@
 >
 > **Arabic.** Where a sentence below has an Arabic counterpart, the Arabic half of the same section of the draft makes the same claim and needs the same decision. No Arabic was written or changed.
 
+> **Update 2026-12-16 (audit item 21, findings HB3 and HB4). This block is newer
+> than the rest of the file; where they disagree, it wins. Nothing was
+> published.**
+>
+> **The live read this file asked for was made, read-only, on 2026-12-16 at
+> 04:52 UTC from Production.** `app_settings.online_payment_enabled` is `true`.
+> The four active legal documents are unchanged and say cash only:
+> `payment_policy` v2.0 (effective 2026-08-18, last updated 2026-08-18 11:37:52
+> UTC), `cancellation_refund_policy` v2.0 (2026-08-18), `terms_conditions` v2.0
+> (2026-08-18) and `privacy_policy` v2.3 (effective 2026-09-16, updated
+> 2026-09-16 08:39:10 UTC). None names Moyasar, in either language. The privacy
+> policy's sharing list does not name Moyasar and says Lazywait receives "your
+> order". So "whether the published policy rows already cover these points is
+> not known" (above) is settled: they do not. Customers are offered card payment
+> while every published policy says it is not available and names no card
+> processor, and the promise in `payment_policy` v2.0 and `privacy_policy` v2.3
+> to name the provider "before the option appears in the app" has been broken.
+> Re-read the same day, 05:05 UTC, read-only: the payment row is `moyasar`,
+> enabled, mode **`test`** (last written 2026-11-30 07:17 UTC); 21 online orders
+> are paid, the newest 2026-11-30 11:35 UTC. So no real card money is being taken:
+> customer checkout is refused in TEST mode except for the two owner test
+> accounts. The exposure is the published promise and the option shown, not live
+> charges.
+>
+> **What was corrected on 2026-12-16, in the drafts themselves** (each draft
+> opens with a "State note, 2026-12-16" giving the before and after):
+>
+> - **All four legal drafts:** the publishing plan ("publish together, then
+>   switch online payment on") is replaced by the true sequence: card payment is
+>   already on; publish the four corrected texts together, in both languages,
+>   as soon as the owner (and counsel, if used) approves, as a correction; or,
+>   instead, switch online payment off until they are published
+>   (`OWNER_ACTIONS.md` §47.15, options A and B).
+> - **Cancellation and refund draft (section 1 above):** the cancellation
+>   sentences now say a cancelled paid order is refunded automatically, in both
+>   languages (F-DLG-04-001), and "Once you have asked us to cancel it, do not
+>   resend it." is removed (F-DLG-04-002). The POS-failure condition, the D8
+>   and "we may not notice" sentences (F-DLG-04-003, F-DLG-04-004) are still
+>   the owner's.
+> - **Privacy draft (section 3 above):** the payment-records retention line now
+>   defaults to the wording that is true ("kept with the order they belong to"),
+>   in both languages (F-DLG-07-002); counsel confirms the period. The Lazywait
+>   line was checked against `supabase/functions/_shared/posPaidFlag.ts` and is
+>   accurate except for the Apple Pay label, for which wording is given under
+>   the Apple Pay decision (F-DLG-07-006). The location line (F-DLG-07-004) is
+>   unchanged and is still §43's.
+> - **Payment and terms drafts (sections 2 and 4 above):** no customer sentence
+>   changed; the Apple Pay recommendation is re-opened, because the device check
+>   can be run now that online payment is on (F-DLG-06-001).
+> - **Store answers draft (section 7 above, which said it was not edited):** now
+>   corrected. The POS is named as receiving the card scheme, a masked card
+>   number (`****` and the last four digits) and the approval reference; Play
+>   "User payment info" shared is **Yes** (with Lazywait), the service-provider
+>   question left to the owner and counsel (F-DLG-09-001); the premise, TEST-mode,
+>   refund, deletion and export statements are corrected (F-DLG-09-002 to
+>   F-DLG-09-006), and the App Review notes' push sentence (F-X19-003).
+
 ## 1. Cancellation and refund policy (`CANCELLATION_REFUND_POLICY_CARD_PAYMENTS_DRAFT.md`)
 
 ### CANCELLING AN ORDER, line 3 (finding F-DLG-04-001, medium)
