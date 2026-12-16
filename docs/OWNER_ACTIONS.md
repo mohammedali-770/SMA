@@ -7696,6 +7696,14 @@ The questions are §62's, unchanged. When the answer arrives, decide the
 customer wording there (§62 step 2) and record the answer in
 `docs/RECORD_OF_PROCESSING.md` (finding 7).
 
+**Store answers and the deletion page (2026-12-16).** The Play and App Store
+deletion answers, a proposed `account_data_deletion` v2.1 and eight gaps against
+the store rules are in `docs/store/ACCOUNT_DELETION_RETENTION_STORE_ANSWERS_DRAFT.md`.
+Read live that day: step 3 is the one that matters most to customers. The live
+processor (v16) blocks on any open order at any age, and all 7 customers who
+have ordered have one older than 48 hours, so none of their deletion requests
+would complete without the manual review.
+
 **Not done here, for a separate decision:** a guard against deleting an Auth
 user outside the queue (a `before delete` trigger on `public.profiles` that runs
 the anonymisation; `docs/account-deletion-scheduler.md`); console copy for the
