@@ -283,7 +283,7 @@ export const MenuManagementPanel: React.FC = () => {
       return;
     }
     if (!isAllowedProductImageSize(file.size)) {
-      setImgError(isRTL ? 'حجم الصورة كبير جداً (الحد ٥ ميجابايت).' : 'Image too large (5 MB max).');
+      setImgError(isRTL ? 'حجم الصورة كبير جداً (الحد 5 ميجابايت).' : 'Image too large (5 MB max).');
       if (imgFileRef.current) imgFileRef.current.value = '';
       return;
     }
@@ -907,7 +907,7 @@ export const MenuManagementPanel: React.FC = () => {
               )}
               <Text variant="caption" tone="tertiary" as="p">
                 {isRTL
-                  ? 'JPG أو PNG أو WebP، بحد أقصى ٥ ميجابايت. بدون صورة يظهر رمز محايد في التطبيق — وهو أفضل من صورة لا تخص الصنف.'
+                  ? 'JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت. بدون صورة يظهر رمز محايد في التطبيق — وهو أفضل من صورة لا تخص الصنف.'
                   : 'JPG, PNG, or WebP, 5 MB max. With no image the app shows a neutral icon — better than a photo of the wrong dish.'}
               </Text>
             </div>

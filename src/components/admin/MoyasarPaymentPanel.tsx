@@ -303,7 +303,7 @@ export const MoyasarPaymentPanel: React.FC<{ disabled: boolean }> = ({ disabled 
             <div className="space-y-2 border-t border-con-line pt-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Text variant="caption" tone="secondary" as="span">
-                  {isRTL ? 'دفعة تجريبية بقيمة ١ ريال' : 'Sandbox 1 SAR checkout'}
+                  {isRTL ? 'دفعة تجريبية بقيمة 1 ريال' : 'Sandbox 1 SAR checkout'}
                 </Text>
                 <div className="flex items-center gap-2">
                   <Button

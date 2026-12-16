@@ -2592,6 +2592,13 @@ for the first time on the payment screen would be both surprising and easy to
 refuse, and a refusal must cost nothing when the whole feature is one advisory
 line.
 
+The distance is written with Western digits and a `.` decimal point in both
+languages («2.4 كم»), since 2026-12-16 (audit F-X14-011). It used to convert to
+Arabic-Indic digits and the Arabic decimal separator («٢٫٤ كم») while the pickup
+branch list printed the same measure in Latin digits. The delivery-address
+placeholder (`features/order/locationDescription.ts`) likewise reads «شقة 12».
+`src/lib/westernDigits.guard.test.ts` keeps Arabic-Indic digits out of source.
+
 ### An applied coupon is dropped when the basket changes
 
 `validate_coupon` is a function of (code, subtotal) — minimum-spend rules and

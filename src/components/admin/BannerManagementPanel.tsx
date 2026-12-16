@@ -90,7 +90,7 @@ export const BannerManagementPanel: React.FC = () => {
       return;
     }
     if (!isAllowedBannerSize(file.size)) {
-      setUploadError(isRTL ? 'حجم الصورة كبير جداً (الحد ٥ ميجابايت).' : 'Image too large (5 MB max).');
+      setUploadError(isRTL ? 'حجم الصورة كبير جداً (الحد 5 ميجابايت).' : 'Image too large (5 MB max).');
       if (fileRef.current) fileRef.current.value = '';
       return;
     }
@@ -223,7 +223,7 @@ export const BannerManagementPanel: React.FC = () => {
               {uploadError && <Notice title={uploadError} tone="blocking" />}
               <Text variant="caption" tone="tertiary" as="p">
                 {isRTL
-                  ? 'المقاس المفضّل ١٢٠٠×٤٥٠ بكسل • JPG/WebP • أقل من ٥ ميجابايت'
+                  ? 'المقاس المفضّل 1200×450 بكسل • JPG/WebP • أقل من 5 ميجابايت'
                   : 'Recommended 1200×450 px • JPG/WebP • under 5 MB'}
               </Text>
             </div>

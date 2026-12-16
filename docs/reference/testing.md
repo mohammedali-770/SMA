@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**361 TypeScript test files declaring 5199 test blocks, plus 124 SQL suites.**
+**362 TypeScript test files declaring 5204 test blocks, plus 124 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -189,7 +189,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-116 files, 1543 declared test blocks.
+116 files, 1542 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -307,12 +307,12 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/theme/darkContrastContract.test.ts` | 15 | dark inks clear WCAG AA for normal text |
 | `apps/mobile/src/theme/paletteBinding.test.ts` | 2 | runtime palette binding |
 | `apps/mobile/src/types/webviewTypeShim.test.ts` | 4 | react-native-webview type shim |
-| `apps/mobile/src/utils/formatSAR.test.ts` | 7 | formatSAR after migration |
+| `apps/mobile/src/utils/formatSAR.test.ts` | 6 | formatSAR after migration |
 | `apps/mobile/src/utils/orderLineLabel.test.ts` | 6 | orderLineLabel |
 
 ### `src/`
 
-161 files, 2152 declared test blocks.
+162 files, 2158 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -388,9 +388,9 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/ops/opsStrings.test.ts` | 4 | ops console copy |
 | `src/components/ops/RequestsWaitingCard.test.tsx` | 7 | RequestsWaitingCard |
 | `src/components/ops/useOpsLang.test.ts` | 17 | useOpsLang |
-| `src/components/Price.contract.test.tsx` | 15 | digits render mono |
+| `src/components/Price.contract.test.tsx` | 17 | digits render mono |
 | `src/components/Price.test.tsx` | 6 | Price (web) |
-| `src/components/PriceMigration.test.tsx` | 10 | Price migration — displayed values are byte-identical to toFixed(2) |
+| `src/components/PriceMigration.test.tsx` | 9 | Price migration — two decimals, grouped thousands |
 | `src/components/StaffMfaGate.test.tsx` | 21 | StaffMfaGate |
 | `src/context/AppContext.test.ts` | 18 | ORDER_STATUS_TRANSITIONS |
 | `src/context/consoleLoadWiring.test.ts` | 9 | Lazywait monitor |
@@ -399,7 +399,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/design-system/buttonState.test.ts` | 10 | resolveButtonState |
 | `src/design-system/contrastContract.test.ts` | 14 | muted ink clears WCAG AA for normal text |
 | `src/design-system/fieldState.test.ts` | 15 | resolveFieldState — accessibility wiring |
-| `src/design-system/money.test.ts` | 19 | formatAmount — en-SA |
+| `src/design-system/money.test.ts` | 20 | formatAmount — en-SA |
 | `src/design-system/ui/Button.test.tsx` | 8 | Button (web) |
 | `src/design-system/ui/consolePrimitives.test.ts` | 6 | admin console primitives |
 | `src/design-system/ui/Field.test.tsx` | 9 | Field (web) — accessibility |
@@ -475,6 +475,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/supportContact.test.ts` | 15 | placeholder guard (no placeholder ever reaches a customer) |
 | `src/lib/vercelConfig.test.ts` | 13 | vercel.json is expressible by this model |
 | `src/lib/webBudget.test.ts` | 8 | startupFontNames |
+| `src/lib/westernDigits.guard.test.ts` | 4 | Western digits in source (F-X14-011) |
 | `src/utils/calculations.test.ts` | 80 | getVATBreakdown |
 | `src/utils/csvReader.test.ts` | 15 | readCsv — fields and records |
 

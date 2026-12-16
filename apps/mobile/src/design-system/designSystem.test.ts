@@ -18,10 +18,12 @@ import { color, fontFamily, radius, space } from './generated/tokens';
 
 describe('mobile design-system mirror', () => {
   it('formats money identically to the console', () => {
-    // Compat default: ungrouped, byte-identical to the previous toFixed(2).
-    expect(formatAmount(1234.5)).toBe('1234.50');
-    expect(formatAmount(1234.5, { grouping: true })).toBe('1,234.50');
+    // Grouped by default (owner decision 2026-12-16, F-X14-015); the spoken
+    // label stays ungrouped.
+    expect(formatAmount(1234.5)).toBe('1,234.50');
+    expect(formatAmount(1234.5, { grouping: false })).toBe('1234.50');
     expect(priceAccessibilityLabel(24.5, 'ar')).toBe('24.50 ريال سعودي');
+    expect(priceAccessibilityLabel(1234.5, 'ar')).toBe('1234.50 ريال سعودي');
   });
 
   it('shares the button rules with the console', () => {

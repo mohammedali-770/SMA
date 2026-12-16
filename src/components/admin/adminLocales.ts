@@ -327,7 +327,7 @@ export const ADMIN_LOCALES = {
     no_errors: 'تنسيق سليم بالكامل وخالي من الأخطاء.',
     product_name_en: 'اسم الوجبة (إنجليزي)',
     product_name_ar: 'اسم الوجبة (عربي)',
-    price: 'السعر شامل ضريبة ١٥٪',
+    price: 'السعر شامل ضريبة 15٪',
     calories: 'السعرات الحرارية',
     category: 'التصنيف',
     save: 'حفظ التغييرات',

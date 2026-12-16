@@ -606,6 +606,12 @@ blockage would have meant this step could not ship either.
   slipped decimal point into a rejected insert rather than a very expensive
   weekend.
 
+The panel states the bounds in Western digits in both languages, «المضاعف (1-10)»
+and «المضاعف يجب أن يكون بين 1 و10.», since 2026-12-16 (audit F-X14-011); they
+were written in Arabic-Indic digits beside Latin-digit figures. The Settings
+panel's «يوم التصفير (1-28)» and the menu editor's image-size limit changed the
+same way.
+
 ### How it composes — the ordering is the whole risk
 
 Earning already survived three rules: the channel gate, the per-item exclusion,

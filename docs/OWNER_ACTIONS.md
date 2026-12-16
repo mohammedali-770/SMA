@@ -3435,6 +3435,32 @@ Console only, in `HealthSystemCard.tsx`: the two descriptions «حالة الإ�
 shown to a customer: «طلب مدفوع لم يُرسل إلى الفرع» (Paid order not sent to the branch); «طلب مدفوع ما زال بانتظار الدفع» (Paid order still waiting for payment); «دفعة محصّلة دون طلب مدفوع» (Payment taken with no paid order); «مبلغ الدفعة لا يطابق الطلب» (Payment amount does not match the order); «مرجع دفع واحد على أكثر من طلب» (One payment reference on several orders); «الطلب محصّل أكثر من مرة» (Order charged more than once); «تعذّر إيصال طلب مدفوع إلى الفرع» (Paid order could not reach the branch); «أُرسل إلى الفرع دون مرجع من نقطة البيع» (Sent to the branch without a POS reference); «مرجع نقطة بيع على طلب غير مُعلَّم كمُرسل» (POS reference on an order not marked sent); «إعادة الإرسال إلى الفرع متأخرة» (Retry to the branch overdue); «طلب متروك بانتظار الدفع» (Order left waiting for payment); «طلب غير مدفوع لم يُرسل إلى الفرع» (Unpaid order not sent to the branch); «تعذّر إيصال طلب غير مدفوع إلى الفرع» (Unpaid order could not reach the branch); «فشل الاسترداد» (Refund failed); «دفعة ثانية لطلب مدفوع مسبقاً» (Second payment for something already paid); «دفعة مسوّاة لا تطابق أي عملية دفع» (Settled payment matched no checkout); «دفعة محصّلة دون تأكيد الطلب» (Payment taken but the order was not confirmed); «استرداد عالق» (Refund stuck); «استلام الفرع غير مؤكد» (Branch receipt not confirmed). Each sits in the template «تنبيه جديد: سلامة
 الطلبات — <الاسم> (الرمز <code>، الخطورة: حرج).»
 
+**Widened 2026-12-16 — Western digits in Arabic copy (audit F-X14-011, owner
+decision 2026-12-16).** Digit swaps only: each string keeps its words and swaps
+Arabic-Indic digits for Latin ones, so a read is about whether the number still
+sits naturally in the sentence. Console unless marked:
+
+- `SettingsPanel.tsx`: «يوم التصفير (1-28)» and the support-hours placeholder
+  «يومياً 11:00–23:00»;
+- `CouponsPanel.tsx`: «يجب ألا يقل الرمز عن 3 أحرف.», «يجب ألا يزيد الرمز عن 32
+  حرفاً.», «النسبة يجب أن تكون بين 1 و100. قاعدة البيانات لا تمنع غير ذلك — 500٪
+  صف صالح يجعل كل الطلبات مجانية.» and the label «النسبة (1-100)»;
+- `MenuManagementPanel.tsx` and `BannerManagementPanel.tsx`: «حجم الصورة كبير
+  جداً (الحد 5 ميجابايت).» (both), «JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت. …»
+  and «المقاس المفضّل 1200×450 بكسل • JPG/WebP • أقل من 5 ميجابايت»;
+- `LoyaltyCampaignsPanel.tsx`: «المضاعف يجب أن يكون بين 1 و10.» and «المضاعف
+  (1-10)»;
+- `MoyasarPaymentPanel.tsx`: «دفعة تجريبية بقيمة 1 ريال»;
+- `adminLocales.ts`: «السعر شامل ضريبة 15٪»;
+- `statsCopy.ts`: «أعلى 5» and «أعلى 8»;
+- customer app, `locationDescription.ts`: the placeholder «مثال: المبنى الأزرق،
+  المدخل الثاني، شقة 12 — بجانب المسجد»;
+- customer app, `deliveryLocationWarning.ts`: the delivery-pin distance, «2.4 كم»
+  where it read «٢٫٤ كم» (a Latin decimal point, not the Arabic separator).
+
+The same change groups displayed amounts with a Latin comma in both languages
+(«48,200.00», audit F-X14-015); spoken price labels stay ungrouped.
+
 ## 36. ~~Two live promo codes~~ — BOTH DEACTIVATED 2026-09-10 (closed)
 
 > **CLOSED on explicit owner approval ("deactivate both promo codes"), 2026-09-10.**
@@ -5022,6 +5048,47 @@ check that the live keys are saved; 47.13's Test connection is that check.
 
 ### 47.15 Update the customer documents, before customers can pay by card
 
+**Read live 2026-12-16 04:52 UTC (read-only, Production): the order this
+section was written for has been overtaken.** `app_settings.online_payment_enabled`
+is `true`. The four active legal documents are unchanged and say cash only:
+`payment_policy` v2.0 (effective 2026-08-18, last updated 2026-08-18 11:37:52
+UTC), `cancellation_refund_policy` v2.0 (2026-08-18), `terms_conditions` v2.0
+(2026-08-18) and `privacy_policy` v2.3 (effective 2026-09-16, updated
+2026-09-16 08:39:10 UTC). None names Moyasar, in either language. So the app
+offers card payment while every published policy says it is not available and
+names no card processor, and the promise in `payment_policy` v2.0 and
+`privacy_policy` v2.3 to name the provider "before the option appears in the
+app" has been broken. Re-read the same day, 05:05 UTC, read-only: the payment row is `moyasar`,
+enabled, mode **`test`** (last written 2026-11-30 07:17 UTC); 21 online orders
+are paid, the newest 2026-11-30 11:35 UTC. So no real card money is being taken:
+customer checkout is refused in TEST mode except for the two owner test
+accounts. The exposure is the published promise and the option shown, not live
+charges.
+
+**Nothing here has been published. Publishing any of the four documents is
+your CLAUDE.md §5 action, and each row write is its own approval.** Choose one
+of two options [OWNER DECISION]:
+
+- **A. Publish the corrected texts now, as a correction.** Steps 1 to 4 below,
+  with step 2's "before 47.18" read as "as soon as you (and counsel, if used)
+  approve". Card payment stays on meanwhile, and the live texts stay wrong
+  until the session.
+- **B. Switch online payment off until the texts are published** (Settings →
+  Payment Methods; a §5 action), then steps 1 to 4, then switch it back on
+  (47.18 step 1). The documents then come before the option again, at the cost
+  of card payment in the interval.
+
+Under either option, the period already passed is a question for counsel:
+whether customers who paid by card while the texts said cash only need to be
+told anything, and whether the new versions say they correct the old ones.
+The drafts were corrected on 2026-12-16 (each opens with a state note):
+the cancellation draft now says a cancelled paid order is refunded
+automatically, the privacy draft's payment-records line says a paid order's
+record is kept with the order, and the store answers draft names the POS as a
+recipient of card data. **Do not enter Play "User payment info: shared = No"**
+(audit HB3): the POS ticket carries the card scheme, a masked card number and
+the approval reference.
+
 **Drafts of all of them were written and fact-checked on 2026-11-13**: the text
 in both languages, and the evidence for every change. They are not final yet:
 each still carries `[OWNER DECISION …]` markers and placeholders.
@@ -5061,7 +5128,9 @@ gap PG-08 asks you to approve it:
    the column and in line 1 of both languages. Read the gaps list first (top of
    §47): PG-04, PG-06, PG-12 and PG-13 change what these documents must say.
    Then get the native Arabic read (§35), and counsel where a draft asks for it.
-2. **One owner-approved session, before 47.18:** write `privacy_policy`,
+2. **One owner-approved session, before 47.18** (*2026-12-16: card payment is
+   already on; under option A, as soon as you approve; under option B, while it
+   is off*)**:** write `privacy_policy`,
    `payment_policy`, `cancellation_refund_policy` and `terms_conditions`
    together, in both languages, with that one version decision and one
    effective date, as the targeted replacements each draft lists (not a re-paste
@@ -6456,7 +6525,7 @@ fewer targeted device than the opt-in count.
 | `store/LISTING_COPY.md` C-CASH | the listing says payment is **cash**, on pickup or delivery | `online_payment_enabled` is false |
 | `store/CARD_PAYMENTS_STORE_ANSWERS_DRAFT.md` | the same rows, and the cash-only release-notes variant | same |
 
-What is known: a submitted listing or label that still says cash only, while card orders are being paid, is the mismatch these conditions existed to prevent. What is **not** known from the repository: whether any of these answers has been entered in Play Console or App Store Connect, which build customers are running, whether the live `privacy_policy`, `payment_policy`, `cancellation_refund_policy` and `terms_conditions` have been edited to name Moyasar (§47.15; `RECORD_OF_PROCESSING.md` item 6 still records that the policy did not), and whether the 19 paid orders include test-card payments under the `PAYMENT_ALLOW_TEST_CHECKOUT` exception (CLAUDE.md §6).
+What is known: a submitted listing or label that still says cash only, while card orders are being paid, is the mismatch these conditions existed to prevent. What is **not** known from the repository: whether any of these answers has been entered in Play Console or App Store Connect, which build customers are running, whether the live `privacy_policy`, `payment_policy`, `cancellation_refund_policy` and `terms_conditions` have been edited to name Moyasar (§47.15; `RECORD_OF_PROCESSING.md` item 6 still records that the policy did not; *read live 2026-12-16: none of the four has been edited, all still say cash only, §47.15*), and whether the 19 paid orders include test-card payments under the `PAYMENT_ALLOW_TEST_CHECKOUT` exception (CLAUDE.md §6).
 
 **To close:** decide the answers, enter them, and record the date and the console they were entered in here. Entering them is an owner step; engineering writes nothing live.
 
