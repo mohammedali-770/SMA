@@ -612,6 +612,13 @@ were written in Arabic-Indic digits beside Latin-digit figures. The Settings
 panel's «يوم التصفير (1-28)» and the menu editor's image-size limit changed the
 same way.
 
+Every points figure a person reads is grouped with a Latin comma in both
+languages since 2026-12-16 («1,234»), through the shared `formatCount`
+(`design-system/money.ts`): the app's balance on Profile, points earned on the
+receipt and at checkout, points available at checkout, and the console's ledger,
+tiles and adjustment confirmation. Display only: what is stored and sent stays
+a plain number.
+
 ### How it composes — the ordering is the whole risk
 
 Earning already survived three rules: the channel gate, the per-item exclusion,
