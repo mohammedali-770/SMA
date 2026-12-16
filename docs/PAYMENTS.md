@@ -39,6 +39,23 @@ Other documents:
 
 ## 1. Live state, read-only, 2026-11-11
 
+> **Updated 2026-12-16, read live 04:52 UTC (read-only): `app_settings.online_payment_enabled`
+> is `true`, and the four customer documents are unchanged and say cash
+> only:** `payment_policy` v2.0 (effective 2026-08-18, last updated
+> 2026-08-18 11:37:52 UTC), `cancellation_refund_policy` v2.0 (2026-08-18),
+> `terms_conditions` v2.0 (2026-08-18) and `privacy_policy` v2.3 (effective
+> 2026-09-16, updated 2026-09-16 08:39:10 UTC). None names Moyasar, in either
+> language. So card payment is offered while every published policy says it
+> is not available, and their promise to name the provider before the option
+> appeared has been broken. The two ways out (publish the corrected texts now,
+> or switch online payment off until they are published) are the owner's:
+> `OWNER_ACTIONS.md` §47.15. Re-read the same day, 05:05 UTC, read-only: the payment row is `moyasar`,
+> enabled, mode **`test`** (last written 2026-11-30 07:17 UTC); 21 online orders
+> are paid, the newest 2026-11-30 11:35 UTC. So no real card money is being taken:
+> customer checkout is refused in TEST mode except for the two owner test
+> accounts. The exposure is the published promise and the option shown, not live
+> charges.
+>
 > **Updated 2026-11-24, read live about 12:15 UTC (read-only): `app_settings.online_payment_enabled` is `true`, the `payment-refund-worker` cron job is active, and 19 online orders have `payment_status` paid.** This is the newest read and it supersedes every "card payments are off", "online_payment_enabled is false" and "refund job is off or inactive" statement in this section and in the rest of this document that is not itself dated as history. Not read: the payment row's mode and enabled state, and whether the test-checkout secrets (§3) are set.
 >
 > **Updated 2026-11-22: a read-only query made during a migration apply (07:14 UTC) returned `app_settings.online_payment_enabled` = `true`.** Every statement below that card payments are off, or that `online_payment_enabled` is false, is the state of 2026-11-11 to 2026-11-13 and is history. Nothing else about the payment settings was re-read then, and the payment row's mode and enabled state in particular were not. Re-read before acting on any of it.
@@ -1266,7 +1283,8 @@ known from the repository.
     owner-approved session and in both languages, write all four: name Moyasar
     in `privacy_policy`; update `payment_policy` and
     `cancellation_refund_policy`, which both still say payment is cash only and
-    promise to change before an online option appears; and correct
+    promise to change before an online option appears (read live 2026-12-16:
+    all four are unchanged, while online payment is on; see §1); and correct
     `terms_conditions`, whose payment clause also says cash only. Then rebuild
     the site (today a merge to the default branch, [Deploy §9](DEPLOY.md)) and
     check that the no-JavaScript copy of `https://app.spicymeal.com.sa/privacy`,

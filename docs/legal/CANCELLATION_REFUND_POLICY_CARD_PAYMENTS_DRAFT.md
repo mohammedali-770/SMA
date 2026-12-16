@@ -1,5 +1,63 @@
 # Cancellation & Refund Policy: refunds of online card payments (draft)
 
+> **State note, 2026-12-16 (audit item 21, finding HB4; it supersedes the
+> 2026-11-26 note below and the publishing plan wherever they disagree.
+> Nothing in this file has been published).**
+>
+> - **Live read, read-only, 2026-12-16 04:52 UTC (Production).**
+>   `app_settings.online_payment_enabled` is `true`. The four active legal
+>   documents are unchanged and say cash only: `payment_policy` v2.0 (effective
+>   2026-08-18, last updated 2026-08-18 11:37:52 UTC),
+>   `cancellation_refund_policy` v2.0 (2026-08-18), `terms_conditions` v2.0
+>   (2026-08-18) and `privacy_policy` v2.3 (effective 2026-09-16, updated
+>   2026-09-16 08:39:10 UTC). None names Moyasar, in either language. The
+>   English says, among other things: payment policy "Online card payment is not
+>   currently available in the app." and "We have not yet selected an online
+>   payment provider. If we add card payment, we will name the provider in this
+>   policy and in the Privacy Policy before the option appears in the app";
+>   privacy policy "Online card payment is not available. If we add it, we will
+>   name the payment provider in this policy before the option appears in the
+>   app", with a sharing list that does not name Moyasar and says Lazywait
+>   receives "your order"; cancellation and refund policy "Orders are paid in
+>   cash at pickup or on delivery, so there is nothing to refund…" and "Online
+>   card payment is not available in the app. If we add it, this policy will be
+>   updated … before the option appears."; terms "Orders are paid in cash at
+>   pickup or on delivery." **So the app offers card payment while every
+>   published policy says it is not available and names no card processor, and
+>   the published promise to name the provider before the option appeared has
+>   been broken.** Not read that day: the payment row's mode and enabled state
+>   (last read `test` and enabled on 2026-11-30, with the testing-phase secrets
+>   set for two of the owner's accounts, `CLAUDE.md` §6), and the stored texts'
+>   hashes. Whether an ordinary customer can complete a card payment today,
+>   rather than only see the option, therefore turns on the row's mode; either
+>   way the option appears in the app.
+> - **Publishing plan replaced** (the revised plan precedes the old one in the
+>   Status block). "Publishing in that session, before §47.18, keeps the
+>   promise" did not happen: v2.0's promise to explain card refunds "before the
+>   option appears" has been broken.
+> - **Customer text corrected to the automatic refund of a cancelled paid
+>   order** (owner decision 2026-11-19, `20261018120000`, applied; the refund
+>   job active since 2026-11-19; `docs/PAYMENTS.md` §6), in both languages:
+>   CANCELLING AN ORDER line 3 was "our team refunds the amount you paid … once
+>   the order is cancelled" and is now "If you paid online and the order is
+>   cancelled, the amount you paid is refunded automatically to the card or
+>   payment method you used …"; in ONLINE PAYMENT REFUNDS, "our team will cancel
+>   the order and refund the amount you paid" is now "our team will cancel the
+>   order; the amount you paid is then refunded automatically", and the
+>   cancellation half of "Our team also refunds …" now says the amount "is
+>   refunded automatically". D1 is settled by the owner's decision and its
+>   brackets are removed there; D3 stays on the refunds staff still make (a
+>   faulty order, an order the branch did not receive).
+> - **"Once you have asked us to cancel it, do not resend it." is removed**
+>   (D12's own condition is met: a cancelled order can no longer be resent).
+> - **Not changed, for the owner:** the POS-failure sentence ("the full amount
+>   you paid is refunded automatically") is not true for an order staff moved
+>   past `received` (`20261022120000`); the D8 and "We may not notice some
+>   payments" sentences rest on a premise the R14 to R18 alerts now cover; D7's
+>   condition (4), one automatic refund seen end to end against live Moyasar,
+>   is not recorded as met. Confirm D7 before publishing any "refunded
+>   automatically" sentence, or publish D7's fallback [OWNER DECISION].
+
 > **State note, 2026-11-26 (added by a document review; the proposed text below is unchanged and nothing in this file has been published).** This draft was written on 2026-11-13 and 2026-11-14 against `04eb351`. Several of its drafting notes (the "What changed and why" rows, "Open owner decisions", "Product gaps found", the Fix log and the "Live state" paragraph under the Status block) describe a state that has since moved. Where a note below disagrees with this block, this block is newer.
 >
 > - **Live state.** Read live 2026-11-24, `app_settings.online_payment_enabled` is TRUE, the `payment-refund-worker` cron job is ACTIVE (switched on 2026-11-19) and 19 online orders have `payment_status` paid (`CLAUDE.md` §6). Whether the live `privacy_policy`, `payment_policy`, `cancellation_refund_policy` and `terms_conditions` rows already name Moyasar is **not known from the repository**. So "`online_payment_enabled = false`", "cron job `payment-refund-worker` `active = false`" and "`order_refunds` holds 0 rows" in the Live-state paragraph are 2026-11-13 values, and the publishing plan ("published together, before online payment is switched on") can no longer be followed as written. The order of publication is the owner's decision.
@@ -36,7 +94,36 @@
 > differently or the product changes first. The product gaps behind the markers
 > are listed under "Product gaps found".
 >
-> **Publishing plan (proposed; the owner decides).** `privacy_policy`, `payment_policy`, this policy
+> **Publishing plan, revised 2026-12-16 (the owner decides; every
+> publication is a `CLAUDE.md` §5 action). It supersedes the plan in the next
+> paragraph, which assumed online payment was still off.** Card payment is
+> already on, and the live texts (read 2026-12-16) still say cash only. The
+> true sequence now:
+>
+> 1. settle this draft's brackets and placeholders, get the native Arabic read,
+>    and counsel's read where it is used;
+> 2. publish the four corrected texts, `privacy_policy`, `payment_policy`,
+>    `cancellation_refund_policy` and `terms_conditions`, **together, in both
+>    languages, in one owner-approved session, as soon as the owner (and
+>    counsel, if used) approves, as a correction** of texts that are already
+>    wrong, not as notice given in advance. This one explains card refunds, which the live v2.0 promised to do before the option appeared. Never one alone and never
+>    one language first: each points at the others;
+> 3. rebuild the public legal page and check its no-JavaScript copy
+>    (`OWNER_ACTIONS.md` §47.15 step 3), then the store answers
+>    (`docs/store/CARD_PAYMENTS_STORE_ANSWERS_DRAFT.md`).
+>
+> **The alternative the owner may choose instead:** switch online payment off
+> (Settings → Payment Methods, `app_settings.online_payment_enabled` false;
+> itself a §5 action) until the corrected texts are published, then switch it
+> back on. That restores the order the live texts promise, at the cost of card
+> payment in the meantime. It does not undo the period already passed: whether
+> customers who paid by card while the texts said cash only need to be told
+> anything, and whether the new version should say it corrects the old one, are
+> questions for counsel. The proposed text is conditional ("where the app
+> offers it"), so it is true under either option.
+>
+>
+> **Publishing plan (proposed 2026-11-13; superseded 2026-12-16, kept as history).** `privacy_policy`, `payment_policy`, this policy
 > and `terms_conditions` are published **together, in both languages, in one
 > owner-approved session, before online payment is switched on**
 > (`OWNER_ACTIONS.md` §47.18). None of them goes live on its own, and neither
@@ -83,6 +170,8 @@
 ---
 
 ## Current (live) text
+
+*Re-read live 2026-12-16 04:52 UTC: `cancellation_refund_policy` v2.0 is still the active row, effective 2026-08-18; it says cash only. Hashes were not re-read; see the 2026-12-16 state note at the top.*
 
 Only the parts this draft changes are quoted, exactly as stored. Every other
 line of v2.0 is unchanged and is listed under "Left unchanged on purpose".
@@ -189,7 +278,7 @@ Effective date: [DAY MONTH YEAR] [OWNER DECISION D6: the publication date, also 
 CANCELLING AN ORDER
 You can ask to cancel before the branch starts preparing your order. Contact us as soon as you decide, with your order number if the app shows one, and we will check with the branch whether preparation has started. [OWNER DECISION D13: keep this wording; restore the Received wording only once the app's status shows when preparation starts]
 Once preparation has started the food is already being made, and cancellation is normally not possible.
-If you paid online, our team refunds the amount you paid to the card or payment method you used once the order is cancelled, as described under ONLINE PAYMENT REFUNDS below. [OWNER DECISION D1: automatic or on request] [OWNER DECISION D3: how soon our team issues a refund] [OWNER DECISION D4: card only, or cash at the branch]
+If you paid online and the order is cancelled, the amount you paid is refunded automatically to the card or payment method you used, as described under ONLINE PAYMENT REFUNDS below. [OWNER DECISION D4: card only, or cash at the branch]
 ```
 
 ```
@@ -210,10 +299,10 @@ A refund of an online payment goes back to the card or payment method you paid w
 If your order could not be sent to the branch, the app lets you try sending it again, and our team may also contact you. If it still cannot be sent and the app no longer offers to send it again, the full amount you paid is refunded automatically, and you can follow the refund on your order in the app. [OWNER DECISION D7: switch online payment on only once the refund job runs; fallback wording in D7]
 If the refund status on your order has not changed to Refunded [N] days after it first appears, contact us and our team will complete the refund. [OWNER DECISION D8: N, and whether staff are shown and alerted to failed or stuck refunds]
 Points you spent on an order that the app shows as "Order not placed" are not returned automatically, even if the amount you paid is refunded automatically. Contact us and our team will return them. [OWNER DECISION D9: return the points automatically]
-If you would rather not try again, contact us and our team will cancel the order and refund the amount you paid. [OWNER DECISION D1: automatic or on request] [OWNER DECISION D3: how soon our team issues a refund] [OWNER DECISION D11: refund automatically when the customer never resends] Once you have asked us to cancel it, do not resend it. [OWNER DECISION D12: drop this sentence once a cancelled order can no longer be resent]
+If you would rather not try again, contact us and our team will cancel the order; the amount you paid is then refunded automatically. [OWNER DECISION D11: refund automatically when the customer never resends]
 If the app shows that we are checking with the branch whether your order went through, the order is not refunded automatically, because the branch may already have it. If the branch did not receive it, our team refunds the amount you paid. [OWNER DECISION D1: automatic or on request] [OWNER DECISION D3: how soon our team issues a refund]
 If the app shows no order number for your order, tell us the date, time and amount shown for it in your Orders tab, and the mobile number on your account.
-Our team also refunds an online payment when a refund is due because something was wrong with the order, and when the order is cancelled after payment, whether at your request, because the branch could not accept or complete it for a reason on its side, or because we cancel it under our Terms and Conditions. [OWNER DECISION D1: automatic or on request] [OWNER DECISION D3: how soon our team issues a refund] [OWNER DECISION D14: refund an order we cancel under the Terms and Conditions]
+Our team also refunds an online payment when a refund is due because something was wrong with the order. [OWNER DECISION D3: how soon our team issues a refund] When an order is cancelled after payment, whether at your request, because the branch could not accept or complete it for a reason on its side, or because we cancel it under our Terms and Conditions, the amount you paid is refunded automatically. [OWNER DECISION D14: refund an order we cancel under the Terms and Conditions]
 If a delivery order you paid for online is returned to the branch because the driver could not reach you or your address, contact us and we will tell you whether any of the amount you paid can be refunded. [OWNER DECISION D10: the rule for a prepaid delivery order returned to the branch]
 We may not notice some payments unless you tell us: a second payment taken for an order that was already paid, or an amount deducted from your card when the app could not confirm your payment. Contact us with your order number or, if you have none, the date, time and amount of the payment. Once we have confirmed with Moyasar that the payment was taken and was not used for any order, we will refund it. Never send us your full card number. [OWNER DECISION D2: automatic refund of a duplicate payment] [OWNER DECISION D3: how soon our team issues a refund]
 Once a refund has been issued, it usually takes about 1 to 3 working days to reach a mada card and about 7 to 14 working days to reach a credit card. The exact time depends on your bank.
@@ -235,7 +324,7 @@ This applies to orders paid online too. [OWNER DECISION D5: keep this sentence, 
 إلغاء الطلب
 يمكنك طلب الإلغاء قبل أن يبدأ الفرع بتحضير طلبك. تواصل معنا فور اتخاذك القرار، مع ذكر رقم الطلب إن ظهر لك في التطبيق، وسنتحقق مع الفرع مما إذا كان التحضير قد بدأ. [OWNER DECISION D13]
 وبعد بدء التحضير يكون الطعام قيد الإعداد فعلياً، ولا يكون الإلغاء ممكناً في العادة.
-وإذا كنت قد دفعت إلكترونياً، يرد فريقنا المبلغ الذي دفعته إلى البطاقة أو وسيلة الدفع التي استخدمتها بعد إلغاء الطلب، كما هو موضح أدناه في قسم استرداد المدفوعات الإلكترونية. [OWNER DECISION D1] [OWNER DECISION D3] [OWNER DECISION D4]
+وإذا كنت قد دفعت إلكترونياً وأُلغي الطلب، فيُردّ المبلغ الذي دفعته تلقائياً إلى البطاقة أو وسيلة الدفع التي استخدمتها، كما هو موضح أدناه في قسم استرداد المدفوعات الإلكترونية. [OWNER DECISION D4]
 ```
 
 ```
@@ -256,10 +345,10 @@ This applies to orders paid online too. [OWNER DECISION D5: keep this sentence, 
 وإذا تعذّر إرسال طلبك إلى الفرع، يتيح لك التطبيق إعادة إرساله، وقد يتواصل معك فريقنا أيضاً. فإن ظل إرساله متعذراً ولم يعد التطبيق يعرض عليك إعادة الإرسال، يُسترد المبلغ الذي دفعته كاملاً تلقائياً، ويمكنك متابعة حالة الاسترداد في صفحة الطلب في التطبيق. [OWNER DECISION D7]
 وإذا لم تتحول حالة الاسترداد في طلبك إلى "تم الاسترداد" بعد [N] أيام من ظهورها، فتواصل معنا وسيتولى فريقنا إتمام الاسترداد. [OWNER DECISION D8]
 ولا تُعاد تلقائياً النقاط التي استخدمتها في طلب يظهر في التطبيق بعبارة "لم يتم إنشاء الطلب"، حتى لو استُرد المبلغ الذي دفعته تلقائياً. تواصل معنا وسيعيدها فريقنا إليك. [OWNER DECISION D9]
-وإن لم ترغب في إعادة المحاولة، تواصل معنا وسيلغي فريقنا الطلب ويرد المبلغ الذي دفعته. [OWNER DECISION D1] [OWNER DECISION D3] [OWNER DECISION D11] وبعد أن تطلب منا إلغاءه، لا تُعد إرساله. [OWNER DECISION D12]
+وإن لم ترغب في إعادة المحاولة، تواصل معنا وسيلغي فريقنا الطلب، ثم يُردّ المبلغ الذي دفعته تلقائياً. [OWNER DECISION D11]
 وإذا أظهر التطبيق أننا نتحقق مع الفرع مما إذا كان طلبك قد وصل، فلا يُسترد المبلغ تلقائياً، لأن الطلب قد يكون وصل إلى الفرع. فإن تبيّن أنه لم يصل، يرد فريقنا المبلغ الذي دفعته. [OWNER DECISION D1] [OWNER DECISION D3]
 وإذا لم يظهر رقم لطلبك في التطبيق، فأخبرنا بتاريخ الطلب ووقته ومبلغه كما تظهر في قسم الطلبات، وبرقم الجوال المسجّل في حسابك.
-ويرد فريقنا أيضاً قيمة الدفعة الإلكترونية إذا استحق الاسترداد بسبب خلل في الطلب، وكذلك إذا أُلغي الطلب بعد الدفع، سواء بناءً على طلبك أو لتعذّر قبوله أو إتمامه في الفرع لسبب يعود إليه أو لإلغائنا إياه بموجب الشروط والأحكام. [OWNER DECISION D1] [OWNER DECISION D3] [OWNER DECISION D14]
+ويرد فريقنا أيضاً قيمة الدفعة الإلكترونية إذا استحق الاسترداد بسبب خلل في الطلب. [OWNER DECISION D3] وإذا أُلغي الطلب بعد الدفع، سواء بناءً على طلبك أو لتعذّر قبوله أو إتمامه في الفرع لسبب يعود إليه أو لإلغائنا إياه بموجب الشروط والأحكام، فيُردّ المبلغ الذي دفعته تلقائياً. [OWNER DECISION D14]
 وإذا أُعيد إلى الفرع طلب توصيل دفعت قيمته إلكترونياً لتعذّر وصول السائق إليك أو إلى عنوانك، فتواصل معنا وسنخبرك بما إذا كان يمكن استرداد أي جزء من المبلغ الذي دفعته. [OWNER DECISION D10]
 وقد لا ننتبه إلى بعض الدفعات ما لم تخبرنا بها: دفعة ثانية خُصمت عن طلب سبق دفع قيمته، أو مبلغ خُصم من بطاقتك ولم يتمكن التطبيق من تأكيد الدفع. تواصل معنا مع ذكر رقم الطلب، أو تاريخ الدفعة ووقتها ومبلغها إن لم يكن لديك رقم طلب. وبعد أن نتحقق لدى Moyasar من أن الدفعة خُصمت ولم تُستخدم في أي طلب، نرد إليك المبلغ. ولا ترسل إلينا رقم بطاقتك كاملاً أبداً. [OWNER DECISION D2] [OWNER DECISION D3]
 وبعد إصدار الاسترداد، يستغرق وصول المبلغ عادةً نحو ١ إلى ٣ أيام عمل إلى بطاقة مدى، ونحو ٧ إلى ١٤ يوم عمل إلى البطاقة الائتمانية، وتختلف المدة الفعلية بحسب البنك.

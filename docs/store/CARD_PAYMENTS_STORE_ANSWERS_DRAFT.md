@@ -1,5 +1,51 @@
 # Store answers for card payment through Moyasar (draft)
 
+> **Corrected 2026-12-16 (audit item 21, findings HB3 and HB4). Nothing here
+> has been entered in a console or published.** This note is newer than every
+> other note in this file; where they disagree, it wins.
+>
+> - **Live read, read-only, 2026-12-16 04:52 UTC.** `app_settings.online_payment_enabled`
+>   is `true`. The four active legal documents are unchanged and say cash only:
+>   `payment_policy` v2.0 (effective 2026-08-18), `cancellation_refund_policy`
+>   v2.0 (2026-08-18), `terms_conditions` v2.0 (2026-08-18) and
+>   `privacy_policy` v2.3 (effective 2026-09-16). None names Moyasar, in either
+>   language. The app offers card payment while every published policy says it
+>   is not available, and the published promise to name the provider before the
+>   option appeared has been broken. Not read that day: the payment row's mode
+>   (last read `test` on 2026-11-30, `CLAUDE.md` §6).
+> - **So the old publishing plan ("before §47.18") cannot be followed.** The
+>   revised order is under "Publishing plan, revised 2026-12-16" below, and the
+>   owner's two options (publish the corrected documents now, or switch card
+>   payment off until they are published) are in `OWNER_ACTIONS.md` §47.15.
+> - **The POS receives card data (HB3, F-DLG-09-001).** Since 2026-11-19 the
+>   ticket of every paid card order carries a payment line: the amount, a label
+>   naming the card brand (or Apple Pay and the brand), the card scheme, a
+>   masked card number (`****` and the last four digits) and Moyasar's payment
+>   id as the approval reference (`posOrderPayments`, `posPaymentNames` and
+>   `maskedCardNumber` in `supabase/functions/_shared/posPaidFlag.ts`). Every
+>   sentence that said the POS receives "only the amount and Moyasar's payment
+>   id", "never card details" or "No payment details leave our systems" is
+>   corrected (2.1, 2.3, rows 5 and 6, decisions 2 and 3). **Play "User payment
+>   info" → shared is now Yes, with Lazywait as the recipient.** Whether Google's
+>   service-provider exception applies is left to the owner and counsel (2.3).
+>   **Do not enter "shared = No".**
+> - **Also corrected:** "still true today" under "Current (live) text"
+>   (F-DLG-09-002); the TEST-mode exception (F-DLG-09-003); the automatic refund
+>   of a cancelled paid order and the R15 duplicate alert (F-DLG-09-004);
+>   payment records of orders surviving account deletion (F-DLG-09-005); PG-26
+>   fixed and live (F-DLG-09-006); "R1 to R12" (F-DLG-09-009); the push
+>   sentence of both App Review note variants, now "offers are off unless the
+>   customer turns them on" (F-X19-003); the listing's "itemised invoice" claim,
+>   flagged beside the tracking bullet (F-X19-002).
+> - **Not corrected here, because they live in other records:** the in-app
+>   deletion text's "up to 30 days" (F-X19-001, app strings, an owner decision);
+>   the push token declared "required" in `PLAY_STORE_SUBMISSION.md` §6 and
+>   `APP_STORE_SUBMISSION.md` §4 (F-X19-004: it is collected only after Allow,
+>   so "optional"); the paste-ready notes in `APP_STORE_SUBMISSION.md` §11
+>   themselves (F-X19-003). The blocks quoted under "Current (live) text" are
+>   quotes and are left as they stood; several no longer match their source
+>   files (F-DELTA-24-004, the caveat in the re-check below).
+
 > **Flagged 2026-11-24.** Every "true only while online payment is off" condition in this file now fails: `app_settings.online_payment_enabled` was read `true` on 2026-11-22 and 2026-11-24 (`PAYMENTS.md` §1). The replacement answers are the owner's and are not written here: `OWNER_ACTIONS.md` §65.
 
 > **Status: DRAFT, engineering-written 2026-11-13, revised the same day against
@@ -10,7 +56,31 @@
 > Console, and nothing is published.** Entering these answers, publishing the
 > listing and sending the review notes are owner steps.
 >
-> **Publishing plan (proposed; the owner decides).** `privacy_policy`, `payment_policy`,
+> **Publishing plan, revised 2026-12-16 (the owner decides; it supersedes the
+> plan in the next paragraph, which assumed card payment was still off).**
+> Card payment is on and the live documents say cash only (read live
+> 2026-12-16). The order now:
+>
+> 1. the four documents are corrected and published together, in both
+>    languages, in one owner-approved session, as soon as the owner (and
+>    counsel, if used) approves; **or** card payment is switched off until they
+>    are, and switched on again afterwards (`OWNER_ACTIONS.md` §47.15, options
+>    A and B). Either is a `CLAUDE.md` §5 action;
+> 2. the public legal page is rebuilt and its no-JavaScript copy checked (3.3);
+> 3. in the same window, right after that check: the two privacy forms (Play
+>    Data safety, 2.1 to 2.3; Apple App Privacy, 3.1 and 3.2). If the forms in
+>    the consoles still declare no payment data, they are wrong today, which
+>    the repository cannot read (`OWNER_ACTIONS.md` §65);
+> 4. the texts that say card payment is available (listing, release notes,
+>    TestFlight description, App Store lines) once every C-CARD condition holds
+>    (1.1), including a payment row in live mode, which was last read `test`
+>    (2026-11-30). Until then the C-CASH line "payment is cash" stays false for
+>    any customer the app lets pay by card, and a card line would be false for
+>    everyone else: read the payment row's mode first [OWNER DECISION];
+> 5. the App Review notes in the variant that matches the switch on the day a
+>    build is submitted (3.5).
+>
+> **Publishing plan (proposed 2026-11-13, superseded 2026-12-16; kept as history).** `privacy_policy`, `payment_policy`,
 > `cancellation_refund_policy` and `terms_conditions` are published
 > **together**, in **both languages**, in **one** owner-approved session, before
 > `docs/OWNER_ACTIONS.md` §47.18 (online payment on). No document goes out on
@@ -95,9 +165,14 @@ All four still tell customers that card payment is not available (read live
 **30** minutes, last written 2026-11-13 18:17:02 UTC; re-read at 22:08 UTC and
 at 22:44 UTC, unchanged, and again on 2026-11-14. *Note:* the row was enabled
 at 18:17 UTC on 2026-11-13, still in TEST mode, for the sandbox (`PAYMENTS.md`
-§1 and `GO_LIVE_READINESS.md` G1 now say so). Customer checkout is still refused
-in TEST mode (`supabase/functions/payment-initiate/index.ts:418`, `:495`), so
-every "current" text below is still true today.
+§1 and `GO_LIVE_READINESS.md` G1 now say so). Customer checkout was then refused
+in TEST mode (`supabase/functions/payment-initiate/index.ts:418`, `:495`, at
+`04eb351`), so every "current" text below was true on 2026-11-13.
+*Corrected 2026-12-16: this said "still true today". It is not. Card payment
+is on (read live 2026-12-16) while these texts say cash only, and the TEST-mode
+refusal has an exception, `PAYMENT_ALLOW_TEST_CHECKOUT` with
+`PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` (`PAYMENTS.md` §3; F-DLG-09-002,
+F-DLG-09-003).*
 
 ### A. Play listing: `docs/store/LISTING_COPY.md`
 
@@ -409,7 +484,7 @@ unchanged.
 
 ```markdown
 | **C-CASH** | full ar/en · release notes | **cash** on pickup or delivery is offered | `app_settings.cash_payment_enabled` is true. *Changed [OWNER DECISION: date of publication]: until card payment was switched on, this claim was "payment is **cash**" and needed `online_payment_enabled` to be false* | `place_order` · `apps/mobile/src/lib/payment.ts:50-54` · [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) §47 |
-| **C-CARD** | full ar/en · release notes | **card payment in the app**: mada, Visa or Mastercard, on Moyasar's secure page | all six: `app_settings.online_payment_enabled` is true; the payment row is `moyasar`, enabled, mode `live` (customer checkout is refused in TEST mode); the **Test connection in LIVE mode reads "Connection OK"** (`OWNER_ACTIONS.md` §47.13: live secret key and live webhook token saved, `MOYASAR_PROXY_URL` set, the proxy's IPs on Moyasar's Allowed IPs; without the key or the token checkout answers "Online payment is not available", and the console switch checks neither, §47.14); the live hosted page, **seen on a device**, offers mada, Visa and Mastercard, and Moyasar has confirmed in writing that SADAD, STC Pay and any scheme not named here are off for invoices (`OWNER_ACTIONS.md` §47.19); `terms_conditions`, `payment_policy`, `cancellation_refund_policy` and `privacy_policy` each have a **published version, in both languages, that describes card payment**, and the public legal page has been rebuilt to serve them; the build customers install has the in-app payment screen (`OWNER_ACTIONS.md` §47.17; older builds open Moyasar's page in the system browser). **Apple Pay is not claimed on Play**: the app offers it only on iPhone | `apps/mobile/src/lib/payment.ts:45-54` · `supabase/functions/payment-initiate/index.ts:414-418`, `:491-495` · `supabase/functions/_shared/moyasar.ts:264-269` · [`../PAYMENTS.md`](../PAYMENTS.md) §3, §5, §8 · [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) §47.13-§47.15, §47.17-§47.19 |
+| **C-CARD** | full ar/en · release notes | **card payment in the app**: mada, Visa or Mastercard, on Moyasar's secure page | all six: `app_settings.online_payment_enabled` is true; the payment row is `moyasar`, enabled, mode `live` (customer checkout is refused in TEST mode, except for accounts listed under the testing-phase secrets `PAYMENT_ALLOW_TEST_CHECKOUT` and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS`, both to be deleted before live; added 2026-12-16); the **Test connection in LIVE mode reads "Connection OK"** (`OWNER_ACTIONS.md` §47.13: live secret key and live webhook token saved, `MOYASAR_PROXY_URL` set, the proxy's IPs on Moyasar's Allowed IPs; without the key or the token checkout answers "Online payment is not available", and the console switch checks neither, §47.14); the live hosted page, **seen on a device**, offers mada, Visa and Mastercard, and Moyasar has confirmed in writing that SADAD, STC Pay and any scheme not named here are off for invoices (`OWNER_ACTIONS.md` §47.19); `terms_conditions`, `payment_policy`, `cancellation_refund_policy` and `privacy_policy` each have a **published version, in both languages, that describes card payment**, and the public legal page has been rebuilt to serve them; the build customers install has the in-app payment screen (`OWNER_ACTIONS.md` §47.17; older builds open Moyasar's page in the system browser). **Apple Pay is not claimed on Play**: the app offers it only on iPhone | `apps/mobile/src/lib/payment.ts:45-54` · `supabase/functions/payment-initiate/index.ts:414-418`, `:491-495` · `supabase/functions/_shared/moyasar.ts:264-269` · [`../PAYMENTS.md`](../PAYMENTS.md) §3, §5, §8 · [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) §47.13-§47.15, §47.17-§47.19 |
 ```
 
 **1.2 The paragraph under the claims table.** Replaces "C-CASH becomes false the
@@ -600,8 +675,8 @@ Console's own term: Google renamed "Credit card, debit card, or bank account
 number" to **"User payment info"**.
 
 ```markdown
-| Purchase history | Yes | POS, **Moyasar** | App functionality | `orders`, `order_items`, and for an online payment `payment_records`. **Moyasar** receives, for each online payment, the amount, the currency, the fixed text "Spicy Meal order", an expiry, two opaque references (`sm_…`, and `ORD-` or `CS-` plus 12 hex digits of the order or checkout-session id) and the return addresses, which carry that order or session id (`buildInvoicePayload`, `supabase/functions/_shared/moyasar.ts:336-354`, called at `supabase/functions/payment-initiate/index.ts:258-268`), and the app's language, as `lang` on the page address the app opens (`moyasar.ts:384`). **No name, phone number, email or address is sent.** Once a payment is confirmed, the **POS** also receives the paid amount and Moyasar's payment id (`supabase/functions/_shared/paymentSync.ts:62-74`, called at `moyasarVerify.ts:485-487`), never card details. *Changed [OWNER DECISION: date]: Moyasar added* |
-| **User payment info** | **Yes, REQUIRED** [OWNER DECISION: Required is what the code makes true today; Optional only if the card path gets the cash path's checks first, product gap PG-17] | — | App functionality | *Changed [OWNER DECISION: date] from "NO".* After each card or Apple Pay payment attempt, a declined one included, our server fetches the payment from Moyasar and keeps part of it on the **payment record**: the payment type (card or Apple Pay), card scheme, the **last four digits**, issuer name and country, Moyasar's result message (the reason, for a declined card), and the authorisation, reference and response codes (`payment_records.card_scheme`, `.card_last_four`, `.raw`; `sanitizeMoyasarPayment`, `supabase/functions/_shared/moyasar.ts:742-768`; `moyasarVerify.ts:306-310`, `:332-333`, `:524`). That record is linked to the order or, for a payment that completed no order (a declined card, for example), to the checkout session and so to the account (`payment_records.checkout_session_id` and `checkout_sessions.customer_id`, both `ON DELETE CASCADE`, read live 2026-11-13). **Never the full card number, expiry or CVV:** the customer types them on Moyasar's hosted page, which the app opens in its payment screen but does not control (it injects no script, `apps/mobile/src/app/payment/checkout.tsx:173-175`). Moyasar's payment object also carries the masked number's first six digits, the name on the card, a token and the payer's IP address; the sanitizer drops them and keeps only the last four digits (`moyasar.ts:726-740`; test "drops the BIN, the token, the name and the payer IP", `moyasar.test.ts:647-676`). **Required, not optional:** cash is offered beside card (`cash_payment_enabled`, true on 2026-11-13), but the card path skips the phone-verified check and the open-order and hourly limits that the cash path enforces, so a customer those checks refuse can order only by card (live: `begin_checkout_session` has neither check, `place_customer_order` has both; `supabase/migrations/20261005120000_server_input_bounds.sql:60-69`). Not processed ephemerally: it is stored. Reasoning: §6b |
+| Purchase history | Yes | POS, **Moyasar** | App functionality | `orders`, `order_items`, and for an online payment `payment_records`. **Moyasar** receives, for each online payment, the amount, the currency, the fixed text "Spicy Meal order", an expiry, two opaque references (`sm_…`, and `ORD-` or `CS-` plus 12 hex digits of the order or checkout-session id) and the return addresses, which carry that order or session id (`buildInvoicePayload`, `supabase/functions/_shared/moyasar.ts:336-354`, called at `supabase/functions/payment-initiate/index.ts:258-268`), and the app's language, as `lang` on the page address the app opens (`moyasar.ts:384`). **No name, phone number, email or address is sent.** Once a payment is confirmed, the **POS** (Lazywait) also receives, on the order's ticket, a payment line: the paid amount, a label naming the card brand (or Apple Pay and the brand), the card scheme, a masked card number (`****` and the last four digits) and Moyasar's payment id as the approval reference (`posOrderPayments` in `supabase/functions/_shared/posPaidFlag.ts`, attached by `lazywait-sync`, since 2026-11-19). *Corrected 2026-12-16: this said the POS received the amount and the payment id only, "never card details" (audit HB3).* *Changed [OWNER DECISION: date]: Moyasar added* |
+| **User payment info** | **Yes, REQUIRED** [OWNER DECISION: Required is what the code makes true today; Optional only if the card path gets the cash path's checks first, product gap PG-17] | **POS (Lazywait)**: the card scheme, a masked card number (`****` and the last four digits) and the approval reference, on every paid order's ticket (`posOrderPayments`, `supabase/functions/_shared/posPaidFlag.ts`). Moyasar is the source of this data. *Corrected 2026-12-16: this cell said "—" (audit HB3)* | App functionality | *Changed [OWNER DECISION: date] from "NO".* After each card or Apple Pay payment attempt, a declined one included, our server fetches the payment from Moyasar and keeps part of it on the **payment record**: the payment type (card or Apple Pay), card scheme, the **last four digits**, issuer name and country, Moyasar's result message (the reason, for a declined card), and the authorisation, reference and response codes (`payment_records.card_scheme`, `.card_last_four`, `.raw`; `sanitizeMoyasarPayment`, `supabase/functions/_shared/moyasar.ts:742-768`; `moyasarVerify.ts:306-310`, `:332-333`, `:524`). That record is linked to the order or, for a payment that completed no order (a declined card, for example), to the checkout session and so to the account (`payment_records.checkout_session_id` and `checkout_sessions.customer_id`). *Corrected 2026-12-16: both keys cascaded when read on 2026-11-13; since `20261023120000_payment_records_retention_and_limits` (applied 2026-11-22) the session link is `ON DELETE SET NULL`, so a payment record that belongs to an order is kept with the order through account deletion, and only an order-less record is deleted with its session (F-DLG-09-005).* **Never the full card number, expiry or CVV:** the customer types them on Moyasar's hosted page, which the app opens in its payment screen but does not control (it injects no script, `apps/mobile/src/app/payment/checkout.tsx:173-175`). Moyasar's payment object also carries the masked number's first six digits, the name on the card, a token and the payer's IP address; the sanitizer drops them and keeps only the last four digits (`moyasar.ts:726-740`; test "drops the BIN, the token, the name and the payer IP", `moyasar.test.ts:647-676`). **Required, not optional:** cash is offered beside card (`cash_payment_enabled`, true on 2026-11-13), but the card path skips the phone-verified check and the open-order and hourly limits that the cash path enforces, so a customer those checks refuse can order only by card (live: `begin_checkout_session` has neither check, `place_customer_order` has both; `supabase/migrations/20261005120000_server_input_bounds.sql:60-69`). Not processed ephemerally: it is stored. Reasoning: §6b |
 ```
 
 **2.2 §6a.** The first row's "Why" cell, and the encryption row's "Why" cell.
@@ -621,15 +696,18 @@ payment is switched on (`OWNER_ACTIONS.md` §47.15, before §47.18), and only on
 the privacy policy that names Moyasar is published with the other three
 documents that describe card payment and the public legal page has been rebuilt
 to serve it. Until the switch, the form over-discloses, which this file treats
-as the safe direction.
+as the safe direction. **Corrected 2026-12-16:** the switch is already on (read
+live 04:52 UTC), so "before the switch" can no longer be met; enter these in
+the revised publishing plan's order, right after the documents are published
+and served, or after online payment is switched off under option B.
 
 | Console question | Answer | Why |
 | --- | --- | --- |
 | Financial info → **User payment info**: collected? | **Yes** [OWNER DECISION: Yes recommended] | Below |
-| … shared? | **No** [OWNER DECISION: No recommended] | No payment details leave our systems. Moyasar is their source, and the POS receives only the amount and Moyasar's payment id |
+| … shared? | **Yes** [OWNER DECISION, with counsel: Yes recommended; see "The POS is a recipient" below] | Every paid card order's POS ticket carries the card scheme, a masked card number (`****` and the last four digits) and the approval reference (Moyasar's payment id), with a label naming the card brand or Apple Pay (`posOrderPayments`, `supabase/functions/_shared/posPaidFlag.ts`, since 2026-11-19). Recipient: **Lazywait**, the POS vendor. Moyasar is the source of these fields, not a recipient of them. *Corrected 2026-12-16: this answer was **No**, "No payment details leave our systems … the POS receives only the amount and Moyasar's payment id" (audit HB3, F-DLG-09-001)* |
 | … processed ephemerally? | **No** | A fact, not a choice: it is stored on the payment record (§6) |
 | … required or optional? | **Required** [OWNER DECISION: Required is what the code makes true today. If the card path gets the cash path's phone-verified check and order limits before go-live (product gap PG-17), answer **Optional** while cash is offered] | Cash is offered beside card (`apps/mobile/src/lib/payment.ts:50-54`; `cash_payment_enabled` true on 2026-11-13), but Google allows optional collection "only if all users – regardless of device or region – can either optionally provide information, opt-out, or opt-in to have the data collected". A customer who is not phone-verified, or who has reached the open-order or hourly limit, is refused in cash and can still order by card (§6), so not every user can avoid it. It stays **Required** if cash is ever switched off |
-| … why is it collected? | **App functionality** [OWNER DECISION: add *Fraud prevention, security, and compliance* only once payment records are kept as financial records; today deleting the account deletes them (product gap PG-06)] | So staff can see which card paid an order: the console shows the card scheme and last four on the order (`src/components/admin/view/orders/PaymentDetails.tsx:91`), for reconciliation and customer support. Confirming and refunding do not use these fields: confirmation binds on Moyasar's invoice id, the amount and the currency (`moyasar.ts:900-920`), and a refund uses Moyasar's payment id |
+| … why is it collected? | **App functionality** [OWNER DECISION, with counsel: this bracket said to add *Fraud prevention, security, and compliance* only once payment records survive account deletion. Since `20261023120000` (applied 2026-11-22) a paid order's payment record is kept with the order. Whether that makes it a financial record kept for compliance, and so whether to add the purpose, is the owner's and counsel's decision (F-DLG-09-005)] | So staff can see which card paid an order: the console shows the card scheme and last four on the order (`src/components/admin/view/orders/PaymentDetails.tsx:91`), for reconciliation and customer support. Confirming and refunding do not use these fields: confirmation binds on Moyasar's invoice id, the amount and the currency (`moyasar.ts:900-920`), and a refund uses Moyasar's payment id |
 | Financial info → Purchase history | **Unchanged: Yes, App functionality** | Moyasar added to "Leaves our systems to" in §6 |
 | App content → Financial features | **Unchanged** [OWNER DECISION] | §9 |
 
@@ -661,6 +739,25 @@ developer's instructions". The other is a transfer "based on a specific
 user-initiated action, where the user reasonably expects the data to be shared":
 the customer chose to pay online. Which one holds depends on the Moyasar
 agreement. Under-disclosing is the dangerous direction.
+
+**The POS is a recipient of User payment info** (added 2026-12-16, audit HB3).
+Since 2026-11-19 the ticket of every paid card order carries a payment line
+with the card scheme, a masked card number (`****` and the last four digits),
+the approval reference (Moyasar's payment id) and a label naming the card brand
+or Apple Pay (`posOrderPayments`, `posPaymentNames` and `maskedCardNumber` in
+`supabase/functions/_shared/posPaidFlag.ts`). So this file answers **shared:
+Yes**, with Lazywait as the recipient. That is consistent with how it treats
+the POS elsewhere: Purchase history lists the POS under "Leaves our systems
+to" and claims no exception for it. **A question for the owner and counsel,
+not decided here:** Lazywait runs the branches' till for us, so it may be a
+service provider in Google's sense ("an entity that processes user data on
+behalf of the developer and based on the developer's instructions"). If so,
+Google does not count the transfer as sharing, and the answer could be No.
+That turns on the Lazywait agreement, which is not in this repository. If
+counsel confirms the exception, apply it to Purchase history as well, so the
+two rows agree. Until then answer Yes: under-disclosing is the dangerous
+direction, and the privacy policy draft names Lazywait as receiving these
+fields.
 
 **Encrypted in transit stays Yes** (§6a).
 
@@ -718,7 +815,9 @@ is YES, Linked to You, App Functionality, not used to track** [OWNER DECISION:
 YES recommended]. Purchases → Purchase History keeps its answer; only its note
 changed. Enter both before online payment is switched on (`OWNER_ACTIONS.md`
 §47.15, before §47.18), and only once the privacy policy that names Moyasar is
-published and served by the rebuilt public legal page (below). Apple allows
+published and served by the rebuilt public legal page (below). **Corrected
+2026-12-16:** the switch is already on, so follow the revised publishing plan's
+order instead. Apple allows
 that at any time: "You may update your
 answers at any time, and you do not need to submit an app update in order to
 change your answers."
@@ -757,7 +856,11 @@ last four and drops the rest (`moyasar.ts:726-740`). What our server sends
 Moyasar is the amount, the currency, the fixed text "Spicy Meal order", the time
 the page expires, two opaque references and return addresses that carry the order
 or checkout-session id; the app's language goes on the page address. No name,
-phone number, email or address (`RECORD_OF_PROCESSING.md` activity 15).
+phone number, email or address (`RECORD_OF_PROCESSING.md` activity 15). The
+branch's POS (Lazywait) receives, on a paid order's ticket, the card scheme, a
+masked card number (`****` and the last four digits) and the approval
+reference (`posOrderPayments`, `supabase/functions/_shared/posPaidFlag.ts`;
+added 2026-12-16, audit HB3).
 
 **If the owner answers NO instead**, the label rests on Apple's payment-service
 exception alone, and a reviewer comparing it with the privacy policy version
@@ -821,6 +924,13 @@ online card payment is switched off." / «الدفع نقداً عند الاس�
 والدفع الإلكتروني بالبطاقة متوقف.»*
 ```
 
+*Added 2026-12-16 (F-DLG-09-003):* "Online payments are real charges" holds
+for every tester whose account is not listed in
+`PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS`. While `PAYMENT_ALLOW_TEST_CHECKOUT` is
+set, a listed account pays a real order with a Moyasar TEST card and no money
+moves (`PAYMENTS.md` §3). Both secrets must be deleted before card payment
+goes live (`CLAUDE.md` §6); they were set on 2026-11-30.
+
 Beta app description (AR) *(engineering-drafted, needs a native read)*:
 
 ```markdown
@@ -857,7 +967,9 @@ The table row, replacing the current one:
 ```
 
 The paste-ready notes, **variant ON** (card payment on at submission). Lines
-not about payment are unchanged.
+not about payment are unchanged, except the push sentence at the end
+(corrected 2026-12-16, F-X19-003: offers are opt-in since 2026-11-18, so a new
+device has them off).
 
 ```text
 Spicy Meal is the ordering app for Spicy Meal restaurants in Saudi Arabia.
@@ -907,8 +1019,8 @@ At the time of this submission:
 Sign-in is by a one-time code sent to the customer's WhatsApp. Reviewer access
 is described under Sign-In Information.
 
-Push notifications carry order updates and occasional offers. Offers can be
-turned off in Profile > Notifications.
+Push notifications carry order updates. Offers are off unless the customer
+turns them on in Profile > Notifications.
 ```
 
 Four owner choices sit inside that text, and one value must be re-read on the
@@ -919,15 +1031,23 @@ day:
 - what a reviewer who wants to see a completed payment is offered. A suggested
   line, for App Review Information's attachment: "A screen recording of a
   completed card payment and of the Apple Pay sheet is attached." Whether to add
-  "If you complete a payment, we will refund it" is yours too: the refund would
-  be by hand in the Moyasar dashboard (`OWNER_ACTIONS.md` §47.20) [OWNER DECISION];
+  "If you complete a payment, we will refund it" is yours too. *Corrected
+  2026-12-16 (F-DLG-09-004):* this said the refund would be by hand.
+  Cancelling the order in the console now refunds a paid card order
+  automatically, in full (`20261018120000`, applied; refund job active since
+  2026-11-19; `PAYMENTS.md` §6), and staff must not also refund it by hand
+  [OWNER DECISION];
 - whether to say what happens to a second payment. The text says how the app
   avoids one, not that one cannot happen: a payment on an older page that
   settles late, or two payments confirmed at the same moment, can still pay one
   checkout twice. The second is never applied to an order. It is recorded as a
-  duplicate to refund by hand; nothing refunds it automatically and nothing
-  alerts on it (`PAYMENTS.md` §10, §12; product gap PG-02), so "we refund it"
-  would be a promise that rests on someone noticing. A sentence that is true of
+  duplicate to refund by hand (owner decision 2026-11-17); nothing refunds it
+  automatically. *Corrected 2026-12-16 (F-DLG-09-004):* since 2026-11-17 it
+  raises R15 `DUPLICATE_PAYMENT_RECORDED` and is listed on the console's
+  "Refunds and payments needing attention" card, but the alert reaches
+  nobody outside the console until external alert email is on (gap PG-10),
+  so "we refund it" is still a promise that rests on someone acting
+  (`PAYMENTS.md` §6, §10). A sentence that is true of
   the code today, if you want one: "If a second payment is ever taken for a
   checkout that is already paid, it is not applied to any order: our server
   records it as a duplicate payment to be refunded." [OWNER DECISION: decide
@@ -948,7 +1068,12 @@ day:
   Keep it at 30 or below: the checkout session itself lasts 30 minutes
   (`20260712160000_checkout_sessions.sql:53`), so a longer page keeps the device
   locked after the app can no longer reopen it (product gap PG-04).
-
+- **"Card payment takes real money: there is no test card"** (added
+  2026-12-16, F-DLG-09-003) is true for a reviewer's account, which is not on
+  `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS`, and only once the payment row is in
+  live mode: in TEST mode an unlisted account is refused at checkout. Re-read
+  the row's mode on the day, and delete both testing-phase secrets before
+  live (`CLAUDE.md` §6).
 **Variant OFF** (the build is submitted before card payment is switched on).
 Paste-ready below. The first paragraph is today's, unchanged, and everything from
 "Some features are switched on or off" down is the ON text's, except the
@@ -1004,8 +1129,8 @@ At the time of this submission:
 Sign-in is by a one-time code sent to the customer's WhatsApp. Reviewer access
 is described under Sign-In Information.
 
-Push notifications carry order updates and occasional offers. Offers can be
-turned off in Profile > Notifications.
+Push notifications carry order updates. Offers are off unless the customer
+turns them on in Profile > Notifications.
 ```
 
 **3.6 Not in any record: the App Store product page.** `APP_STORE_SUBMISSION.md`
@@ -1076,14 +1201,14 @@ repository root. Line numbers are from the default branch at `04eb351` read on
 | 2 | Listing: publication order inside the proposed window, and the switch-off rule (1.2) | `docs/OWNER_ACTIONS.md` §47.18: "Online payment is one global setting", and "If anything fails, switch Online Payment off. Switching off is always allowed." The publishing plan in the header: four documents together, both languages, one session, before §47.18 | A listing claim has to follow a switch that can be turned back the same day, and the documents it points to must already say the same thing. Release notes already published stay with their release, so a switch-off changes the next release's notes |
 | 3 | Full description: one Payment bullet, EN and AR (1.3, 1.4) | The app's own words: the option is "Online Payment" / «الدفع الإلكتروني» (`apps/mobile/src/i18n/strings.ts:138`, `:504`); the hosted page opens inside the app (`apps/mobile/src/app/payment/checkout.tsx:1-5`); the screen's footer says "Your card details are entered on Moyasar’s secure page." / «تُدخل بيانات بطاقتك في صفحة Moyasar الآمنة.» (`checkout.tsx:221`). The account has mada, Visa / Mastercard and Apple Pay enabled (owner's answer, `docs/PAYMENTS.md:15`); no device check yet confirms which methods the live page shows (`docs/RELEASE_CHECKLIST.md` §7), and §47.19 still asks Moyasar to confirm SADAD and STC Pay are off. Apple Pay is iPhone-only (`checkout.tsx:179`, "iOS only (a no-op on Android)") | Name only what a Play customer, on Android, can use, in the words the app shows. "Secure page" is a claim the app already makes. The brand list waits for the device check and Moyasar's written confirmation (C-CARD) |
 | 4 | Release notes: the payment line, or a note for a later release (1.5) | As row 3 | Release notes belong to a release; card payment is a server switch, so the note must match the switch's state when that release reaches users |
-| 5 | Play: Moyasar added to Purchase history's recipients (2.1) | `buildInvoicePayload` sends `amount`, `currency`, `description`, `success_url`, `back_url`, `expired_at` and `metadata` holding `reference_transaction` and `reference_order` (`supabase/functions/_shared/moyasar.ts:336-354`). The description is the literal "Spicy Meal order" (`payment-initiate/index.ts:456`, `:529`). The return addresses carry the order or checkout-session id (`:265-266`, `:457`, `:530`). The references are `sm_` plus a random uuid, and `ORD-` or `CS-` plus 12 hex digits of the order or session id (`supabase/migrations/20261003120000_moyasar_only_payments.sql:306-313`, `:405-406`). The app's language reaches Moyasar only as `lang` on the page address the app opens (`moyasar.ts:384`). Nothing else is sent: no customer name, phone, email or address. The POS also receives the paid amount and Moyasar's payment id (`supabase/functions/_shared/paymentSync.ts:62-74`, called at `moyasarVerify.ts:485-487`) | Transaction data now goes to a new recipient. No contact data does |
-| 6 | Play: User payment info goes from NO to YES, required (2.1, 2.3) | What is kept: `sanitizeMoyasarPayment` (`moyasar.ts:742-768`), written to `raw` on every check of an attempt, a declined one included (`moyasarVerify.ts:306-310`, `:524`), and the `card_scheme` and `card_last_four` columns (`moyasarVerify.ts:332-333`, written at `:375`, `:473-474` and, for a duplicate, `:197-198`), shown to staff on the order (`src/components/admin/view/orders/PaymentDetails.tsx:91`). A record with no order hangs off its checkout session, and the session off the customer (live FKs, both `ON DELETE CASCADE`). Received and dropped: the masked number's first six digits, the name on the card, a token and the payer IP (`moyasar.ts:726-740`; `moyasar.test.ts:647-676`). Never received: the card number, expiry and CVV; the app injects no script into the page (`checkout.tsx:173-175`). Required: live `begin_checkout_session` has neither the phone-verified check nor the order limits that live `place_customer_order` has (`supabase/migrations/20261005120000_server_input_bounds.sql:60-69`) | Google's payment-service FAQ asks "whether your app receives any relevant data from the payments service". It does, and keeps it. Google allows "optional" only if all users can avoid the collection, and today some cannot |
+| 5 | Play: Moyasar added to Purchase history's recipients (2.1) | `buildInvoicePayload` sends `amount`, `currency`, `description`, `success_url`, `back_url`, `expired_at` and `metadata` holding `reference_transaction` and `reference_order` (`supabase/functions/_shared/moyasar.ts:336-354`). The description is the literal "Spicy Meal order" (`payment-initiate/index.ts:456`, `:529`). The return addresses carry the order or checkout-session id (`:265-266`, `:457`, `:530`). The references are `sm_` plus a random uuid, and `ORD-` or `CS-` plus 12 hex digits of the order or session id (`supabase/migrations/20261003120000_moyasar_only_payments.sql:306-313`, `:405-406`). The app's language reaches Moyasar only as `lang` on the page address the app opens (`moyasar.ts:384`). Nothing else is sent: no customer name, phone, email or address. The POS receives, on the paid order's ticket, the amount, the card brand label, the card scheme, a masked card number (`****` and the last four digits) and Moyasar's payment id as the approval reference (`posOrderPayments`, `supabase/functions/_shared/posPaidFlag.ts`). *Corrected 2026-12-16 (audit HB3): this said the amount and the payment id only, citing a `paymentSync.ts` call removed on 2026-11-19* | Transaction data now goes to a new recipient. No contact data does |
+| 6 | Play: User payment info goes from NO to YES, required (2.1, 2.3) | What is kept: `sanitizeMoyasarPayment` (`moyasar.ts:742-768`), written to `raw` on every check of an attempt, a declined one included (`moyasarVerify.ts:306-310`, `:524`), and the `card_scheme` and `card_last_four` columns (`moyasarVerify.ts:332-333`, written at `:375`, `:473-474` and, for a duplicate, `:197-198`), shown to staff on the order (`src/components/admin/view/orders/PaymentDetails.tsx:91`). A record with no order hangs off its checkout session, and the session off the customer (live FKs, both `ON DELETE CASCADE` on 2026-11-13; since `20261023120000`, applied 2026-11-22, the session link is `ON DELETE SET NULL`, so an order's payment record survives account deletion; corrected 2026-12-16). Received and dropped: the masked number's first six digits, the name on the card, a token and the payer IP (`moyasar.ts:726-740`; `moyasar.test.ts:647-676`). Never received: the card number, expiry and CVV; the app injects no script into the page (`checkout.tsx:173-175`). Required: live `begin_checkout_session` has neither the phone-verified check nor the order limits that live `place_customer_order` has (`supabase/migrations/20261005120000_server_input_bounds.sql:60-69`) | Google's payment-service FAQ asks "whether your app receives any relevant data from the payments service". It does, and keeps it. Google allows "optional" only if all users can avoid the collection, and today some cannot |
 | 7 | Play §6a: the collected-types cell, and the reason under "encrypted in transit" (2.2) | `apps/mobile/src/features/checkout/webviewPolicy.ts:86-89` (only `https` loads); `moyasar.ts:373-386` (only `https` pages on `moyasar.com` are handed to the app); `supabase/functions/_shared/moyasarHttp.ts:20-32` (CONNECT tunnel through the proxy, used only when `MOYASAR_PROXY_URL` is set, so the proxy relays TLS it cannot read) and `:35-37` (a set proxy that cannot be used refuses the request) | The answer stays Yes. The new paths are recorded so the next reader need not re-derive it. The proxy route is unproven on hosted Supabase until the LIVE Test connection (`PAYMENTS.md` §8.1, §12), so it is stated as conditional |
 | 8 | Play §9: card payment adds no financial feature (2.4) | The app keeps no balance, stores no card and moves no money between people: `payment_records` holds Moyasar's ids and a masked last four (`moyasar.ts:742-768`) | Google scopes financial products and services as those "related to the management or investment of money". Declaring a second feature anyway may not be free: Google requires an organization account for financial products and services (answer 13634885), and this account is personal (`PLAY_STORE_SUBMISSION.md` §2) |
 | 9 | Apple: a Payment Info row, YES and Linked (3.1, 3.2) | As row 6 | Two of the three conditions of Apple's payment-service exception fail on a plain reading (3.2); Apple's web-traffic rule; the privacy draft lists the same fields. Apple's form asks no "optional" question, so the row says only when the data is collected |
 | 10 | Apple: the Purchase History note (3.1) | As row 5, and `payment_records` | "No payment instrument — launch is cash-only" stops being true |
 | 11 | Apple: the privacy-policy line (3.3) | `docs/OWNER_ACTIONS.md` §34: the public legal page's no-JavaScript snapshot changes only on a rebuild, "A legal correction is two steps, not one" | Apple and Google check the forms against the published policy, and their checkers read that snapshot, so the four documents must be published and the page rebuilt before the forms change |
-| 12 | TestFlight description, EN and AR, and an optional test step (3.4) | Customer checkout is refused in TEST mode (`payment-initiate/index.ts:418`, `:432`, `:495`, `:509`), so a tester's payment is a real charge; a paid order goes to the POS (`moyasarVerify.ts:480-487`). A beta app description covers every build in TestFlight, each installable for 90 days (`APP_STORE_SUBMISSION.md` §6), and builds older than the in-app payment screen open Moyasar's page in the system browser without Apple Pay (`PAYMENTS.md` §5). Closing the page unpaid locks new orders on that device until it expires, unless the last payment tried on it was declined (row 13) | "no card is taken in the app" becomes false; "inside the app" and Apple Pay are true only of the newer builds, so they stay out of the description |
+| 12 | TestFlight description, EN and AR, and an optional test step (3.4) | Customer checkout is refused in TEST mode (`payment-initiate/index.ts:418`, `:432`, `:495`, `:509`), so a tester's payment is a real charge (corrected 2026-12-16: unless the tester's account is listed in `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` while `PAYMENT_ALLOW_TEST_CHECKOUT` is set, when a TEST card pays a real order and no money moves, `PAYMENTS.md` §3; both secrets must be deleted before live); a paid order goes to the POS (`moyasarVerify.ts:480-487`). A beta app description covers every build in TestFlight, each installable for 90 days (`APP_STORE_SUBMISSION.md` §6), and builds older than the in-app payment screen open Moyasar's page in the system browser without Apple Pay (`PAYMENTS.md` §5). Closing the page unpaid locks new orders on that device until it expires, unless the last payment tried on it was declined (row 13) | "no card is taken in the app" becomes false; "inside the app" and Apple Pay are true only of the newer builds, so they stay out of the description |
 | 13 | App Review notes, ON and OFF variants (3.5) | The minimum: `MOYASAR_MIN_INVOICE_MINOR_UNITS = 100` (`moyasar.ts:124-132`), refused before any attempt opens (`payment-initiate/index.ts:406`, `:484-487`, with the refusal at `:362-373`). What checkout shows before paying: subtotal, delivery fee, discounts, VAT and total (`apps/mobile/src/features/checkout/view/TotalsCard.tsx:65-84`). The reopen: recovery runs on entering checkout and before any order, cash included (`apps/mobile/src/features/checkout/CheckoutScreen.tsx:286-297`, `:721-733`); a pending session resumes (`pendingSession.ts:79-84`, `:164-188`) on the same open attempt and page (`20261003120000_moyasar_only_payments.sql:290-302`). A declined payment does not hold the device: `payment-verify` answers `failed` (`moyasar.ts:483-484`, `:1096-1100`), a terminal answer, so the app drops the saved session (`pendingSession.ts:70`, `:83`; `CheckoutScreen.tsx:907-908`; `PAYMENTS.md` §4). The window is the configured `invoice_expiry_minutes`, 30 live on 2026-11-13 and held between 5 and 60 (`moyasar.ts:259-260`), counted from when the attempt opened (`20261003120000_moyasar_only_payments.sql:253`), the page ending one minute before its attempt (`moyasar.ts:399`, `:427-441`); the checkout session lives 30 minutes (`supabase/migrations/20260712160000_checkout_sessions.sql:53`, and the insert at `20260826110000_checkout_zero_total_idempotency.sql:108-120` sets no other expiry). A second payment can still reach one checkout; it is recorded as a duplicate, never applied, and refunded only by hand (`moyasar.ts:930-934`, `:959-975`; `moyasarVerify.ts:144-263`; `PAYMENTS.md` §10, §12). What the server receives about the card: row 6 | Guidelines 2.3.1(a) and 2.5.19 (3.5), and 3.1.3(e) and 4.9 (below). The notes say what the code does, and promise nothing it does not guarantee |
 | 14 | App Store product page lines and Promotional Text (3.6) | As row 3. The Apple Pay device check needs online payment on (`RELEASE_CHECKLIST.md` §7; §47.18 step 2) | Apple's Apple Pay guidance asks for the product page to say Apple Pay is available, once it is known to be |
 
@@ -1221,10 +1346,20 @@ Two things around them do carry versions:
   PG-22). Decide them in the same window: either orders reliably move on before
   these texts go out, or those lines come out of every text listed here, both
   languages together, when the card lines go in.
-- **No store text mentions refunds, deliberately.** The code refunds automatically
-  only a paid order that never reached the POS after the customer's resends. An
-  admin cancelling a paid online order refunds nothing automatically, and a
-  duplicate payment is recorded, not refunded (`OWNER_ACTIONS.md` §47.20). Refund
+  *Added 2026-12-16 (F-X19-002):* the listing's "My Orders keeps every past
+  order with its itemised invoice" («مع الفاتورة التفصيلية») and the release
+  notes' "review past order invoices" are not supported either: the app's
+  receipt says it is not the tax invoice, which the branch hands over
+  (`apps/mobile/src/features/orders/vatInvoiceNote.ts`). The audit suggests
+  "your order record" [OWNER DECISION]; the source is
+  `docs/store/LISTING_COPY.md`.
+- **No store text mentions refunds, deliberately.** *Corrected 2026-12-16
+  (F-DLG-09-004):* the code now refunds automatically a paid card order that
+  is cancelled (`20261018120000`, applied; refund job active since
+  2026-11-19), and a paid order that never reached the POS after the
+  customer's resends while it is still `received`. A duplicate payment is
+  recorded, raises R15 and is refunded by hand (owner decision 2026-11-17;
+  `PAYMENTS.md` §6, §10). Refund
   wording belongs in `cancellation_refund_policy`, and the store texts promise
   nothing that wording would have to honour. The only refund sentences offered
   are two optional lines for App Review (3.5), each an owner decision.
@@ -1278,20 +1413,26 @@ Not store-facing, but they go stale the day these answers change (CLAUDE.md §14
 
 1. **Apple, Payment Info: YES, Linked, App Functionality** (recommended), or NO.
    Reasoning in 3.2. [OWNER DECISION]
-2. **Play, User payment info: collected YES, required, not shared, App
-   functionality** (recommended), or NO. **Required** is what the code makes true
+2. **Play, User payment info: collected YES, required, shared YES (with
+   Lazywait, the POS vendor), App functionality** (recommended; corrected
+   2026-12-16 from "not shared", audit HB3), or NO. **Required** is what the code makes true
    today, because the card path skips the cash path's phone-verified check and
    order limits; **Optional** becomes available only if the card path gets them
    first (product gap PG-17). "Not processed ephemerally" is a fact, not a
    choice: the data is stored. Whether to add *Fraud prevention, security, and
-   compliance* as a purpose, which needs payment records to survive account
-   deletion first (product gap PG-06). Reasoning in 2.3. [OWNER DECISION]
+   compliance* as a purpose: since 2026-11-22 (`20261023120000`) an order's
+   payment record survives account deletion, so the condition this item set
+   is met, and the decision is the owner's and counsel's (corrected 2026-12-16). Reasoning in 2.3. [OWNER DECISION]
 3. **Play, the "Shared" column for Moyasar** (purchase data: the amount, the
    currency, a fixed description, the expiry time, opaque references, return
    addresses carrying the order or checkout-session id, and the app's language).
    A service provider, a user-initiated transfer, or shared.
    This depends on the Moyasar agreement, and on counsel where it is unclear, as
    for the four vendors already in §6. [OWNER DECISION]
+   *Added 2026-12-16:* the same question for **Lazywait** and User payment
+   info (the card scheme, masked number and approval reference on the POS
+   ticket). This file answers shared Yes until counsel confirms a
+   service-provider exception from the Lazywait agreement (2.3).
 4. **Play, Financial features: unchanged** (recommended), or add *Mobile payments
    and digital wallets*. Either way §9's sentence that a second feature applies
    is replaced (2.4). [OWNER DECISION]
@@ -1399,14 +1540,14 @@ proposed fix.
 | Gap | What it does to these texts | Wording today | If the product changes first |
 | --- | --- | --- | --- |
 | **PG-17**: the card path skips the phone-verified check and the open-order and hourly limits that the cash path enforces | A customer those checks refuse can order only by card, so Play's "optional" is false for them | Play User payment info: **Required** (2.1, 2.3) | **Optional** while cash is offered, once `begin_checkout_session` has both checks |
-| **PG-02**: a second payment can still reach one checkout (a late payment on an older page, or two confirmed at once); it is recorded as a duplicate, refunded only by hand, and nothing alerts on it | The review notes cannot say a checkout "can never be paid twice" | They say how the app avoids a second payment, and promise nothing about one (3.5); an optional sentence says a second payment is recorded as a duplicate to be refunded, worded with the refund policy's D2 and D3 | "…and it is refunded automatically", once duplicates are |
+| **PG-02**: a second payment can still reach one checkout (a late payment on an older page, or two confirmed at once); it is recorded as a duplicate and refunded only by hand (owner decision 2026-11-17); since 2026-11-17 it raises R15 in the console (corrected 2026-12-16) | The review notes cannot say a checkout "can never be paid twice" | They say how the app avoids a second payment, and promise nothing about one (3.5); an optional sentence says a second payment is recorded as a duplicate to be refunded, worded with the refund policy's D2 and D3 | "…and it is refunded automatically", once duplicates are |
 | **PG-04**: closing the payment page unpaid blocks every new order on that device, cash included, until the page expires (the configured invoice expiry, 30 minutes today), and for as long as Moyasar or the proxy cannot be reached; a declined last payment does not (the app drops the session) | A reviewer or tester can take the lock for a fault | The review notes and TestFlight step 8 state the lock, its length and the declined-payment exception, and the notes say an order is possible once the server has confirmed the expiry with Moyasar (3.4, 3.5) | If the "Pay another way" action PG-04 proposes ships first, replace the lock sentences with: "If you close it without paying, the next order offers Pay another way, which cancels that page so you can pay in cash instead." (use the button's final name) |
 | **PG-24**: a declined card attempt keeps card network, last four, issuer and the decline message on its payment record indefinitely, tied to the account through the checkout session; nothing cleans up abandoned checkouts either | Neither form can say the data is kept "with the order" | "Kept on the payment record, linked to the order or to the checkout session" (2.1, 3.1) | Unchanged wording; add the retention period to the privacy text once one is set |
-| **PG-06**: deleting the account deletes the customer's card payment records | The record is not kept for a financial-records duty, so the Play purpose cannot claim compliance | Purpose: **App functionality** only (2.3) | Add *Fraud prevention, security, and compliance* once payment records survive account deletion |
-| **PG-26**: "Get a copy of my data" returns no payment records, while its own text says "Everything Spicy Meal holds about you that is personal to you" | The listing's "Request a copy of your data" stays true as a statement that the request exists, but the copy is incomplete once card payment is on | Listing bullet unchanged; the export fix is a knock-on edit, recommended before §47.18 (written 2026-11-14 as `20261014120000`, applied 2026-11-17, `OWNER_ACTIONS.md` §56) | Nothing to change in the store texts |
+| **PG-06**: deleting the account deleted the customer's card payment records. *Fixed 2026-11-22 (`20261023120000`): an order's payment record now survives deletion with the order; an order-less one is still deleted (corrected 2026-12-16)* | The condition in the last column has been met | Purpose: **App functionality** only (2.3), pending the owner's and counsel's decision | Add *Fraud prevention, security, and compliance* once payment records survive account deletion: they now do, so this is the owner's and counsel's decision |
+| **PG-26**: "Get a copy of my data" returned no payment records, while its own text says "Everything Spicy Meal holds about you that is personal to you". *Fixed, live since 2026-11-17 (`20261014120000`; corrected 2026-12-16, F-DLG-09-006)* | None now: the export includes the customer's checkouts, payment records and refunds | Listing bullet unchanged; the export fix is a knock-on edit, recommended before §47.18 (written 2026-11-14 as `20261014120000`, applied 2026-11-17, `OWNER_ACTIONS.md` §56) | Nothing to change in the store texts |
 | **PG-08**: §47.15's publish set left out the Terms & Conditions, which say cash only (added 2026-11-13), and the rebuild of the public legal page | The listing sends readers to "terms" that contradict it | C-CARD requires all four documents published and the page rebuilt (1.1, 1.2, 3.3) | Nothing to change once §47.15 is corrected |
 | **PG-11**: which methods the live page offers is set in Moyasar's dashboard and is unconfirmed | The brand list rests on the owner's word | C-CARD and decision 14 require a device check and Moyasar's written confirmation | Nothing to change once both are done |
-| **PG-12**: card payment cannot be tried live with staff only, so the Apple Pay device check needs online payment on | Nothing entered before §47.18 can know Apple Pay works | No Apple Pay in any text until the check passes (decision 5) | Add the Apple Pay sentences after the check; in customer-facing texts, with the policy versions that name it |
+| **PG-12**: card payment cannot be tried live with staff only, so the Apple Pay device check needs online payment on. *Online payment is on (read live 2026-12-16), so the check can be run now; whether it has been is not recorded* | Nothing entered before §47.18 can know Apple Pay works | No Apple Pay in any text until the check passes (decision 5) | Add the Apple Pay sentences after the check; in customer-facing texts, with the policy versions that name it |
 | **PG-21, PG-22** (not card-specific): order status moves on only when an administrator moves it in the console, and pending loyalty points become spendable only when an administrator marks the order Delivered | Unchanged lines about status notifications and earning points describe what happens when staff move an order on, which they almost never do (live: 75 of 82 orders `received`) | Unchanged and byte-identical, outside this change ("Left unchanged on purpose") | Nothing to change once orders reliably move on; otherwise take those lines out when the card lines go in [OWNER DECISION] |
 
 ---
@@ -1534,8 +1675,8 @@ Store lines and Promotional Text gain versions without Apple Pay (3.6); and
 ### Independent re-check, 2026-11-13 22:44 UTC
 
 Against the code in the default branch at `04eb351`, read-only SQL on Production, and
-the four sibling drafts as they stood at 22:42 UTC. IDs R1 to R11 are this
-check's; none came from the earlier review.
+the four sibling drafts as they stood at 22:42 UTC. IDs R1 to R12 are this
+check's (corrected 2026-12-16 from "R1 to R11", F-DLG-09-009); none came from the earlier review.
 
 - **re-check: B1 to N11 → confirmed.** Each of the 24 earlier findings is still
   fixed in the text, or justified above (B1's terms clause lives in

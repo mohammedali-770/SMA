@@ -1,5 +1,76 @@
 # Privacy policy: name Moyasar as the payment processor (draft)
 
+> **State note, 2026-12-16 (audit item 21, finding HB4; it supersedes the
+> 2026-11-26 note below and the publishing plan wherever they disagree.
+> Nothing in this file has been published).**
+>
+> - **Live read, read-only, 2026-12-16 04:52 UTC (Production).**
+>   `app_settings.online_payment_enabled` is `true`. The four active legal
+>   documents are unchanged and say cash only: `payment_policy` v2.0 (effective
+>   2026-08-18, last updated 2026-08-18 11:37:52 UTC),
+>   `cancellation_refund_policy` v2.0 (2026-08-18), `terms_conditions` v2.0
+>   (2026-08-18) and `privacy_policy` v2.3 (effective 2026-09-16, updated
+>   2026-09-16 08:39:10 UTC). None names Moyasar, in either language. The
+>   English says, among other things: payment policy "Online card payment is not
+>   currently available in the app." and "We have not yet selected an online
+>   payment provider. If we add card payment, we will name the provider in this
+>   policy and in the Privacy Policy before the option appears in the app";
+>   privacy policy "Online card payment is not available. If we add it, we will
+>   name the payment provider in this policy before the option appears in the
+>   app", with a sharing list that does not name Moyasar and says Lazywait
+>   receives "your order"; cancellation and refund policy "Orders are paid in
+>   cash at pickup or on delivery, so there is nothing to refund…" and "Online
+>   card payment is not available in the app. If we add it, this policy will be
+>   updated … before the option appears."; terms "Orders are paid in cash at
+>   pickup or on delivery." **So the app offers card payment while every
+>   published policy says it is not available and names no card processor, and
+>   the published promise to name the provider before the option appeared has
+>   been broken.** Not read that day: the payment row's mode and enabled state
+>   (last read `test` and enabled on 2026-11-30, with the testing-phase secrets
+>   set for two of the owner's accounts, `CLAUDE.md` §6), and the stored texts'
+>   hashes. Whether an ordinary customer can complete a card payment today,
+>   rather than only see the option, therefore turns on the row's mode; either
+>   way the option appears in the app.
+> - **Publishing plan and Timing replaced** (the revised plan precedes the old
+>   one in the Status block). The Timing paragraph's "the session must come
+>   before §47.18" was not met.
+> - **HOW LONG WE KEEP IT: the payment-records line now defaults to the wording
+>   that is true** (both languages, in the section and in the line to insert).
+>   Since `20261023120000_payment_records_retention_and_limits` (applied
+>   2026-11-22) a payment record that belongs to an order is kept with the order
+>   through account deletion; only a record with no order is deleted with its
+>   checkout session. The old default, "they are deleted when you delete your
+>   account", was not true and is removed, and so is the PRIV-5 alternative
+>   (gap PG-27 is closed, and that wording promised deletion too). Before:
+>   "Payment records: for payments made in the app, while your account is open,
+>   and never longer than the order they belong to; they are deleted when you
+>   delete your account. …". After: "Payment records: kept with the order they
+>   belong to, for as long as the order is kept. A payment record that belongs
+>   to no order, such as one for a declined card, is kept while your account is
+>   open. …". Counsel confirms the period and the case of a captured payment
+>   with no order [OWNER DECISION]. The PAYMENT section's PRIV-1 bracket (add
+>   "to meet our legal obligation to keep financial records") is left for
+>   counsel; the rows, YOUR CONSENT reasoning and Open decision 5 that explain
+>   the old default are history.
+> - **What the POS receives (Lazywait line), checked against
+>   `supabase/functions/_shared/posPaidFlag.ts`.** Since 2026-11-19 a paid card
+>   order's ticket carries the amount, the card scheme, a masked card number
+>   (`****` and the last four digits), Moyasar's payment id as the approval
+>   reference, and a label naming the card brand, or "APPLE PAY - " and the
+>   brand for an Apple Pay payment. The proposed sentence ("the amount paid,
+>   your card's type (such as mada or Visa) and its last four digits, and
+>   Moyasar's reference for the payment") names all of them except the wallet.
+>   If Apple Pay is named (option (b), decided with the payment policy draft),
+>   write "your card's type (such as mada or Visa) and, if you used it, Apple
+>   Pay" in English and «نوع بطاقتك (مثل مدى أو Visa)، واستخدامك Apple Pay إن
+>   استخدمته» in Arabic [OWNER DECISION].
+> - **Apple Pay (PAYMENT bracket).** As in the payment policy draft: the
+>   device check can be run now that online payment is on; choose (b) if it
+>   shows Apple Pay.
+> - **Refunds.** "returns refunds to the card or payment method you paid with"
+>   is true; a cancelled paid order is refunded automatically, a duplicate by
+>   hand.
+
 > **State note, 2026-11-26 (added by a document review; the proposed text below is unchanged and nothing in this file has been published).** This draft was written on 2026-11-13 and 2026-11-14 against `04eb351`; a note about the retention fix was added on 2026-11-22 (PRIV-1). Where a note below disagrees with this block, this block is newer.
 >
 > - **The timing premise has been overtaken.** The Timing paragraph says online payment "is still off between the session and §47.18", and row 1 says "live `online_payment_enabled = false` (read 2026-11-13)". Read live 2026-11-24, `app_settings.online_payment_enabled` is TRUE, the `payment-refund-worker` cron job is ACTIVE (switched on 2026-11-19) and 19 online orders have `payment_status` paid (`CLAUDE.md` §6). Whether the live `privacy_policy`, `payment_policy`, `cancellation_refund_policy` and `terms_conditions` rows already name Moyasar is **not known from the repository**. The v2.3 promise to name the provider before the option appears may already have been passed.
@@ -22,7 +93,36 @@
 > the exact text and the evidence behind it, so publishing can be a copy-paste
 > in the admin console.
 >
-> **Publishing plan (proposed; the owner decides).** `privacy_policy`, `payment_policy`,
+> **Publishing plan, revised 2026-12-16 (the owner decides; every
+> publication is a `CLAUDE.md` §5 action). It supersedes the plan in the next
+> paragraph, which assumed online payment was still off.** Card payment is
+> already on, and the live texts (read 2026-12-16) still say cash only. The
+> true sequence now:
+>
+> 1. settle this draft's brackets and placeholders, get the native Arabic read,
+>    and counsel's read where it is used;
+> 2. publish the four corrected texts, `privacy_policy`, `payment_policy`,
+>    `cancellation_refund_policy` and `terms_conditions`, **together, in both
+>    languages, in one owner-approved session, as soon as the owner (and
+>    counsel, if used) approves, as a correction** of texts that are already
+>    wrong, not as notice given in advance. This one names Moyasar, which the live v2.3 promised to do before the option appeared. Never one alone and never
+>    one language first: each points at the others;
+> 3. rebuild the public legal page and check its no-JavaScript copy
+>    (`OWNER_ACTIONS.md` §47.15 step 3), then the store answers
+>    (`docs/store/CARD_PAYMENTS_STORE_ANSWERS_DRAFT.md`).
+>
+> **The alternative the owner may choose instead:** switch online payment off
+> (Settings → Payment Methods, `app_settings.online_payment_enabled` false;
+> itself a §5 action) until the corrected texts are published, then switch it
+> back on. That restores the order the live texts promise, at the cost of card
+> payment in the meantime. It does not undo the period already passed: whether
+> customers who paid by card while the texts said cash only need to be told
+> anything, and whether the new version should say it corrects the old one, are
+> questions for counsel. The proposed text is conditional ("where the app
+> offers it"), so it is true under either option.
+>
+>
+> **Publishing plan (proposed 2026-11-13; superseded 2026-12-16, kept as history).** `privacy_policy`, `payment_policy`,
 > `cancellation_refund_policy` and `terms_conditions` are published
 > **together**, in **both languages**, in **one** owner-approved session, before
 > `OWNER_ACTIONS.md` §47.18 (online payment on). This text is never published on
@@ -53,7 +153,8 @@
 > session, so §43's timing has to be settled with it. See "Overlap with §43" at
 > the end of "What changed and why", and "Open owner decisions", item 1.
 >
-> **Timing.** v2.3 promises: *"If we add it, we will name the payment provider
+> **Timing (written 2026-11-13; superseded 2026-12-16: the session did not come
+> before card payment was switched on, see the state note).** v2.3 promises: *"If we add it, we will name the payment provider
 > in this policy before the option appears in the app."* So the session must
 > come **before** `OWNER_ACTIONS.md` §47.18. Online payment is still off between
 > the session and §47.18, so the text describes online payment only "where the
@@ -69,6 +170,8 @@
 ---
 
 ## Current (live) text
+
+*Re-read live 2026-12-16 04:52 UTC: `privacy_policy` v2.3 is still the active row, effective 2026-09-16, updated 2026-09-16 08:39:10 UTC; it does not name Moyasar. Hashes were not re-read; see the 2026-12-16 state note at the top.*
 
 Read-only from Production (`public.legal_documents`, `document_type =
 'privacy_policy'`, `is_active = true`) on **2026-11-13**, and re-read for this
@@ -345,7 +448,7 @@ Some of the providers listed above process data outside the Kingdom of Saudi Ara
 HOW LONG WE KEEP IT
 Account data: for as long as your account is open.
 Orders, invoices and financial records: for the period required by tax and accounting law, including after you delete your account. Your personal details on those records are anonymised.
-Payment records: for payments made in the app, while your account is open, and never longer than the order they belong to; they are deleted when you delete your account. Any other payment record is kept no longer than the order it belongs to. Payment records never contain your full card number. [OWNER DECISION: PRIV-1 (gap PG-06). If account deletion is changed before publishing so that payment records are kept, replace the three sentences before these brackets with: "Payment records: kept with the order they belong to, for as long as the order is kept. A payment record that belongs to no order, such as one for a declined card, is kept while your account is open. Payment records never contain your full card number." Re-check that wording against the change that actually lands, in particular for a captured payment that has no order.] [OWNER DECISION: PRIV-5 (gap PG-27). If, instead, the order-first payment path is closed to customers before publishing and account deletion is unchanged, the first two sentences may be shortened to: "Payment records: while your account is open, and never longer than the order they belong to. They are deleted when you delete your account."] [OWNER DECISION: Moyasar's own record. If the Moyasar agreement confirms it, add at the end of this line: "Moyasar keeps its own record of your payment for the period required of it as a payment provider." If it does not, add at least: "Deleting your account does not delete Moyasar's own record of your payment." That sentence is true of our code today: nothing in it asks Moyasar to delete a payment.]
+Payment records: kept with the order they belong to, for as long as the order is kept. A payment record that belongs to no order, such as one for a declined card, is kept while your account is open. Payment records never contain your full card number. [OWNER DECISION, with counsel: PRIV-1, updated 2026-12-16. This wording is now the default because it is true of the code: since 20261023120000 (applied 2026-11-22) a payment record that belongs to an order is kept with it through account deletion, and a record with no order is deleted with its checkout session when the account is deleted. Confirm the period ("for as long as the order is kept", the tax and accounting period of the line above) and what to say of a captured payment that has no order. The earlier default, "they are deleted when you delete your account", is not true and must not be published.] [OWNER DECISION: Moyasar's own record. If the Moyasar agreement confirms it, add at the end of this line: "Moyasar keeps its own record of your payment for the period required of it as a payment provider." If it does not, add at least: "Deleting your account does not delete Moyasar's own record of your payment." That sentence is true of our code today: nothing in it asks Moyasar to delete a payment.]
 Verification codes: a short period, then deleted.
 Support messages: while we need them to resolve your request, and for a reasonable period afterwards.
 ```
@@ -354,7 +457,7 @@ Line to insert after the "Orders, invoices and financial records" line (without
 the brackets, once decided):
 
 ```
-Payment records: for payments made in the app, while your account is open, and never longer than the order they belong to; they are deleted when you delete your account. Any other payment record is kept no longer than the order it belongs to. Payment records never contain your full card number.
+Payment records: kept with the order they belong to, for as long as the order is kept. A payment record that belongs to no order, such as one for a declined card, is kept while your account is open. Payment records never contain your full card number.
 ```
 
 ### Arabic (needs a native read)
@@ -460,7 +563,7 @@ Moyasar — مزوّد الدفع الإلكتروني لدينا، ويتولى
 مدة الاحتفاظ
 بيانات الحساب: طوال بقاء حسابك مفتوحاً.
 الطلبات والفواتير والسجلات المالية: للمدة التي يتطلبها النظام الضريبي والمحاسبي، بما في ذلك بعد حذف حسابك، مع إخفاء بياناتك الشخصية من تلك السجلات.
-سجلات الدفع: للدفعات التي تتم في التطبيق، طوال بقاء حسابك مفتوحاً، ولا نحتفظ بها مدةً أطول من الطلب الذي تخصّه، وتُحذف عند حذف حسابك. وأي سجل دفع آخر لا نحتفظ به مدةً أطول من الطلب الذي يخصّه. ولا تتضمن سجلات الدفع رقم بطاقتك كاملاً في أي حال. [OWNER DECISION: (PRIV-1, gap PG-06) إذا عُدّل حذف الحساب قبل النشر بحيث تُحفظ سجلات الدفع، فاستبدل الجمل الثلاث السابقة لهذه الأقواس بما يلي: «سجلات الدفع: نحتفظ بها مع الطلب الذي تخصّه طوال مدة الاحتفاظ به. أما سجل الدفع الذي لا يخصّ أي طلب، مثل سجل بطاقة مرفوضة، فنحتفظ به طوال بقاء حسابك مفتوحاً. ولا تتضمن سجلات الدفع رقم بطاقتك كاملاً في أي حال.» وتُراجَع هذه الصيغة على التغيير الذي يُعتمد فعلاً، ولا سيما الدفعة المحصّلة التي لا يخصّها طلب.] [OWNER DECISION: (PRIV-5, gap PG-27) وإذا أُغلق بدلاً من ذلك مسار الدفع عن طلب قائم أمام العملاء قبل النشر وبقي حذف الحساب دون تغيير، فيمكن اختصار الجملتين الأوليين إلى: «سجلات الدفع: طوال بقاء حسابك مفتوحاً، ولا نحتفظ بها مدةً أطول من الطلب الذي تخصّه. وتُحذف عند حذف حسابك.»] [OWNER DECISION: سجل Moyasar الخاص. إذا أكدته اتفاقية Moyasar، فأضف في آخر هذا السطر: «وتحتفظ Moyasar بسجلها الخاص لدفعتك للمدة المطلوبة منها بوصفها مزوّد دفع.» وإن لم تؤكده، فأضف على الأقل: «ولا يؤدي حذف حسابك إلى حذف سجل Moyasar الخاص بدفعتك.» وهذه الجملة صحيحة في الكود اليوم، إذ لا شيء فيه يطلب من Moyasar حذف أي دفعة.]
+سجلات الدفع: نحتفظ بها مع الطلب الذي تخصّه طوال مدة الاحتفاظ به. أما سجل الدفع الذي لا يخصّ أي طلب، مثل سجل بطاقة مرفوضة، فنحتفظ به طوال بقاء حسابك مفتوحاً. ولا تتضمن سجلات الدفع رقم بطاقتك كاملاً في أي حال. [OWNER DECISION، مع المستشار القانوني: PRIV-1، حُدّث في ٢٠٢٦-١٢-١٦. أصبحت هذه الصيغة هي الأساس لأنها مطابقة للنظام: منذ 20261023120000 (طُبّق في ٢٠٢٦-١١-٢٢) يبقى سجل الدفع الذي يخصّ طلباً مع ذلك الطلب بعد حذف الحساب، ويُحذف سجل الدفع الذي لا يخصّ أي طلب مع جلسة الدفع عند حذف الحساب. يؤكد المستشار القانوني المدة، وما يُقال عن دفعة محصّلة لا يخصّها طلب. ولا تُنشر الصيغة السابقة «وتُحذف عند حذف حسابك» لأنها غير صحيحة.] [OWNER DECISION: سجل Moyasar الخاص. إذا أكدته اتفاقية Moyasar، فأضف في آخر هذا السطر: «وتحتفظ Moyasar بسجلها الخاص لدفعتك للمدة المطلوبة منها بوصفها مزوّد دفع.» وإن لم تؤكده، فأضف على الأقل: «ولا يؤدي حذف حسابك إلى حذف سجل Moyasar الخاص بدفعتك.» وهذه الجملة صحيحة في الكود اليوم، إذ لا شيء فيه يطلب من Moyasar حذف أي دفعة.]
 رموز التحقق: مدة قصيرة ثم تُحذف.
 رسائل الدعم: طوال حاجتنا إليها لمعالجة طلبك ولمدة معقولة بعد ذلك.
 ```
@@ -469,7 +572,7 @@ Line to insert after the الطلبات والفواتير line (without the bra
 decided):
 
 ```
-سجلات الدفع: للدفعات التي تتم في التطبيق، طوال بقاء حسابك مفتوحاً، ولا نحتفظ بها مدةً أطول من الطلب الذي تخصّه، وتُحذف عند حذف حسابك. وأي سجل دفع آخر لا نحتفظ به مدةً أطول من الطلب الذي يخصّه. ولا تتضمن سجلات الدفع رقم بطاقتك كاملاً في أي حال.
+سجلات الدفع: نحتفظ بها مع الطلب الذي تخصّه طوال مدة الاحتفاظ به. أما سجل الدفع الذي لا يخصّ أي طلب، مثل سجل بطاقة مرفوضة، فنحتفظ به طوال بقاء حسابك مفتوحاً. ولا تتضمن سجلات الدفع رقم بطاقتك كاملاً في أي حال.
 ```
 
 ---
