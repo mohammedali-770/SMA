@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  activeOrderCutoffIso,
   authOwnedFactors,
   classifyBlockers,
   computeBackoffMs,
@@ -13,6 +14,7 @@ import {
   passwordReauthUserMatches,
   RETRY_CAP_MS,
   safeFailureCode,
+  STALE_ORDER_MS,
   STAFF_DELETION_HOLD_REASON,
   statusForBlocker,
   type BlockerCounts,
@@ -187,5 +189,16 @@ describe('staff accounts never use the customer deletion path (F-X05-001)', () =
 
   it('holds with a safe, PII-free reason', () => {
     expect(STAFF_DELETION_HOLD_REASON).toBe('staff_account_requires_admin');
+  });
+});
+
+describe('STALE_ORDER_MS — an open order blocks erasure for 48 hours (F-X19-001)', () => {
+  it('is exactly 48 hours', () => {
+    expect(STALE_ORDER_MS).toBe(172_800_000);
+  });
+
+  it('puts the cutoff 48 hours before now, as an ISO instant', () => {
+    const now = Date.parse('2026-12-16T12:00:00.000Z');
+    expect(activeOrderCutoffIso(now)).toBe('2026-12-14T12:00:00.000Z');
   });
 });

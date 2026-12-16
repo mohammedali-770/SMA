@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { STALE_ORDER_MS } from './accountDeletion.ts';
 import { currentDb, freshDb, loadHandler, type FakeDb } from './__fixtures__/handlerFakes.ts';
 
 /**
@@ -196,11 +197,72 @@ describe('account-delete-process work', () => {
   });
 
   it('waits while the customer has an open order, and erases nothing', async () => {
-    db.rows('orders').push({ id: 'o-1', customer_id: USER_ID, status: 'preparing' });
+    db.rows('orders').push({
+      id: 'o-1',
+      customer_id: USER_ID,
+      status: 'preparing',
+      created_at: new Date().toISOString(),
+    });
     const res = await asService();
     expect(await res.json()).toMatchObject({ waiting: 1, completed: 0 });
     expect(request().status).toBe('waiting_for_active_order');
     expect(rpcNames()).not.toContain('anonymize_account_data');
+    expect(db.deletedUsers).toEqual([]);
+  });
+
+  // Owner decision 2026-12-16 (audit F-X19-001): an open order blocks for
+  // 48 hours after it was placed, not for ever; payment still blocks at any age.
+  it('still waits on an open order placed just under 48 hours ago', async () => {
+    db.rows('orders').push({
+      id: 'o-1',
+      customer_id: USER_ID,
+      status: 'ready',
+      created_at: new Date(Date.now() - STALE_ORDER_MS + 60_000).toISOString(),
+    });
+    expect(await (await asService()).json()).toMatchObject({ waiting: 1, completed: 0 });
+    expect(request().status).toBe('waiting_for_active_order');
+    expect(db.deletedUsers).toEqual([]);
+  });
+
+  it('erases once the only open order is older than 48 hours', async () => {
+    db.rows('orders').push({
+      id: 'o-1',
+      customer_id: USER_ID,
+      status: 'preparing',
+      payment_method: 'cash',
+      payment_status: 'pending',
+      created_at: new Date(Date.now() - STALE_ORDER_MS - 60_000).toISOString(),
+    });
+    expect(await (await asService()).json()).toMatchObject({ completed: 1 });
+    expect(rpcNames()).toContain('anonymize_account_data');
+    expect(db.deletedUsers).toEqual([USER_ID]);
+  });
+
+  it('keeps waiting on an old online order still pending payment', async () => {
+    db.rows('orders').push({
+      id: 'o-1',
+      customer_id: USER_ID,
+      status: 'received',
+      payment_method: 'online',
+      payment_status: 'pending',
+      created_at: new Date(Date.now() - 10 * STALE_ORDER_MS).toISOString(),
+    });
+    expect(await (await asService()).json()).toMatchObject({ waiting: 1, completed: 0 });
+    expect(request().status).toBe('waiting_for_financial_process');
+    expect(rpcNames()).not.toContain('anonymize_account_data');
+    expect(db.deletedUsers).toEqual([]);
+  });
+
+  it('keeps waiting on a capturable session whatever the order age', async () => {
+    db.rows('orders').push({
+      id: 'o-1',
+      customer_id: USER_ID,
+      status: 'preparing',
+      created_at: new Date(Date.now() - 10 * STALE_ORDER_MS).toISOString(),
+    });
+    db.rpcs.account_capturable_checkout_sessions = () => 1;
+    expect(await (await asService()).json()).toMatchObject({ waiting: 1 });
+    expect(request().status).toBe('waiting_for_financial_process');
     expect(db.deletedUsers).toEqual([]);
   });
 

@@ -31,6 +31,10 @@ export type FailureStage =
 /**
  * Live counts the processor reads from REAL business state (never invented):
  *  - activeOrders: orders whose status is not a terminal one (delivered/cancelled)
+ *    and that were created less than STALE_ORDER_MS ago (owner decision
+ *    2026-12-16, audit F-X19-001: no code advances an order to `delivered`, so an
+ *    older open order is treated as finished for erasure; one still waiting for
+ *    payment keeps blocking through the two counts below)
  *  - pendingOnlineOrders: online orders still awaiting payment (payment_status pending)
  *  - pendingCheckoutSessions: checkout sessions still 'pending_payment', or whose
  *    payment can still be captured (an expired one included; F-DBM-04-003,
@@ -49,6 +53,26 @@ export const RETRY_BASE_MS = 60_000; // 1 minute
 export const RETRY_CAP_MS = 60 * 60_000; // 1 hour
 /** How long to wait before automatically re-checking a temporary blocker. */
 export const WAITING_RECHECK_MS = 6 * 60 * 60_000; // 6 hours
+
+/**
+ * An order in a non-terminal status blocks erasure only while it is younger than
+ * this (owner decision 2026-12-16, audit F-X19-001). Nothing in the system moves
+ * an order to `delivered` on its own (the POS webhook stores only the POS's
+ * status; only an administrator changes `status`), so an order nobody advanced
+ * used to block the customer's erasure until the 30-day manual review. Two days
+ * covers any real order's life. Payment is a separate blocker and is unchanged:
+ * an online order still `pending` and a checkout session that can still capture
+ * block at any age.
+ */
+export const STALE_ORDER_MS = 2 * 24 * 60 * 60_000; // 48 hours
+
+/**
+ * The ISO instant before which a non-terminal order no longer blocks erasure:
+ * orders with `created_at` AFTER it are counted as active.
+ */
+export function activeOrderCutoffIso(nowMs: number): string {
+  return new Date(nowMs - STALE_ORDER_MS).toISOString();
+}
 
 const n = (v: number | undefined | null): number => (Number.isFinite(v as number) && (v as number) > 0 ? (v as number) : 0);
 

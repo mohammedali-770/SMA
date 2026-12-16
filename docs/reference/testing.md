@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**362 TypeScript test files declaring 5198 test blocks, plus 123 SQL suites.**
+**362 TypeScript test files declaring 5204 test blocks, plus 124 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -76,6 +76,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/discounts_campaigns_test.sql`
 - `supabase/tests/drop_push_devices_admin_select_test.sql`
 - `supabase/tests/drop_tap_payment_rpcs_test.sql`
+- `supabase/tests/erasure_and_retention_test.sql`
 - `supabase/tests/erasure_capturable_sessions_test.sql`
 - `supabase/tests/erasure_phone_normalization_test.sql`
 - `supabase/tests/export_my_data_test.sql`
@@ -480,13 +481,13 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-83 files, 1489 declared test blocks.
+83 files, 1495 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
-| `supabase/functions/_shared/accountDeleteProcessHandler.test.ts` | 18 | account-delete-process caller gate |
+| `supabase/functions/_shared/accountDeleteProcessHandler.test.ts` | 22 | account-delete-process caller gate |
 | `supabase/functions/_shared/accountDeleteRequestHandler.test.ts` | 17 | account-delete-request gates |
-| `supabase/functions/_shared/accountDeletion.test.ts` | 28 | classifyBlockers — only real, prioritized states |
+| `supabase/functions/_shared/accountDeletion.test.ts` | 30 | classifyBlockers — only real, prioritized states |
 | `supabase/functions/_shared/accountDeletionCapturableWiring.test.ts` | 3 | account-delete-process blocks on capturable checkout sessions |
 | `supabase/functions/_shared/accountDeletionStaffWiring.test.ts` | 6 | account-delete-request refuses staff before any verification or enqueue |
 | `supabase/functions/_shared/adminAuth.test.ts` | 9 | decideAdminAuthorization |

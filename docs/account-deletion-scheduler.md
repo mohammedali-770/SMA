@@ -163,3 +163,68 @@ protected. Customers are unchanged. **Both functions were deployed 2026-11-24**
 because the script read-back could not be run). The decision is `decideDeletionAccountGuard` in
 `supabase/functions/_shared/accountDeletion.ts`; the handlers are pinned by
 `accountDeletionStaffWiring.test.ts`.
+
+## An open order blocks erasure for 48 hours, not for ever (F-X19-001, 2026-12-16)
+
+Nothing in the system moves an order to `delivered` on its own: the POS webhook
+stores only the POS's status, and only an administrator changes `status`. So an
+order nobody advanced in the console counted as active for ever, and the
+customer's deletion waited until the 30-day rule sent it to `manual_review`.
+
+On the owner's decision of 2026-12-16, `account-delete-process` counts an order as
+active only while it is in a non-terminal status **and** was created less than
+48 hours ago (`STALE_ORDER_MS` and `activeOrderCutoffIso` in
+`supabase/functions/_shared/accountDeletion.ts`; the query adds
+`.gt('created_at', cutoff)`). The two payment blockers are unchanged and block at
+any age:
+
+- an online order whose `payment_status` is still `pending`;
+- a checkout session that can still take money (the section above).
+
+**Residual, stated:** an online order left `payment_status = 'pending'` (a
+cancelled unpaid one included) still blocks, as a financial process, until the
+30-day manual review. That is the owner's choice: payment blocks erasure.
+
+The customer text ("up to 30 days", `delBulletTimeline` in
+`apps/mobile/src/i18n/strings.ts`) is unchanged: it is still an upper bound, and
+still true. Pinned by `accountDeletion.test.ts` (the constant and the cutoff) and
+`accountDeleteProcessHandler.test.ts` (an order just under 48 hours waits; one over
+48 hours is erased; an old order still pending payment and a capturable session
+still wait). **Live only once `account-delete-process` is deployed**, a §5 action
+(`docs/OWNER_ACTIONS.md` §87). It needs nothing from a migration, so it can be
+deployed before or after `20261216120000`.
+
+## What erasure clears, and what it cannot reach (audit item 22, 2026-12-16)
+
+From `20261216120000_erasure_and_retention` (written, **not yet applied**;
+`docs/MIGRATIONS.md` §93), `anonymize_account_data` also:
+
+- replaces a free-text POS error on the customer's orders (`orders.sync_last_error`,
+  the POS's own reply, which can echo the name or number) with the fixed code
+  `cleared_on_account_erasure`. Codes our worker writes are kept, and the column
+  is never set to null, because the watchdog reads `is not null` (F-X06-003);
+- replaces the administrator's typed reason on every comp audit row about the
+  customer with `cleared on account erasure` (F-X06-008). The row stays.
+
+Separately, a daily job clears the personal copy each checkout attempt keeps
+(note, name, number, address, item notes) 90 days after the attempt, once it can
+no longer take money (F-X06-004; `docs/RECORD_OF_PROCESSING.md` activity 16).
+
+**The POS keeps its own copy (F-X06-001).** Every ticket sent to Lazywait carries
+the name, number, delivery address and notes, and our server finds the customer
+in Lazywait's list by phone. Erasure makes no call to Lazywait, and the wrapper has
+no customer or order delete. What Lazywait keeps, and whether it can erase a
+customer, is unknown; the owner is asking (`docs/OWNER_ACTIONS.md` §87, which
+holds the email, and §62 for the questions). Until it answers, "anonymised"
+describes our database only.
+
+**An Auth user deleted another way skips anonymisation (F-X06-002).** The queue
+runs `anonymize_account_data` first and only then `auth.admin.deleteUser`. If an
+Auth user is deleted by any other route (the Supabase dashboard's Users page, the
+Admin API, a SQL delete), the foreign keys still clear the profile and cascade
+what hangs off it, but **retained orders keep the name, number, address and notes
+on them**, because nothing ran the anonymisation. So: **never delete a customer
+from the Supabase dashboard or the Admin API; use the deletion queue** (the
+customer's request in the app). No guard is built. A guard, if wanted, is a
+`before delete` trigger on `public.profiles` that runs the same anonymisation for
+the row being removed; it is a separate decision and a migration.

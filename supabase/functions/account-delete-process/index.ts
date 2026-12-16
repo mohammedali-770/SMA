@@ -11,6 +11,7 @@
 import { corsHeaders, json } from '../_shared/cors.ts';
 import { adminClient } from '../_shared/supabaseClient.ts';
 import {
+  activeOrderCutoffIso,
   classifyBlockers,
   decideAfterFailure,
   interpretTransition,
@@ -26,6 +27,8 @@ import { isServiceCall } from '../_shared/apiKeys.ts';
 
 // A request blocked (waiting) this long since it was requested is escalated to a
 // human instead of waiting forever — matches the "up to 30 days" completion SLA.
+// Since 2026-12-16 an open order stops blocking 48 hours after it was placed
+// (STALE_ORDER_MS), so only a payment still pending can reach this.
 const MAX_WAIT_MS = 30 * 24 * 60 * 60_000;
 const TERMINAL_ORDER_STATES = ['delivered', 'cancelled'];
 
@@ -146,9 +149,13 @@ async function processOne(admin: Admin, row: Record<string, unknown>): Promise<T
     }
 
     // ---- Stage: blocker checks (real states only) ----
+    // An open order blocks only while it is younger than STALE_ORDER_MS (48 h;
+    // owner decision 2026-12-16, audit F-X19-001). The two payment counts are
+    // unchanged and block at any age.
     const [activeOrders, pendingOnlineOrders, pendingCheckoutSessions] = await Promise.all([
       countOrThrow(admin.from('orders').select('id', { count: 'exact', head: true })
-        .eq('customer_id', userId).not('status', 'in', `(${TERMINAL_ORDER_STATES.join(',')})`)),
+        .eq('customer_id', userId).not('status', 'in', `(${TERMINAL_ORDER_STATES.join(',')})`)
+        .gt('created_at', activeOrderCutoffIso(Date.now()))),
       countOrThrow(admin.from('orders').select('id', { count: 'exact', head: true })
         .eq('customer_id', userId).eq('payment_method', 'online').eq('payment_status', 'pending')),
       capturableSessionsOrThrow(admin, userId),

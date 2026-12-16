@@ -25,6 +25,8 @@
  *     `insert` onto the query still wins, since it assigns after this);
  *   - `.delete()`, recorded in `deletes`;
  *   - `.not(col, 'in', '(a,b)')`;
+ *   - `.gt(col, val)`, comparing instants when both sides parse as dates
+ *     (added 2026-12-16 for account-delete-process's 48-hour order rule);
  *   - `select(cols, { count: 'exact', head: true })`, answering `count`;
  *   - `.select(cols)` after `.update()` answers the updated rows, as PostgREST
  *     does with `return=representation`;
@@ -103,6 +105,16 @@ class Query implements PromiseLike<Result> {
       .split(',')
       .map((x) => x.trim());
     this.filters.push((r) => !list.includes(String(r[col])));
+    return this;
+  }
+  gt(col: string, val: unknown) {
+    // Timestamps compare as instants when both sides parse, else as strings.
+    this.filters.push((r) => {
+      if (r[col] == null) return false;
+      const a = Date.parse(String(r[col]));
+      const b = Date.parse(String(val));
+      return Number.isFinite(a) && Number.isFinite(b) ? a > b : String(r[col]) > String(val);
+    });
     return this;
   }
   eq(col: string, val: unknown) {
