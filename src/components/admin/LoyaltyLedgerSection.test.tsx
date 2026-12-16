@@ -66,7 +66,7 @@ describe('LoyaltyLedgerSection', () => {
     renderSection();
     await waitFor(() => expect(screen.getByTestId('loyalty-tile-members').textContent).toContain('5,000'));
     expect(screen.getByTestId('loyalty-tile-points').textContent).toContain('1,000,079');
-    expect(screen.getByTestId('loyalty-tile-value').textContent).toContain('100007.90');
+    expect(screen.getByTestId('loyalty-tile-value').textContent).toContain('100,007.90');
     expect(screen.queryByTestId('loyalty-stats-unavailable')).toBeNull();
   });
 

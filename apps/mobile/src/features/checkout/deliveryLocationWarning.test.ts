@@ -77,9 +77,9 @@ describe('formatDistanceKm', () => {
     expect(formatDistanceKm(23.4, 'en')).toBe('23 km');
   });
 
-  it('uses Arabic-Indic digits and the Arabic decimal separator', () => {
-    expect(formatDistanceKm(2.4, 'ar')).toBe('٢٫٤ كم');
-    expect(formatDistanceKm(23.4, 'ar')).toBe('٢٣ كم');
+  it('uses Western digits and a Latin decimal point in Arabic too', () => {
+    expect(formatDistanceKm(2.4, 'ar')).toBe('2.4 كم');
+    expect(formatDistanceKm(23.4, 'ar')).toBe('23 كم');
   });
 });
 

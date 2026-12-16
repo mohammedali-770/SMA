@@ -29,27 +29,29 @@ describe('formatAmount — en-SA', () => {
   });
 
   /**
-   * REGRESSION LOCK. Every shipped screen rendered `amount.toFixed(2)` before
-   * this PR. If the default ever starts grouping, prices at or above 1000
-   * change across the admin dashboard, reports and receipts without a visual
-   * pass. These assertions must not be "fixed" by updating the expectation.
+   * Owner decision 2026-12-16 (audit F-X14-015): displayed amounts group
+   * thousands with a Latin comma, in both languages. Each expectation is
+   * written out so a change to the rule fails here.
    */
-  it('does NOT group by default — byte-identical to the previous toFixed(2)', () => {
-    for (const v of [0, 24.5, 999.99, 1000, 1234.5, 48200, 1234567.89, -1500]) {
-      expect(formatAmount(v)).toBe(v.toFixed(2));
-    }
+  it('groups thousands by default', () => {
+    expect(formatAmount(999.99)).toBe('999.99');
+    expect(formatAmount(1000)).toBe('1,000.00');
+    expect(formatAmount(1234.5)).toBe('1,234.50');
+    expect(formatAmount(48200)).toBe('48,200.00');
+    expect(formatAmount(1234567.89)).toBe('1,234,567.89');
+    expect(formatAmount(-1500)).toBe('-1,500.00');
   });
 
-  it('groups only when explicitly asked (the migration switch)', () => {
-    expect(formatAmount(1234.5, { grouping: true })).toBe('1,234.50');
-    expect(formatAmount(1234567.89, { grouping: true })).toBe('1,234,567.89');
-    expect(formatAmount(999.99, { grouping: true })).toBe('999.99');
+  it('stays byte-identical to toFixed(2) when grouping is switched off', () => {
+    for (const v of [0, 24.5, 999.99, 1000, 1234.5, 48200, 1234567.89, -1500]) {
+      expect(formatAmount(v, { grouping: false })).toBe(v.toFixed(2));
+    }
   });
 
   it('renders LATIN digits, never Arabic-Indic', () => {
     const out = formatAmount(1234.56);
-    // ٠١٢٣٤٥٦٧٨٩ and ۰۱۲۳۴۵۶۷۸۹ must never appear in a price.
-    expect(out).not.toMatch(/[٠-٩۰-۹]/);
+    // U+0660-0669 and U+06F0-06F9 must never appear in a price.
+    expect(out).not.toMatch(/[\u0660-\u0669\u06F0-\u06F9]/);
     expect(out).toMatch(/^[0-9,.]+$/);
   });
 
@@ -89,6 +91,14 @@ describe('accessible labels — Arabic and English', () => {
     expect(priceAccessibilityLabel(1234.5, 'ar', undefined, { grouping: true })).toContain('1,234.50');
   });
 
+  it('is ungrouped by default even though the visible amount is grouped', () => {
+    // A speech engine reads 48200.00 as one number; an Arabic voice may read
+    // the comma in 48,200.00 as a pause between two (see money.ts).
+    expect(formatAmount(48200)).toBe('48,200.00');
+    expect(priceAccessibilityLabel(48200, 'ar')).toBe('48200.00 ريال سعودي');
+    expect(priceAccessibilityLabel(48200, 'en')).toBe('48200.00 Saudi Riyal');
+  });
+
   it('includes a sign prefix when given (discounts)', () => {
     expect(priceAccessibilityLabel(10, 'en', '-')).toBe('- 10.00 Saudi Riyal');
   });
@@ -115,7 +125,7 @@ describe('RTL / LTR isolation', () => {
   });
 
   it('survives being embedded in Arabic copy', () => {
-    const sentence = `الإجمالي ${isolateLtr(formatAmount(1234.5, { grouping: true }))} فقط`;
+    const sentence = `الإجمالي ${isolateLtr(formatAmount(1234.5))} فقط`;
     // The amount is still present, contiguous and in Latin digits.
     expect(stripBidi(sentence)).toContain('1,234.50');
   });

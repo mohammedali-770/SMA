@@ -726,7 +726,7 @@ export const SettingsPanel: React.FC = () => {
                           </div>
                           <div>
                             <label className="block text-[9px] font-black text-con-text-3 uppercase mb-1">
-                              {isRTL ? 'يوم التصفير (١-٢٨)' : 'Reset Day (1-28)'}
+                              {isRTL ? 'يوم التصفير (1-28)' : 'Reset Day (1-28)'}
                             </label>
                             <input
                               type="number" min={1} max={28}
@@ -975,7 +975,7 @@ const SupportContactSection: React.FC<{ isRTL: boolean; readOnly: boolean }> = (
         </div>
         <div className="p-3 bg-con-surface border border-con-line rounded-2xl space-y-1.5">
           <span className="text-[9px] font-black text-con-text-2 uppercase">{isRTL ? 'ساعات العمل (عربي)' : 'Working hours (Arabic)'}</span>
-          <input type="text" dir="rtl" value={form.support_hours_ar} disabled={readOnly} placeholder="يومياً ١١:٠٠–٢٣:٠٠"
+          <input type="text" dir="rtl" value={form.support_hours_ar} disabled={readOnly} placeholder="يومياً 11:00–23:00"
             onChange={(e) => set('support_hours_ar', e.target.value)}
             className="w-full border border-con-line rounded-lg px-2 py-1.5 text-xs font-bold" />
         </div>

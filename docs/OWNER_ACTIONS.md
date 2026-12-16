@@ -3435,6 +3435,32 @@ Console only, in `HealthSystemCard.tsx`: the two descriptions «حالة الإ�
 shown to a customer: «طلب مدفوع لم يُرسل إلى الفرع» (Paid order not sent to the branch); «طلب مدفوع ما زال بانتظار الدفع» (Paid order still waiting for payment); «دفعة محصّلة دون طلب مدفوع» (Payment taken with no paid order); «مبلغ الدفعة لا يطابق الطلب» (Payment amount does not match the order); «مرجع دفع واحد على أكثر من طلب» (One payment reference on several orders); «الطلب محصّل أكثر من مرة» (Order charged more than once); «تعذّر إيصال طلب مدفوع إلى الفرع» (Paid order could not reach the branch); «أُرسل إلى الفرع دون مرجع من نقطة البيع» (Sent to the branch without a POS reference); «مرجع نقطة بيع على طلب غير مُعلَّم كمُرسل» (POS reference on an order not marked sent); «إعادة الإرسال إلى الفرع متأخرة» (Retry to the branch overdue); «طلب متروك بانتظار الدفع» (Order left waiting for payment); «طلب غير مدفوع لم يُرسل إلى الفرع» (Unpaid order not sent to the branch); «تعذّر إيصال طلب غير مدفوع إلى الفرع» (Unpaid order could not reach the branch); «فشل الاسترداد» (Refund failed); «دفعة ثانية لطلب مدفوع مسبقاً» (Second payment for something already paid); «دفعة مسوّاة لا تطابق أي عملية دفع» (Settled payment matched no checkout); «دفعة محصّلة دون تأكيد الطلب» (Payment taken but the order was not confirmed); «استرداد عالق» (Refund stuck); «استلام الفرع غير مؤكد» (Branch receipt not confirmed). Each sits in the template «تنبيه جديد: سلامة
 الطلبات — <الاسم> (الرمز <code>، الخطورة: حرج).»
 
+**Widened 2026-12-16 — Western digits in Arabic copy (audit F-X14-011, owner
+decision 2026-12-16).** Digit swaps only: each string keeps its words and swaps
+Arabic-Indic digits for Latin ones, so a read is about whether the number still
+sits naturally in the sentence. Console unless marked:
+
+- `SettingsPanel.tsx`: «يوم التصفير (1-28)» and the support-hours placeholder
+  «يومياً 11:00–23:00»;
+- `CouponsPanel.tsx`: «يجب ألا يقل الرمز عن 3 أحرف.», «يجب ألا يزيد الرمز عن 32
+  حرفاً.», «النسبة يجب أن تكون بين 1 و100. قاعدة البيانات لا تمنع غير ذلك — 500٪
+  صف صالح يجعل كل الطلبات مجانية.» and the label «النسبة (1-100)»;
+- `MenuManagementPanel.tsx` and `BannerManagementPanel.tsx`: «حجم الصورة كبير
+  جداً (الحد 5 ميجابايت).» (both), «JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت. …»
+  and «المقاس المفضّل 1200×450 بكسل • JPG/WebP • أقل من 5 ميجابايت»;
+- `LoyaltyCampaignsPanel.tsx`: «المضاعف يجب أن يكون بين 1 و10.» and «المضاعف
+  (1-10)»;
+- `MoyasarPaymentPanel.tsx`: «دفعة تجريبية بقيمة 1 ريال»;
+- `adminLocales.ts`: «السعر شامل ضريبة 15٪»;
+- `statsCopy.ts`: «أعلى 5» and «أعلى 8»;
+- customer app, `locationDescription.ts`: the placeholder «مثال: المبنى الأزرق،
+  المدخل الثاني، شقة 12 — بجانب المسجد»;
+- customer app, `deliveryLocationWarning.ts`: the delivery-pin distance, «2.4 كم»
+  where it read «٢٫٤ كم» (a Latin decimal point, not the Arabic separator).
+
+The same change groups displayed amounts with a Latin comma in both languages
+(«48,200.00», audit F-X14-015); spoken price labels stay ungrouped.
+
 ## 36. ~~Two live promo codes~~ — BOTH DEACTIVATED 2026-09-10 (closed)
 
 > **CLOSED on explicit owner approval ("deactivate both promo codes"), 2026-09-10.**

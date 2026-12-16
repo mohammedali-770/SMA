@@ -8,7 +8,7 @@ import {
 function settings(over: Partial<SupportSettings> = {}): SupportSettings {
   return {
     phone: '+966 55 123 4567', whatsapp: '+966551234567', email: 'support@spicymeal.sa',
-    hoursEn: 'Daily 11:00–23:00', hoursAr: 'يومياً ١١:٠٠–٢٣:٠٠',
+    hoursEn: 'Daily 11:00–23:00', hoursAr: 'يومياً 11:00–23:00',
     descEn: 'We reply within minutes.', descAr: 'نرد خلال دقائق.',
     phoneEnabled: true, whatsappEnabled: true, emailEnabled: true,
     ...over,
@@ -103,7 +103,7 @@ describe('visibleSupportChannels', () => {
 describe('working hours + description per language', () => {
   it('returns the language-matched text', () => {
     expect(workingHoursText(settings(), 'en')).toBe('Daily 11:00–23:00');
-    expect(workingHoursText(settings(), 'ar')).toBe('يومياً ١١:٠٠–٢٣:٠٠');
+    expect(workingHoursText(settings(), 'ar')).toBe('يومياً 11:00–23:00');
     expect(supportDescription(settings(), 'ar')).toBe('نرد خلال دقائق.');
   });
   it('hides when empty or placeholder', () => {
