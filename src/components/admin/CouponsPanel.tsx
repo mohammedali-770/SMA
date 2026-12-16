@@ -81,8 +81,8 @@ const EMPTY_DRAFT: CouponDraft = {
 
 /** One sentence per problem, in the operator's language. */
 const PROBLEM_TEXT: Record<DraftProblem, { en: string; ar: string }> = {
-  'code-too-short': { en: 'The code must be at least 3 characters.', ar: 'يجب ألا يقل الرمز عن ٣ أحرف.' },
-  'code-too-long': { en: 'The code must be at most 32 characters.', ar: 'يجب ألا يزيد الرمز عن ٣٢ حرفاً.' },
+  'code-too-short': { en: 'The code must be at least 3 characters.', ar: 'يجب ألا يقل الرمز عن 3 أحرف.' },
+  'code-too-long': { en: 'The code must be at most 32 characters.', ar: 'يجب ألا يزيد الرمز عن 32 حرفاً.' },
   'code-charset': {
     en: 'Use letters, numbers, hyphen or underscore only — a code with spaces is painful to read out.',
     ar: 'استخدم الحروف والأرقام والشرطة فقط — الرمز الذي يحتوي مسافات يصعب إملاؤه.',
@@ -90,7 +90,7 @@ const PROBLEM_TEXT: Record<DraftProblem, { en: string; ar: string }> = {
   'value-not-a-number': { en: 'Enter a discount value.', ar: 'أدخل قيمة الخصم.' },
   'percentage-out-of-range': {
     en: 'A percentage must be between 1 and 100. The database does NOT enforce this — 500% would be a legal row that makes every order free.',
-    ar: 'النسبة يجب أن تكون بين ١ و١٠٠. قاعدة البيانات لا تمنع غير ذلك — ٥٠٠٪ صف صالح يجعل كل الطلبات مجانية.',
+    ar: 'النسبة يجب أن تكون بين 1 و100. قاعدة البيانات لا تمنع غير ذلك — 500٪ صف صالح يجعل كل الطلبات مجانية.',
   },
   'fixed-not-positive': {
     en: 'A fixed discount must be greater than zero.',
@@ -331,7 +331,7 @@ export function CouponsPanel({ lang }: { lang: 'en' | 'ar' }) {
             <label className={LABEL} htmlFor="cp-value">
               {draft.type === 'percentage'
                 ? isRTL
-                  ? 'النسبة (١-١٠٠)'
+                  ? 'النسبة (1-100)'
                   : 'Percent (1-100)'
                 : isRTL
                   ? 'المبلغ'

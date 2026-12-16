@@ -6,6 +6,7 @@
  * Arabic here is engineering-drafted and has not had a native read
  * (docs/OWNER_ACTIONS.md section 35).
  */
+import { formatAmount } from '../design-system/generated/money';
 import type { OrderStatus } from '../types';
 
 /** The fields of an order that decide what cancelling it does. */
@@ -196,7 +197,7 @@ export function loyaltyAdjustConfirmMessage(
 ): string {
   const delta = Math.round(o.target - o.current);
   const points = Math.abs(delta);
-  const worth = (points * o.ratePerPoint).toFixed(2);
+  const worth = formatAmount(points * o.ratePerPoint);
   const rate = String(Number(o.ratePerPoint.toFixed(3)));
   const adding = delta > 0;
   if (isRTL) {

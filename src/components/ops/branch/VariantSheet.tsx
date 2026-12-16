@@ -6,6 +6,7 @@
 import React from 'react';
 
 import { AdminModal } from '../../admin/view/shared/AdminModal';
+import { formatAmount } from '../../../design-system/generated/money';
 import { Button } from '../../../design-system/ui/Button';
 import { Notice } from '../../../design-system/ui/Notice';
 import { Text } from '../../../design-system/ui/Text';
@@ -157,7 +158,7 @@ export const VariantSheet: React.FC<{
                 </div>
                 <div className="flex items-center gap-2">
                   <Text variant="caption" tone="tertiary" as="span" numeric>
-                    {`${v.price.toFixed(2)} ${t('currency')}`}
+                    {`${formatAmount(v.price)} ${t('currency')}`}
                   </Text>
                   {/* REOPEN IS ALWAYS OFFERED; only CLOSE is switched. A tier
                         closed before the switch was turned off is still refused

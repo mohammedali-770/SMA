@@ -179,7 +179,7 @@ describe('CheckoutScreen hands the preview what the server rule needs', () => {
     const toggle = screen.slice(screen.indexOf('<LoyaltyToggle'), screen.indexOf('<LoyaltyChannelNote'));
     expect(toggle).toContain('totals.loyaltyOrderTooSmall');
     expect(toggle).toContain(
-      "t('loyaltyOrderTooSmall').replace('{amount}', totals.loyaltyMinimumOrder.toFixed(2))",
+      "t('loyaltyOrderTooSmall').replace('{amount}', formatAmount(totals.loyaltyMinimumOrder))",
     );
     // The note goes on the true branch and only there: an inverted or
     // short-circuited condition would show it on every normal order instead.

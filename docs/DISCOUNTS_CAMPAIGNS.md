@@ -67,7 +67,9 @@ would have rendered those two codes perfectly and told the operator nothing:
   negative — every order would simply be free. Unlike `loyalty_multipliers`,
   whose `between 1 and 10` CHECK makes that a rejected insert, here the ceiling
   is `validateDraft` and nothing else. **If that needs to be real, it belongs in
-  a migration.**
+  a migration.** Since 2026-12-16 (audit F-X14-011) the Arabic limits in the
+  panel are written in Western digits («النسبة (1-100)», «3 أحرف», «32 حرفاً»),
+  like every other figure on the console.
 
 - **A failed load never produces a false all-clear.** The standing line reads
   "No promo code is live" only after a load that SUCCEEDED. It once printed that

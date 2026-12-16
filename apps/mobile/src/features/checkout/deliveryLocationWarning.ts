@@ -81,11 +81,11 @@ export function mismatchDistanceKm(
  */
 export function formatDistanceKm(km: number, lang: 'ar' | 'en'): string {
   const value = km < 10 ? km.toFixed(1) : String(Math.round(km));
-  // Arabic-Indic digits so the number matches every other figure in the AR UI.
-  const digits = lang === 'ar'
-    ? value.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace('.', '٫')
-    : value;
-  return lang === 'ar' ? `${digits} كم` : `${digits} km`;
+  // Western (Latin) digits and a '.' decimal point in BOTH languages: the
+  // product rule (owner decision 2026-12-16, audit F-X14-011) is Latin digits
+  // everywhere, so this matches the pickup branch list's distance, every price
+  // and every order number on the same screens.
+  return lang === 'ar' ? `${value} كم` : `${value} km`;
 }
 
 /** The warning copy, or null when there is nothing to say. */

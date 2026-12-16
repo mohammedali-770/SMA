@@ -23,7 +23,7 @@ vi.mock('../../../../lib/api', async (importOriginal) => ({
 import { ADMIN_LOCALES } from '../../adminLocales';
 import { PaymentsNeedingAttentionCard } from './PaymentsNeedingAttentionCard';
 
-const NO_ARABIC_DIGITS = /^[^٠-٩۰-۹]*$/;
+const NO_ARABIC_DIGITS = /^[^\u0660-\u0669\u06F0-\u06F9]*$/;
 
 function owed(): PaymentsNeedingAttention {
   return {

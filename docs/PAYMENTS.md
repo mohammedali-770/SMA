@@ -1923,7 +1923,7 @@ All engineering-drafted.
 Customer-facing:
 
 - `payBelowMinimum`: «يتطلب الدفع الإلكتروني ألا يقل الإجمالي عن 1.00 ريال. أوقف استبدال النقاط في هذا الطلب، أو ادفع نقداً.» Rewritten 2026-11-14 (gap PG-05); it said «استخدم نقاطاً أقل» before. «استبدال» is the points switch's own word (`useLoyalty`).
-- `loyaltyOrderTooSmall` (new 2026-11-14, gap PG-31; shown next to the points switch, not a payment message, listed here because it ships with the same change): «يمكن استخدام النقاط عندما يبلغ الإجمالي قبل خصم النقاط {amount} ريال أو أكثر.» The app fills in `{amount}`, for example 10.00. It names the total before points, not the order, because the minimum is judged after any coupon.
+- `loyaltyOrderTooSmall` (new 2026-11-14, gap PG-31; shown next to the points switch, not a payment message, listed here because it ships with the same change): «يمكن استخدام النقاط عندما يبلغ الإجمالي قبل خصم النقاط {amount} ريال أو أكثر.» The app fills in `{amount}` through the shared money formatter, for example 10.00 (grouped, «1,000.00», from 1000 since 2026-12-16, F-X14-015). It names the total before points, not the order, because the minimum is judged after any coupon.
 - payment screen footer: «تُدخل بيانات بطاقتك في صفحة Moyasar الآمنة.»
 - web stand-in: «يمكنك إكمال طلبك عبر الموقع والدفع نقدًا.»
 - `checkoutTotalChanged`, `checkoutEarlierPaymentOpen`, `checkoutAlreadyPlaced` (new 2026-11-22, audit F-X02-001; shown instead of opening a payment page for a different amount or order): «تغيّر إجمالي هذا الطلب. راجع تفاصيل طلبك ثم حاول مرة أخرى.» / «قد تكون عملية دفع بالبطاقة بدأتها سابقاً لتفاصيل طلب مختلفة لا تزال قيد التنفيذ. يرجى المحاولة مرة أخرى بعد بضع دقائق.» / «تم تقديم طلب من عملية الدفع هذه بالفعل. راجع طلباتك قبل الطلب مرة أخرى.»
@@ -1942,6 +1942,10 @@ receipt's payment details (`PaymentDetails.tsx`: Payment provider, Payment ID,
 Provider status, Card, Note), which were English in the Arabic console. The
 provider name, payment id, status and LIVE/TEST badge stay as stored. Listed in
 `OWNER_ACTIONS.md` §86.
+
+Staff-facing, changed 2026-12-16 (audit F-X14-011, Western digits): the
+Moyasar panel's sandbox button reads «دفعة تجريبية بقيمة 1 ريال», where it had
+an Arabic-Indic one. Listed in `OWNER_ACTIONS.md` §35.
 
 Staff-facing, added 2026-11-14: the Live Orders card "Refunds and payments
 needing attention" (37 `payattn_*` strings in

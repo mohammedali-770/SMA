@@ -126,7 +126,7 @@ export function LoyaltyCampaignsPanel({ isRTL, readOnly }: { isRTL: boolean; rea
     // constraint name; the database refuses it regardless, which is what makes
     // this a convenience and not the guard.
     if (!Number.isFinite(m) || m < 1 || m > 10) {
-      setError(isRTL ? 'المضاعف يجب أن يكون بين ١ و١٠.' : 'The multiplier must be between 1 and 10.');
+      setError(isRTL ? 'المضاعف يجب أن يكون بين 1 و10.' : 'The multiplier must be between 1 and 10.');
       return;
     }
     if (!nameEn.trim() || !nameAr.trim()) {
@@ -233,7 +233,7 @@ export function LoyaltyCampaignsPanel({ isRTL, readOnly }: { isRTL: boolean; rea
           </div>
           <div>
             <label className={LABEL} htmlFor="lc-m">
-              {isRTL ? 'المضاعف (١-١٠)' : 'Multiplier (1-10)'}
+              {isRTL ? 'المضاعف (1-10)' : 'Multiplier (1-10)'}
             </label>
             <input
               id="lc-m"

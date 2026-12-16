@@ -45,19 +45,31 @@ describe('values, decimals and grouping are untouched', () => {
     expect(priceEl().textContent).toContain('93.00');
   });
 
-  it('does NOT group thousands', () => {
-    // `formatAmount` defaults to `grouping: false` and `Price` passes no
-    // options. Pinned as the existing rule rather than assumed: a separator
-    // added here would change every price in both apps, and inside Arabic copy
-    // it is the separator the bidi algorithm is most likely to reorder.
+  it('groups thousands with a Latin comma (owner decision 2026-12-16, F-X14-015)', () => {
+    // `formatAmount` defaults to `grouping: true` and `Price` passes no
+    // options, so every displayed price at or above 1000 is grouped. The
+    // digits sit inside an LTR isolate, so the comma cannot be reordered by
+    // the Arabic sentence around it.
     render(<Price amount={1234567.5} />);
-    expect(priceEl().textContent).toContain('1234567.50');
+    expect(priceEl().textContent).toContain('1,234,567.50');
+  });
+
+  it('does not group below 1000', () => {
+    render(<Price amount={999.99} />);
+    expect(priceEl().textContent).toContain('999.99');
     expect(priceEl().textContent).not.toContain(',');
   });
 
   it('renders a large amount without truncation', () => {
     render(<Price amount={9999999.99} />);
-    expect(priceEl().textContent).toContain('9999999.99');
+    expect(priceEl().textContent).toContain('9,999,999.99');
+  });
+
+  it('keeps the spoken amount ungrouped', () => {
+    // The visible digits are grouped; the accessible label is not, so a speech
+    // engine reads one number (see `priceAccessibilityLabel`).
+    render(<Price amount={48200} />);
+    expect(priceEl().getAttribute('aria-label')).toBe('48200.00 Saudi Riyal');
   });
 
   it('renders a negative amount via the prefix, not a minus in the digits', () => {

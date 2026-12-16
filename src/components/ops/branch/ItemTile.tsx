@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 
+import { formatAmount } from '../../../design-system/generated/money';
 import { Text } from '../../../design-system/ui/Text';
 import type { Product } from '../../../types';
 import { activeVariants, fromPrice } from '../branchConsole';
@@ -134,8 +135,8 @@ export const ItemTile: React.FC<{
             that a cashier quoting it over the counter would have to unpick. */}
         <Text variant="caption" tone="tertiary" as="span" numeric>
           {tiers.length > 1
-            ? `${t('fromPrice')} ${price.toFixed(2)} ${t('currency')}`
-            : `${price.toFixed(2)} ${t('currency')}`}
+            ? `${t('fromPrice')} ${formatAmount(price)} ${t('currency')}`
+            : `${formatAmount(price)} ${t('currency')}`}
         </Text>
         {tiers.length > 1 ? (
           <Text variant="caption" as="span" className="font-semibold text-sky-ink">

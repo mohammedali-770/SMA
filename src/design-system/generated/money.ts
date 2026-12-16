@@ -26,8 +26,10 @@ export const VAT_RATE = 0.15;
  * Saudi Arabia locale. `en-SA` is deliberate over `ar-SA`: it yields Latin
  * (Western) digits and a Gregorian-neutral number shape, which is what both
  * the Arabic and English UIs show for money. Arabic-Indic digits are NOT used
- * for prices — the brief and every existing screen use Western digits so a
- * number is copyable, dialable and comparable across languages.
+ * anywhere in the product — owner decision 2026-12-16 (audit F-X14-011): Latin
+ * digits 0-9 in both languages, so a number is copyable, dialable and
+ * comparable across languages. `src/lib/westernDigits.guard.test.ts` fails if
+ * one reappears in console or app source.
  */
 export const MONEY_LOCALE = 'en-SA';
 
@@ -38,15 +40,17 @@ export interface FormatOptions {
   /**
    * Thousands separators.
    *
-   * DEFAULTS TO FALSE, and that is a compatibility decision, not a style one.
-   * Every shipped screen previously rendered `amount.toFixed(2)`, so enabling
-   * grouping here would silently change every price at or above 1000 across
-   * the admin dashboard, reports and receipts (`48200.00` → `48,200.00`) in a
-   * PR whose entire premise is that no shipped screen changes appearance.
+   * DEFAULTS TO TRUE for displayed amounts — owner decision 2026-12-16 (audit
+   * F-X14-015): `48200` displays as `48,200.00`, a Latin comma in both
+   * languages. Until then it defaulted to false as a compatibility switch from
+   * the Price migration, and no caller ever turned it on, so report and stat
+   * card totals read as one run of digits.
    *
-   * This is the migration switch: the screen-port PR turns it on deliberately,
-   * with a visual pass, rather than it arriving unreviewed underneath a token
-   * refactor.
+   * Pass `grouping: false` for anything a machine or a person re-reads as a
+   * plain number: CSV cells, values sent to a server or the POS, and the
+   * editable value of an input. Those paths do not use this module today (they
+   * use `toFixed(2)`), and must not start relying on its default.
+   * `priceAccessibilityLabel` stays ungrouped by default; see there.
    */
   grouping?: boolean;
 }
@@ -57,7 +61,7 @@ export interface FormatOptions {
  * (the SVG supplies the mark).
  */
 export function formatAmount(amount: number, options: FormatOptions = {}): string {
-  const { locale = MONEY_LOCALE, grouping = false } = options;
+  const { locale = MONEY_LOCALE, grouping = true } = options;
   if (!Number.isFinite(amount)) return (0).toFixed(FRACTION_DIGITS);
   try {
     return new Intl.NumberFormat(locale, {
@@ -82,6 +86,12 @@ export function currencyName(lang: Lang): string {
 /**
  * Accessible label for a price. Screen readers get the amount and the currency
  * spelled out, because the visible mark is an SVG with no text equivalent.
+ *
+ * UNGROUPED by default, unlike the visible amount (2026-12-16). Grouping is a
+ * visual aid; a speech engine reads `48200.00` as one number in both
+ * languages, while an Arabic voice may read the Latin comma in `48,200.00` as
+ * a pause between two numbers. The spoken amount is therefore unchanged by
+ * the grouping decision. Pass `{ grouping: true }` to opt in.
  */
 export function priceAccessibilityLabel(
   amount: number,
@@ -90,7 +100,7 @@ export function priceAccessibilityLabel(
   options: FormatOptions = {},
 ): string {
   const head = prefix ? `${prefix} ` : '';
-  return `${head}${formatAmount(amount, options)} ${currencyName(lang)}`;
+  return `${head}${formatAmount(amount, { ...options, grouping: options.grouping ?? false })} ${currencyName(lang)}`;
 }
 
 /**
