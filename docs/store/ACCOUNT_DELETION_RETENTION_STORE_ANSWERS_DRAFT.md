@@ -33,7 +33,7 @@ Edge Function list), and from the code on the default branch at `f7b0118`.
 | What | Read live 2026-12-16 |
 | --- | --- |
 | Latest applied migration | `20261215105206` (`image_url_check_strict`). **`20261216120000_erasure_and_retention` is NOT applied**: no history row, and no `checkout-personal-data-prune` cron job |
-| `account-delete-process` | **version 16, deployed 2026-12-10 06:01 UTC**, before #632 merged (2026-12-16 05:29 UTC). So the 48-hour rule (F-X19-001) is **not live**: any order that is not `delivered` or `cancelled` blocks deletion, at any age |
+| `account-delete-process` | **version 16, deployed 2026-12-10 06:01 UTC**, before #632 merged (2026-12-16 05:29 UTC). So the 48-hour rule (F-X19-001) was **not live**: any order that is not `delivered` or `cancelled` blocked deletion, at any age. **Superseded the same day: version 17 deployed 12:38 UTC on the owner's approval (§1.1a)** |
 | `account-delete-request` | version 15 (refuses every role but `customer`, `docs/account-deletion-scheduler.md`) |
 | `account-deletion-processor` cron | active, every minute |
 | Deletion requests | 1 `completed`, none open |
@@ -54,6 +54,19 @@ this for six of the seven: an open order then blocks for 48 hours only. The
 seventh's three cancelled, unpaid online orders still count as a pending
 payment and still block until the manual review (a residual the owner accepted
 on 2026-12-16, `docs/account-deletion-scheduler.md`).
+
+### 1.1a Deployed 2026-12-16: the 48-hour rule is live
+
+On the owner's approval (decision card, 12:36 UTC, "Deploy account-delete-process"),
+`account-delete-process` was deployed as **version 17 at 12:38 UTC** from the
+default branch at `f7b0118`, `verify_jwt` false as before, ezbr `1be48b73…7103`.
+Five files, the same set as v16: two changed (`account-delete-process/index.ts`,
+`_shared/accountDeletion.ts`), three unchanged. The read-back was compared with
+the repository line by line, not by script hash; it matched. The scheduled runs
+at 12:39 and 12:40 UTC answered 200 on version 17. No deletion request was open,
+so nothing was processed. From now on an open order blocks a deletion for 48
+hours only; the three cancelled, unpaid online orders of one customer still
+count as a pending payment. §1.1 above is the picture before this deploy.
 
 ### 1.2 How a customer asks
 
@@ -248,7 +261,7 @@ What changed against v2.0, and why:
 
 | # | Gap | Store rule it meets | What closes it | Whose step |
 | --- | --- | --- | --- | --- |
-| D1 | **Deletion does not complete for anyone who has ordered.** Live processor v16 blocks on any open order at any age; all 7 customers with orders have one, so every request waits 30 days, then sits in manual review with no end date. The in-app text ("up to 30 days", "processed automatically") and the page ("Most requests complete within a few minutes") are not true for them today | Google: "reasonably quick", tell users what to expect. Apple: say how long it takes | Deploy `account-delete-process` from the default branch (§87 step 3). After it, one customer's three cancelled unpaid online orders still block until manual review | owner (§5 deploy) |
+| D1 | **CLOSED 2026-12-16 12:38 UTC by the v17 deploy (§1.1a), except for one customer.** Before it: **deletion did not complete for anyone who had ordered.** Live processor v16 blocks on any open order at any age; all 7 customers with orders have one, so every request waits 30 days, then sits in manual review with no end date. The in-app text ("up to 30 days", "processed automatically") and the page ("Most requests complete within a few minutes") are not true for them today | Google: "reasonably quick", tell users what to expect. Apple: say how long it takes | Deploy `account-delete-process` from the default branch (§87 step 3). After it, one customer's three cancelled unpaid online orders still block until manual review | owner (§5 deploy) |
 | D2 | **Manual review has no end date.** A request held past 30 days, or a staff hold, waits for an administrator with no stated limit | Apple: say how long | An owner-set limit for resolving a held request, written in the page (§3.3) and watched (the console lists held requests in Operations Health) | owner decision |
 | D3 | **No confirmation when deletion completes.** The success screen says "You won't receive a separate confirmation message" (`delNoNotice`), and the customer is signed out at the request | Apple FAQ: "provide a confirmation when the deletion is complete" (stated for a slow or manual process) | Either a message on completion (a WhatsApp template sent before the number is erased, which is a product change and a new Meta template), or rely on the request completing in minutes once D1 is closed and say so to App Review | owner decision; a change if a message is chosen |
 | D4 | **The POS copy is never asked to be deleted.** Every ticket carries the name, number, address and notes (and the card's last four for a card order); erasure makes no call to Lazywait, whose wrapper has no customer or order delete | Google: ask service providers to delete; Apple: say what is kept | Send the §87 email; record the answer in `RECORD_OF_PROCESSING.md`; then write the page's "Copies held by others" line from it | owner |
@@ -257,7 +270,7 @@ What changed against v2.0, and why:
 | D7 | **The live page is v2.0 and out of date** (§3.3 table) | both | Publish v2.1 in both languages after D1 and D6, with D4 and D5 decided or bracketed out | owner (§5 publish) |
 | D8 | **Deleting a customer outside the queue keeps their details on orders.** Not a store rule; an operating rule | Google: delete data tied to the account | Never delete a customer from the Supabase dashboard or Admin API (F-X06-002); a guard trigger is a separate decision | owner and staff |
 
-**Order.** D1 and D6 first (each its own approval, either order), then D3
+**Order.** D1 is done. D6 first (each its own approval, either order), then D3
 and D2 decided, D4 sent, D5 from counsel, then D7, then the Play "some data"
 answer (§3.1) and the review-notes line (§3.2). The Play account-deletion
 answer itself (Yes, with the URL) is true today and need not wait.

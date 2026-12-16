@@ -7621,6 +7621,12 @@ customer sees changes.
 **Status: OPEN 2026-12-16.** Written on the owner's decision of 2026-12-16, in
 conversation. Nothing live has been read or changed for it.
 
+**Step 3 DONE 2026-12-16 12:38 UTC** on the owner's approval ("Deploy
+account-delete-process", decision card): `account-delete-process` **v17** from
+the default branch at `f7b0118`, `verify_jwt` false, ezbr `1be48b73…7103`, five
+files, read back and compared line by line (not script-hashed); the 12:39 and
+12:40 UTC scheduled runs answered 200 on v17. Steps 2, 4 and 5 remain.
+
 **What it changes.** Five findings from the privacy and store audits
 (`docs/readiness/20261119-full-audit-plan/results/REPORT.md`, item 22):
 
@@ -7700,9 +7706,9 @@ customer wording there (§62 step 2) and record the answer in
 deletion answers, a proposed `account_data_deletion` v2.1 and eight gaps against
 the store rules are in `docs/store/ACCOUNT_DELETION_RETENTION_STORE_ANSWERS_DRAFT.md`.
 Read live that day: step 3 is the one that matters most to customers. The live
-processor (v16) blocks on any open order at any age, and all 7 customers who
-have ordered have one older than 48 hours, so none of their deletion requests
-would complete without the manual review.
+processor (v16) blocked on any open order at any age, and all 7 customers who
+had ordered had one older than 48 hours, so none of their deletion requests
+would have completed without the manual review. Step 3 closed that at 12:38 UTC.
 
 **Not done here, for a separate decision:** a guard against deleting an Auth
 user outside the queue (a `before delete` trigger on `public.profiles` that runs

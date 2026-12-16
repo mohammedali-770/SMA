@@ -562,9 +562,10 @@ over-disclosure is an inaccuracy, an under-disclosure is an enforcement matter.
 
 Two boxes are unambiguous: **encrypted in transit** — yes, everything is HTTPS
 to Supabase; **users can request data deletion** — yes, and the URL is below.
-**Read 2026-12-16: a request does not yet complete for any customer who has
-ordered** (every one has an open order, and the live processor blocks on it at
-any age). The answer stays Yes; the gap, the proposed deletion page and the
+**Read 2026-12-16: a request did not complete for any customer who had
+ordered** (every one had an open order, and the processor blocked on it at any
+age), until `account-delete-process` v17 was deployed at 12:38 UTC that day. The
+answer stays Yes; the gap, the proposed deletion page and the
 other deletion answers are in
 `docs/store/ACCOUNT_DELETION_RETENTION_STORE_ANSWERS_DRAFT.md`.
 
