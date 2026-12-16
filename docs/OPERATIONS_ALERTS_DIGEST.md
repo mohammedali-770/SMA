@@ -359,6 +359,11 @@ classification lives in `condition_code`/severity. Charset is enforced:
   failed while pg_cron said succeeded, since `20261211120000`), `stale_success`,
   `job_missing` (critical) or
   `no_success_yet`, `schedule_mismatch`, `job_degraded` (warning) classify it
+- `database_jobs:database_size` (`20261216120000`, written 2026-12-16, not yet
+  applied) — **warning** `database_size_near_cap` when the database is at 80% or
+  more of `operations_alert_settings.database_size_cap_bytes` (default 8 GB; the
+  owner sets the plan's real disk). Evidence: size, cap and percent. Muted with
+  the `database_jobs` card (audit F-X15-001)
 - `push:failed_deliveries`, `push:failed_send_events`
 - `branch_availability:health` — identity is the card; one fingerprint across
   every alertable state so an ageing restore backlog **escalates** rather than

@@ -141,6 +141,12 @@ record of why the prune job exists. **Keep the prune job**
 evaluator fast, since every lookup in `cron.job_run_details` scans the whole table
 (`MIGRATIONS.md` §53), and it keeps disk use, and so cost, down. Do not remove it.*
 
+*Added 2026-12-16 (audit F-X15-001): from `20261216120000` (written, not yet
+applied; `MIGRATIONS.md` §93) the `database_jobs` health card reads the database
+size against `operations_alert_settings.database_size_cap_bytes` (default 8 GB)
+and a warning alert fires at 80% of it. Set the cap to the plan's real disk size
+(`OWNER_ACTIONS.md` §87 step 4).*
+
 This outage loses no data and still stops every order. Supabase puts a Free-plan project into
 **read-only mode** when its database size passes **500 MB**. Every write then fails
 with `cannot execute INSERT in a read-only transaction`, so no order can be placed

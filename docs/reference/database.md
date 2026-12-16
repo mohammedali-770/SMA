@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **184**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261215120000_image_url_check_strict.sql`.
+Migration files in the repository: **185**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261216120000_erasure_and_retention.sql`.
 
 ## Tables
 
@@ -43,7 +43,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `campaign_redemptions` | `20260728120000_discounts_campaigns.sql` | 0 | 1 |
 | `campaigns` | `20260728120000_discounts_campaigns.sql` | 0 | 5 |
 | `categories` | `20260707120200_catalog.sql` | 1 | 3 |
-| `checkout_sessions` | `20260712160000_checkout_sessions.sql` | 2 | 1 |
+| `checkout_sessions` | `20260712160000_checkout_sessions.sql` | 3 | 1 |
 | `comp_member_audit` | `20260826090000_comp_members.sql` | 1 | 1 |
 | `comp_members` | `20260826090000_comp_members.sql` | 1 | 1 |
 | `coupons` | `20260707120400_coupons.sql` | 0 | 1 |
@@ -63,7 +63,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `operations_alert_events` | `20260723090000_smart_operations_alerts_digest.sql` | 0 | **none declared** |
 | `operations_alert_outbox` | `20260723090000_smart_operations_alerts_digest.sql` | 1 | **none declared** |
 | `operations_alert_runs` | `20260723090000_smart_operations_alerts_digest.sql` | 0 | **none declared** |
-| `operations_alert_settings` | `20260723090000_smart_operations_alerts_digest.sql` | 1 | **none declared** |
+| `operations_alert_settings` | `20260723090000_smart_operations_alerts_digest.sql` | 2 | **none declared** |
 | `operations_alert_state` | `20260723090000_smart_operations_alerts_digest.sql` | 0 | **none declared** |
 | `operations_digest_runs` | `20260723090000_smart_operations_alerts_digest.sql` | 0 | **none declared** |
 | `ops_change_events` | `20260820130000_ops_change_events.sql` | 1 | 1 |
@@ -134,7 +134,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `admin_update_delivery_area` | 1 | `20260820120500_branch_delivery_rpcs.sql` |
 | `admin_upsert_branch_reference` | 1 | `20260917120000_branch_reference_entries.sql` |
 | `admin_upsert_branch_working_hours` | 1 | `20260820120500_branch_delivery_rpcs.sql` |
-| `anonymize_account_data` | 5 | `20261023120000_payment_records_retention_and_limits.sql` |
+| `anonymize_account_data` | 6 | `20261216120000_erasure_and_retention.sql` |
 | `assert_order_item_modifier_contract` | 1 | `20260810132000_order_modifier_contract.sql` |
 | `audit_admin_table_change` | 1 | `20261007120000_audit_trail.sql` |
 | `audit_order_status_change` | 1 | `20261007120000_audit_trail.sql` |
@@ -151,6 +151,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `checkout_session_drop_attempt_records` | 1 | `20261023120000_payment_records_retention_and_limits.sql` |
 | `checkout_session_may_still_capture` | 1 | `20261021120000_catalog_delete_open_checkout_guard.sql` |
 | `checkout_snapshot_references_catalog` | 1 | `20261021120000_catalog_delete_open_checkout_guard.sql` |
+| `checkout_snapshot_without_personal_data` | 1 | `20261216120000_erasure_and_retention.sql` |
 | `claim_admin_push_notifications` | 1 | `20260928120000_admin_push_closure_notifications.sql` |
 | `claim_comp_membership` | 1 | `20260827100000_comp_members_by_phone.sql` |
 | `claim_due_account_deletions` | 1 | `20260715120000_account_deletion.sql` |
@@ -261,7 +262,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `operations_alerts_admin_summary` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `operations_alerts_apply_rollup_correlation` | 1 | `20260914120000_platform_rollup_suppression.sql` |
 | `operations_alerts_derive` | 5 | `20260914120000_platform_rollup_suppression.sql` |
-| `operations_alerts_derive_pre_stranded` | 4 | `20261212120000_order_integrity_alert_per_rule.sql` |
+| `operations_alerts_derive_pre_stranded` | 5 | `20261216120000_erasure_and_retention.sql` |
 | `operations_alerts_dispatch_recipients` | 1 | `20260903120000_operations_alert_email_dispatch.sql` |
 | `operations_alerts_evaluate` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `operations_alerts_list` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
@@ -276,7 +277,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `operations_digest_list` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `operations_digest_preview` | 1 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `operations_health_overall_state` | 2 | `20260807150000_order_flow_health_card.sql` |
-| `operations_health_snapshot_internal` | 10 | `20261211120000_job_and_signin_health.sql` |
+| `operations_health_snapshot_internal` | 11 | `20261216120000_erasure_and_retention.sql` |
 | `operations_health_summary` | 2 | `20260723090000_smart_operations_alerts_digest.sql` |
 | `order_integrity_acknowledge_incident` | 1 | `20260721170000_order_integrity_watchdog.sql` |
 | `order_integrity_admin_summary` | 1 | `20260721170000_order_integrity_watchdog.sql` |
@@ -305,6 +306,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `preview_loyalty_points` | 1 | `20260908120000_loyalty_item_exclusion.sql` |
 | `profile_name_has_control_chars` | 1 | `20261005120000_server_input_bounds.sql` |
 | `profile_name_normalized` | 1 | `20261005120000_server_input_bounds.sql` |
+| `prune_checkout_session_personal_data` | 1 | `20261216120000_erasure_and_retention.sql` |
 | `prune_operational_run_history` | 1 | `20261001120000_prune_operational_run_history.sql` |
 | `purge_expired_otp_records` | 1 | `20260911120000_otp_retention_sweep.sql` |
 | `reap_stale_lazywait_syncs` | 2 | `20260721120000_lazywait_confirmation_lifecycle.sql` |

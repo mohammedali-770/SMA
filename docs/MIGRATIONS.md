@@ -16,6 +16,14 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-16 (erasure and retention): ONE unapplied file,
+>   `20261216120000_erasure_and_retention`** (written, validated, awaiting
+>   approval; ledger row 146, §93). 185 repository files / 190 live history
+>   rows. Erasure also clears the POS error text and the comp audit reason; a
+>   daily job clears a checkout attempt's personal copy after 90 days; a
+>   database-size warning at 80% of a set cap (audit item 22). Money path
+>   untouched (asserted). No deploy implied. Name it by version. The bullet
+>   below is the earlier position.
 > - **Current position 2026-12-15, AFTER the apply: 184 repository files / 190 live
 >   history rows / 0 unapplied.** `20261215120000` applied 10:52:06 UTC (live
 >   `20261215105206`, row 145, §92). The bullet below is the earlier position.
@@ -2132,6 +2140,7 @@ production.
 | 143 | 20261213120000 | requeue_refund_wording | `1e9d0215b676` | 20261209080516 | requeue_refund_wording | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-09 08:05:16 UTC** (live `20261209080516`) on the owner's word "apply 20261213120000", after #590 merged as `73f80c6`; one call, the merged file (sha256 `1e9d0215…`) sent unchanged. History **187 → 188**. Afterwards: post-image `8565e5c9…` and the stored body byte-identical to the merged file (`md5(prosrc)` `d18f8e09…`); grants unchanged (`authenticated` yes, `anon` no); money path unmoved. No order held a failed refund at the apply. No deploy. Written 2026-12-09. §90. Audit item 12, PR 4 (F-DELTA-03-003) and the owner's 2026-12-09 decision ("keep refusing, fix the message"). `requeue_lazywait_order` words its refund refusal by state: `refund_failed` (failure code, outcome not confirmed, check Moyasar and the attention card, Handled by hand if made anyway) for a failed refund; `refund_in_progress` for refunded and for pending/processing, each saying what is true. Every refund state is still refused; nothing else in the function moves. Pre-image `030ff5fa…` (live = repository); post-image `8565e5c9…`. Grants asserted unchanged. Money path untouched (asserted). No deploy. sha256 `1e9d0215b6761bc861a1653208facf04fce18c8831bc9fc9e5f5fc3d760a8b46`, 227 lines / 12 599 bytes. Apply: "apply 20261213120000" (`docs/OWNER_ACTIONS.md` §79). |
 | 144 | 20261214120000 | admin_audit_coverage | `6fc791406400` | 20261209114707 | admin_audit_coverage | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-09 11:47:07 UTC** (live `20261209114707`) on the owner's word "apply 20261214120000", after #594 merged as `402ce46`; one call, the merged file (sha256 `6fc79140…`) sent unchanged, and the stored statement's md5 equals the file's (`5f7ef93c…`). History **188 → 189**. Afterwards: `audit_admin_table_change` unmoved (`042131b2…`); 14 `audit_admin_action` triggers; search post-image `cb12a74b…`; grants unchanged (`authenticated` yes, `anon` no); `admin_action_audit` still 1 row; money path unmoved. No deploy. Written 2026-12-09. §91. Audit item 14 (F-X01-001, F-X01-002). The unchanged `audit_admin_table_change` is attached to `modifiers`, `modifier_groups`, `product_modifier_groups`, `branches`, `campaigns`, `loyalty_multipliers`, `legal_documents`, `homepage_banners` and (update only, another person's row only) `profiles`; values only for an allowlist, free text and personal data by name only. `admin_search_role_candidates` also returns `phone_verified`, `sign_in_email` and `sign_in_email_confirmed`. Pre-images `042131b2…` / `5812e65f…` (raw `prosrc`, live = repository); search post-image `cb12a74b…`. Money path asserted. No deploy. |
 | 145 | 20261215120000 | image_url_check_strict | `38ef825a3c96` | 20261215105206 | image_url_check_strict | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-15 10:52:06 UTC** (live `20261215105206`) on the owner's word "apply 20261215120000", after #624 merged as `92fc875`; one call, the merged file sent unchanged. Stored statement sha256 `1ee2d968…` and stored body `md5(prosrc)` `3ddd54ef…` equal the merged file with its `\u` escapes decoded except `\u0080` (row 115's pattern). §92. *As written:* Audit F-DELTA-04-002. Redefines `is_https_image_url(text)` (same signature, `sql`, immutable, parallel safe, search_path empty; grants asserted unchanged): a host is required before a `:port` (1-5 digits), may not start with `.` or hold `:`, and an explicit locale-independent list of invisible, no-break and bidi characters is refused. Drops and re-adds `products_image_url_safe` and `homepage_banners_image_url_safe` validated (same text); refuses first, with counts, if a stored URL fails the new rule. Pre-image `md5(prosrc)` `bd60fcad…` (normalized `aef1f147…`); post-image normalized canonical `2b50266d…`, raw `md5(prosrc)` `7b2be3cc…`, `md5(pg_get_functiondef)` `b1b4014a…` as written with `\u` escapes. Money path asserted. No deploy. |
+| 146 | 20261216120000 | erasure_and_retention | `99a9bf9cb12c` | — | — | — | **B** | — | NOT APPLIED | none | high if `db push` | **WRITTEN 2026-12-16, awaiting approval.** Audit item 22 (F-X06-003, F-X06-004, F-X06-008, F-X15-001), owner decision 2026-12-16. Redefines `anonymize_account_data` (POS free-text error → `cleared_on_account_erasure`; comp audit reason → `cleared on account erasure`; two summary keys), `operations_health_snapshot_internal` and `operations_alerts_derive_pre_stranded` (database size against `operations_alert_settings.database_size_cap_bytes`, default 8 GB, warning at 80%); adds `checkout_sessions.personal_data_cleared_at`, `checkout_snapshot_without_personal_data`, `prune_checkout_session_personal_data` and the cron job `checkout-personal-data-prune` (`25 1 * * *`). Applying it writes no row. Pre-images (normalized) `629070db…`, `3366078f…`, `4eeb1253…`; post-images `493f8a8f…`, `ee153344…`, `d182a29e…`. Money path asserted. No deploy. §93. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -12915,3 +12924,110 @@ sha256 `38ef825a3c961a088f1fb8979733a1118e94d32f678b3b7146a1ab42f090ee7e`, 385 l
 - **Full local harness** (PostGIS PostgreSQL 16, C.UTF-8): 184 migrations, 123 suites, 123 passed, 0 quarantined, **0 new failures**; the existing-data stage held. The whole-chain replay does not list this file (it re-applies cleanly); the same 16 older files refuse as before.
 
 **Read live 2026-12-15 (read-only, before any apply):** Production holds 6 non-empty image URLs across `products.image_url` and `homepage_banners.image_url`. None fails the current rule and **none would fail the new one**, so the count-first guard is expected to pass. The database collation is `en_US.UTF-8`. Re-read before applying if catalog images have changed since.
+
+## 93. Erasure and retention: two more texts cleared, a 90-day checkout clean-up, a size alert — WRITTEN 2026-12-16 (ledger row 146)
+
+**Written, validated and awaiting approval. Name it by version: `20261216120000`.**
+
+`20261216120000_erasure_and_retention`. Audit item 22: F-X06-003, F-X06-004, F-X06-008 and
+F-X15-001, on the owner's decision of 2026-12-16. The same item's F-X19-001 is an Edge Function
+change (`account-delete-process`, `docs/account-deletion-scheduler.md`); F-X06-001 and F-X06-002 are
+documented, not built (`docs/OWNER_ACTIONS.md` §87). Applying the file writes no row and implies no
+deploy.
+
+### What it changes
+
+1. **`anonymize_account_data`** (same signature, so `account-delete-process` binds to the new body).
+   Derived from `20261023120000` by four anchored substitutions, each asserted to match once:
+   - on the customer's orders, a `sync_last_error` that is free text (the POS reply's own message,
+     which can echo the name or number) becomes the fixed code `cleared_on_account_erasure`. Codes
+     the worker writes (lowercase words and underscores, optionally one bracketed code) are kept,
+     and the value is never set to NULL, because the watchdog reads `sync_last_error is not null`
+     (F-X06-003);
+   - in `comp_member_audit`, the administrator's typed `reason` on a row about this customer (by
+     account, or by the number before the number is removed) becomes `cleared on account erasure`.
+     The row itself (who changed what, when) stays; `reason` is NOT NULL with a 3-500 character
+     CHECK (F-X06-008);
+   - the summary gains `pos_error_texts_cleared` and `comp_audit_reasons_cleared`.
+2. **Checkout attempts** (F-X06-004). `checkout_sessions` gains `personal_data_cleared_at`.
+   `checkout_snapshot_without_personal_data(jsonb)` (sql, immutable, `search_path` empty) returns
+   the snapshot with `customer_name`, `customer_phone` and `address_snapshot` null and every item's
+   `note` null; amounts, items, branch and coupon are kept.
+   `prune_checkout_session_personal_data(p_batch default 5000)` (security definer, `service_role`
+   only) clears `notes` and the snapshot's personal fields on sessions that are all of:
+   - created more than 90 days ago and not already cleared;
+   - not able to take money (`checkout_session_may_still_capture`, the rule the catalogue guard and
+     the erasure blocker use; asserted unchanged at `dd89864f…`);
+   - without a payment attempt still `initiated` or `authorized`, which the reconcile sweep may
+     still finalise from this snapshot;
+   - not an open `pending_payment` session, unless its window closed more than 90 days ago.
+
+   Oldest first, bounded, `for update skip locked`; nulling, never deleting. The pg_cron job
+   `checkout-personal-data-prune` runs it daily at 01:25 UTC, after the run-history prune (01:10).
+3. **Database size** (F-X15-001). `operations_alert_settings.database_size_cap_bytes bigint not null
+   default 8589934592` (8 GB), CHECK 100 MB to 64 TB. `operations_health_snapshot_internal` (derived
+   from `20261211120000` by four anchored substitutions) adds `database_size_mb`,
+   `database_size_cap_mb`, `database_size_percent` and `database_size_state` to the `database_jobs`
+   card's details (`degraded` at 80% of the cap or more, `healthy` below, `unavailable` if it cannot
+   be read) and a warning attention item `DATABASE_SIZE_NEAR_CAP`. The card's own state and the
+   overall state do not change. `operations_alerts_derive_pre_stranded` (derived from
+   `20261212120000` by one anchored substitution) raises the warning `database_jobs:database_size`
+   (condition `database_size_near_cap`), muted with the `database_jobs` card. **The owner sets the
+   cap to the plan's real disk size** (`docs/OWNER_ACTIONS.md` §87); 8 GB is a default, not a
+   reading.
+
+### Pre-images and post-images
+
+Normalized `md5` of `prosrc` (comments and whitespace removed). The file accepts the pre-image or
+its own post-image, so it re-applies cleanly.
+
+| Function | Pre-image | Post-image | Post-image raw `md5(prosrc)` (local) |
+| --- | --- | --- | --- |
+| `anonymize_account_data` | `629070db1d6585eefd8ea1b84c0e6713` | `493f8a8fd179cea0e62e3900c6d6512d` | `0a0313fa…` |
+| `operations_health_snapshot_internal` | `3366078f6a86edb1f070dfa6fa0239c2` | `ee153344787997ddeecc955a7e39f496` | `750b1d72…` |
+| `operations_alerts_derive_pre_stranded` | `4eeb12532df5ab2738111fbf193b56a7` | `d182a29ee03050af805488a034cfa7b7` | `97e6335e…` |
+
+New functions, raw `md5(prosrc)` on the local chain: `checkout_snapshot_without_personal_data`
+`ca3a78df…`, `prune_checkout_session_personal_data` `6e75ec53…`. The file has no `\uXXXX` escape
+(two comments carried over from `20261211120000` mention `\u` in prose), so an inline apply should
+store the bodies as written.
+
+### Fingerprint
+
+sha256 `99a9bf9cb12c2ffad261250ad531b8dc92307bfbe2ba24533b53f74f2636f72e`, 2 432 lines / 120 369
+bytes. Re-hash the MERGED copy before applying. At this size the apply may need comment-only lines
+outside the bodies removed for transport (row 119's precedent): prove the bodies byte-identical
+before sending if so.
+
+### Validated
+
+- **Own checks:** pre-images and the capture rule asserted; post-images; ACLs of the three redefined
+  functions unchanged; the new functions revoked from `public`, `anon` and `authenticated`, granted
+  to `service_role`; each new erasure statement placed where it must be (the reason cleared before
+  the phone is removed) and the earlier clean-ups still present; the POS-code pattern on a truth
+  table; the snapshot helper on a sample; the prune has no `delete` and `prune(0)` returns
+  `{"ran":true,"batch":0,"sessions_cleared":0}`; the cron job's schedule and command; the snapshot's
+  `database_jobs` card carries the size reading with its 7 jobs and the attention item follows the
+  state; the alert derive on synthetic degraded, healthy and muted input; money path unmoved
+  (`389fede5…` / `22e2d429…`).
+- **Paired suite** `supabase/tests/erasure_and_retention_test.sql`: POS free text cleared, codes
+  kept, NULL left NULL, another customer untouched; comp reasons cleared by account and by number,
+  rows kept, a second run changes nothing; six checkout sessions, of which only the old, settled,
+  non-capturable ones are cleared (an old session whose payment is still `initiated`, a capturable
+  one, a recent one and an open `pending_payment` one are left), batch 1 takes the oldest; grants
+  and the job; with the cap set to 1 MB inside the rolled-back transaction, the card reads degraded,
+  the attention item and the `operations_alerts_derive` warning appear, and the card and overall
+  states are unchanged.
+- **The defect, shown:** on the chain without this file the suite fails at its first case.
+- **Mutants:** eight, each killed by the file's own checks, the suite or both: no capture guard; no
+  `pending_payment` guard; a 20-day window; no POS clear; every POS error cleared (codes included);
+  item notes left; size never degraded; no `initiated`-attempt guard.
+- **Re-runnable:** applied twice in a row.
+- **An existing suite updated:** `comp_members_test.sql` case 20 found the audit row by its typed
+  reason, which erasure now clears. It now finds the row by id before erasure and asserts the row is
+  kept and its reason reads `cleared on account erasure`.
+- **Full local harness** (PostgreSQL 16): 185 migrations, 124 suites, 124 passed, 0 quarantined,
+  **0 new failures**; the existing-data stage held with no existing row changed. In the whole-chain
+  replay this file refuses at its pre-image check for `operations_health_snapshot_internal`, because
+  `20261211120000` refuses in the same replay and leaves an older body (report only; 17 files refuse,
+  16 before this one).

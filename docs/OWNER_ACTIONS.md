@@ -7547,6 +7547,92 @@ the buzzer.
 No deploy beyond the console's own, no migration and no app build. Nothing a
 customer sees changes.
 
+## 87. Erasure and retention (audit item 22)
+
+**Status: OPEN 2026-12-16.** Written on the owner's decision of 2026-12-16, in
+conversation. Nothing live has been read or changed for it.
+
+**What it changes.** Five findings from the privacy and store audits
+(`docs/readiness/20261119-full-audit-plan/results/REPORT.md`, item 22):
+
+- **F-X19-001, the deletion wait.** An order nobody moved to `delivered` blocked
+  the customer's deletion until the 30-day manual review. Now an open order
+  stops blocking 48 hours after it was placed; payment still blocks at any age
+  (`docs/account-deletion-scheduler.md`). The customer text ("up to 30 days")
+  stays true and is unchanged, so no new Arabic.
+- **F-X06-003 and F-X06-008, what erasure clears.** It also blanks a free-text
+  POS error on the customer's orders and the administrator's typed reason on
+  the comp audit rows about them.
+- **F-X06-004, checkout attempts.** A daily job clears the note, name, number,
+  address and item notes each checkout attempt keeps, 90 days after the
+  attempt, once it can no longer take money.
+- **F-X15-001, database size.** The `database_jobs` health card reads the
+  database size, and a warning alert fires at 80% of a cap you set.
+- **F-X06-001 and F-X06-002** are documented, not built: Lazywait keeps its own
+  copy (the email below), and an Auth user deleted outside the queue skips the
+  anonymisation (never delete a customer from the Supabase dashboard).
+
+| # | Step | Needs | Evidence to read afterwards |
+| --- | --- | --- | --- |
+| 1 | Merge the pull request | your word | the merged tree equals the reviewed head; no live effect (no console or app change) |
+| 2 | Apply `20261216120000` | your word, naming the version | history +1; the file checks itself (post-images `493f8a8f…`, `ee153344…`, `d182a29e…`, grants, the job, money path `389fede5…` / `22e2d429…`); `cron.job` has `checkout-personal-data-prune` at `25 1 * * *`; it writes no row (`docs/MIGRATIONS.md` §93) |
+| 3 | Deploy `account-delete-process` | your word, naming the function | the read-back bundle equals the merged files; `verify_jwt` unchanged; the next scheduled runs answer 200 with no errors |
+| 4 | Set the database size cap to the plan's real disk | your word; a one-row write to `operations_alert_settings.database_size_cap_bytes` | the `database_jobs` card's `database_size_cap_mb` reads the new figure |
+| 5 | Send the email below to Lazywait | yours to send | the answer, dated, recorded in `docs/RECORD_OF_PROCESSING.md` activity 3 and §62 |
+
+**Order.** Step 1 first. Steps 2 and 3 are independent: the deploy needs
+nothing from the migration and the migration nothing from the deploy, so either
+can go first. Step 4 needs step 2 (the column does not exist before it). Step 5
+can be done at any time.
+
+**Step 4, the cap.** The default is **8 GB** (8 589 934 592 bytes), which is a
+placeholder, not a reading of your plan. Set it to the disk size your Supabase
+plan gives this project. The organisation is on Pro since 2026-12-15
+(`docs/BACKUP_RECOVERY.md` §2a), whose quota is 8 GB per project, so 8 GB is
+right unless the disk has been grown. The setting accepts 100 MB to 64 TB.
+Until it is right, the 80% warning fires at the wrong point.
+
+**After step 2, the first clean-up run** (the first 01:25 UTC after the apply)
+clears every eligible attempt older than 90 days, up to 5 000 a run. Read its
+`cron.job_run_details` row, and `count(*) where personal_data_cleared_at is not
+null` on `checkout_sessions`, the next morning.
+
+### The email to Lazywait (draft, English)
+
+> Subject: Customer data retention and deletion in Lazywait
+>
+> Hello,
+>
+> We send orders from our app to Lazywait through your API. Each order carries
+> the customer's name, phone number, delivery address and order notes, and we
+> look customers up by phone number.
+>
+> When a customer deletes their account with us, we erase their details in our
+> own systems. We need to know how the same customer's details are handled in
+> Lazywait, so that what we tell customers is accurate. Could you please answer:
+>
+> 1. How long does Lazywait keep a ticket's customer name, phone number and
+>    delivery address, and the ticket itself?
+> 2. Does Lazywait create or update a customer record from an order or from a
+>    customer search? If so, what does it hold, and for how long?
+> 3. Can Lazywait delete or anonymise one customer's details, and their
+>    tickets, on our request? By API or by support request, and how quickly?
+> 4. Where is this data hosted (country or region)?
+> 5. Is any of it copied elsewhere, for example into the printer's or the
+>    branch's own logs?
+>
+> Thank you.
+
+The questions are §62's, unchanged. When the answer arrives, decide the
+customer wording there (§62 step 2) and record the answer in
+`docs/RECORD_OF_PROCESSING.md` (finding 7).
+
+**Not done here, for a separate decision:** a guard against deleting an Auth
+user outside the queue (a `before delete` trigger on `public.profiles` that runs
+the anonymisation; `docs/account-deletion-scheduler.md`); console copy for the
+new size alert (it shows as "database_jobs: DATABASE SIZE NEAR CAP" until then);
+adding the clean-up job to the health card's monitored jobs.
+
 ## Owner-action closeout rule
 
 When an item is completed:

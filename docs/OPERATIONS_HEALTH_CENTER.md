@@ -68,6 +68,18 @@ which the snapshot marks critical and passes to the five-argument
    staleness window sized to its cadence, so a healthy-but-idle sparse job is
    never mislabelled failing.
 
+   **Database size (audit F-X15-001; from `20261216120000`, written 2026-12-16,
+   not yet applied, `docs/MIGRATIONS.md` §93).** The same card's details carry
+   `database_size_mb`, `database_size_cap_mb`, `database_size_percent` and
+   `database_size_state`: `degraded` at 80% or more of
+   `operations_alert_settings.database_size_cap_bytes` (default 8 GB; the owner
+   sets the plan's real disk, `docs/OWNER_ACTIONS.md` §87), `healthy` below it,
+   `unavailable` if it cannot be read. A degraded size adds the warning attention
+   item `DATABASE_SIZE_NEAR_CAP` and the warning alert `database_jobs:database_size`
+   (condition `database_size_near_cap`). Like the automation crons, it never
+   changes `database_jobs.state` or the overall state. The console has no label
+   for the code yet, so it shows the raw-code fallback.
+
 A missing or temporarily unavailable critical health source degrades the overall
 platform state. A proven critical failure makes it failing. A verified
 configuration error has the highest precedence.

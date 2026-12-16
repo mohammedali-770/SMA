@@ -974,8 +974,17 @@ reset role;
 -- deliberately outlives the account — so the number is the one field that could
 -- re-identify a customer who asked to be forgotten.
 do $$
-declare v_res jsonb; v_members integer; v_phones integer; v_audit integer;
+declare v_res jsonb; v_members integer; v_phones integer; v_audit integer; v_ids bigint[];
 begin
+  -- The audit row about this number, found by its reason BEFORE erasure: since
+  -- 20261216120000 erasure also clears the typed reason (audit F-X06-008).
+  select array_agg(id) into v_ids from public.comp_member_audit
+   where reason = 'guest of the owner, has not signed up yet';
+  if coalesce(cardinality(v_ids), 0) <> 1 then
+    raise exception 'FAIL 20: expected one audit row with the test reason, found %',
+      coalesce(cardinality(v_ids), 0);
+  end if;
+
   v_res := public.anonymize_account_data('00000000-0000-0000-0000-0000000ca005');
 
   select count(*) into v_members from public.comp_members
@@ -996,19 +1005,24 @@ begin
     raise exception 'FAIL 20: % audit row(s) still carry the erased number', v_audit;
   end if;
 
-  -- The trail itself must remain: erasure removes the identifier, not the
-  -- record that somebody was comped and why.
-  select count(*) into v_audit from public.comp_member_audit
-   where reason = 'guest of the owner, has not signed up yet';
+  -- The trail itself must remain: erasure removes the identifier and the typed
+  -- reason (which could name the person), not the record that somebody was
+  -- comped, by whom and when.
+  select count(*) into v_audit from public.comp_member_audit where id = any (v_ids);
   if v_audit <> 1 then
     raise exception 'FAIL 20: erasure destroyed the audit row instead of the number';
+  end if;
+  select count(*) into v_audit from public.comp_member_audit
+   where id = any (v_ids) and reason = 'cleared on account erasure';
+  if v_audit <> 1 then
+    raise exception 'FAIL 20: erasure left the typed reason on the audit row';
   end if;
 
   if (v_res ->> 'comp_memberships_deleted')::integer < 1 then
     raise exception 'FAIL 20: the summary did not report the membership deletion';
   end if;
 
-  raise notice 'case 20 ok — erasure removes the comp and scrubs the number, keeping the trail';
+  raise notice 'case 20 ok — erasure removes the comp, scrubs the number and reason, keeps the trail';
 end $$;
 
 -- ============================================================================
