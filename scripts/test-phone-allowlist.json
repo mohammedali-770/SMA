@@ -328,6 +328,14 @@
     {
       "number": "+966558124407",
       "used_in": ["apps/mobile/src/dev/fixtureData.ts"]
+    },
+    {
+      "number": "+966500000971",
+      "used_in": ["supabase/tests/erasure_and_retention_test.sql"]
+    },
+    {
+      "number": "+966500000972",
+      "used_in": ["supabase/tests/erasure_and_retention_test.sql"]
     }
   ]
 }
