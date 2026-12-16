@@ -58,6 +58,7 @@ import {
 } from '../../lib/couponsApi';
 import { riyadhDateOnly } from '../../utils/calculations';
 import { Price } from '../Price';
+import { formatCount } from '../../design-system/generated/money';
 
 const INPUT = [
   'ds-motion min-h-10 w-full rounded-[var(--radius-ds-md)] border border-con-line',
@@ -510,8 +511,8 @@ export function CouponsPanel({ lang }: { lang: 'en' | 'ar' }) {
                     </td>
                     <td className={TD}>
                       <Text variant="caption" tone="secondary" numeric as="span">
-                        {c.usage_count}
-                        {c.usage_limit === null ? ' / ∞' : ` / ${c.usage_limit}`}
+                        {formatCount(c.usage_count)}
+                        {c.usage_limit === null ? ' / ∞' : ` / ${formatCount(c.usage_limit)}`}
                       </Text>
                     </td>
                     {/* Unboundedness, rendered rather than left as empty cells.

@@ -5,6 +5,7 @@ import {
   VAT_RATE,
   currencyName,
   formatAmount,
+  formatCount,
   isolateLtr,
   moneyDirection,
   priceAccessibilityLabel,
@@ -51,7 +52,7 @@ describe('formatAmount — en-SA', () => {
   it('renders LATIN digits, never Arabic-Indic', () => {
     const out = formatAmount(1234.56);
     // U+0660-0669 and U+06F0-06F9 must never appear in a price.
-    expect(out).not.toMatch(/[\u0660-\u0669\u06F0-\u06F9]/);
+    expect(out).not.toMatch(/[\u0660-\u0669\u06F0-\u06F9\u066B\u066C]/);
     expect(out).toMatch(/^[0-9,.]+$/);
   });
 
@@ -134,5 +135,56 @@ describe('RTL / LTR isolation', () => {
 describe('VAT', () => {
   it('is the Saudi rate, inclusive', () => {
     expect(VAT_RATE).toBe(0.15);
+  });
+});
+
+/**
+ * Counts — orders, devices, coupon uses, loyalty points — share the amount
+ * rules without the decimals: grouped with a Latin comma, Latin digits in both
+ * languages (owner decisions 2026-12-16, F-X14-011 and F-X14-015).
+ */
+describe('formatCount', () => {
+  it.each([
+    [0, '0'],
+    [7, '7'],
+    [999, '999'],
+    [1000, '1,000'],
+    [1234, '1,234'],
+    [48200, '48,200'],
+    [1234567, '1,234,567'],
+    [-1500, '-1,500'],
+  ])('formats %d as %s', (value, shown) => {
+    expect(formatCount(value)).toBe(shown);
+  });
+
+  it('shows whole numbers, rounding half away from zero', () => {
+    expect(formatCount(2.5)).toBe('3');
+    expect(formatCount(1234.4)).toBe('1,234');
+    expect(formatCount(-2.5)).toBe('-3');
+  });
+
+  it('never prints minus zero', () => {
+    expect(formatCount(-0)).toBe('0');
+    expect(formatCount(-0.4)).toBe('0');
+  });
+
+  it('shows 0 for a value that is not a finite number', () => {
+    expect(formatCount(Number.NaN)).toBe('0');
+    expect(formatCount(Number.POSITIVE_INFINITY)).toBe('0');
+  });
+
+  it('keeps Latin digits even when asked for an Arabic locale', () => {
+    expect(formatCount(48200, { locale: 'ar-SA' })).toMatch(/^[0-9][0-9\D]*$/);
+    expect(formatCount(48200, { locale: 'ar-SA' })).not.toMatch(/[\u0660-\u0669\u06F0-\u06F9\u066B\u066C]/);
+  });
+
+  it('can turn grouping off for a value a machine re-reads', () => {
+    expect(formatCount(48200, { grouping: false })).toBe('48200');
+  });
+
+  it('uses the same digits and grouping as formatAmount', () => {
+    for (const n of [0, 1000, 48200, 1234567]) {
+      expect(`${formatCount(n)}.00`).toBe(formatAmount(n));
+    }
   });
 });

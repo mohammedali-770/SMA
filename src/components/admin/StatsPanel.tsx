@@ -9,6 +9,7 @@ import { ADMIN_LOCALES } from './adminLocales';
 import { BranchAvailabilityPanel, OperationalBranchesCard } from './view/stats/BranchAvailability';
 import { BranchSalesSection } from './view/stats/BranchSalesSection';
 import { buildBranchSalesRowsFromTotals, type BranchTotals } from './view/stats/branchSales';
+import { formatCount } from '../../design-system/generated/money';
 
 /**
  * The dashboard's four headline figures and the branch sales section.
@@ -135,11 +136,11 @@ export const StatsPanel: React.FC = () => {
         <Card>
           <Text variant="caption" tone="tertiary" as="p">{t.stats_orders}</Text>
           <Text variant="title" numeric as="p" className="mt-1">
-            {activeOrdersCount}{' '}
+            {formatCount(activeOrdersCount)}{' '}
             <Text variant="body" tone="secondary" as="span">{isRTL ? 'طلبات قيد المتابعة' : 'Active'}</Text>
           </Text>
           <Text variant="caption" tone="tertiary" as="p" className="mt-1">
-            {totalOrdersCount - activeOrdersCount} {isRTL ? 'مسلَّمة أو ملغاة' : 'delivered or cancelled'}
+            {formatCount(totalOrdersCount - activeOrdersCount)} {isRTL ? 'مسلَّمة أو ملغاة' : 'delivered or cancelled'}
           </Text>
         </Card>
 

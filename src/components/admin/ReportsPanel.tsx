@@ -15,6 +15,7 @@ import { Price } from '../Price';
 import { isMissingFunctionError, orders as ordersApi } from '../../lib/api';
 import { buildCouponUsage, buildProductSales, lazywaitRefOf, mapReportOrder, type ReportOrder } from '../../lib/reports';
 import { ADMIN_LOCALES } from './adminLocales';
+import { formatCount } from '../../design-system/generated/money';
 
 const SELECT = [
   'ds-motion min-h-11 w-full rounded-[var(--radius-ds-md)] border border-con-line bg-con-surface px-3',
@@ -373,7 +374,7 @@ export const ReportsPanel: React.FC = () => {
             {isRTL ? 'عدد الطلبات المكتملة' : 'Completed Order Volume'}
           </Text>
           <Text variant="heading" numeric as="p" className="mt-0.5">
-            {repOrdersCount} <Text variant="caption" tone="secondary" as="span">{isRTL ? 'طلب ناجح' : 'Orders'}</Text>
+            {formatCount(repOrdersCount)} <Text variant="caption" tone="secondary" as="span">{isRTL ? 'طلب ناجح' : 'Orders'}</Text>
           </Text>
           <Text variant="caption" tone="tertiary" as="p">
             {isRTL ? 'خلال النطاق الزمني المحدد' : 'Within date range scope'}
@@ -433,7 +434,7 @@ export const ReportsPanel: React.FC = () => {
                   dayReport.map((r, i) => (
                     <tr key={i} className="border-t border-con-line">
                       <td className={TD}><Text variant="caption" numeric as="span">{r.date}</Text></td>
-                      <td className={TD}><Text variant="caption" numeric as="span">{r.ordersCount}</Text></td>
+                      <td className={TD}><Text variant="caption" numeric as="span">{formatCount(r.ordersCount)}</Text></td>
                       <td className={TD}>{money(r.subtotal)}</td>
                       <td className={TD}>{money(r.deliveryFee)}</td>
                       <td className={TD}>{money(r.discount, '-')}</td>
@@ -460,7 +461,7 @@ export const ReportsPanel: React.FC = () => {
                 {branchReport.map((r, i) => (
                   <tr key={i} className="border-t border-con-line">
                     <td className={TD}><Text variant="label" as="span">{r.name}</Text></td>
-                    <td className={TD}><Text variant="caption" numeric as="span">{r.ordersCount}</Text></td>
+                    <td className={TD}><Text variant="caption" numeric as="span">{formatCount(r.ordersCount)}</Text></td>
                     <td className={TD}>{money(r.totalRevenue)}</td>
                     <td className={TD}>{money(r.deliveryFees)}</td>
                     <td className={TD}>{money(r.discounts, '-')}</td>
@@ -510,7 +511,7 @@ export const ReportsPanel: React.FC = () => {
                           <Text variant="caption" numeric as="span">{r.code}</Text>
                         </span>
                       </td>
-                      <td className={TD}><Text variant="caption" numeric as="span">{r.count}</Text></td>
+                      <td className={TD}><Text variant="caption" numeric as="span">{formatCount(r.count)}</Text></td>
                       <td className={TD}>{money(r.savings, '−')}</td>
                     </tr>
                   ))
@@ -531,7 +532,7 @@ export const ReportsPanel: React.FC = () => {
                 {deliveryReport.map((r, i) => (
                   <tr key={i} className="border-t border-con-line">
                     <td className={TD}><Text variant="label" as="span">{r.name}</Text></td>
-                    <td className={TD}><Text variant="caption" numeric as="span">{r.deliveryCount}</Text></td>
+                    <td className={TD}><Text variant="caption" numeric as="span">{formatCount(r.deliveryCount)}</Text></td>
                     <td className={TD}>{money(r.totalFees)}</td>
                     <td className={TD}>{money(r.avgFee)}</td>
                   </tr>

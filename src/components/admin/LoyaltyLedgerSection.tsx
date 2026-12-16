@@ -319,7 +319,7 @@ export const LoyaltyLedgerSection: React.FC<LoyaltyLedgerSectionProps> = ({
                       {isRTL ? 'النقاط المتوفرة' : 'Point Balance'}
                     </span>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-sm font-black text-ember">{currentPoints}</span>
+                      <span className="text-sm font-black text-ember">{formatCount(currentPoints)}</span>
                       <span className="text-[8px] text-con-text-3 font-bold">{isRTL ? 'نقب' : 'pts'}</span>
                     </div>
                     <span className="text-[8px] text-con-text-3 font-medium block mt-0.5">
