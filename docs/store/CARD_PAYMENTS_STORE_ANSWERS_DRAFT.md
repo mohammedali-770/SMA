@@ -38,7 +38,9 @@
 >   customer turns them on" (F-X19-003); the listing's "itemised invoice" claim,
 >   flagged beside the tracking bullet (F-X19-002).
 > - **Not corrected here, because they live in other records:** the in-app
->   deletion text's "up to 30 days" (F-X19-001, app strings, an owner decision);
+>   deletion text's "up to 30 days" (F-X19-001, app strings, an owner decision;
+>   the deletion and retention answers, the deletion page wording and the gaps
+>   are in `ACCOUNT_DELETION_RETENTION_STORE_ANSWERS_DRAFT.md`, audit item 22);
 >   the push token declared "required" in `PLAY_STORE_SUBMISSION.md` §6 and
 >   `APP_STORE_SUBMISSION.md` §4 (F-X19-004: it is collected only after Allow,
 >   so "optional"); the paste-ready notes in `APP_STORE_SUBMISSION.md` §11

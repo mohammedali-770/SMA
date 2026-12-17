@@ -562,6 +562,12 @@ over-disclosure is an inaccuracy, an under-disclosure is an enforcement matter.
 
 Two boxes are unambiguous: **encrypted in transit** — yes, everything is HTTPS
 to Supabase; **users can request data deletion** — yes, and the URL is below.
+**Read 2026-12-16: a request did not complete for any customer who had
+ordered** (every one had an open order, and the processor blocked on it at any
+age), until `account-delete-process` v17 was deployed at 12:38 UTC that day. The
+answer stays Yes; the gap, the proposed deletion page and the
+other deletion answers are in
+`docs/store/ACCOUNT_DELETION_RETENTION_STORE_ANSWERS_DRAFT.md`.
 
 
 ### 6b. Card payment through Moyasar — OWNER DECISION OVERDUE (online payment was read on 2026-11-24)
@@ -605,7 +611,7 @@ is the owner's call against Google's definitions on the day.
 | Is all of the user data collected by your app encrypted in transit? | **Yes** | Everything is HTTPS to Supabase; no cleartext path exists, and the AAB carries no `android:usesCleartextTraffic` |
 | Which methods of account creation does your app support? | **Phone number** only | There is no email/password and no social sign-in. Login is WhatsApp OTP to a Saudi mobile, enforced client and server side. From the build that carries guest browsing (2026-11-09), browsing the menu needs no account, but an account is still created only by phone number |
 | Do you provide a way for users to request that their account and data be deleted? | **Yes**, with the URL in §7 | Both routes exist: in-app (Profile → Account settings → Delete account) and the public URL Play requires |
-| Do you provide a way to request that *some* data be deleted without deleting the account? | **Yes** *(unverified 2026-11-26: `export_my_data()` is a read-only copy and the account-deletion path deletes the account, so neither deletes only some data; the owner should name the screen that does, or answer No)* | `export_my_data()` and the account-deletion request path; see `GO_LIVE_READINESS.md` A6 |
+| Do you provide a way to request that *some* data be deleted without deleting the account? | **Yes** *(unverified 2026-11-26: `export_my_data()` is a read-only copy and the account-deletion path deletes the account, so neither deletes only some data. Resolved in the draft 2026-12-16: saved addresses are deleted one at a time in the app, so Yes stands on that screen, with a caveat about checkout-attempt copies; `docs/store/ACCOUNT_DELETION_RETENTION_STORE_ANSWERS_DRAFT.md` §3.1)* | Saved addresses (Profile → Saved addresses), not `export_my_data()`; see `GO_LIVE_READINESS.md` A6 |
 
 **One correction is worth keeping because the mistake is easy to repeat.** The
 purposes list was first answered with **Diagnostics** for the Sentry rows.
