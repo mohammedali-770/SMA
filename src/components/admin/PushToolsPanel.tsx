@@ -8,6 +8,7 @@ import { Field } from '../../design-system/ui/Field';
 import { Notice } from '../../design-system/ui/Notice';
 import { Text } from '../../design-system/ui/Text';
 import { pushAdmin, type PushSendResult } from '../../lib/api';
+import { formatCount } from '../../design-system/generated/money';
 
 /**
  * Admin push tools (below the push credentials card):
@@ -128,10 +129,10 @@ export const PushToolsPanel: React.FC<{ disabled: boolean }> = ({ disabled }) =>
         {counts ? (
           <div className="shrink-0 text-end">
             <Text variant="caption" tone="secondary" numeric as="p">
-              {isRTL ? `الأجهزة النشطة: ${counts.activeDevices}` : `Active devices: ${counts.activeDevices}`}
+              {isRTL ? `الأجهزة النشطة: ${formatCount(counts.activeDevices)}` : `Active devices: ${formatCount(counts.activeDevices)}`}
             </Text>
             <Text variant="caption" tone="secondary" numeric as="p">
-              {isRTL ? `أجهزة مفعّلة للعروض: ${counts.promoOptIns}` : `Promotions on: ${counts.promoOptIns}`}
+              {isRTL ? `أجهزة مفعّلة للعروض: ${formatCount(counts.promoOptIns)}` : `Promotions on: ${formatCount(counts.promoOptIns)}`}
             </Text>
           </div>
         ) : null}
@@ -199,8 +200,8 @@ export const PushToolsPanel: React.FC<{ disabled: boolean }> = ({ disabled }) =>
                 the send shows the real figure. */}
             {confirmCount.state === 'ready'
               ? (isRTL
-                ? `إرسال الآن إلى ما يصل إلى ${confirmCount.promoOptIns} جهازًا مفعّلًا للعروض؟ تُستثنى أجهزة العملاء الذين يحذفون حساباتهم، لذا قد تُظهر النتيجة عددًا أقل.`
-                : `Send now to up to ${confirmCount.promoOptIns} device(s) with promotions on? Devices of customers who are deleting their account are skipped, so the result may show fewer.`)
+                ? `إرسال الآن إلى ما يصل إلى ${formatCount(confirmCount.promoOptIns)} جهازًا مفعّلًا للعروض؟ تُستثنى أجهزة العملاء الذين يحذفون حساباتهم، لذا قد تُظهر النتيجة عددًا أقل.`
+                : `Send now to up to ${formatCount(confirmCount.promoOptIns)} device(s) with promotions on? Devices of customers who are deleting their account are skipped, so the result may show fewer.`)
               : confirmCount.state === 'loading'
                 ? (isRTL ? 'جارٍ التحقق من عدد الأجهزة…' : 'Checking how many devices this will reach…')
                 : (isRTL

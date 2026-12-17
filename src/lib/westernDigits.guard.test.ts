@@ -106,3 +106,57 @@ describe('Western digits in source (F-X14-011)', () => {
     expect(NON_WESTERN_DIGIT.test('\u066A')).toBe(false);
   });
 });
+
+/**
+ * One number formatter (2026-12-16, audit F-X14-011 and F-X14-015).
+ *
+ * Amounts go through `formatAmount` and counts through `formatCount`, both in
+ * the design-system money module, so every number shows Latin digits and the
+ * same thousands separator in the console and the app. `toLocaleString()` and
+ * a hand-built `Intl.NumberFormat` take their digits and grouping from the
+ * device or a locale picked at the call site, which is how two shapes of the
+ * same number ended up on one screen. This fails when either appears in
+ * console or app source outside that module. Dates and times
+ * (`toLocaleDateString`, `toLocaleTimeString`) are not numbers and are not
+ * matched. Comment lines are skipped, so a comment may name the old call.
+ */
+const NUMBER_FORMATTER_HOMES = new Set([
+  'src/design-system/generated/money.ts',
+  'apps/mobile/src/design-system/generated/money.ts',
+]);
+const AD_HOC_NUMBER_FORMAT = /\.toLocaleString\(|\bIntl\.NumberFormat\(/;
+const COMMENT_LINE = /^\s*(\/\/|\*|\/\*)/;
+
+function adHocFormatLines(file: string): string[] {
+  return readFileSync(join(REPO, file), 'utf8')
+    .split('\n')
+    .flatMap((line, i) =>
+      !COMMENT_LINE.test(line) && AD_HOC_NUMBER_FORMAT.test(line) ? [`${file}:${i + 1}: ${line.trim()}`] : [],
+    );
+}
+
+describe('one number formatter in console and app source', () => {
+  const files = scannedFiles().filter(
+    (f) => (f.startsWith('src/') || f.startsWith('apps/mobile/src/')) && !/\.test\.[jt]sx?$/.test(f),
+  );
+
+  it('formats numbers only in the design-system money module', () => {
+    const offenders = files.filter((f) => !NUMBER_FORMATTER_HOMES.has(f)).flatMap(adHocFormatLines);
+    expect(offenders).toEqual([]);
+  });
+
+  it('still finds the formatter in its home, so the pattern is live', () => {
+    for (const home of NUMBER_FORMATTER_HOMES) {
+      expect(files).toContain(home);
+      expect(adHocFormatLines(home).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('matches the calls it claims to and not date or time formatting', () => {
+    expect(AD_HOC_NUMBER_FORMAT.test('n.toLocaleString()')).toBe(true);
+    expect(AD_HOC_NUMBER_FORMAT.test("n.toLocaleString('en-US')")).toBe(true);
+    expect(AD_HOC_NUMBER_FORMAT.test("new Intl.NumberFormat('ar-SA')")).toBe(true);
+    expect(AD_HOC_NUMBER_FORMAT.test("d.toLocaleDateString('en-CA')")).toBe(false);
+    expect(AD_HOC_NUMBER_FORMAT.test("d.toLocaleTimeString('en-GB')")).toBe(false);
+  });
+});

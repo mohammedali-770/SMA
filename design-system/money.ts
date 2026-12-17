@@ -71,6 +71,35 @@ export function formatAmount(amount: number, options: FormatOptions = {}): strin
   }
 }
 
+/**
+ * Format a COUNT for display: orders, devices, coupon uses, loyalty points.
+ * Whole number, thousands grouped with a Latin comma, Latin digits 0-9 in both
+ * languages — the same rules as `formatAmount`, without the decimals
+ * (`1234` → `1,234`). One formatter for the console and the app, so no screen
+ * reaches for `toLocaleString()`, whose digits and grouping follow the
+ * device's locale.
+ *
+ * Fractions are rounded half away from zero; a non-finite input shows `0`.
+ * Like `formatAmount`, DISPLAY ONLY: CSV cells, values sent to a server and
+ * the editable value of an input stay plain numbers.
+ */
+export function formatCount(n: number, options: FormatOptions = {}): string {
+  const { locale = MONEY_LOCALE, grouping = true } = options;
+  if (!Number.isFinite(n)) return '0';
+  const whole = Math.sign(n) * Math.round(Math.abs(n));
+  // `-0` would print as "-0".
+  const value = whole === 0 ? 0 : whole;
+  try {
+    return new Intl.NumberFormat(locale, {
+      maximumFractionDigits: 0,
+      numberingSystem: 'latn',
+      useGrouping: grouping,
+    }).format(value);
+  } catch {
+    return String(value);
+  }
+}
+
 /** Localised currency name for screen readers. */
 export function currencyName(lang: Lang): string {
   return lang === 'ar' ? 'ريال سعودي' : 'Saudi Riyal';

@@ -46,16 +46,12 @@ export function loyaltyTiles(
   return { members, points, value, averageValue: members > 0 ? value / members : 0 };
 }
 
-const COUNT_FORMAT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-
 /**
  * A count or a points total for the console: grouped, Western digits, the same
- * in every browser. Not `toLocaleString()`, whose digits follow the browser's
- * locale (adminTime.test.ts guards against it in console code).
+ * in every browser. Re-exported from the shared design-system formatter so the
+ * console and the app format counts one way.
  */
-export function formatCount(n: number): string {
-  return COUNT_FORMAT.format(n);
-}
+export { formatCount } from '../design-system/generated/money';
 
 export type LoyaltyStatsError = { kind: 'missing-migration' } | { kind: 'other'; message: string };
 

@@ -31,6 +31,7 @@ import { ReceiptRow } from './ReceiptRow';
 import type { Order } from '../../../types/models';
 import { makeStyles } from '../../../theme/makeStyles';
 import { useThemeColors } from '../../../theme/ThemeProvider';
+import { formatCount } from '../../../design-system/generated/money';
 
 export function ReceiptBody({ order }: { order: Order }) {
   const styles = useStyles();
@@ -162,7 +163,7 @@ export function ReceiptBody({ order }: { order: Order }) {
             <View style={[styles.earned, rtlRow]}>
               <AwardIcon size={18} color={colors.saffron} />
               <Text variant="label" style={{ color: colors.amberInk }}>
-                +{order.loyaltyPointsEarned}{' '}
+                +{formatCount(order.loyaltyPointsEarned)}{' '}
                 {earnState === 'credited' ? t('loyaltyPoints') : t('loyaltyPointsOnDelivery')}
               </Text>
             </View>

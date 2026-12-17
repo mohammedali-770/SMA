@@ -3461,6 +3461,15 @@ sits naturally in the sentence. Console unless marked:
 The same change groups displayed amounts with a Latin comma in both languages
 («48,200.00», audit F-X14-015); spoken price labels stay ungrouped.
 
+**Counts too, 2026-12-16.** Counts now follow the same rule through one shared
+formatter, `formatCount` in `design-system/money.ts` («1,234»): order counts on
+the stats and reports cards and tables, coupon uses, push device counts,
+loyalty points in the console and in the app (balance, points earned, points
+available at checkout) and the loyalty-adjustment limit and confirmation. No
+Arabic word changed. CSV exports stay ungrouped. A guard test fails on
+`toLocaleString()` or a hand-built `Intl.NumberFormat` anywhere else in console
+or app source. The app half reaches customers in the next EAS build.
+
 ## 36. ~~Two live promo codes~~ — BOTH DEACTIVATED 2026-09-10 (closed)
 
 > **CLOSED on explicit owner approval ("deactivate both promo codes"), 2026-09-10.**

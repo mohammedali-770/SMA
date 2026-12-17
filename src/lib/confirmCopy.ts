@@ -6,7 +6,7 @@
  * Arabic here is engineering-drafted and has not had a native read
  * (docs/OWNER_ACTIONS.md section 35).
  */
-import { formatAmount } from '../design-system/generated/money';
+import { formatAmount, formatCount } from '../design-system/generated/money';
 import type { OrderStatus } from '../types';
 
 /** The fields of an order that decide what cancelling it does. */
@@ -187,8 +187,8 @@ export const MAX_LOYALTY_ADJUSTMENT = 1000;
 
 export function loyaltyAdjustLimitMessage(isRTL: boolean): string {
   return isRTL
-    ? `يُسمح بتعديل ${MAX_LOYALTY_ADJUSTMENT.toLocaleString('en-US')} نقطة كحدٍّ أقصى في كل مرة. نفّذ التعديلات الأكبر على عدة مرات.`
-    : `An adjustment is limited to ${MAX_LOYALTY_ADJUSTMENT.toLocaleString('en-US')} points at a time. Make a larger correction in several steps.`;
+    ? `يُسمح بتعديل ${formatCount(MAX_LOYALTY_ADJUSTMENT)} نقطة كحدٍّ أقصى في كل مرة. نفّذ التعديلات الأكبر على عدة مرات.`
+    : `An adjustment is limited to ${formatCount(MAX_LOYALTY_ADJUSTMENT)} points at a time. Make a larger correction in several steps.`;
 }
 
 export function loyaltyAdjustConfirmMessage(
@@ -196,8 +196,10 @@ export function loyaltyAdjustConfirmMessage(
   isRTL: boolean,
 ): string {
   const delta = Math.round(o.target - o.current);
-  const points = Math.abs(delta);
-  const worth = formatAmount(points * o.ratePerPoint);
+  const points = formatCount(Math.abs(delta));
+  const current = formatCount(o.current);
+  const target = formatCount(o.target);
+  const worth = formatAmount(Math.abs(delta) * o.ratePerPoint);
   const rate = String(Number(o.ratePerPoint.toFixed(3)));
   const adding = delta > 0;
   if (isRTL) {
@@ -205,14 +207,14 @@ export function loyaltyAdjustConfirmMessage(
       adding
         ? `إضافة ${points} نقطة إلى ${o.customerName}؟`
         : `خصم ${points} نقطة من ${o.customerName}؟`,
-      `الرصيد: ${o.current} ← ${o.target}.`,
+      `الرصيد: ${current} ← ${target}.`,
       adding ? `بسعر ${rate} ريال للنقطة، تعادل هذه النقاط خصماً يصل إلى ${worth} ريال على طلبات العميل.` : '',
       'يسري التعديل فوراً ويُسجَّل كتعديل من المشرف، ولا يمكن التراجع عنه إلا بتعديل معاكس.',
     ].filter(Boolean).join(' ');
   }
   return [
     adding ? `Add ${points} points to ${o.customerName}?` : `Remove ${points} points from ${o.customerName}?`,
-    `Balance: ${o.current} → ${o.target}.`,
+    `Balance: ${current} → ${target}.`,
     adding ? `At ${rate} SAR per point they are worth up to SAR ${worth} off the customer’s orders.` : '',
     'It takes effect immediately and is recorded as an admin adjustment; only an opposite adjustment undoes it.',
   ].filter(Boolean).join(' ');
