@@ -20,6 +20,7 @@ import { expiryNotice } from './loyaltyExpiry';
 import { useTheme, type ThemePreference } from '../../theme/ThemeProvider';
 import { makeStyles } from '../../theme/makeStyles';
 import { EditableName } from './EditableName';
+import { formatCount } from '../../design-system/generated/money';
 const APPEARANCE: ThemePreference[] = ['system', 'light', 'dark'];
 // Official brand marks and the brand's own profiles. WhatsApp points at the
 // broadcast channel — the support number lives on the Legal & support screen.
@@ -138,7 +139,7 @@ export function ProfileScreen() {
                   </Text>
                 </View>
                 <Text variant="display" style={{ color: colors.amberInk }}>
-                  {profile?.loyaltyPoints ?? 0}
+                  {formatCount(profile?.loyaltyPoints ?? 0)}
                 </Text>
               </View>
               {/* The balance is not allowed to vanish unannounced. Shown only when

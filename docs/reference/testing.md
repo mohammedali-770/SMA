@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**362 TypeScript test files declaring 5204 test blocks, plus 124 SQL suites.**
+**362 TypeScript test files declaring 5214 test blocks, plus 124 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -312,7 +312,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-162 files, 2158 declared test blocks.
+162 files, 2168 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -399,7 +399,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/design-system/buttonState.test.ts` | 10 | resolveButtonState |
 | `src/design-system/contrastContract.test.ts` | 14 | muted ink clears WCAG AA for normal text |
 | `src/design-system/fieldState.test.ts` | 15 | resolveFieldState — accessibility wiring |
-| `src/design-system/money.test.ts` | 20 | formatAmount — en-SA |
+| `src/design-system/money.test.ts` | 27 | formatAmount — en-SA |
 | `src/design-system/ui/Button.test.tsx` | 8 | Button (web) |
 | `src/design-system/ui/consolePrimitives.test.ts` | 6 | admin console primitives |
 | `src/design-system/ui/Field.test.tsx` | 9 | Field (web) — accessibility |
@@ -475,7 +475,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/supportContact.test.ts` | 15 | placeholder guard (no placeholder ever reaches a customer) |
 | `src/lib/vercelConfig.test.ts` | 13 | vercel.json is expressible by this model |
 | `src/lib/webBudget.test.ts` | 8 | startupFontNames |
-| `src/lib/westernDigits.guard.test.ts` | 4 | Western digits in source (F-X14-011) |
+| `src/lib/westernDigits.guard.test.ts` | 7 | Western digits in source (F-X14-011) |
 | `src/utils/calculations.test.ts` | 80 | getVATBreakdown |
 | `src/utils/csvReader.test.ts` | 15 | readCsv — fields and records |
 

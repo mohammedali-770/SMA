@@ -33,6 +33,7 @@ import { useI18n } from '../../../i18n/I18nProvider';
 import type { PreviewTotals } from '../previewTotals';
 import { makeStyles } from '../../../theme/makeStyles';
 import { useThemeColors } from '../../../theme/ThemeProvider';
+import { formatCount } from '../../../design-system/generated/money';
 
 export function TotalsCard({
   totals,
@@ -92,7 +93,7 @@ export function TotalsCard({
           nothing (`products.earns_loyalty_points`). */}
       {pointsEarned !== null && pointsEarned > 0 ? (
         <Text variant="caption" tone="secondary" style={{ marginTop: space.s1 }}>
-          {labels.pointsEarned.replace('{points}', String(pointsEarned))}
+          {labels.pointsEarned.replace('{points}', formatCount(pointsEarned))}
         </Text>
       ) : null}
       <Text variant="caption" tone="tertiary" style={{ marginTop: space.s1 }}>{serverNote}</Text>

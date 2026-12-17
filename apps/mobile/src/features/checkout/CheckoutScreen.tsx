@@ -22,7 +22,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Header } from '../../components/Header';
-import { formatAmount } from '../../design-system/generated/money';
+import { formatAmount, formatCount } from '../../design-system/generated/money';
 import { color, space } from '../../design-system/generated/tokens';
 import { Field } from '../../design-system/ui/Field';
 import { checkDescription } from '../order/locationDescription';
@@ -1284,8 +1284,8 @@ export function CheckoutScreen() {
                   // the way LoyaltyChannelNote does for delivery, rather than
                   // leave a switch that is on and does nothing (PG-31).
                   pointsLabel={totals.loyaltyOrderTooSmall
-                    ? `${availablePoints} ${t('pointsAvailable')} — ${t('loyaltyOrderTooSmall').replace('{amount}', formatAmount(totals.loyaltyMinimumOrder))}`
-                    : `${availablePoints} ${t('pointsAvailable')}`}
+                    ? `${formatCount(availablePoints)} ${t('pointsAvailable')} — ${t('loyaltyOrderTooSmall').replace('{amount}', formatAmount(totals.loyaltyMinimumOrder))}`
+                    : `${formatCount(availablePoints)} ${t('pointsAvailable')}`}
                 />
               ) : (
                 // A customer holding a redeemable balance who is shown nothing
@@ -1293,7 +1293,7 @@ export function CheckoutScreen() {
                 // the points are still there.
                 <LoyaltyChannelNote
                   title={t('loyaltyPickupOnly')}
-                  balanceLine={`${availablePoints} ${t('pointsAvailable')} — ${t('loyaltyPickupOnlyBalance')}`}
+                  balanceLine={`${formatCount(availablePoints)} ${t('pointsAvailable')} — ${t('loyaltyPickupOnlyBalance')}`}
                 />
               )}
             </Section>
