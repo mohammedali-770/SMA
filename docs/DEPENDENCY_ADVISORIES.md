@@ -975,6 +975,15 @@ No override was added, because every parent's range admits the fixed releases.
 A later lockfile refresh can only move `ws` forward within those ranges, never
 back below the fix.
 
+### 4.20 `vite` — GHSA-p4f5-76q4-ffq7 — HIGH (web tree) — RESOLVED 2026-12-20
+
+The required `Dependency audit (high+)` check began failing on every pull
+request for this advisory, which is fixed in 6.4.6. The range floor moved
+`^6.4.5` → `^6.4.6`, so a lockfile regeneration cannot fall back to a
+vulnerable 6.x. Build tool only. Measured on the bump branch: both
+`scripts/audit-web-high.mjs` and `scripts/audit-mobile-high.mjs` report no
+high or critical.
+
 ## 5. Adding or extending an exception
 
 Do not silence an advisory by lowering `--audit-level`, adding `--omit`, or
