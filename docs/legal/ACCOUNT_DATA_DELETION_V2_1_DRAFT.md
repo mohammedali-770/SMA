@@ -1,6 +1,6 @@
 # Account & Data Deletion, v2.1 — ready to publish (draft)
 
-**State: DRAFT, NOT PUBLISHED.** Written 2026-12-20 on the owner's decision
+**State: PUBLISHED 2026-12-20 about 06:17 UTC** on the owner's approval (decision card "Publish v2.1 today"). The one `account_data_deletion` row (`document_type` is unique, so the row was updated in place, not added) now reads version `2.1`, effective 2026-12-20, active; `md5(content_en)` `226e1028…5207`, `md5(content_ar)` `ecfe698e…d092`, each equal to the text below with the date filled in. **The no-JavaScript copy at /privacy changes only at the next production rebuild** (a merge to the default branch). Before that: Written 2026-12-20 on the owner's decision
 (decision card) to publish v2.1 now, without the two lines that wait on others:
 the retention period (gap D5, counsel) and what Lazywait does with its copy
 (gap D4, the §87 email). Those come in a later v2.2. Gap table and reasons:
