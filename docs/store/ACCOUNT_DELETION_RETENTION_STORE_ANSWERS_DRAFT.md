@@ -237,7 +237,8 @@ Changed sentences are marked **new**; the rest is v2.0 unchanged.
 > or dispute handling requires it, for [OWNER DECISION: the period, for example
 > the number of years tax law requires]. Your name, phone number, delivery
 > address and notes, including notes on items, are removed from those records,
-> so what remains is not linked to you.
+> so nothing in them identifies you. The order number and the payment reference
+> stay, and they also appear in the copies held by the providers named below.
 >
 > **new:** COPIES HELD BY OTHERS
 > Each order is sent to the branch's ordering system, provided by Lazywait,
