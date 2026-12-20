@@ -190,13 +190,14 @@ The customer text ("up to 30 days", `delBulletTimeline` in
 still true. Pinned by `accountDeletion.test.ts` (the constant and the cutoff) and
 `accountDeleteProcessHandler.test.ts` (an order just under 48 hours waits; one over
 48 hours is erased; an old order still pending payment and a capturable session
-still wait). **Live only once `account-delete-process` is deployed**, a §5 action
-(`docs/OWNER_ACTIONS.md` §87). It needs nothing from a migration, so it can be
-deployed before or after `20261216120000`.
+still wait). **Live since 2026-12-16 12:38 UTC:** `account-delete-process` v17, deployed on
+the owner's approval from `f7b0118` (`docs/OWNER_ACTIONS.md` §87 step 3). It
+needs nothing from a migration, and `20261216120000` was still unapplied when
+it went out (it was applied 2026-12-20).
 
 ## What erasure clears, and what it cannot reach (audit item 22, 2026-12-16)
 
-From `20261216120000_erasure_and_retention` (written, **not yet applied**;
+Since `20261216120000_erasure_and_retention` was applied (2026-12-20,
 `docs/MIGRATIONS.md` §93), `anonymize_account_data` also:
 
 - replaces a free-text POS error on the customer's orders (`orders.sync_last_error`,

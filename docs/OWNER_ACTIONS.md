@@ -7630,6 +7630,12 @@ customer sees changes.
 **Status: OPEN 2026-12-16.** Written on the owner's decision of 2026-12-16, in
 conversation. Nothing live has been read or changed for it.
 
+**Step 3 DONE 2026-12-16 12:38 UTC** on the owner's approval ("Deploy
+account-delete-process", decision card): `account-delete-process` **v17** from
+the default branch at `f7b0118`, `verify_jwt` false, ezbr `1be48b73…7103`, five
+files, read back and compared line by line (not script-hashed); the 12:39 and
+12:40 UTC scheduled runs answered 200 on v17. Steps 2 and 4 are done since (2026-12-20); step 5 remains (the email is in the owner's Gmail drafts, not yet sent).
+
 **What it changes.** Five findings from the privacy and store audits
 (`docs/readiness/20261119-full-audit-plan/results/REPORT.md`, item 22):
 
@@ -7653,9 +7659,9 @@ conversation. Nothing live has been read or changed for it.
 | # | Step | Needs | Evidence to read afterwards |
 | --- | --- | --- | --- |
 | 1 | Merge the pull request | your word | the merged tree equals the reviewed head; no live effect (no console or app change) |
-| 2 | Apply `20261216120000` | your word, naming the version | history +1; the file checks itself (post-images `493f8a8f…`, `ee153344…`, `d182a29e…`, grants, the job, money path `389fede5…` / `22e2d429…`); `cron.job` has `checkout-personal-data-prune` at `25 1 * * *`; it writes no row (`docs/MIGRATIONS.md` §93) |
+| 2 | Apply `20261216120000` — **DONE 2026-12-20, about 05:32 UTC**: the owner ran the merged file in the Supabase SQL editor (the connector's approval prompt timed out three times). All five stored bodies equal the merged file with CRLF line endings, the job is id 14, active; no row written. The SQL editor writes no history row; on the owner's choice one was added at 05:59 UTC (`20261216120000`, `erasure_and_retention`; 191 rows) | your word, naming the version | history +1; the file checks itself (post-images `493f8a8f…`, `ee153344…`, `d182a29e…`, grants, the job, money path `389fede5…` / `22e2d429…`); `cron.job` has `checkout-personal-data-prune` at `25 1 * * *`; it writes no row (`docs/MIGRATIONS.md` §93) |
 | 3 | Deploy `account-delete-process` | your word, naming the function | the read-back bundle equals the merged files; `verify_jwt` unchanged; the next scheduled runs answer 200 with no errors |
-| 4 | Set the database size cap to the plan's real disk | your word; a one-row write to `operations_alert_settings.database_size_cap_bytes` | the `database_jobs` card's `database_size_cap_mb` reads the new figure |
+| 4 | Set the database size cap to the plan's real disk — **DONE 2026-12-20 by decision, no write**: the owner chose to keep 8 GB (decision card), the Pro plan's per-project disk. Read live 06:05 UTC: `database_size_cap_bytes` 8 589 934 592; database 118 MB, about 1.4% of the cap | your word; a one-row write to `operations_alert_settings.database_size_cap_bytes` | the `database_jobs` card's `database_size_cap_mb` reads the new figure |
 | 5 | Send the email below to Lazywait | yours to send | the answer, dated, recorded in `docs/RECORD_OF_PROCESSING.md` activity 3 and §62 |
 
 **Order.** Step 1 first. Steps 2 and 3 are independent: the deploy needs
@@ -7704,6 +7710,14 @@ null` on `checkout_sessions`, the next morning.
 The questions are §62's, unchanged. When the answer arrives, decide the
 customer wording there (§62 step 2) and record the answer in
 `docs/RECORD_OF_PROCESSING.md` (finding 7).
+
+**Store answers and the deletion page (2026-12-16).** The Play and App Store
+deletion answers, a proposed `account_data_deletion` v2.1 and eight gaps against
+the store rules are in `docs/store/ACCOUNT_DELETION_RETENTION_STORE_ANSWERS_DRAFT.md`.
+Read live that day: step 3 is the one that matters most to customers. The live
+processor (v16) blocked on any open order at any age, and all 7 customers who
+had ordered had one older than 48 hours, so none of their deletion requests
+would have completed without the manual review. Step 3 closed that at 12:38 UTC.
 
 **Not done here, for a separate decision:** a guard against deleting an Auth
 user outside the queue (a `before delete` trigger on `public.profiles` that runs
