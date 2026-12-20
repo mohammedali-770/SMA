@@ -275,7 +275,7 @@ What changed against v2.0, and why:
 | D2 | **Manual review has no end date.** A request held past 30 days, or a staff hold, waits for an administrator with no stated limit | Apple: say how long | An owner-set limit for resolving a held request, written in the page (§3.3) and watched (the console lists held requests in Operations Health) | **DECIDED 2026-12-20: 30 days from the request** (§3.3). Staff resolve a held or manual-review request before day 30; the processor moves an unfinished one to manual review at day 30, so a request in manual review is already at the limit and is resolved the same day |
 | D3 | **No confirmation when deletion completes.** The success screen says "You won't receive a separate confirmation message" (`delNoNotice`), and the customer is signed out at the request | Apple FAQ: "provide a confirmation when the deletion is complete" (stated for a slow or manual process) | Either a message on completion (a WhatsApp template sent before the number is erased, which is a product change and a new Meta template), or rely on the request completing in minutes once D1 is closed and say so to App Review | **DECIDED 2026-12-20: explain to App Review** (§3.2); no app change |
 | D4 | **The POS copy is never asked to be deleted.** Every ticket carries the name, number, address and notes (and the card's last four for a card order); erasure makes no call to Lazywait, whose wrapper has no customer or order delete | Google: ask service providers to delete; Apple: say what is kept | Send the §87 email; record the answer in `RECORD_OF_PROCESSING.md`; then write the page's "Copies held by others" line from it | owner. **2026-12-20: the §87 email is in the owner's Gmail drafts, to Lazywait support; not sent yet** |
-| D5 | **No retention period for orders and payment records.** Every document says "the period required by tax and accounting law" | Google: disclose retention; Apple: say what is kept | A figure, from counsel, in the privacy policy and the page | owner and counsel |
+| D5 | **No retention period for orders and payment records.** Every document says "the period required by tax and accounting law" | Google: disclose retention; Apple: say what is kept | A figure, from counsel, in the privacy policy and the page | owner and counsel. **2026-12-20: the question is in §4.1, for the owner to send** |
 | D6 | **CLOSED 2026-12-20: `20261216120000` applied.** *Was:* **Checkout attempts and two free-text fields are not yet cleared.** No rule removes the address and notes copies on checkout attempts (6 rows are older than 90 days); the POS error text and the comp audit reason survive erasure | Google: delete data tied to the account | Apply `20261216120000` (§87 step 2) | owner (§5 apply) |
 | D7 | **The live page is v2.0 and out of date** (§3.3 table) | both | Publish v2.1 in both languages after D1 and D6, with D4 and D5 decided or bracketed out | owner (§5 publish) |
 | D8 | **Deleting a customer outside the queue keeps their details on orders.** Not a store rule; an operating rule | Google: delete data tied to the account | Never delete a customer from the Supabase dashboard or Admin API (F-X06-002); a guard trigger is a separate decision | owner and staff |
@@ -285,6 +285,42 @@ answer (§3.1) and the review-notes line (§3.2). The Play account-deletion
 answer itself (Yes, with the URL) is true today and need not wait.
 
 ---
+
+### 4.1 The question for counsel (gap D5)
+
+Written 2026-12-20 on the owner's choice. The owner sends it; the answer goes
+into the privacy policy's HOW LONG WE KEEP IT section and the page (§3.3).
+
+> Subject: How long must we keep order and payment records?
+>
+> We run a food-ordering app in Saudi Arabia (pickup and delivery, cash and
+> card through Moyasar). When a customer deletes their account we erase their
+> name, phone number, email, addresses and notes, but we keep these records
+> without the customer's identity:
+>
+> 1. Orders: items, prices, VAT, order number, branch, pickup or delivery,
+>    status and times.
+> 2. Card payment records: amount, status, Moyasar's payment ids, card network,
+>    last four digits, issuing bank and country, authorisation code.
+> 3. Refund records: amount, status, reason.
+>
+> We also keep the same records, with the customer's identity, for customers
+> who have not deleted their account.
+>
+> Our documents currently say we keep them "for the period required by tax and
+> accounting law". The app stores ask us to state a period. Could you tell us:
+>
+> a. the minimum period we must keep each of the three, and the law or
+>    regulation that sets it (for example VAT/ZATCA, e-invoicing, the
+>    Commercial Books Law, or anti-money-laundering rules);
+> b. whether any of them should be kept longer when a dispute or chargeback is
+>    open, and for how long after it closes;
+> c. whether we may delete or further anonymise them once that period ends,
+>    and whether the PDPL requires us to;
+> d. the wording you would accept in a customer-facing policy, in English and
+>    Arabic.
+>
+> Thank you.
 
 ## Sources
 
