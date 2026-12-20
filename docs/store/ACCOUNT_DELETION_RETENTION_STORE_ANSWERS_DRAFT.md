@@ -177,10 +177,18 @@ Review in the build and named in the review notes. Proposed line for the notes
 > Account deletion: Profile → Account settings → Delete account. After a code
 > to the registered number, the request is processed automatically, usually
 > within minutes. It waits while an order placed in the last 48 hours is open
-> or a payment is unsettled.
+> or a payment is unsettled. There is no separate completion message: the
+> customer is signed out when the request is accepted, and the confirmation
+> screen says the request is processed automatically and that support can
+> confirm its status at any time.
 
 The TestFlight step "Profile → *Delete account*" (`APP_STORE_SUBMISSION.md` §6)
 stays as it is; it already says the deletion is real.
+
+**Gap D3 decided 2026-12-20 (owner): explain it to App Review.** No app change
+and no completion message. The last two sentences of the line above are the
+explanation: Apple's request for a completion confirmation is aimed at a slow
+or manual process, and this one runs within minutes on its own.
 
 ### 3.3 The account and data deletion page, proposed v2.1 (English)
 
@@ -263,15 +271,15 @@ What changed against v2.0, and why:
 | --- | --- | --- | --- | --- |
 | D1 | **CLOSED 2026-12-16 12:38 UTC by the v17 deploy (§1.1a), except for one customer.** Before it: **deletion did not complete for anyone who had ordered.** Live processor v16 blocks on any open order at any age; all 7 customers with orders have one, so every request waits 30 days, then sits in manual review with no end date. The in-app text ("up to 30 days", "processed automatically") and the page ("Most requests complete within a few minutes") are not true for them today | Google: "reasonably quick", tell users what to expect. Apple: say how long it takes | Deploy `account-delete-process` from the default branch (§87 step 3). After it, one customer's three cancelled unpaid online orders still block until manual review | owner (§5 deploy) |
 | D2 | **Manual review has no end date.** A request held past 30 days, or a staff hold, waits for an administrator with no stated limit | Apple: say how long | An owner-set limit for resolving a held request, written in the page (§3.3) and watched (the console lists held requests in Operations Health) | owner decision |
-| D3 | **No confirmation when deletion completes.** The success screen says "You won't receive a separate confirmation message" (`delNoNotice`), and the customer is signed out at the request | Apple FAQ: "provide a confirmation when the deletion is complete" (stated for a slow or manual process) | Either a message on completion (a WhatsApp template sent before the number is erased, which is a product change and a new Meta template), or rely on the request completing in minutes once D1 is closed and say so to App Review | owner decision; a change if a message is chosen |
+| D3 | **No confirmation when deletion completes.** The success screen says "You won't receive a separate confirmation message" (`delNoNotice`), and the customer is signed out at the request | Apple FAQ: "provide a confirmation when the deletion is complete" (stated for a slow or manual process) | Either a message on completion (a WhatsApp template sent before the number is erased, which is a product change and a new Meta template), or rely on the request completing in minutes once D1 is closed and say so to App Review | **DECIDED 2026-12-20: explain to App Review** (§3.2); no app change |
 | D4 | **The POS copy is never asked to be deleted.** Every ticket carries the name, number, address and notes (and the card's last four for a card order); erasure makes no call to Lazywait, whose wrapper has no customer or order delete | Google: ask service providers to delete; Apple: say what is kept | Send the §87 email; record the answer in `RECORD_OF_PROCESSING.md`; then write the page's "Copies held by others" line from it | owner |
 | D5 | **No retention period for orders and payment records.** Every document says "the period required by tax and accounting law" | Google: disclose retention; Apple: say what is kept | A figure, from counsel, in the privacy policy and the page | owner and counsel |
 | D6 | **CLOSED 2026-12-20: `20261216120000` applied.** *Was:* **Checkout attempts and two free-text fields are not yet cleared.** No rule removes the address and notes copies on checkout attempts (6 rows are older than 90 days); the POS error text and the comp audit reason survive erasure | Google: delete data tied to the account | Apply `20261216120000` (§87 step 2) | owner (§5 apply) |
 | D7 | **The live page is v2.0 and out of date** (§3.3 table) | both | Publish v2.1 in both languages after D1 and D6, with D4 and D5 decided or bracketed out | owner (§5 publish) |
 | D8 | **Deleting a customer outside the queue keeps their details on orders.** Not a store rule; an operating rule | Google: delete data tied to the account | Never delete a customer from the Supabase dashboard or Admin API (F-X06-002); a guard trigger is a separate decision | owner and staff |
 
-**Order.** D1 and D6 are done. Then D3
-and D2 decided, D4 sent, D5 from counsel, then D7, then the Play "some data"
+**Order.** D1 and D6 are done, and D3 is decided. Then D2
+decided, D4 sent, D5 from counsel, then D7, then the Play "some data"
 answer (§3.1) and the review-notes line (§3.2). The Play account-deletion
 answer itself (Yes, with the URL) is true today and need not wait.
 
