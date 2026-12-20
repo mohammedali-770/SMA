@@ -32,7 +32,7 @@ Edge Function list), and from the code on the default branch at `f7b0118`.
 
 | What | Read live 2026-12-16 |
 | --- | --- |
-| Latest applied migration | `20261215105206` (`image_url_check_strict`). **`20261216120000_erasure_and_retention` is NOT applied**: no history row, and no `checkout-personal-data-prune` cron job. **Superseded 2026-12-20: applied by the owner in the SQL editor (no history row; job 14 active)** |
+| Latest applied migration | `20261215105206` (`image_url_check_strict`). **`20261216120000_erasure_and_retention` is NOT applied**: no history row, and no `checkout-personal-data-prune` cron job. **Superseded 2026-12-20: applied by the owner in the SQL editor (history row added afterwards; job 14 active)** |
 | `account-delete-process` | **version 16, deployed 2026-12-10 06:01 UTC**, before #632 merged (2026-12-16 05:29 UTC). So the 48-hour rule (F-X19-001) was **not live**: any order that is not `delivered` or `cancelled` blocked deletion, at any age. **Superseded the same day: version 17 deployed 12:38 UTC on the owner's approval (§1.1a)** |
 | `account-delete-request` | version 15 (refuses every role but `customer`, `docs/account-deletion-scheduler.md`) |
 | `account-deletion-processor` cron | active, every minute |
