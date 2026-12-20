@@ -32,7 +32,7 @@ Edge Function list), and from the code on the default branch at `f7b0118`.
 
 | What | Read live 2026-12-16 |
 | --- | --- |
-| Latest applied migration | `20261215105206` (`image_url_check_strict`). **`20261216120000_erasure_and_retention` is NOT applied**: no history row, and no `checkout-personal-data-prune` cron job |
+| Latest applied migration | `20261215105206` (`image_url_check_strict`). **`20261216120000_erasure_and_retention` is NOT applied**: no history row, and no `checkout-personal-data-prune` cron job. **Superseded 2026-12-20: applied by the owner in the SQL editor (no history row; job 14 active)** |
 | `account-delete-process` | **version 16, deployed 2026-12-10 06:01 UTC**, before #632 merged (2026-12-16 05:29 UTC). So the 48-hour rule (F-X19-001) was **not live**: any order that is not `delivered` or `cancelled` blocked deletion, at any age. **Superseded the same day: version 17 deployed 12:38 UTC on the owner's approval (§1.1a)** |
 | `account-delete-request` | version 15 (refuses every role but `customer`, `docs/account-deletion-scheduler.md`) |
 | `account-deletion-processor` cron | active, every minute |
@@ -108,8 +108,8 @@ role, POS customer id) by cascade.
 | Orders: items, amounts, VAT, order number, branch, pickup or delivery, status and times | our database | no name, number, address or notes after erasure |
 | Payment records of orders: amount, status, Moyasar's ids, card network, last four digits, issuer name and country, authorisation codes | our database (activity 15) | no name or number; tied to the order, no longer to the account |
 | Refund rows | our database | no name or number |
-| The POS's error text on the customer's orders (`orders.sync_last_error`) | our database | **can echo the name or number**; cleared from `20261216120000`, **not applied** |
-| The administrator's typed reason on comp audit rows | our database | **can name the customer**; cleared from `20261216120000`, **not applied** |
+| The POS's error text on the customer's orders (`orders.sync_last_error`) | our database | **can echo the name or number**; cleared since `20261216120000` (applied 2026-12-20) |
+| The administrator's typed reason on comp audit rows | our database | **can name the customer**; cleared since `20261216120000` (applied 2026-12-20) |
 | Every ticket the branch's POS (Lazywait) received: name, number, address, notes, and for a card order the card network and last four | Lazywait | **yes. Nothing asks Lazywait to delete it**; what it keeps is unknown (`OWNER_ACTIONS.md` §87 email, §62) |
 | Moyasar's own record of each card payment | Moyasar | Moyasar's; nothing asks Moyasar to delete it |
 | WhatsApp messages delivered to the customer's number | Meta and the customer's phone | not asked |
@@ -124,7 +124,7 @@ the anonymisation, so retained orders keep the name, number, address and notes.
 | --- | --- | --- |
 | WhatsApp verification codes | deleted 24 hours after they expire, daily at 00:40 UTC | live `purge_expired_otp_records` |
 | Send-limit records (number and time of each code sent) | deleted after 2 days, same job | same |
-| Checkout attempts (address and notes copies) | **no rule today**; from `20261216120000` the personal fields are cleared after 90 days, daily at 01:25 UTC | activity 16 |
+| Checkout attempts (address and notes copies) | the personal fields are cleared after 90 days, daily at 01:25 UTC (`20261216120000`, applied 2026-12-20; first run 2026-12-21) | activity 16 |
 | Orders and payment records | "the period required by tax and accounting law"; **no figure is stated anywhere** | activity 3, finding 2 |
 | Loyalty points | the expiry job runs daily; whether expiry is enabled is the owner's setting | `docs/LOYALTY.md` |
 
@@ -266,11 +266,11 @@ What changed against v2.0, and why:
 | D3 | **No confirmation when deletion completes.** The success screen says "You won't receive a separate confirmation message" (`delNoNotice`), and the customer is signed out at the request | Apple FAQ: "provide a confirmation when the deletion is complete" (stated for a slow or manual process) | Either a message on completion (a WhatsApp template sent before the number is erased, which is a product change and a new Meta template), or rely on the request completing in minutes once D1 is closed and say so to App Review | owner decision; a change if a message is chosen |
 | D4 | **The POS copy is never asked to be deleted.** Every ticket carries the name, number, address and notes (and the card's last four for a card order); erasure makes no call to Lazywait, whose wrapper has no customer or order delete | Google: ask service providers to delete; Apple: say what is kept | Send the §87 email; record the answer in `RECORD_OF_PROCESSING.md`; then write the page's "Copies held by others" line from it | owner |
 | D5 | **No retention period for orders and payment records.** Every document says "the period required by tax and accounting law" | Google: disclose retention; Apple: say what is kept | A figure, from counsel, in the privacy policy and the page | owner and counsel |
-| D6 | **Checkout attempts and two free-text fields are not yet cleared.** No rule removes the address and notes copies on checkout attempts (6 rows are older than 90 days); the POS error text and the comp audit reason survive erasure | Google: delete data tied to the account | Apply `20261216120000` (§87 step 2) | owner (§5 apply) |
+| D6 | **CLOSED 2026-12-20: `20261216120000` applied.** *Was:* **Checkout attempts and two free-text fields are not yet cleared.** No rule removes the address and notes copies on checkout attempts (6 rows are older than 90 days); the POS error text and the comp audit reason survive erasure | Google: delete data tied to the account | Apply `20261216120000` (§87 step 2) | owner (§5 apply) |
 | D7 | **The live page is v2.0 and out of date** (§3.3 table) | both | Publish v2.1 in both languages after D1 and D6, with D4 and D5 decided or bracketed out | owner (§5 publish) |
 | D8 | **Deleting a customer outside the queue keeps their details on orders.** Not a store rule; an operating rule | Google: delete data tied to the account | Never delete a customer from the Supabase dashboard or Admin API (F-X06-002); a guard trigger is a separate decision | owner and staff |
 
-**Order.** D1 is done. D6 first (each its own approval, either order), then D3
+**Order.** D1 and D6 are done. Then D3
 and D2 decided, D4 sent, D5 from counsel, then D7, then the Play "some data"
 answer (§3.1) and the review-notes line (§3.2). The Play account-deletion
 answer itself (Yes, with the URL) is true today and need not wait.
