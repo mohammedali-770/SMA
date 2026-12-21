@@ -43,6 +43,38 @@
 > the same as this package, for a new App Store Connect account
 > (`APP_STORE_SUBMISSION.md` §0). Nothing on Google Play changes.
 
+> **2026-12-21, read in Play Console (later the same day):**
+> - **The developer account is an Organisation account** (Account ID
+>   5017088454768839021), so §2's closed-testing gate (12 testers, 14 days)
+>   does not apply: production is reachable once the listing is complete.
+> - The app record is still a **Draft app**. Bundles: versionCode 2 (15 Sept,
+>   internal testing) and 5 (18 Nov, inactive). Production had an empty draft
+>   release with Saudi Arabia as its one country.
+> - Store listing (Arabic, cash only, 5 phone screenshots), Data safety,
+>   content rating, target audience, ads, privacy policy URL and category were
+>   already filled in and waiting to be sent for review.
+> - **Location permissions declaration** answered: `ACCESS_FINE_LOCATION` for
+>   "Search nearby" (nearest branch for pickup) and "Location tagging by user"
+>   (the delivery pin), foreground only.
+> - **App access** now carries the reviewer number `500000123` (the old
+>   `500000000` was no longer a Supabase test number) and notes that the menu
+>   can be browsed signed out.
+> - **`eas submit -p android` is now possible.** Google Cloud project
+>   `spicy-meal`: Google Play Android Developer API enabled, service account
+>   `eas-play-submit@spicy-meal.iam.gserviceaccount.com` created with no Cloud
+>   roles, invited in Play Console with *Edit and delete draft apps*,
+>   *Release to production* and *Release apps to testing tracks* on Spicy Meal
+>   only. The owner created its JSON key and uploaded it to expo.dev (Android
+>   credentials → Google service account key for Expo Submit); it never
+>   passed through an agent session or this repository. This closes
+>   `OWNER_ACTIONS.md` §38 step 5.
+> - **`eas.json` `submit.production.android` is now `track: production`,
+>   `releaseStatus: draft`.** Draft because Play accepts only a draft release
+>   while the app record is a draft, and because a draft is sent for review by
+>   the owner in Play Console, not by the upload. Run it with the
+>   `EAS Submit (Android to Google Play)` workflow, which takes a finished
+>   build's ID and never builds.
+
 ## 1. Where this stands — read 2026-09-16
 
 | Track | State |

@@ -3591,6 +3591,9 @@ or an owner decision. Read that document first; come back here for the steps.
 
 ### Step 0 — the gate, added 2026-09-16
 
+**Read 2026-12-21: the account is now an Organisation account, so this gate
+does not apply.** Kept below as the record of why it was here.
+
 **The developer account is personal, so Production cannot be published on
 demand.** Google requires a **closed** test with **12 testers opted in for 14
 continuous days**, then an application for production access that Google reviews.
@@ -3618,7 +3621,14 @@ list is the whole job. Detail, and the `eas.json` consequence:
    is settled: it does. Evidence in
    [`PLAY_STORE_SUBMISSION.md`](PLAY_STORE_SUBMISSION.md) §4a.
 5. **Create a Google Cloud service account, grant it Play Developer API access,
-   download the JSON key, and upload it to EAS** — **OPEN, and now MEASURED
+   download the JSON key, and upload it to EAS** — **DONE 2026-12-21.** Service
+   account `eas-play-submit@spicy-meal.iam.gserviceaccount.com` (Cloud project
+   `spicy-meal`, no Cloud roles), invited in Play Console with draft-app and
+   release permissions on Spicy Meal only; the owner created the JSON key and
+   uploaded it to expo.dev. Uploads now go through the
+   `EAS Submit (Android to Google Play)` workflow as a draft production release
+   ([`PLAY_STORE_SUBMISSION.md`](PLAY_STORE_SUBMISSION.md), 2026-12-21 notes).
+   The record below is kept as it was. **It was OPEN, and MEASURED
    rather than predicted.** On 2026-09-21 a submission of Android versionCode 4
    to the internal track was attempted and refused at the credential step:
 

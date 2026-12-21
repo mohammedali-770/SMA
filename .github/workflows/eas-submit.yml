@@ -1,0 +1,70 @@
+name: EAS Submit (Android to Google Play)
+
+# Uploads one finished EAS Android build to Google Play with `eas submit`.
+# It never builds. Pick the build on expo.dev and paste its ID.
+#
+# Where it lands comes from submit.production.android in apps/mobile/eas.json:
+# the production track as a DRAFT release. A draft goes to nobody and is not
+# sent for review; the owner reviews it in Play Console and sends it from
+# there. (Play also refuses anything but a draft while the app record is
+# itself a draft.) docs/PLAY_STORE_SUBMISSION.md, the 2026-12-21 Play
+# notes at the top.
+#
+# Credentials: the Google service account key for Expo Submit is stored on
+# expo.dev against sa.com.spicymeal.app (service account
+# eas-play-submit@spicy-meal.iam.gserviceaccount.com, added 2026-12-21). This
+# job holds only EXPO_TOKEN and never sees the key.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: "EAS build ID (from the expo.dev build page URL)"
+        type: string
+        required: true
+
+# Least privilege, as in eas-build.yml: this job talks to EAS, not to this
+# repository.
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup EAS / Expo
+        uses: expo/expo-github-action@eab7a230208c952974db8c3245cfd78402c7b385 # v9.0.0
+        with:
+          # Same pin as eas-build.yml; bump both together.
+          eas-version: 25.3.0
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      # eas reads the project ID from the app config, which needs the
+      # dependencies. --ignore-scripts for the reason given in eas-build.yml.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Submit to Google Play
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$BUILD_ID" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
+            echo "::error::build_id must be an EAS build UUID, e.g. 2b5338fd-8791-40bb-8791-bcf473a14ec5"
+            exit 2
+          fi
+          eas submit --platform android --profile production --id "$BUILD_ID" --non-interactive --wait

@@ -256,6 +256,7 @@
       "sources": [
         ".github/workflows/deploy-functions.yml",
         ".github/workflows/eas-build.yml",
+        ".github/workflows/eas-submit.yml",
         "vercel.json"
       ],
       "docs": [

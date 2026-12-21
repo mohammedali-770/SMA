@@ -50,8 +50,8 @@
         "ascAppId": "6836319823"
       },
       "android": {
-        "track": "internal",
-        "releaseStatus": "completed"
+        "track": "production",
+        "releaseStatus": "draft"
       }
     }
   }
