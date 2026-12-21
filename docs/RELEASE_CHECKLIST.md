@@ -454,13 +454,19 @@ item at all** until 2026-09-16 — the Android package identifier was the only A
 line on the page. The answers behind these boxes are in
 [`PLAY_STORE_SUBMISSION.md`](PLAY_STORE_SUBMISSION.md).
 
-- [ ] **Closed-testing gate**, if the developer account is personal and was created on
+- [ ] **Closed-testing gate** (does not apply today: read 2026-12-21, the Play
+      account is an Organisation account), if the developer account is personal and was created on
       or after 13 November 2023: **12 testers opted in, day N of 14**, and production
       access applied for. **Internal testing does not count.** This is calendar time, so
       check it before planning a date, not after (`GO_LIVE_READINESS.md` C8).
 - [ ] **Track and release status** in `apps/mobile/eas.json` match the track you
       actually intend. `internal` does not advance the closed-testing clock, and a
-      `draft` release is not distributed to testers at all.
+      `draft` release is not distributed to testers at all. Since 2026-12-21 it is
+      `production` / `draft`: the upload creates a draft production release and
+      the owner sends it for review in Play Console.
+- [ ] **Upload with the `EAS Submit (Android to Google Play)` workflow**, giving it
+      the finished EAS build's ID. It uses the Google service account key stored on
+      expo.dev and never builds.
 - [ ] **Release notes in both languages**, ≤500 characters each, from
       [`store/LISTING_COPY.md`](store/LISTING_COPY.md).
 - [ ] **Data Safety form** still matches what the app collects — re-check after any

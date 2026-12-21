@@ -23,6 +23,7 @@ The *job name* is what GitHub reports as a status check context. When configurin
 | `docs.yml` | Documentation | pull request, push, manual | `Documentation (generated + ownership)` |
 | `eas-build.yml` | EAS Build (mobile) | push, manual | `build` |
 | `eas-status.yml` | EAS Build Status (read-only) | manual | `status` |
+| `eas-submit.yml` | EAS Submit (Android to Google Play) | manual | `submit` |
 | `function-drift.yml` | Edge Function drift (read-only) | manual | `Compare deployed functions against the repository` |
 | `production-gates.yml` | Production gates | pull request, push, manual | `Production build (Vite + Expo web export)`<br>`Edge Function typecheck (Deno)`<br>`Dependency audit (high+)`<br>`Deploy to Vercel (gated on CI)` |
 | `sql-suites.yml` | SQL suites | pull request, push, manual | `Decide whether the suites must run`<br>`Migration chain + SQL suites`<br>`SQL suites gate` |
