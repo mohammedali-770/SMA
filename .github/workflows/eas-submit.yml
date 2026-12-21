@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       build_id:
-        description: "EAS build ID (from the expo.dev build page URL)"
+        description: 'EAS build ID (from the expo.dev build page URL)'
         type: string
         required: true
 
