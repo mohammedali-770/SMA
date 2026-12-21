@@ -27,7 +27,7 @@ The static Expo configuration is in [`apps/mobile/app.json`](apps/mobile/app.jso
 | --- | --- |
 | Expo project | `spicy-meal` |
 | EAS project ID | `c8422901-b27a-40b3-91c7-b6ce99d97936` |
-| iOS bundle identifier | `com.spicymeal.app` |
+| iOS bundle identifier | `sa.com.spicymeal.app` (was `com.spicymeal.app` until the 2026-12 move to a new App Store Connect account; see `docs/APP_STORE_SUBMISSION.md` §0) |
 | Android package | `sa.com.spicymeal.app` |
 | Deep-link scheme | `spicymeal://` |
 | Web base URL | `/app` |

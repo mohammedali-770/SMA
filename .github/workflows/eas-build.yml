@@ -136,12 +136,42 @@ jobs:
       # is intentionally NOT auto-submitted. When platform=all, split the calls
       # so only the iOS half gets --auto-submit; this fixes the prior PR #207 P1
       # where `all` built iOS successfully but silently skipped TestFlight.
+      # iOS signing for the App Store Connect account the app moved to on
+      # 2026-12-21 (docs/APP_STORE_SUBMISSION.md §0). With a TEAM App Store
+      # Connect API key in the environment, a non-interactive eas build can
+      # create or repair the distribution certificate and provisioning profile
+      # itself, so the move needs no local `eas credentials` run. Expo's
+      # "Building on CI" guide documents these five variables. The key is a
+      # secret: it is written to a 0600 file under RUNNER_TEMP, never echoed,
+      # and only when the secret exists, so Android and any run without it
+      # behave exactly as before.
       - name: Submit EAS build
         env:
           PLATFORM: ${{ inputs.platform || 'android' }}
           PROFILE: ${{ inputs.profile || 'preview' }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
+
+          if [ "$PLATFORM" != "android" ] && [ -n "$ASC_API_KEY_P8" ]; then
+            for v in ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+              if [ -z "${!v}" ]; then
+                echo "::error::ASC_API_KEY_P8 is set but $v is not. Add all four App Store Connect secrets (docs/APP_STORE_SUBMISSION.md §0)."
+                exit 1
+              fi
+            done
+            key="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+            (umask 077 && printf '%s\n' "$ASC_API_KEY_P8" > "$key")
+            export EXPO_ASC_API_KEY_PATH="$key"
+            export EXPO_ASC_KEY_ID="$ASC_KEY_ID"
+            export EXPO_ASC_ISSUER_ID="$ASC_ISSUER_ID"
+            export EXPO_APPLE_TEAM_ID="$APPLE_TEAM_ID"
+            export EXPO_APPLE_TEAM_TYPE="COMPANY_OR_ORGANIZATION"
+            echo "App Store Connect team key present: EAS may create or repair iOS signing for team $APPLE_TEAM_ID."
+          fi
 
           if [ "$PROFILE" != "production" ]; then
             eas build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --no-wait

@@ -39,6 +39,10 @@
 
 ---
 
+> **2026-12-21:** the iOS app moved its bundle ID to `sa.com.spicymeal.app`,
+> the same as this package, for a new App Store Connect account
+> (`APP_STORE_SUBMISSION.md` §0). Nothing on Google Play changes.
+
 ## 1. Where this stands — read 2026-09-16
 
 | Track | State |
