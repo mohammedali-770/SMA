@@ -39,7 +39,15 @@ What the move needs, in order (each EAS and store step is an owner action, CLAUD
    step 3: with the old team's credentials in EAS it would sign for the wrong team.
 3. In EAS, for the new team: a new ASC API key, distribution certificate and
    provisioning profile, and a new APNs key. Without the APNs key, push does not
-   reach builds signed by the new team.
+   reach builds signed by the new team. **Browser-only route (chosen
+   2026-12-21, no PC):** create a TEAM App Store Connect API key (Admin) and an
+   APNs key in the new account; upload the APNs key and the API key (for
+   submit) on expo.dev; add four GitHub repository secrets, `ASC_API_KEY_P8`
+   (the .p8 file's text), `ASC_KEY_ID`, `ASC_ISSUER_ID` and `APPLE_TEAM_ID`.
+   `.github/workflows/eas-build.yml` passes them to `eas build` as Expo's
+   `EXPO_ASC_*` / `EXPO_APPLE_*` variables, so the first production iOS run
+   creates the certificate and profile itself. It assumes team type
+   `COMPANY_OR_ORGANIZATION`.
 4. Re-enter the store answers in the new record from this file (§5 onwards),
    and re-add TestFlight testers.
 5. A new production build to TestFlight, then on a real iPhone: a real order
