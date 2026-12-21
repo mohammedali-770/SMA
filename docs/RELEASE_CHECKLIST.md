@@ -139,6 +139,11 @@ Before native store submission, a real device must exercise the native bundle.
 
 - [ ] Owner explicitly approved starting the EAS build.
 - [ ] EAS build uses the intended profile/environment.
+- [ ] **iOS, since the 2026-12-21 account move:** the four App Store Connect
+      repository secrets (`ASC_API_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID`,
+      `APPLE_TEAM_ID`) name the NEW team, and `eas.json` `ascAppId` is
+      `6836319823`. With the key present, `eas-build.yml` lets EAS create or
+      repair the iOS certificate and profile (`APP_STORE_SUBMISSION.md` §0).
 - [ ] **For a production build, the EAS preflight passed.** Since 2026-11-12 the
       `eas-build.yml` preflight asks the EAS `production` environment, by name
       only, whether it holds `SENTRY_AUTH_TOKEN` (`eas env:list production
