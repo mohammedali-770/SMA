@@ -48,6 +48,19 @@ What the move needs, in order (each EAS and store step is an owner action, CLAUD
    `EXPO_ASC_*` / `EXPO_APPLE_*` variables, so the first production iOS run
    creates the certificate and profile itself. It assumes team type
    `COMPANY_OR_ORGANIZATION`.
+   **Done 2026-12-21, in the browser (read from the owner's screenshots):**
+   the four GitHub secrets are added (team key "Expo", Key ID `B7N74WMZQC`,
+   team `62V8923H9K`, First Taste Trading Company, enrolled as an
+   Organization). On expo.dev the bundle identifier `sa.com.spicymeal.app`
+   holds: distribution certificate serial `22BCEE994BE1CD778AEB5352517D56F9`
+   (shared with another app in the same team, the owner's choice), App Store
+   provisioning profile `266a6f5a-75ab-4c6e-b9d8-1ad2288f6a93` (team
+   `62V8923H9K`, generated on Apple's site with Push Notifications enabled on
+   the App ID), push key `QVQFTUZV26` (team `62V8923H9K`), and App Store
+   Connect API key `B7N74WMZQC` for submit. So the GitHub secrets are now a
+   repair path, not a requirement. The old `com.spicymeal.app` entry and the
+   old team's certificate, push key `S96A4R5WGG` and API key `W7LY8D9FKX`
+   remain in the Expo account for step 6.
 4. Re-enter the store answers in the new record from this file (§5 onwards),
    and re-add TestFlight testers.
 5. A new production build to TestFlight, then on a real iPhone: a real order
