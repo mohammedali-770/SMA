@@ -29,11 +29,14 @@ bundle `com.spicymeal.app`, ASC API key `W7LY8D9FKX`, APNs key for team
 What the move needs, in order (each EAS and store step is an owner action, CLAUDE.md §5):
 
 1. In the new account, register the App ID `sa.com.spicymeal.app` and create
-   the app record. The app name "Spicy Meal" is held by the old record until it
-   is renamed or removed there.
+   the app record. **Done 2026-12-21.**
 2. Put the new record's Apple ID (ASC App ID) in `apps/mobile/eas.json`
-   `submit.production.ios.ascAppId`. **Until then that field still names the
-   old record**, and a production iOS build must not be started.
+   `submit.production.ios.ascAppId`. **Done 2026-12-21:** the new record is
+   **Apple ID `6836319823`**, store name "Spicy Meal SA", SKU
+   `spicymeal-ios-company`, primary language Arabic, version 1.0 in Prepare for
+   Submission (read from the owner's screenshot). The home-screen name stays
+   "Spicy Meal" (`app.json` `expo.name`). A production iOS build still waits for
+   step 3: with the old team's credentials in EAS it would sign for the wrong team.
 3. In EAS, for the new team: a new ASC API key, distribution certificate and
    provisioning profile, and a new APNs key. Without the APNs key, push does not
    reach builds signed by the new team.
