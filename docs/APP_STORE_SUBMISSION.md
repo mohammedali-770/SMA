@@ -13,6 +13,48 @@
 
 ---
 
+## 0. Moving to a new App Store Connect account (2026-12-21)
+
+**Owner decision, 2026-12-21:** the iOS app moves to a different App Store
+Connect account. Apple's App Transfer was the first choice, but Apple transfers
+only an app with at least one version released to the App Store, and this app
+has only ever been on TestFlight. So the new account gets a **new app record**,
+and the owner chose the bundle ID **`sa.com.spicymeal.app`**, the same as
+Android (it settles `GO_LIVE_READINESS.md` C6).
+
+Everything in §1 below describes the **old** account: ASC App ID `6800210683`,
+bundle `com.spicymeal.app`, ASC API key `W7LY8D9FKX`, APNs key for team
+`PVR7L55YFX`, and the TestFlight builds and testers. None of it carries over.
+
+What the move needs, in order (each EAS and store step is an owner action, CLAUDE.md §5):
+
+1. In the new account, register the App ID `sa.com.spicymeal.app` and create
+   the app record. The app name "Spicy Meal" is held by the old record until it
+   is renamed or removed there.
+2. Put the new record's Apple ID (ASC App ID) in `apps/mobile/eas.json`
+   `submit.production.ios.ascAppId`. **Until then that field still names the
+   old record**, and a production iOS build must not be started.
+3. In EAS, for the new team: a new ASC API key, distribution certificate and
+   provisioning profile, and a new APNs key. Without the APNs key, push does not
+   reach builds signed by the new team.
+4. Re-enter the store answers in the new record from this file (§5 onwards),
+   and re-add TestFlight testers.
+5. A new production build to TestFlight, then on a real iPhone: a real order
+   push, and a card payment with Apple Pay on Moyasar's page.
+6. Once the new build is in use: revoke the old team's APNs key and ASC API
+   key, and remove the old app record.
+
+Nothing else in the app is tied to the Apple account: there is no Sign in with
+Apple, associated domain, iCloud, in-app purchase or in-app Apple Pay merchant
+ID. Apple Pay runs on Moyasar's hosted page (`payment/checkout.tsx`,
+`enableApplePay`). Android (`sa.com.spicymeal.app` on Google Play) is
+unaffected; the two apps now share one identifier, which is allowed because
+the stores are separate.
+
+Sentry release names follow the bundle ID, so iOS releases from the first new
+build read `sa.com.spicymeal.app@…`; older iOS releases keep
+`com.spicymeal.app@…`.
+
 ## 1. Where this stands
 
 | thing | state |
