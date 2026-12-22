@@ -7743,13 +7743,18 @@ adding the clean-up job to the health card's monitored jobs.
 
 ## 88. A payment made just before the app was closed (2026-12-22)
 
-**Status: OPEN.** The code is written and tested; nothing live has changed. What
-it does: `PAYMENTS.md` §4, "A payment made just before the app was closed". Three
-steps, each its own approval; 1 and 2 are safe in either order:
+**Status: OPEN; step 1 is done, steps 2 and 3 remain.** What it does:
+`PAYMENTS.md` §4, "A payment made just before the app was closed". Three steps,
+each its own approval; 1 and 2 are safe in either order:
 
-1. **Deploy `payment-verify`** from the default branch after the merge
-   (`verify_jwt` unchanged). It only adds a field to an answer, so installed
-   builds behave as before. Read the bundle back.
+1. ~~**Deploy `payment-verify`**~~ **DONE 2026-12-22 05:53 UTC**, on the owner's
+   choice "Deploy payment-verify": version 23 to **24**, from the default branch
+   at `ba7b3ed` (#638), `verify_jwt` still true, ezbr `d1f06709…ba4b`. All 11
+   bundle files read back byte-identical. It only adds a field to an answer, so
+   installed builds behave as before. Probed after the
+   deploy: `OPTIONS` answered 200 and an unsigned `POST` 401. **No customer
+   request has reached it yet**: the function's logs held no call in the day
+   before the deploy, because card payment is off.
 2. **Ship the app half** in the next EAS build. A merge puts it on the web build,
    where card payment is never offered.
 3. **Try it once with a test card**, on an account allowed to use them (§60),

@@ -1574,7 +1574,7 @@ in advance. "Complete" only hands control back: the app then asks the server.
 - `pending` keeps the session ("Payment is still pending.", or "Payment was not
   completed. You can continue or try again." after the customer closed the page);
 - `pending` with `processing: true` (a payment under way or already captured;
-  2026-12-22, not live until `payment-verify` is deployed) keeps the session and
+  2026-12-22, sent since `payment-verify` v24; used from the next app build) keeps the session and
   offers no way to pay again. The app keeps checking, from any screen and after a
   restart (`PAYMENTS.md` §4, "A payment made just before the app was closed");
 - `failed`, `cancelled` and `expired` are **terminal**: the saved session is
