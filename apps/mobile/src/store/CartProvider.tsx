@@ -14,6 +14,8 @@ import type { CartItem, Modifier, Product, ProductVariant } from '../types/model
 
 export interface CartValue {
   items: CartItem[]; count: number; subtotal: number; idempotencyKey: string;
+  /** The persisted cart has been read. Clearing before that would be undone by the read. */
+  hydrated: boolean;
   addItem: (product: Product, selected: { [groupId: string]: Modifier[] }, quantity: number, note?: string | null, variant?: ProductVariant | null) => void;
   updateItem: (cartItemId: string, product: Product, selected: { [groupId: string]: Modifier[] }, quantity: number, note?: string | null, variant?: ProductVariant | null) => void;
   incrementLine: (cartItemId: string) => void; decrementLine: (cartItemId: string) => void;
@@ -118,7 +120,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const toOrderItems = useCallback(() => cartOrderItems(items), [items]);
   const count = useMemo(() => items.reduce((n, it) => n + it.quantity, 0), [items]);
   const subtotal = useMemo(() => cartSubtotal(items), [items]);
-  const value = useMemo<CartValue>(() => ({ items, count, subtotal, idempotencyKey, addItem, updateItem, incrementLine, decrementLine, removeLine, clear, toOrderItems }), [items, count, subtotal, idempotencyKey, addItem, updateItem, incrementLine, decrementLine, removeLine, clear, toOrderItems]);
+  const value = useMemo<CartValue>(() => ({ items, count, subtotal, idempotencyKey, hydrated: hydrationDone, addItem, updateItem, incrementLine, decrementLine, removeLine, clear, toOrderItems }), [items, count, subtotal, idempotencyKey, hydrationDone, addItem, updateItem, incrementLine, decrementLine, removeLine, clear, toOrderItems]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 export function useCart(): CartValue { const ctx = useContext(CartContext); if (!ctx) throw new Error('useCart must be used within CartProvider'); return ctx; }

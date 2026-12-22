@@ -198,6 +198,7 @@ function FixtureProviderInner({
       // Fixed key: the real one is a uuid, which would make every screenshot
       // differ. Nothing can submit it — every mutator here is inert.
       idempotencyKey: 'fixture-idempotency-key',
+      hydrated: true,
       toOrderItems: () => [],
       addItem: noop,
       removeLine: noop,

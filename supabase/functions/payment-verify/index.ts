@@ -92,6 +92,16 @@ Deno.serve(async (req: Request) => {
  */
 type VerifyBody = Record<string, unknown> & { status: string };
 
+/**
+ * 'pending', plus `processing: true` when a payment on the invoice is under way
+ * or already captured (invoicePaymentProcessing). The app then waits and keeps
+ * checking, and does not offer the payment page again. Additive: a build that
+ * does not know the field reads a plain 'pending', as before.
+ */
+function pendingBody(processing?: boolean): VerifyBody {
+  return processing ? { status: 'pending', processing: true } : { status: 'pending' };
+}
+
 async function verifySession(supaUser: SupabaseClient, admin: SupabaseClient, sessionId: string): Promise<Response> {
   const answer = await sessionVerifyAnswer(supaUser, admin, sessionId);
   return 'error' in answer ? errorResponse(answer) : json(answer.body, 200);
@@ -299,7 +309,7 @@ async function askOlderInvoices(
       }
       return { status: 'paid', messageKey: result.messageKey, orderId: orderId || null };
     }
-    if (v === 'pending') return { status: 'pending' };
+    if (v === 'pending') return pendingBody(result.processing);
   }
   // Before the newest attempt's terminal answer stands, look once more: a pass
   // above, or a webhook meanwhile, may have just created the paid order.
@@ -388,5 +398,8 @@ async function verifyMoyasarSession(
     const { data: s2 } = await supaUser.from('checkout_sessions').select('order_id').eq('id', sessionId).maybeSingle();
     outOrderId = String(s2?.order_id ?? '');
   }
-  return { status: outcome, messageKey: result.messageKey, orderId: outOrderId || null };
+  return {
+    status: outcome, messageKey: result.messageKey, orderId: outOrderId || null,
+    ...(outcome === 'pending' && result.processing ? { processing: true } : {}),
+  };
 }

@@ -368,6 +368,7 @@ documented by Moyasar; a page that ignores it is unharmed.
 | App: payment WebView screen | `apps/mobile/src/app/payment/checkout.tsx` |
 | App: WebView navigation policy | `apps/mobile/src/features/checkout/webviewPolicy.ts` |
 | App: interrupted-payment recovery (saved checkout pointer, one per account since audit item 4: set only by checkout or by a link that matches it; dropped when verify answers `session_not_found`, by code or sentence; a resume on screen entry only at the total shown; see `ORDER_CONFIRMATION_FLOW.md` §6a) | `apps/mobile/src/features/checkout/pendingSession.ts`, `apps/mobile/src/features/checkout/pendingSessionStore.ts`, `apps/mobile/src/app/payment/return.tsx` |
+| App: following a payment from any screen and after a restart (§4) | `apps/mobile/src/features/checkout/PaymentTrackerProvider.tsx` (rules in `paymentTracking.ts`), notice in `view/PaymentStatusNotice.tsx` |
 | Console: payment card, panel, receipt | `src/components/admin/IntegrationCard.tsx`, `MoyasarPaymentPanel.tsx`, `view/orders/PaymentDetails.tsx` |
 | Console: Online Payment switch guard | `src/lib/onlinePaymentGate.ts` |
 | Post-payment POS handoff (kick + online-payment attach) | `supabase/functions/_shared/paymentSync.ts` |
@@ -634,6 +635,7 @@ twice.
 | --- | --- | --- |
 | `paid` (with order id) | the receipt | cleared |
 | `pending` | "Payment is still pending." (or "Payment was not completed. You can continue or try again." after the customer closed the page) | kept |
+| `pending` with `processing: true`, or `paid` without an order id yet | "Your payment is being processed. Please don't pay again…", checked again by itself; no way to pay | kept |
 | `failed` | the server's message, for example "Your payment was declined…" | cleared |
 | `cancelled` | "Payment was not completed." | cleared |
 | `expired` | "The payment session expired. Please try again." | cleared |
@@ -659,12 +661,62 @@ A failed database read answers `pending`. This decision is made before the
 payment configuration is read, so a disabled gateway cannot keep a dead session
 alive.
 
+### A payment made just before the app was closed (2026-12-22)
+
+**Not live yet.** The server half needs a `payment-verify` deploy and the app
+half needs the next EAS build, each on its own approval (`OWNER_ACTIONS.md`
+§88). They are safe in either order.
+
+**The defect.** The money was already safe: the webhook, or the reconciliation
+sweep (§12), creates the order without the app. But the app looked at its saved
+checkout only when the customer opened checkout again. After closing the app
+during the payment they came back to a full cart and no word about the money,
+and checkout could reopen the payment page over a payment still going through.
+
+**What the server says.** `payment-verify` adds `processing: true` to `pending`
+when a payment on the invoice must not be repeated (`invoicePaymentProcessing`,
+`_shared/moyasar.ts`):
+
+| Moyasar's payment | Processing? |
+| --- | --- |
+| `paid`, `captured`, `authorized` (money taken, our confirmation not finished) | yes, always |
+| `initiated` (the bank step), or a status we do not know | for **5 minutes** from its creation (`PAYMENT_PROCESSING_WINDOW_MS`), then a plain `pending` |
+| `failed`, `voided`, `refunded` | no |
+
+The 5 minutes are an engineering choice, not an owner decision or a Moyasar
+figure. They are how long a customer who gave up at the bank step waits before
+they can pay again. They live on the server, so changing them needs a deploy and
+no app build. After them the customer may continue on the **same** invoice; the
+app still never opens a second one beside it.
+
+**What the app does** (`PaymentTrackerProvider`):
+
+- **Checks from any screen.** At start, on return to the foreground and on
+  leaving checkout it asks `payment-verify` about the saved checkout, then again
+  after 3, 5, 5, 10, 10, 20 and 30 seconds and once a minute after that. It stops
+  while the app is in the background and as soon as the checkout is settled.
+- **Tells the customer**, on Home and Orders: being processed, confirmed (with
+  "View order"), or did not go through. A checkout nobody paid shows nothing.
+- **Empties the cart only if it is the cart that was paid for.** The checkout is
+  saved with a mark of its contents (`cartFingerprint`), because the cart key is
+  made afresh at every start.
+- **Offers no second payment.** In checkout, `processing` has only Check again,
+  Contact support and Close, and no order is placed, cash included.
+- **Finds a payment begun on another phone, or before a reinstall.** With
+  nothing saved it asks once per sign-in for the account's newest unpaid
+  checkout of the last 3 hours. It never empties this phone's cart for one.
+
+It opens no payment page and starts no payment. An app with this change reads an
+older `payment-verify` as a plain `pending`, and an older app ignores the new
+field.
+
 ### After a failed payment, and choosing the method (2026-11-19)
 
 The dialog's actions depend on the state:
 
 - **`failed`, `cancelled` or `expired`:** Try again, **Pay in cash instead**
   (only while cash is offered), Contact support and Close.
+- **`processing`:** Check again, Contact support and Close. Nothing that pays.
 - **Pending, or an error that may still settle:** no cash button. A cash order
   placed beside a card charge that could still go through could be paid twice.
 - **Pay in cash instead:** it selects cash and closes the dialog, and the
@@ -702,7 +754,7 @@ localized copy (offline, timeout, or the fallback) and the detail goes to Sentry
   "card checkout timeline" (`checkoutTimeline.ts`). It carries the milliseconds
   from the Place order tap to each step: `session_begun`, `page_requested`,
   `page_ready` (the payment page's first paint), `page_left` and `verified`.
-- **Its tag:** `outcome`, one of `paid`, `pending`, `failed`, `cancelled`,
+- **Its tag:** `outcome`, one of `paid`, `processing`, `pending`, `failed`, `cancelled`,
   `expired`, `error` or `refused`.
 - **What it never carries:** no id, amount, card detail or name.
 - **When it is sent:** once, at the first outcome. A customer who leaves at the
@@ -1945,6 +1997,7 @@ Customer-facing:
 - payment screen footer: «تُدخل بيانات بطاقتك في صفحة Moyasar الآمنة.»
 - web stand-in: «يمكنك إكمال طلبك عبر الموقع والدفع نقدًا.»
 - `checkoutTotalChanged`, `checkoutEarlierPaymentOpen`, `checkoutAlreadyPlaced` (new 2026-11-22, audit F-X02-001; shown instead of opening a payment page for a different amount or order): «تغيّر إجمالي هذا الطلب. راجع تفاصيل طلبك ثم حاول مرة أخرى.» / «قد تكون عملية دفع بالبطاقة بدأتها سابقاً لتفاصيل طلب مختلفة لا تزال قيد التنفيذ. يرجى المحاولة مرة أخرى بعد بضع دقائق.» / «تم تقديم طلب من عملية الدفع هذه بالفعل. راجع طلباتك قبل الطلب مرة أخرى.»
+- `payProcessingTitle`, `payProcessingBody`, `payConfirmedTitle`, `payConfirmedBody`, `payViewOrder` (new 2026-12-22, a payment still being confirmed): «جارٍ تأكيد دفعتك» / «دفعتك قيد المعالجة، يرجى عدم الدفع مرة أخرى. نواصل التحقق، وسيظهر طلبك فور تأكيد الدفع.» / «تم تأكيد الدفع» / «استلمنا دفعتك. افتح طلبك لمتابعته.» / «عرض الطلب»
 
 Staff-facing, added 2026-11-22: the POS payment-line prefix for a TEST payment,
 «اختبار - » (before the card label, for example «اختبار - فيزا»), in

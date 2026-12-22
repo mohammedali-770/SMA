@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ObservabilityErrorBoundary } from '../components/ObservabilityErrorBoundary';
 import { useDesignSystemFonts } from '../design-system/fonts';
+import { PaymentTrackerProvider } from '../features/checkout/PaymentTrackerProvider';
 import { NotificationTapBridge } from '../features/notifications/NotificationTapBridge';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { initObservability, wrapRoot } from '../lib/observability';
@@ -49,7 +50,7 @@ function ThemedNavigation() {
 function RootLayout() {
   return (
     <SafeAreaProvider><ObservabilityErrorBoundary><ThemeProvider><I18nProvider><AppStoreProvider>
-      <SplashGate><ThemedNavigation /></SplashGate>
+      <PaymentTrackerProvider><SplashGate><ThemedNavigation /></SplashGate></PaymentTrackerProvider>
     </AppStoreProvider></I18nProvider></ThemeProvider></ObservabilityErrorBoundary></SafeAreaProvider>
   );
 }

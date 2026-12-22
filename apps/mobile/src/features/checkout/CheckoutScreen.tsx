@@ -39,7 +39,7 @@ import {
 } from './checkoutGuards';
 import { mismatchWarning, type DeviceFix } from './deliveryLocationWarning';
 import { canSubmitOrder, computePreviewTotals, lineTotal, type PreviewInput } from './previewTotals';
-import { checkoutSessionKey, sessionTotalMatchesShown } from './checkoutSessionKey';
+import { cartFingerprint, checkoutSessionKey, sessionTotalMatchesShown } from './checkoutSessionKey';
 import { useI18n } from '../../i18n/I18nProvider';
 import { failureMessage } from '../../lib/errors/reportFailure';
 import { catalog as catalogApi, checkout, compMembership, coupons, loyaltyPreview, orders, payments } from '../../services/api';
@@ -59,6 +59,7 @@ import {
   cartChangedSince, checkoutChangedSince, describeVerifyResult, recoverPendingSession, refusalDropsSession,
 } from './pendingSession';
 import { pendingSessionStoreFor } from './pendingSessionStore';
+import { nextCheckDelayMs } from './paymentTracking';
 import { readCheckoutPageReady, startCheckoutHandoff, type CheckoutHandoffResult } from './checkoutHandoff';
 import { createCheckoutTimeline, type CheckoutOutcome, type CheckoutTimeline } from './checkoutTimeline';
 import { loadLastPaymentMethod, saveLastPaymentMethod } from './lastPaymentMethodStore';
@@ -335,6 +336,9 @@ export function CheckoutScreen() {
         });
         if (!active) return;
         if (rec.kind === 'receipt') { cart.clear(); router.replace(`/receipt/${rec.orderId}`); }
+        // Paid, or being paid: say so and keep checking. The payment page is
+        // never opened over a payment that may already have taken the money.
+        else if (rec.kind === 'processing') showProcessing(rec.sessionId);
         else if (rec.kind === 'resume') {
           // Reopened by itself only when its total is the one on screen, the
           // rule Place Order applies (F-DELTA-08-001): a checkout begun with
@@ -869,6 +873,7 @@ export function CheckoutScreen() {
         abandon: (id) => payments.abandonSession(id),
       });
       if (rec.kind === 'receipt') { cart.clear(); router.replace(`/receipt/${rec.orderId}`); return; }
+      if (rec.kind === 'processing') { showProcessing(rec.sessionId); return; }
       if (rec.kind === 'resume') {
         // The checkout that must be resumed (a payment on it may be under way)
         // can be for other details than the ones on screen. Its page would
@@ -996,7 +1001,9 @@ export function CheckoutScreen() {
       // Awaited (not fire-and-forget) so the write is committed before we hand
       // off to the in-app WebView — the exact window this recovery is meant to
       // survive (see pendingSession.ts).
-      await pending.save(sessionId, Date.now(), cartKey, checkoutKey);
+      // The cart's contents are marked only when this call BEGAN the checkout.
+      const cartPrint = cartKey ? cartFingerprint(JSON.stringify(cart.toOrderItems())) : undefined;
+      await pending.save(sessionId, Date.now(), cartKey, checkoutKey, cartPrint);
       setPayFlow({ state: 'opening', sessionId });
       const init = await payments.initiateSession(sessionId, lang === 'ar' ? 'ar' : 'en');
       if (init.status === 'already_paid' && init.orderId) { reportTimeline('paid'); void pending.clear(); cart.clear(); setPayFlow(null); router.replace(`/receipt/${init.orderId}`); return; }
@@ -1069,6 +1076,7 @@ export function CheckoutScreen() {
         clear: pending.clear,
       });
       if (rec.kind === 'receipt') { cart.clear(); setPayFlow(null); router.replace(`/receipt/${rec.orderId}`); }
+      else if (rec.kind === 'processing') showProcessing(rec.sessionId);
     } catch {
       // Recovery before the next order runs the same check again.
     }
@@ -1120,6 +1128,43 @@ export function CheckoutScreen() {
       setPayBusy(false);
     }
   };
+
+  const showProcessing = (sessionId: string) =>
+    setPayFlow({ state: 'processing', sessionId, message: t('payProcessingBody') });
+
+  // While a payment is being processed the dialog checks by itself, quietly:
+  // the customer sees the answer change, not a spinner every few seconds. Each
+  // check that changes nothing sets a new payFlow object, which arms the next.
+  // Closing the dialog, or leaving the screen, stops it; the app-wide tracker
+  // (PaymentTrackerProvider) takes over once checkout is left.
+  const processingChecks = useRef(0);
+  useEffect(() => {
+    if (payFlow?.state !== 'processing' || !payFlow.sessionId) {
+      if (payFlow === null) processingChecks.current = 0;
+      return;
+    }
+    if (payBusy) return;
+    const sessionId = payFlow.sessionId;
+    let live = true;
+    const timer = setTimeout(() => {
+      void (async () => {
+        processingChecks.current += 1;
+        let res: Awaited<ReturnType<typeof payments.verifySession>> | null = null;
+        try { res = await payments.verifySession(sessionId); } catch { /* could not find out: check again */ }
+        if (!live) return;
+        if (res?.status === 'paid' && res.orderId) {
+          void pending.clear(); cart.clear(); setPayFlow(null); router.replace(`/receipt/${res.orderId}`);
+          return;
+        }
+        if (!res) { setPayFlow({ ...payFlow }); return; }
+        const shown = describeVerifyResult(res, { dismissed: true });
+        if (shown.terminal) void pending.clear();
+        setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey) });
+      })();
+    }, nextCheckDelayMs(processingChecks.current));
+    return () => { live = false; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payFlow, payBusy]);
 
   // Dismiss the payment modal without paying. In the session flow no order exists
   // yet, so we simply close and keep the cart intact for a retry.

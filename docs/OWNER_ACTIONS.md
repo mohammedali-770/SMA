@@ -3470,6 +3470,12 @@ Arabic word changed. CSV exports stay ungrouped. A guard test fails on
 `toLocaleString()` or a hand-built `Intl.NumberFormat` anywhere else in console
 or app source. The app half reaches customers in the next EAS build.
 
+**Widened 2026-12-22 — a payment still being confirmed** (§88): five
+customer-facing strings, `payProcessingTitle`, `payProcessingBody`,
+`payConfirmedTitle`, `payConfirmedBody` and `payViewOrder`. The text is in
+`PAYMENTS.md` §13. «يرجى عدم الدفع مرة أخرى» is the one that matters most: it is
+what stops a second payment.
+
 ## 36. ~~Two live promo codes~~ — BOTH DEACTIVATED 2026-09-10 (closed)
 
 > **CLOSED on explicit owner approval ("deactivate both promo codes"), 2026-09-10.**
@@ -7734,6 +7740,33 @@ user outside the queue (a `before delete` trigger on `public.profiles` that runs
 the anonymisation; `docs/account-deletion-scheduler.md`); console copy for the
 new size alert (it shows as "database_jobs: DATABASE SIZE NEAR CAP" until then);
 adding the clean-up job to the health card's monitored jobs.
+
+## 88. A payment made just before the app was closed (2026-12-22)
+
+**Status: OPEN.** The code is written and tested; nothing live has changed. What
+it does: `PAYMENTS.md` §4, "A payment made just before the app was closed". Three
+steps, each its own approval; 1 and 2 are safe in either order:
+
+1. **Deploy `payment-verify`** from the default branch after the merge
+   (`verify_jwt` unchanged). It only adds a field to an answer, so installed
+   builds behave as before. Read the bundle back.
+2. **Ship the app half** in the next EAS build. A merge puts it on the web build,
+   where card payment is never offered.
+3. **Try it once with a test card**, on an account allowed to use them (§60),
+   while card payment is on: pay, close the app at the bank step, open it again.
+   Home should say the payment is being confirmed, then offer the order, and
+   the cart should be empty.
+
+**Two things to confirm in the same pass:**
+
+- **the 5-minute wait** before a customer who gave up at the bank step may pay
+  again. It is an engineering choice; it can change with a deploy alone;
+- **the Arabic** of the five `payProcessing*`, `payConfirmed*` and `payViewOrder`
+  strings (`PAYMENTS.md` §13), engineering-drafted, for the §35 native read.
+
+Read live 2026-12-22 (read-only): `online_payment_enabled` is **false**, the
+Moyasar row is enabled in `test` mode, and the refund and reconciliation jobs are
+active. No captured payment is without its order.
 
 ## Owner-action closeout rule
 

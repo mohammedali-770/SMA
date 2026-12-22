@@ -33,6 +33,7 @@ import { ProductCard } from '../../design-system/ui/ProductCard';
 import { Text } from '../../design-system/ui/Text';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useNavigationLatch } from '../../lib/useNavigationLatch';
+import { PaymentStatusNotice } from '../checkout/view/PaymentStatusNotice';
 import { shouldForceSelection } from '../order/orderContext';
 import { useCart, useCatalog, useOrderContext } from '../../store';
 import { makeStyles } from '../../theme/makeStyles';
@@ -379,6 +380,7 @@ export function HomeMenuScreen({
           </View>
         </Pressable>
       ) : null}
+      <PaymentStatusNotice />
       {/* The banner is NOT fixed chrome. It is the menu list's header, so it
         scrolls away and gives the vertical space back to the food — see
         BannerCarousel's header comment. It is still rendered statically in the

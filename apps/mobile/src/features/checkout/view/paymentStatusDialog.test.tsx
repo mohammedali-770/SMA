@@ -109,6 +109,14 @@ describe('payment dialog actions', () => {
     expect(buttons()).toEqual(['Continue payment', 'Check again', 'Contact support', 'Close']);
   });
 
+  it('a payment being processed offers no way to pay again, by card or cash', () => {
+    const h = show('processing');
+    expect(buttons()).toEqual(['Check again', 'Contact support', 'Close']);
+    fireEvent.click(screen.getByText('Check again'));
+    expect(h.onVerifyAgain).toHaveBeenCalledTimes(1);
+    expect(h.onContinue).not.toHaveBeenCalled();
+  });
+
   it('a transient error resumes the same session and never offers cash', () => {
     show('error');
     expect(buttons()).toEqual(['Try again', 'Contact support', 'Close']);

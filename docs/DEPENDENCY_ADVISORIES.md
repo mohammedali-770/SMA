@@ -984,6 +984,29 @@ vulnerable 6.x. Build tool only. Measured on the bump branch: both
 `scripts/audit-web-high.mjs` and `scripts/audit-mobile-high.mjs` report no
 high or critical.
 
+### 4.21 `parse5` (GHSA-wp8c-jm64-5g84, web tree) and `plist` (GHSA-rwwr-mcmf-whxp, mobile tree) — HIGH — RESOLVED 2026-12-22
+
+Both turned the required `Dependency audit (high+)` check red on #638, with no
+dependency changed there; the default branch had passed the day before.
+
+- **`parse5` 8.0.1 → 8.1.1.** Lockfile only, inside `jsdom`'s `^8.0.1`; it
+  brings `entities` 9.0.0. Test tooling (`jsdom`), not shipped. 8.1.1 was
+  published 2026-11-07.
+- **`plist` 3.1.1 → 5.0.1, by an override in `apps/mobile/package.json`.**
+  Reached through `xcode` → `simple-plist`, which asks for `^3.0.5`, and used by
+  `@expo/config-plugins`: native project generation, not bundled into the app.
+  5.0.1 is the first fixed release, published 2026-11-06. The advisory is in the
+  binary parser, and no binary-plist code was found in the installed 3.1.1, so
+  the old version was probably not exposed; a fixed release exists, so no
+  exception was written. 5.x is an ES module,
+  which CommonJS callers can load on the Node versions Expo SDK 58 accepts.
+  Checked: `expo config --type introspect` is identical before and after, and
+  `expo prebuild -p ios` finishes and writes a readable `Info.plist`. **Not
+  checked:** an EAS build.
+
+**Clears the override:** a `simple-plist` or `xcode` release that asks for a
+fixed `plist` itself.
+
 ## 5. Adding or extending an exception
 
 Do not silence an advisory by lowering `--audit-level`, adding `--omit`, or

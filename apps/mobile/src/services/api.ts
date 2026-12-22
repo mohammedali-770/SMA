@@ -475,6 +475,29 @@ export const checkout = {
       return null;
     }
   },
+  /**
+   * The account's newest card checkout that is still waiting for its payment,
+   * or null. Used once per sign-in when this phone holds no saved checkout (the
+   * app was reinstalled, or the payment began on another phone). Filtered by
+   * customer explicitly: row level security lets staff read every session.
+   */
+  latestOpenSession: async (userId: string, sinceMs: number): Promise<string | null> => {
+    try {
+      const { data, error } = await supabase
+        .from('checkout_sessions')
+        .select('id')
+        .eq('customer_id', userId)
+        .eq('status', 'pending_payment')
+        .is('order_id', null)
+        .gte('created_at', new Date(sinceMs).toISOString())
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return error || !data ? null : String((data as { id: unknown }).id);
+    } catch {
+      return null;
+    }
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -497,7 +520,13 @@ export interface PaymentInitiateResult {
 }
 // No `orderNumber`: the internal SM-… id is never returned to a customer client
 // (Issue #94). The app navigates by orderId and renders the branch's number only.
-export interface PaymentVerifyResult { status: string; messageKey?: string; orderId?: string | null; }
+export interface PaymentVerifyResult {
+  status: string;
+  messageKey?: string;
+  orderId?: string | null;
+  /** With 'pending': a payment is under way or captured, so do not offer to pay again. */
+  processing?: boolean;
+}
 /**
  * A payment function's refusal: the server's `error` text as the message, and
  * its machine `code` when it sent one (e.g. `session_not_found`, read by

@@ -1573,6 +1573,10 @@ in advance. "Complete" only hands control back: the app then asks the server.
 - `paid` with an order id opens the receipt;
 - `pending` keeps the session ("Payment is still pending.", or "Payment was not
   completed. You can continue or try again." after the customer closed the page);
+- `pending` with `processing: true` (a payment under way or already captured;
+  2026-12-22, not live until `payment-verify` is deployed) keeps the session and
+  offers no way to pay again. The app keeps checking, from any screen and after a
+  restart (`PAYMENTS.md` §4, "A payment made just before the app was closed");
 - `failed`, `cancelled` and `expired` are **terminal**: the saved session is
   cleared and "Try again" opens a fresh one. An expired or cancelled Moyasar
   invoice answers `expired` / `cancelled`;
@@ -1624,7 +1628,9 @@ unavailable right now." A TEST-mode attempt can never confirm an order.
 ### The saved checkout pointer: who may set it, and when it is dropped (2026-11-24, per account since 2026-12-03)
 
 The app keeps a pointer to the checkout it is waiting on, and every later
-checkout, cash included, resolves it first.
+checkout, cash included, resolves it first. Since 2026-12-22 (next EAS build) the
+app-wide payment tracker resolves it too, on every start and on Home and Orders,
+so a customer who closed the app during a payment need not open checkout again.
 
 **One pointer per account (audit H07, item 4; ships in the next EAS build).**
 The pointer used to be one key for the whole phone (`sm.pendingCheckoutSession`),

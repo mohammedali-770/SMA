@@ -17,7 +17,7 @@ export type CheckoutStep =
   | 'page_left' // the WebView handed back (paid page or closed)
   | 'verified'; // payment-verify answered
 
-export type CheckoutOutcome = 'paid' | 'pending' | 'failed' | 'cancelled' | 'expired' | 'error' | 'refused';
+export type CheckoutOutcome = 'paid' | 'processing' | 'pending' | 'failed' | 'cancelled' | 'expired' | 'error' | 'refused';
 
 export interface CheckoutTimeline {
   /** Record a step once; a repeated step keeps its first time. */

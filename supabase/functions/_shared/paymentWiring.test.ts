@@ -1085,7 +1085,7 @@ describe('the app asks to abandon only a checkout begun for a DIFFERENT cart', (
   it('records the cart key only when a checkout is begun, so a resume keeps its own', () => {
     // Since F-X02-001 the card checkout key is recorded alongside the cart key.
     expect(screen).toContain('await runOnlinePayment(session.id, cart.idempotencyKey, checkoutKey);');
-    expect(screen).toContain('await pending.save(sessionId, Date.now(), cartKey, checkoutKey);');
+    expect(screen).toContain('await pending.save(sessionId, Date.now(), cartKey, checkoutKey, cartPrint);');
     expect(count(screen, 'runOnlinePayment(session.id')).toBe(1);
     // Audit item 4 (F-DELTA-08-001): the screen-entry resume reopens a saved
     // checkout only when its total is the one on screen. It used to call

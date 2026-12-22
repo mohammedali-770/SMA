@@ -31,6 +31,7 @@ export const FIXTURE_SCENES = [
   // presentational component the fixture can render directly.
   'payment-opening',
   'payment-verifying',
+  'payment-processing',
   'payment-pending',
   'payment-failed',
   'payment-cancelled',

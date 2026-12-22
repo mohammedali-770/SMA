@@ -71,7 +71,7 @@ describe('the card checkout key covers every input sent to begin_checkout_sessio
 
   it('is saved with the pending checkout it begins', () => {
     expect(placeOrder).toContain('await runOnlinePayment(session.id, cart.idempotencyKey, checkoutKey);');
-    expect(screen).toContain('await pending.save(sessionId, Date.now(), cartKey, checkoutKey);');
+    expect(screen).toContain('await pending.save(sessionId, Date.now(), cartKey, checkoutKey, cartPrint);');
   });
 });
 
