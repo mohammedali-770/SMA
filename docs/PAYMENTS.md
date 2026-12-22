@@ -663,9 +663,9 @@ alive.
 
 ### A payment made just before the app was closed (2026-12-22)
 
-**Not live yet.** The server half needs a `payment-verify` deploy and the app
-half needs the next EAS build, each on its own approval (`OWNER_ACTIONS.md`
-§88). They are safe in either order.
+**The server half is live; the app half is not.** `payment-verify` version 24 was
+deployed on 2026-12-22 at 05:53 UTC. Customers see the change only with the next
+EAS build, on its own approval (`OWNER_ACTIONS.md` §88).
 
 **The defect.** The money was already safe: the webhook, or the reconciliation
 sweep (§12), creates the order without the app. But the app looked at its saved
