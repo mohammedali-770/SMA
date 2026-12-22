@@ -78,6 +78,7 @@
     "metro-transform-plugins": "0.87.1",
     "metro-transform-worker": "0.87.1",
     "shell-quote": "^1.11.0",
+    "plist": "5.0.1",
     "source-map-js": "^1.2.2"
   }
 }
