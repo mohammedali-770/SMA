@@ -52,6 +52,7 @@ const SCENE_OPTIONS: Record<FixtureScene, FixtureOptions> = {
   'checkout-payment-none': { payment: 'none' },
   'payment-opening': {},
   'payment-verifying': {},
+  'payment-processing': {},
   'payment-pending': {},
   'payment-failed': {},
   'payment-cancelled': {},
@@ -85,6 +86,7 @@ const SCENE_OPTIONS: Record<FixtureScene, FixtureOptions> = {
 const PAY_STATE: Partial<Record<FixtureScene, PayState>> = {
   'payment-opening': 'opening',
   'payment-verifying': 'verifying',
+  'payment-processing': 'processing',
   'payment-pending': 'pending',
   'payment-failed': 'failed',
   'payment-cancelled': 'cancelled',
@@ -156,7 +158,8 @@ function FixturePaymentDialog({ state }: { state: PayState }) {
   const { t } = useI18n();
   const noop = () => {};
   const message =
-    state === 'pending' ? t('payNotCompleted')
+    state === 'processing' ? t('payProcessingBody')
+    : state === 'pending' ? t('payNotCompleted')
     : state === 'cancelled' ? t('payCancelled')
     : state === 'expired' ? t('payExpired')
     : state === 'error' ? t('payUnavailable')

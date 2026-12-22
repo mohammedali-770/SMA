@@ -17,6 +17,8 @@
  *
  *   opening/verifying  in flight. Cancel only — dismissing keeps the session,
  *                      so a still-open charge is resolved by recovery.
+ *   processing         paid or being paid. Check again only: no way to pay a
+ *                      second time is offered, and the screen keeps checking.
  *   pending            the charge may still settle. Continue reopens the SAME
  *                      session (never a new charge); Check again re-verifies.
  *   error              transient; the session may still be alive → resume it.
@@ -40,7 +42,7 @@ import { makeStyles } from '../../../theme/makeStyles';
 import { useThemeColors } from '../../../theme/ThemeProvider';
 
 /** Mirrors the PayState union in CheckoutScreen. */
-export type PayState = 'opening' | 'verifying' | 'pending' | 'failed' | 'cancelled' | 'expired' | 'error';
+export type PayState = 'opening' | 'verifying' | 'processing' | 'pending' | 'failed' | 'cancelled' | 'expired' | 'error';
 
 export interface PaymentStatusLabels {
   title: string;
@@ -123,7 +125,9 @@ export function PaymentStatusDialog({
           </View>
           <Text variant="body" align="center">{message ?? ''}</Text>
           <View style={styles.actions}>
-            {state === 'pending' ? (
+            {state === 'processing' ? (
+              <Button label={labels.verifyAgain} onPress={onVerifyAgain} loading={busy} variant="primary" />
+            ) : state === 'pending' ? (
               <>
                 <Button label={labels.continuePayment} onPress={onContinue} loading={busy} variant="primary" />
                 <Button label={labels.verifyAgain} onPress={onVerifyAgain} loading={busy} variant="secondary" />
@@ -153,13 +157,14 @@ export function PaymentStatusDialog({
 function pillTone(state: PayState) {
   // 'pending' is a warning, not an error: the charge may still settle, and
   // colouring it red would tell the customer a payment failed when it has not.
-  if (state === 'pending') return 'warning' as const;
+  if (state === 'pending' || state === 'processing') return 'warning' as const;
   if (TERMINAL.includes(state)) return 'danger' as const;
   return 'neutral' as const;
 }
 
 function pillLabel(state: PayState, l: PaymentStatusLabels): string {
   switch (state) {
+    case 'processing':
     case 'pending': return l.statusPending;
     case 'cancelled': return l.statusCancelled;
     case 'expired': return l.statusExpired;

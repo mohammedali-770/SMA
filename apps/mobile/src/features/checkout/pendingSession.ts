@@ -45,6 +45,12 @@ export interface PendingSession {
    * begun. See `checkoutChangedSince`.
    */
   checkoutKey?: string | null;
+  /**
+   * What was in the cart when this checkout was begun (cartFingerprint). The
+   * cart key above is made afresh at every app start, so it cannot tell, after
+   * the app was closed, whether the cart still holds the order that was paid.
+   */
+  cartPrint?: string;
 }
 
 /** Parse a stored record; null if absent, malformed, or wrong-shaped. */
@@ -58,6 +64,7 @@ export function parsePendingSession(raw: string | null | undefined): PendingSess
         at: typeof o.at === 'number' ? o.at : 0,
         cartKey: typeof o.cartKey === 'string' && o.cartKey.length > 0 ? o.cartKey : null,
         checkoutKey: typeof o.checkoutKey === 'string' && o.checkoutKey.length > 0 ? o.checkoutKey : null,
+        ...(typeof o.cartPrint === 'string' && o.cartPrint.length > 0 ? { cartPrint: o.cartPrint } : {}),
       };
     }
   } catch {
@@ -72,13 +79,24 @@ export function serializePendingSession(
   at: number,
   cartKey: string | null = null,
   checkoutKey: string | null = null,
+  cartPrint: string | null = null,
 ): string {
   return JSON.stringify({
     sessionId,
     at,
     ...(cartKey ? { cartKey } : {}),
     ...(checkoutKey ? { checkoutKey } : {}),
+    ...(cartPrint ? { cartPrint } : {}),
   });
+}
+
+/**
+ * Is the cart on this phone the order this checkout paid for? Then it is
+ * emptied, so it cannot be ordered and paid a second time. Unknown (a record
+ * from an older build) counts as yes, which is what every build did before.
+ */
+export function cartWasPaidBy(pending: PendingSession, currentCartPrint: string): boolean {
+  return !pending.cartPrint || pending.cartPrint === currentCartPrint;
 }
 
 /**
@@ -106,6 +124,17 @@ export function checkoutChangedSince(pending: PendingSession, currentCheckoutKey
 export interface VerifyOutcome {
   status: string;               // 'paid' | 'pending' | 'failed' | 'cancelled' | 'expired' | 'refunded' | 'unknown'
   orderId?: string | null;      // present (with status 'paid') once the order exists
+  processing?: boolean;         // with 'pending': a payment is under way or captured; never offer another
+}
+
+/**
+ * Has the customer already paid, or is their payment being processed? Then the
+ * payment page must not be opened again: the app waits and keeps checking.
+ * 'paid' with no order id means the money is in and the order is being made.
+ */
+export function isPaymentProcessing(res: VerifyOutcome | null | undefined): boolean {
+  if (!res) return false;
+  return (res.status === 'paid' && !res.orderId) || (res.status === 'pending' && res.processing === true);
 }
 
 export type PendingAction =
@@ -143,7 +172,7 @@ export function decidePendingAction(res: VerifyOutcome | null | undefined): Pend
 }
 
 /** The overlay state a verify result is shown in (a subset of the screen's PayState). */
-export type VerifyPayState = 'pending' | 'failed' | 'cancelled' | 'expired';
+export type VerifyPayState = 'processing' | 'pending' | 'failed' | 'cancelled' | 'expired';
 
 export interface VerifyDisplay {
   state: VerifyPayState;
@@ -168,9 +197,10 @@ function isPayKey(key: string | null | undefined): key is StringKey {
  * rather than reaching the screen as a raw key.
  */
 export function describeVerifyResult(
-  res: { status: string; messageKey?: string | null },
+  res: { status: string; messageKey?: string | null; orderId?: string | null; processing?: boolean },
   opts: { dismissed?: boolean } = {},
 ): VerifyDisplay {
+  if (isPaymentProcessing(res)) return { state: 'processing', terminal: false, messageKey: 'payProcessingBody' };
   const terminal = TERMINAL_STATUSES.has(res.status);
   const state: VerifyPayState =
     res.status === 'cancelled' ? 'cancelled'
@@ -233,14 +263,15 @@ export function isSessionGoneError(err: unknown): boolean {
 export type RecoverResult =
   | { kind: 'none' }                        // nothing pending → safe to begin a new checkout
   | { kind: 'receipt'; orderId: string }    // the pending payment succeeded → go to the receipt
+  | { kind: 'processing'; sessionId: string } // paid or being paid → wait and keep checking, never open the page
   | { kind: 'resume'; sessionId: string }   // still unresolved → resume THAT session (never a new charge)
   | { kind: 'cleared' };                    // pending session was terminal → cleared, safe to begin new
 
 /**
  * Resolve any interrupted payment BEFORE a new checkout is begun. Dependency-
  * injected (read / verify / clear) so it is unit-testable without AsyncStorage or
- * Supabase. Guarantees: while a pending session is unresolved it returns 'resume'
- * or 'receipt' (never 'none'/'cleared'), so the caller must NOT open a new charge.
+ * Supabase. Guarantees: while a pending session is unresolved it returns 'resume',
+ * 'processing' or 'receipt' (never 'none'/'cleared'), so the caller must NOT open a new charge.
  */
 export async function recoverPendingSession(deps: {
   read: () => Promise<PendingSession | null>;
@@ -290,6 +321,10 @@ export async function recoverPendingSession(deps: {
     await deps.clear();
     return { kind: 'cleared' };
   }
+
+  // A payment on it is under way or captured. Nothing to abandon and nothing to
+  // reopen, whatever is in the cart now.
+  if (isPaymentProcessing(res)) return { kind: 'processing', sessionId: pending.sessionId };
 
   // Still open, but for a different order than the cart now on screen: the
   // customer gave up on that payment and changed their cart. Ask the server to

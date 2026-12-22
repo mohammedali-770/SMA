@@ -272,9 +272,11 @@ describe('a refused start no longer locks the device out (old builds and new)', 
     // total against the screen, and returns whether or not it reopens it.
     expect(branch).toContain("if (rec.kind === 'resume') {");
     expect(branch).toContain('await runOnlinePayment(rec.sessionId);\n        return;\n      }');
-    // Four returns since audit item 4: receipt, an unreadable resumed total,
-    // a resumed total that differs, and the resume itself.
-    expect(branch.match(/return;/g)).toHaveLength(4);
+    // A payment being processed places nothing either (2026-12-22).
+    expect(branch).toContain("if (rec.kind === 'processing') { showProcessing(rec.sessionId); return; }");
+    // Five returns: receipt, a payment being processed, an unreadable resumed
+    // total, a resumed total that differs, and the resume itself.
+    expect(branch.match(/return;/g)).toHaveLength(5);
   });
 });
 

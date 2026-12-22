@@ -618,6 +618,41 @@ export function invoiceCancelConfirmed(invoice: Record<string, unknown>): boolea
 }
 
 // ---------------------------------------------------------------------------
+// "Is a payment on this invoice being processed right now?"
+// ---------------------------------------------------------------------------
+
+/**
+ * How long a payment that has started but not settled (`initiated`: the bank's
+ * 3-D Secure step) is treated as still being processed. A bank's one-time code
+ * lasts a few minutes, and a customer who really did give up must be able to
+ * pay again soon after. The app only reads the yes/no answer, so this can
+ * change without an app build.
+ */
+export const PAYMENT_PROCESSING_WINDOW_MS = 5 * 60_000;
+
+/**
+ * Does this invoice hold a payment the customer must not be asked to repeat?
+ *
+ *  - money taken or held (`paid`, `captured`, `authorized`): always yes. It
+ *    reaches the app only when OUR confirmation has not finished, and asking
+ *    for a second payment then is the double charge this exists to prevent;
+ *  - ended without money (`failed`, `voided`, `refunded`): no;
+ *  - anything else (`initiated`, or a status we do not know): yes for
+ *    PAYMENT_PROCESSING_WINDOW_MS from its creation, and yes when its age
+ *    cannot be read. The invoice's own expiry bounds that second case.
+ */
+export function invoicePaymentProcessing(invoice: Record<string, unknown>, nowMs: number): boolean {
+  const payments = Array.isArray(invoice?.payments) ? (invoice.payments as Record<string, unknown>[]) : [];
+  return payments.some((p) => {
+    const status = String(p?.status ?? '').toLowerCase();
+    if (status === 'paid' || status === 'captured' || status === 'authorized') return true;
+    if (status === 'failed' || status === 'voided' || status === 'refunded') return false;
+    const createdAt = Date.parse(String(p?.created_at ?? ''));
+    return !Number.isFinite(createdAt) || nowMs - createdAt < PAYMENT_PROCESSING_WINDOW_MS;
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Webhook authentication — a shared secret in the BODY, not a signature.
 // ---------------------------------------------------------------------------
 

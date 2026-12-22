@@ -32,6 +32,7 @@ import {
   closedInvoiceOutcome,
   confirmMessageKey,
   fromMinorUnits,
+  invoicePaymentProcessing,
   isAdminTestInvoice,
   isDeliberateRefusal,
   isGenuineConfirmation,
@@ -596,7 +597,7 @@ export async function verifyMoyasarAttempt(
   admin: SupabaseClient,
   attempt: MoyasarAttempt,
   secretKey: string,
-): Promise<ConfirmResult & { messageKey: string }> {
+): Promise<ConfirmResult & { messageKey: string; processing?: boolean }> {
   const invoiceId = String(attempt.provider_checkout_ref ?? '');
   if (!invoiceId) return { outcome: 'pending', paid: false, messageKey: 'payPending' };
 
@@ -646,7 +647,12 @@ export async function verifyMoyasarAttempt(
   }
 
   const result = await validateAndConfirmMoyasarPayment(admin, attempt, payment);
-  return { ...result, messageKey: confirmMessageKey(payment.status, result.paid) };
+  // Said only when it is true, and only beside an unsettled answer: the app then
+  // waits for this payment instead of offering the payment page again.
+  const processing = !result.paid && invoicePaymentProcessing(invoice, Date.now());
+  return {
+    ...result, messageKey: confirmMessageKey(payment.status, result.paid), ...(processing ? { processing } : {}),
+  };
 }
 
 /**

@@ -38,19 +38,22 @@ export async function savePendingSession(
   at: number,
   cartKey?: string | null,
   checkoutKey?: string | null,
+  cartPrint?: string | null,
 ): Promise<void> {
   if (!userId) return;
   try {
     const storageKey = pendingSessionKey(userId);
     let key = cartKey ?? null;
     let cKey = checkoutKey ?? null;
-    if (cartKey === undefined || checkoutKey === undefined) {
+    let print = cartPrint ?? null;
+    if (cartKey === undefined || checkoutKey === undefined || cartPrint === undefined) {
       const prev = parsePendingSession(await AsyncStorage.getItem(storageKey));
       const same = prev && prev.sessionId === sessionId ? prev : null;
       if (cartKey === undefined) key = same?.cartKey ?? null;
       if (checkoutKey === undefined) cKey = same?.checkoutKey ?? null;
+      if (cartPrint === undefined) print = same?.cartPrint ?? null;
     }
-    await AsyncStorage.setItem(storageKey, serializePendingSession(sessionId, at, key, cKey));
+    await AsyncStorage.setItem(storageKey, serializePendingSession(sessionId, at, key, cKey, print));
   } catch {
     /* ignore */
   }
@@ -111,14 +114,15 @@ export async function clearUnownedPendingSession(): Promise<void> {
 /** The three operations bound to one account, for callers that hold a user id. */
 export interface PendingSessionStore {
   load: () => Promise<PendingSession | null>;
-  save: (sessionId: string, at: number, cartKey?: string | null, checkoutKey?: string | null) => Promise<void>;
+  save: (sessionId: string, at: number, cartKey?: string | null, checkoutKey?: string | null, cartPrint?: string | null) => Promise<void>;
   clear: () => Promise<void>;
 }
 
 export function pendingSessionStoreFor(userId: string | null | undefined): PendingSessionStore {
   return {
     load: () => loadPendingSession(userId),
-    save: (sessionId, at, cartKey, checkoutKey) => savePendingSession(userId, sessionId, at, cartKey, checkoutKey),
+    save: (sessionId, at, cartKey, checkoutKey, cartPrint) =>
+      savePendingSession(userId, sessionId, at, cartKey, checkoutKey, cartPrint),
     clear: () => clearPendingSession(userId),
   };
 }

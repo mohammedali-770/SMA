@@ -1,6 +1,6 @@
 /** Order history with compact status filters and full-width cards. */
 import { router, useFocusEffect } from 'expo-router';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, View } from 'react-native';
 import { AlertIcon, ReceiptIcon } from '../../components/Icons';
 import { Screen } from '../../components/Screen';
@@ -15,6 +15,8 @@ import { mapOrder } from '../../lib/mappers';
 import { orders } from '../../services/api';
 import { makeStyles } from '../../theme/makeStyles';
 import { useThemeColors } from '../../theme/ThemeProvider';
+import { usePaymentTracker } from '../checkout/PaymentTrackerProvider';
+import { PaymentStatusNotice } from '../checkout/view/PaymentStatusNotice';
 import type { Order, OrderStatus } from '../../types/models';
 import { ORDERS_PAGE_LIMIT } from './ordersRefresh';
 import { OrderCard } from './view/OrderCard';
@@ -71,6 +73,12 @@ export function OrdersScreen() {
       void load('focus');
     }, [load]),
   );
+  // A payment confirmed while this list is open has just made a new order.
+  const { notice } = usePaymentTracker();
+  const paidOrderId = notice.kind === 'paid' ? notice.orderId : null;
+  useEffect(() => {
+    if (paidOrderId) void load('focus');
+  }, [paidOrderId, load]);
   const filtered = useMemo(
     () =>
       list.filter((o) =>
@@ -97,6 +105,7 @@ export function OrdersScreen() {
           <Text variant="display" heading={1}>{t('orderHistory')}</Text>
         </View>
       </View>
+      <PaymentStatusNotice />
       {!loading && !error && list.length > 0 ? (
         <ScrollView
           style={styles.filterScroller}

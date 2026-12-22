@@ -46,6 +46,14 @@ describe('savePendingSession keeps a checkout tied to the cart it was begun for'
     expect(await loadPendingSession(A)).toEqual({ sessionId: 's1', at: 20, cartKey: 'cart-meal', checkoutKey: 'chk-pickup' });
   });
 
+  it('records what was in the cart, and a resume keeps it', async () => {
+    await savePendingSession(A, 's1', 10, 'cart-meal', null, 'print-meal');
+    await savePendingSession(A, 's1', 20);
+    expect((await loadPendingSession(A))?.cartPrint).toBe('print-meal');
+    await savePendingSession(A, 's2', 30);
+    expect((await loadPendingSession(A))?.cartPrint).toBeUndefined();
+  });
+
   it('never carries a checkout key over to a different session', async () => {
     await savePendingSession(A, 's1', 10, 'cart-meal', 'chk-pickup');
     await savePendingSession(A, 's2', 20, 'cart-meal');

@@ -99,6 +99,18 @@ export function checkoutSessionKey(cartKey: string, input: CheckoutKeyInput): st
 }
 
 /**
+ * A short, stable mark of what is in the cart (cartOrderSignature, hashed), saved
+ * with a card checkout. Unlike the cart key it survives an app restart, so a
+ * payment confirmed after the app was closed can tell whether the cart still
+ * holds the order it paid for.
+ */
+export function cartFingerprint(cartSignature: string): string {
+  return cyrb128(cartSignature)
+    .map((w) => w.toString(16).padStart(8, '0'))
+    .join('');
+}
+
+/**
  * May the payment page be opened for a session whose server total is
  * `sessionTotal`, while the screen shows `shownTotal`? Only when both are
  * known and equal to the halala. An unreadable total is not a match: the page
