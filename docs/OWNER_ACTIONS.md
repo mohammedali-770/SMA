@@ -3470,6 +3470,12 @@ Arabic word changed. CSV exports stay ungrouped. A guard test fails on
 `toLocaleString()` or a hand-built `Intl.NumberFormat` anywhere else in console
 or app source. The app half reaches customers in the next EAS build.
 
+**Widened 2026-12-22 — a payment still being confirmed** (§88): five
+customer-facing strings, `payProcessingTitle`, `payProcessingBody`,
+`payConfirmedTitle`, `payConfirmedBody` and `payViewOrder`. The text is in
+`PAYMENTS.md` §13. «يرجى عدم الدفع مرة أخرى» is the one that matters most: it is
+what stops a second payment.
+
 ## 36. ~~Two live promo codes~~ — BOTH DEACTIVATED 2026-09-10 (closed)
 
 > **CLOSED on explicit owner approval ("deactivate both promo codes"), 2026-09-10.**
