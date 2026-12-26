@@ -1007,6 +1007,33 @@ dependency changed there; the default branch had passed the day before.
 **Clears the override:** a `simple-plist` or `xcode` release that asks for a
 fixed `plist` itself.
 
+### 4.22 `domutils` through `css-select` (mobile tree) — HIGH — RESOLVED 2026-12-26
+
+Found by the 2026-12-26 security review, by advisories newer than the last
+passing run. All reached through `react-native-svg` 15.16.0, which asks for
+`css-select ^5.1.0`.
+
+- **`css-select` 5.2.2 → 7.0.0, `css-what` 6.2.2 → 8.1.0, `domutils` 3.2.2 →
+  4.1.2, by overrides in `apps/mobile/package.json`.** Six advisories on
+  `domutils` (GHSA-42h4-gpjh-8xhf is the first) and three moderate ones on
+  `css-what`. There is no fixed release on the old majors, and `npm audit`
+  offers only a downgrade of `react-native-svg`.
+- **Not in the app before or after.** Only `react-native-svg/css` imports
+  `css-select`; the app imports the package root (`SocialIcons.tsx`,
+  `SaudiRiyalSymbol.tsx`), which does not reach it.
+- **The new majors are ES modules.** Anyone who starts using
+  `react-native-svg/css` must check that path first.
+- **`terser` 5.51.2 → 5.51.4** (override) and **`node-forge` 1.4.3 → 1.4.5**
+  (lockfile): build tooling, moderate and low.
+- **Web tree, lockfile only:** `glob` 13.0.7, `minimatch` 10.2.6, `semver`
+  6.3.2. All moderate, build tooling. That tree now reports nothing.
+
+What `npm audit` still lists in the mobile tree are moderates of §3.1.
+**Not checked:** an EAS build.
+
+**Clears the overrides:** a `react-native-svg` release that asks for a fixed
+`css-select` itself.
+
 ## 5. Adding or extending an exception
 
 Do not silence an advisory by lowering `--audit-level`, adding `--omit`, or
