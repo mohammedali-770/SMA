@@ -41,6 +41,7 @@ export const BRANCH_CASCADE_TABLES = [
   'branch_reference_entries',
   'branch_reference_reveals',
   'branch_variant_availability',
+  'branch_schedule_state',
 ] as const;
 
 /**

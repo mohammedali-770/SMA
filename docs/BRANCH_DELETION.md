@@ -7,7 +7,7 @@ Administrators can permanently delete a branch from **Dashboard → Branch Manag
   branch name (English or Arabic). The prompt names the branch, states the delete
   cannot be undone, and lists what is deleted with the branch. *(Corrected
   2026-11-26: this named only the delivery area and product-availability
-  settings. Fourteen tables cascade with a branch, listed in
+  settings. Fifteen tables cascade with a branch, listed in
   `BRANCH_CASCADE_TABLES` in `src/lib/branchDeletion.ts` and pinned by
   `branchDeletion.test.ts`: product, add-on and size availability, delivery
   zones and areas, working hours, staff assignments, branch-scoped campaigns
