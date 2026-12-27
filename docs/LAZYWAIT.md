@@ -1,8 +1,8 @@
 # Spicy Meal — Lazywait POS Integration
 
 Server-side order sync to the **Lazywait POS**. The POS this integration talks
-to is the **dev host `https://apiv2-dev.lazywait.com/v1`** — see "Which host is
-live" below; it is the real POS for this branch, not a staging convenience.
+to is the **production host `https://apiv2.lazywait.com/v1`**, since 2026-12-27 —
+see "Which host is live" below.
 Supabase / `place_order` stays the **source of truth** for order creation,
 pricing, VAT, coupon, loyalty and order state. Lazywait is a sync **destination**
 only — a Lazywait failure NEVER blocks or alters a customer order.
@@ -21,7 +21,18 @@ only — a Lazywait failure NEVER blocks or alters a customer order.
   in the Lazywait portal and store it via the admin card / SQL below.
 
 ## Which host is live — read before changing `base_url`
-**The live POS is the DEV host** (`https://apiv2-dev.lazywait.com/v1`). Confirmed
+**The live POS is the PRODUCTION host, `https://apiv2.lazywait.com/v1`, since
+2026-12-27.** The owner saved the production address, client ID and key in the
+console that day, and pulled and imported the production branches and menu. The
+branch tills run on the production account: app orders sent to the dev host
+before that date are not in it, so the 2026-08-24 statement below, that the dev
+host was the tills' POS, was wrong for them. The first order sent to production,
+SM-2026-000120, reached the Al Jesh till as ticket #2.
+
+The admin card's placeholder and `IntegrationCard.test.ts` name the production
+host since the same change, and refuse the dev one.
+
+**Superseded 2026-12-27, kept for its history.** The live POS was recorded as the DEV host (`https://apiv2-dev.lazywait.com/v1`). Confirmed
 by the owner on **2026-08-24** and matching the live
 `integration_settings.public_config.base_url` in Production, last written
 2026-07-24. Every pickup order that has synced went there.
@@ -55,7 +66,7 @@ file is applied history and must never be edited; the live row overrides it.
 ## Missing `base_url` fails closed
 Added 2026-08-24, alongside the host correction above.
 
-Because the live POS is the **dev** host, an implicit fallback to
+Because the live POS was then the **dev** host, an implicit fallback to
 `DEFAULT_BASE_URL` was not a safe default — it was a silent redirect of live
 customer orders to the **production** POS. A cleared, blank, whitespace-only or
 **malformed** `public_config.base_url` now **fails closed** instead:
@@ -180,8 +191,8 @@ Set with the admin **Lazywait POS** card, or via SQL (service role / SQL editor)
 select public.upsert_integration_settings(
   'lazywait', 'lazywait', true,
   -- public_config (non-secret): base URL + client id
-  -- base_url is the DEV host — that is the live POS (see "Which host is live")
-  '{"base_url":"https://apiv2-dev.lazywait.com/v1","client_id":"<CLIENT_ID>"}'::jsonb,
+  -- base_url is the PRODUCTION host (see "Which host is live")
+  '{"base_url":"https://apiv2.lazywait.com/v1","client_id":"<CLIENT_ID>"}'::jsonb,
   -- secret_config (server-only): API token + webhook secret (+ optional cron gate)
   '{"api_token":"lw_live_…","webhook_secret":"whsec_…","sync_trigger_secret":"…"}'::jsonb
 );
@@ -464,7 +475,18 @@ instead of the live config row.) Field-by-field state:
   so receipt and ticket read identically. Tier names come from the
   `order_items.variant_name_*` snapshots, so a ticket keeps naming what the
   customer bought even after the catalog changes.
-- `price` is the **server-trusted, VAT-inclusive** item price with the **mapped**
+- **Every price except `total` and `tax` is sent WITHOUT VAT (2026-12-27).** The
+  production POS adds VAT to each line it prints. SM-2026-000120, a 1.00 Ketchup
+  sent at `price` 1.00, printed as 1.15 above a total of 1.00. Orders made on the
+  tills and by Lazywait's own web ordering hold line prices, `subtotal` and
+  `discount` without VAT (total 41.00 = subtotal 35.65 + VAT 5.35). `netOfVat`
+  (`_shared/lazywait.ts`) takes the VAT out, at the rate in
+  `app_settings.vat_percentage` (15 if it cannot be read). Lines and add-ons keep
+  **four** decimals so that adding the VAT back gives the menu price (13.0435 x
+  1.15 = 15.00, where 13.04 gives 14.996); `subtotal`, `discount` and
+  `order_delivery_fee` keep two. What the customer pays does not change. The
+  add-on rule below still holds, before VAT is taken out.
+- `price` is the **server-trusted** item price with the **mapped**
   add-on money subtracted back out. `order_items.unit_price` already includes
   every selected modifier (`place_order` adds them in) and the contract sums
   add-on prices into the order, so sending both un-decomposed would charge
@@ -502,10 +524,11 @@ instead of the live config row.) Field-by-field state:
   separately in `country_code`. E.164 is never sent in `customer_cell`. A number
   we cannot split confidently (non-Saudi, unparseable) sends **neither** field.
 - **Totals ARE sent, since 2026-08-27** — `subtotal`, `discount`, `tax`, `total`
-  and, on a delivery order, `order_delivery_fee`. Each is copied **verbatim**
-  from the order snapshot (`orders.subtotal`, `vat_amount`, `total`,
+  and, on a delivery order, `order_delivery_fee`. `tax` and `total` are copied
+  **verbatim** and the other three without their VAT (above), all from the order
+  snapshot (`orders.subtotal`, `vat_amount`, `total`,
   `delivery_fee`, and the three discount columns summed), so the ticket carries
-  the same numbers as the customer's receipt and nothing is recomputed. `tax` is
+  the same VAT and total as the customer's receipt. `tax` is
   the VAT **contained within** `total`, never added to it. Q9 was answered by a
   printed ticket — see "Order totals printed as 0.00" below. **`tax_percentage`
   is still not sent**: it is optional, `tax` says the same thing, and a
@@ -945,8 +968,9 @@ same numbers on the customer's own receipt, so the ticket cannot disagree with
 what was charged and no new rounding enters the path.
 
 `tax` is the VAT **contained within** `total`, not added to it — the template
-already prints "Total includes VAT". Line prices are **unchanged** and stay
-VAT-inclusive: they match what the customer saw in the app and have printed
+already prints "Total includes VAT". **Superseded 2026-12-27: `subtotal`,
+`discount`, the delivery fee and line prices are now sent without VAT (payload
+section above).** At the time line prices stayed VAT-inclusive: they match what the customer saw in the app and have printed
 correctly for weeks, and re-basing them exclusive would put prices on the ticket
 the customer never agreed to.
 
@@ -961,7 +985,8 @@ Two fields stay deliberately unsent:
   order is *worth* is still not the same as telling the POS it has been
   *settled*, which is why the flag needs the captured payment record.
 
-A comped order now prints `Subtotal 9.00 / Discount 9.00 / Total 0.00` beside the
+A comped order then printed `Subtotal 9.00 / Discount 9.00 / Total 0.00` (since
+2026-12-27 the first two are sent without VAT, 7.83 each) beside the
 COMPLIMENTARY label, which explains itself.
 
 ### Still intentionally NOT sent (do not invent)

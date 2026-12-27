@@ -52,6 +52,7 @@ import {
   lazywaitFetch,
   resolveLazywaitBaseUrl,
   round2,
+  netOfVat,
   serializeCreateOrderItem,
   SOURCE,
   shouldResendCreateOrder,
@@ -424,6 +425,9 @@ export interface CreateOrderRequest {
    */
   money?: CreateOrderMoneyInput | null;
 
+  /** Rate to take out of our VAT-inclusive prices. See `netOfVat`. */
+  vatPercentage?: number | null;
+
   /**
    * Escape hatch for any other assumed field name. Also GATED and always
    * identity-stripped (order_ref/order_id/order_number/order_date removed).
@@ -466,6 +470,7 @@ export function serializeCreateOrder(req: CreateOrderRequest): BuildResult {
     // worker printed correct ones. Caught in review on #277; the "two builders
     // cannot drift" test now supplies `money` so it would fail again.
     money: req.money ?? null,
+    vatPercentage: req.vatPercentage ?? null,
   });
   if (!confirmed.ok || !assumed) return confirmed;
 
@@ -481,7 +486,7 @@ export function serializeCreateOrder(req: CreateOrderRequest): BuildResult {
   if (d) {
     if (d.latitude != null) payload.latitude = d.latitude;      // [ASSUMPTION — not in the contract]
     if (d.longitude != null) payload.longitude = d.longitude;   // [ASSUMPTION — not in the contract]
-    if (d.fee != null) payload.order_delivery_fee = round2(d.fee);  // [Q9]
+    if (d.fee != null) payload.order_delivery_fee = netOfVat(d.fee, req.vatPercentage, 2);  // [Q9]
   }
 
   // Escape hatch — identity fields can never be injected.
@@ -523,6 +528,8 @@ export interface UpdateOrderRequest {
    */
   orderItems: CreateOrderItemInputV2[];
   customerName?: string;
+  /** Rate to take out of our VAT-inclusive prices. See `netOfVat`. */
+  vatPercentage?: number | null;
   allowAssumedFields?: boolean;
   extraAssumedFields?: Record<string, unknown>;
 }
@@ -532,7 +539,7 @@ export function buildUpdateOrderRequest(req: UpdateOrderRequest): LazywaitReques
     client_id: req.clientId,
     // order_items is a FULL replacement (see interface doc). The item shape is
     // the confirmed one — the same single serializer Create Order uses.
-    order_items: req.orderItems.map(serializeCreateOrderItem),
+    order_items: req.orderItems.map((it) => serializeCreateOrderItem(it, req.vatPercentage)),
   };
   if (req.branchId != null && String(req.branchId) !== '') body.branch_id = req.branchId;
   if (req.customerName != null) body.customer_name = req.customerName;

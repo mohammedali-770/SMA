@@ -111,14 +111,12 @@ export const PROVIDER_SPECS: Record<DbIntegrationSetting['provider_type'], Provi
       'مزامنة الطلبات مع الكاشير — على الخادم فقط. الأسرار لا تغادر الخادم أبداً.',
     providerOptions: ['lazywait'],
     publicFields: [
-      // The DEV host is the LIVE POS — owner-confirmed 2026-08-24, and the value
-      // in Production's `integration_settings.public_config.base_url`. This
-      // placeholder used to offer the PRODUCTION host, which `docs/LAZYWAIT.md`
-      // named as the way "the wrong host could get typed back in". The
-      // fail-closed guard rejects a blank or malformed URL; it cannot reject a
-      // well-formed wrong one, so the suggestion itself has to be right.
+      // The production host is the live POS since 2026-12-27 (docs/LAZYWAIT.md,
+      // "Which host is live"). The fail-closed guard rejects a blank or malformed
+      // URL; it cannot reject a well-formed wrong one, so the suggestion itself
+      // has to be right.
       // Pinned by IntegrationCard.test.ts.
-      { key: 'base_url', label: 'API Base URL', labelAr: 'عنوان API الأساسي', type: 'text', placeholder: 'https://apiv2-dev.lazywait.com/v1' },
+      { key: 'base_url', label: 'API Base URL', labelAr: 'عنوان API الأساسي', type: 'text', placeholder: 'https://apiv2.lazywait.com/v1' },
       { key: 'client_id', label: 'Client ID', labelAr: 'معرّف العميل (Client ID)', type: 'text', placeholder: 'vAK1AmUr…' },
     ],
     secretFields: [

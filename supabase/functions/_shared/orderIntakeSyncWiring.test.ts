@@ -221,6 +221,12 @@ describe('targeted kick and deferred off-path work', () => {
     expect(c).not.toContain('timeoutMs: targeted');
   });
 
+  it('gives the ticket builder the VAT rate, so lines go out without VAT', () => {
+    const c = code('lazywait-sync');
+    expect(c).toContain(".select('vat_percentage')");
+    expect(c.slice(c.indexOf('buildCreateOrderPayload({'))).toMatch(/\},\s*vatPercentage,\s*\}\);/);
+  });
+
   it('issues the three per-order reads concurrently', () => {
     const c = code('lazywait-sync');
     expect(c).toMatch(/await Promise\.all\(\[\s*admin\.from\('branches'\)/);
