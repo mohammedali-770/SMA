@@ -13156,11 +13156,12 @@ minute; and a trigger on `branches` that notices when a person opens or closes o
 released apps already obey, so no app update or deploy is needed. It acts when a
 branch's hours start or end. It reopens only a branch it closed itself.
 
-**Applying it changes who is open, at once.** Every branch that has saved hours
+**Applying it changes who is open, at once.** Every branch that has opening hours
 follows them from the apply, whatever state it is in: closed and inside its hours, it
 opens; open and outside them, it closes. The file refuses to land if any branch does
-not match its hours afterwards. A branch with no saved hours (the test branch "###") is
-not touched. Read `is_active` and the hours before applying.
+not match its hours afterwards. A branch with no opening hours is not touched; seven
+closed days count as none, because the console saves those whenever a branch without
+hours is edited (the test branch "###", read live 2026-12-27). Read `is_active` and the hours before applying.
 
 **No existing function is redefined;** `place_order` and `compute_order_snapshot` are
 asserted unmoved. An order already placed, or a card checkout already started, is
@@ -13170,7 +13171,7 @@ treated as it is when a person closes a branch.
 raise no alert. The audit log records each automatic opening and closing with no actor.
 
 **Validation:** `supabase/tests/branch_hours_open_close_test.sql`, 10 cases, on the full
-local chain: 188 migrations, 127 suites, 0 failures. Seven mutants of the functions were
+local chain: 188 migrations, 127 suites, 0 failures. Eight mutants of the functions were
 each caught by the suite. The file was also applied to a copy holding branches that were
 open and closed, inside and outside their hours, and with no hours; each ended as described.
 

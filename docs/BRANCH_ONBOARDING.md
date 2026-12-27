@@ -70,7 +70,7 @@ Set each order type deliberately.
 - A branch a person closes stays closed until a person opens it. The hours then take over again.
 - To keep a branch closed that has already closed for the night, open it and close it again.
 - A branch a person opens outside its hours stays open until its next closing time.
-- A branch with no saved hours is opened and closed by hand. A new branch starts closed: save its hours, then open it once.
+- A branch with no opening hours, or with all seven days marked closed, is opened and closed by hand. A new branch starts closed: save its hours, then open it once.
 
 Checklist:
 

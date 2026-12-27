@@ -219,7 +219,11 @@ begin
   end if;
 
   v_after := public.operations_health_summary();
-  if v_after is distinct from v_before then
+  -- The database's own size is not the prune's doing: this file's inserts can carry
+  -- it over a whole megabyte between the two reads, so it is left out.
+  if regexp_replace(v_after::text, '"database_size_(mb|percent)": [0-9.]+', '', 'g')
+     is distinct from
+     regexp_replace(v_before::text, '"database_size_(mb|percent)": [0-9.]+', '', 'g') then
     raise exception 'A: the health summary changed: before % / after %', v_before, v_after;
   end if;
 
