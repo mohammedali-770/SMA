@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **188**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261219120000_branch_hours_open_close.sql`.
+Migration files in the repository: **189**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261220120000_pos_payment_status.sql`.
 
 ## Tables
 
@@ -83,6 +83,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `otp_challenges` | `20260710140000_whatsapp_otp.sql` | 1 | **none declared** |
 | `otp_send_reservations` | `20260831130000_otp_login_rate_limit.sql` | 0 | **none declared** |
 | `payment_records` | `20260707121300_payments_and_sync.sql` | 4 | 1 |
+| `pos_payment_checks` | `20261220120000_pos_payment_status.sql` | 0 | **none declared** |
 | `product_modifier_groups` | `20260707120200_catalog.sql` | 0 | 1 |
 | `product_variants` | `20260824120000_product_variants.sql` | 0 | 4 |
 | `products` | `20260707120200_catalog.sql` | 5 | 3 |
@@ -165,6 +166,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `claim_operations_alert_emails` | 1 | `20260903120000_operations_alert_email_dispatch.sql` |
 | `claim_order_refund` | 4 | `20261022120000_pos_resend_refund_guards.sql` |
 | `claim_payment_reconcile_batch` | 1 | `20261202120000_payment_reconcile_sweep.sql` |
+| `claim_pos_payment_checks` | 1 | `20261220120000_pos_payment_status.sql` |
 | `claim_pos_sync_notification` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
 | `clear_branch_delivery_pause` | 1 | `20260820120500_branch_delivery_rpcs.sql` |
 | `clear_branch_delivery_zone` | 1 | `20260710120000_delivery_zones.sql` |
@@ -309,6 +311,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `point_in_active_delivery_zone` | 1 | `20260710120000_delivery_zones.sql` |
 | `pos_confirmation_channel_active` | 1 | `20260724120000_order_confirmation_state_machine.sql` |
 | `pos_next_attempt_at` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
+| `pos_payment_checks_due` | 1 | `20261220120000_pos_payment_status.sql` |
 | `pos_sync_status_matches` | 2 | `20261207120000_pos_failed_matches_unscheduled_failed.sql` |
 | `preview_loyalty_points` | 1 | `20260908120000_loyalty_item_exclusion.sql` |
 | `profile_name_has_control_chars` | 1 | `20261005120000_server_input_bounds.sql` |
@@ -320,6 +323,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `record_admin_action` | 1 | `20261007120000_audit_trail.sql` |
 | `record_lazywait_sync` | 3 | `20260721130000_lazywait_synced_ref_guard.sql` |
 | `record_order_sync` | 1 | `20260707121300_payments_and_sync.sql` |
+| `record_pos_payment` | 1 | `20261220120000_pos_payment_status.sql` |
 | `record_whatsapp_message` | 1 | `20260710140000_whatsapp_otp.sql` |
 | `refund_retry_delay` | 1 | `20261016120000_refund_retry_backoff.sql` |
 | `register_push_device` | 1 | `20260714090000_push_notifications.sql` |
@@ -330,12 +334,14 @@ A function defined by more than one migration has been redefined; the last defin
 | `request_branch_delivery_pause` | 1 | `20260916120000_branch_delivery_requests.sql` |
 | `request_customer_pos_resend` | 4 | `20261022120000_pos_resend_refund_guards.sql` |
 | `request_lazywait_snooze_sync` | 1 | `20261218120000_lazywait_snooze_webhook.sql` |
+| `request_pos_payment_check` | 1 | `20261220120000_pos_payment_status.sql` |
 | `requeue_lazywait_order` | 7 | `20261213120000_requeue_refund_wording.sql` |
 | `resolve_account_deletion_request` | 1 | `20260810120000_account_deletion_manual_review_resolution.sql` |
 | `resolve_branch_delivery_request` | 1 | `20260916120000_branch_delivery_requests.sql` |
 | `return_order_give_up` | 1 | `20261208120000_order_give_up_returns.sql` |
 | `run_lazywait_snooze_sync_if_due` | 1 | `20261218120000_lazywait_snooze_webhook.sql` |
 | `run_loyalty_expiry` | 1 | `20260909120000_loyalty_expiry.sql` |
+| `run_pos_payment_sync_if_due` | 1 | `20261220120000_pos_payment_status.sql` |
 | `save_admin_push_subscription` | 1 | `20260927120000_admin_push_subscriptions.sql` |
 | `set_branch_delivery_pause` | 1 | `20260820120500_branch_delivery_rpcs.sql` |
 | `set_branch_delivery_zone` | 1 | `20260710120000_delivery_zones.sql` |

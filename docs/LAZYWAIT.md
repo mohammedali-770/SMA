@@ -1427,7 +1427,10 @@ Verifies `X-LazyWait-Signature` = HMAC-SHA256 **hex** of the body with the
 webhook secret (checked against the raw body AND re-serialized JSON). Invalid →
 401. Reads `X-LazyWait-Event`; maps `order_ref`→local order and records
 `lazywait_status` (does NOT auto-flip the customer-facing local status). A snooze event
-only asks for a snooze check (*Snoozed items*). Unknown
+only asks for a snooze check (*Snoozed items*). `order.paid` only asks for a payment
+check (*Payments taken at the till*). Each webhook created in Lazywait has its own
+secret, so two are accepted: `webhook_secret` (snoozes) and `webhook_secret_orders`
+(orders). Unknown
 events are verified, logged, and accepted (200) — never throw.
 
 ### Two silent failure modes, fixed 2026-09-02 (source only — see Deployment)
@@ -1703,6 +1706,45 @@ refreshes: when the home menu regains focus, or the app returns to the foregroun
   followed, and staff can close the size in our console. No alert is raised: the
   job is not on the Operations Health list.
 
+## Payments taken at the till (Lazywait to app)
+
+A cash order is paid at the branch or to the driver, by cash or by card, and staff
+record it in Lazywait. The app then marks the order paid and tells the customer
+"Payment received". Owner request 2026-12-27: two of that day's orders were paid in
+Lazywait and still "cash payment required" here. **Not live yet**: steps in
+`OWNER_ACTIONS.md` §95.
+
+**How it works.**
+
+1. Lazywait's *Orders* webhook sends `order.paid` to `lazywait-webhook`, which takes the
+   order reference from it and nothing else.
+2. `request_pos_payment_check` ignores a reference that is not a waiting cash order of
+   ours (the event comes for every till order), or starts `lazywait-payment-sync`.
+3. That function reads the order from Lazywait (`GET /pos/order`). Only `is_paid` exactly
+   true, for the same reference, on an order that is not cancelled, void or refunded,
+   counts as paid.
+4. `record_pos_payment` sets `payment_status` to `paid` and `paid_at`. The method stays
+   "cash", even if the customer paid by card at the till.
+5. `push-dispatch` sends `payment_received` once per order, to devices with order updates on.
+
+**If the event does not come**, a timer looks: every 15 minutes for the order's first 3
+hours, then every 3 hours until 48 hours. That is at most 27 requests for an order nobody
+ever pays, and none once it is paid.
+
+**Rules.**
+
+- Only cash orders. An online order is marked paid by a verified Moyasar payment and by
+  nothing else.
+- A payment found more than 3 hours after the order was placed is recorded without a message.
+- **One way, and never undone.** A payment reversed or refunded in Lazywait later leaves
+  the app's order paid.
+- Loyalty points do not move with this. They are credited on delivery, as before.
+- A lost message is not sent again; the order still shows as paid.
+- No alert is raised if this stops: the job is not on the Operations Health list.
+- The shape of the `order.paid` payload is not documented. The reference is looked for on
+  top and under `order`, `data` and `data.order`; if it is in none, the function's log
+  names the top-level keys, and the timer still finds the payment.
+
 ## Known limitations (confirm with Lazywait)
 - ~~Delivery Create Order schema, addons/modifiers, `price_id`, and
   `customer_cell`/`customer_id` in Create Order are **not confirmed** → not
@@ -1733,7 +1775,10 @@ refreshes: when the home menu regains focus, or the app returns to the foregroun
 - Lazywait Loyalty is **not** used — app loyalty stays internal in Supabase.
 - Lazywait response `total` is ignored; the Supabase order total is authoritative.
 - Webhooks are added per module in Lazywait (*Modules & Webhooks*). The snooze module's
-  events were read on 2026-12-27 (*Snoozed items*); the order events are not confirmed.
+  events were read on 2026-12-27 (*Snoozed items*); the *Orders* module's were read the same day:
+  `order.created`, `order.updated`, `order.paid`, `order.completed`, `order.cancelled` and
+  `order.refunded`. Only `order.paid` is used (*Payments taken at the till*), and no real one
+  has been received yet.
 
 ## Recommended next task
 The single-branch pilot is **done**: catalog mapping, pickup, add-ons, variant

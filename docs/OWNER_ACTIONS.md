@@ -7796,8 +7796,9 @@ section). Only Al Jesh is open in the app until this is done.
    warning, "Non-Taxable" on the receipt), so its till works out the total without VAT.
 3. **Place one order at Al Jesh**, whose till does add VAT, and check that the printed
    line prices match the menu.
-4. **Redeploy `lazywait-sync`** so the customer search may take 6 s instead of 4
-   (`LAZYWAIT.md`, *CRM matching*): your word.
+4. **Done 2026-12-27 08:39:50 UTC:** `lazywait-sync` v35 deployed from `0eddfde` (#647)
+   on the owner's approval, so the customer search may take 6 s instead of 4
+   (`LAZYWAIT.md`, *CRM matching*); 9 files read back byte-identical, `verify_jwt` false.
 5. **Then open the other branches**, each on the owner's word.
 
 ## 90. Follow Lazywait's snoozed items in the app (2026-12-27)
@@ -7880,9 +7881,9 @@ line to change. The bilingual label printed out of order, so the line is now Ara
 only: `عنوان التوصيل: <address>` (`docs/LAZYWAIT.md`). The console's order receipt
 also stops showing the address twice when its name and description are the same text.
 
-1. **Merge the pull request**: your word. The console half goes live with the merge.
-2. **Redeploy `lazywait-sync`**: your word, separately. Until then invoices keep the
-   old line.
+1. **Done 2026-12-27:** #654 merged as `5acbbe0`.
+2. **Done 2026-12-27, about 12:27 UTC:** `lazywait-sync` v36 deployed on the owner's
+   approval; 9 files read back byte-identical, `verify_jwt` false.
 3. **Place one delivery order and read the printed invoice.** Not yet seen on paper.
 
 ## 94. App fixes from the pre-announcement error watch (2026-12-27)
@@ -7905,3 +7906,24 @@ Two fixes in the customer app, found in Sentry and the Supabase logs:
    Developer options, leave the app, return, and press **Sign in**.
 4. **Native read of one new Arabic line:** «طريقة الدفع هذه لم تعد متاحة. اختر طريقة
    أخرى ثم أكّد مرة أخرى.»
+
+## 95. Show payments taken at the till on the order (2026-12-27)
+
+What it does and its rules: `LAZYWAIT.md`, *Payments taken at the till*. Nothing is live yet.
+
+1. **Merge the pull request**: your word. The console gets one new field with it,
+   *Orders Webhook Secret*; nothing else changes.
+2. **Put it live**: your word, naming all of it. In this order: apply `20261220120000`;
+   deploy `push-dispatch`, `lazywait-payment-sync` and `lazywait-webhook`; switch on the
+   cron job `lazywait-payment-sync`. From then the timer finds payments, within about 15
+   minutes. The first run also marks the orders of the last 48 hours that Lazywait says
+   are paid; one placed more than 3 hours earlier gets no message.
+3. **Add the webhook in Lazywait, you:** *Modules & Webhooks*, *Orders*, *Add Webhook*,
+   the same address as the snooze webhook, and only `order.paid` selected (all six are
+   selected at first). Copy the secret it shows once.
+4. **Paste that secret in our console, you:** *Integrations*, *Lazywait POS*, *Orders
+   Webhook Secret*, then save. Leave the other secrets empty; they keep their values.
+5. **Take one real cash payment and check it:** the order shows paid within seconds and
+   the phone gets "Payment received".
+6. **Native read of the new Arabic message:** «تم استلام الدفع ✅» / «تم استلام دفعة طلبك.
+   شكراً لاختيارك سبايسي ميل.» It joins the list in §35.

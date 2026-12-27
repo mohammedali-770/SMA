@@ -247,3 +247,71 @@ describe('lazywait-webhook on a snooze event', () => {
     expect(db.rpcLog).toEqual([]);
   });
 });
+
+describe('lazywait-webhook on order.paid', () => {
+  const REF = 'LW-1001';
+  const ask = () => db.rpcLog.filter((c) => c.name === 'request_pos_payment_check');
+  beforeEach(() => {
+    db.rpcs.request_pos_payment_check = (_db, args) => args.p_ref === REF;
+  });
+
+  it.each([
+    ['on top', { order_ref: REF }],
+    ['under order', { order: { order_ref: REF } }],
+    ['under data', { event: 'order.paid', data: { order_ref: REF } }],
+    ['under data.order', { data: { order: { order_ref: REF } } }],
+  ])('asks for one payment check with the reference %s, and writes nothing itself', async (_n, payload) => {
+    const res = await signed(JSON.stringify({ ...payload, is_paid: true }), SECRET, 'order.paid');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: 'accepted', event: 'order.paid', matched: true });
+    expect(db.rpcLog).toEqual([{ name: 'request_pos_payment_check', args: { p_ref: REF } }]);
+    expectUntouched();
+  });
+
+  it('accepts an order that is not ours and leaves no log row', async () => {
+    const res = await signed(JSON.stringify({ order_ref: 'TILL-7' }), SECRET, 'order.paid');
+    expect(await res.json()).toMatchObject({ matched: false });
+    expectUntouched();
+  });
+
+  it('accepts a payload with no reference and prints key names, never values', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const res = await signed(JSON.stringify({ customer: 'private text' }), SECRET, 'order.paid');
+    expect(res.status).toBe(200);
+    expect(ask()).toEqual([]);
+    expect(warn.mock.calls.flat().join(' ')).toContain('customer');
+    expect(warn.mock.calls.flat().join(' ')).not.toContain('private text');
+    warn.mockRestore();
+  });
+
+  it('answers 500 so Lazywait can retry when the check could not be requested', async () => {
+    db.rpcErrors.request_pos_payment_check = { message: 'boom', code: '57014' };
+    expect((await signed(JSON.stringify({ order_ref: REF }), SECRET, 'order.paid')).status).toBe(500);
+  });
+
+  it('asks for nothing when the signature is wrong', async () => {
+    const res = await signed(JSON.stringify({ order_ref: REF }), 'another-secret', 'order.paid');
+    expect(res.status).toBe(401);
+    expect(db.rpcLog).toEqual([]);
+  });
+});
+
+describe('lazywait-webhook with a second secret for the Orders webhook', () => {
+  const ORDERS_SECRET = 'lw_orders_secret_fixture0000';
+
+  it('accepts either secret and still refuses a third', async () => {
+    db.rows('integration_settings')[0].secret_config = {
+      webhook_secret: SECRET,
+      webhook_secret_orders: ORDERS_SECRET,
+    };
+    expect((await signed(BODY, SECRET)).status).toBe(200);
+    expect((await signed(BODY, ORDERS_SECRET)).status).toBe(200);
+    expect((await signed(BODY, 'a-third-secret')).status).toBe(401);
+  });
+
+  it('works with only the Orders secret saved', async () => {
+    db.rows('integration_settings')[0].secret_config = { webhook_secret_orders: ORDERS_SECRET };
+    expect((await signed(BODY, ORDERS_SECRET)).status).toBe(200);
+    expect((await signed(BODY, SECRET)).status).toBe(401);
+  });
+});

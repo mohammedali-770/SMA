@@ -397,6 +397,54 @@ describe('order_status delivered: a pickup customer is told "Collected"', () => 
   });
 });
 
+// ------------------------------------------------------- payment_received (2026-12-27)
+
+describe('order_status payment_received: a cash order paid at the till', () => {
+  function seedPaid(over: Row = {}, lang: 'en' | 'ar' = 'en'): string {
+    const orderId = crypto.randomUUID();
+    const customerId = crypto.randomUUID();
+    db.rows('orders').push({
+      id: orderId,
+      customer_id: customerId,
+      status: 'preparing',
+      order_type: 'pickup',
+      payment_method: 'cash',
+      payment_status: 'paid',
+      ...over,
+    });
+    device(customerId, orderId, { lang });
+    return orderId;
+  }
+  const tell = (orderId: string, as: 'service' | 'admin' = 'service') =>
+    call({ action: 'order_status', orderId, status: 'payment_received' }, as);
+
+  it('is sent once, whatever step the order is at, in the device language', async () => {
+    const en = seedPaid();
+    await tell(en);
+    await tell(en);
+    await tell(seedPaid({ status: 'delivered', order_type: 'delivery' }, 'ar'));
+    expect(expo.map((m) => [m.title, m.body])).toEqual([
+      ['Payment received ✅', 'Your order is paid. Thank you for choosing Spicy Meal.'],
+      ['تم استلام الدفع ✅', 'تم استلام دفعة طلبك. شكراً لاختيارك سبايسي ميل.'],
+    ]);
+  });
+
+  it.each([
+    ['an unpaid order', { payment_status: 'pending' }],
+    ['an online order', { payment_method: 'online' }],
+    ['a cancelled order', { status: 'cancelled' }],
+  ])('is never sent for %s', async (_name, over) => {
+    await tell(seedPaid(over));
+    expect(expo).toEqual([]);
+  });
+
+  it('cannot be sent by hand, by an administrator either', async () => {
+    const res = await tell(seedPaid(), 'admin');
+    expect(res.status).toBe(400);
+    expect(expo).toEqual([]);
+  });
+});
+
 // --------------------------------------------------------------------------- F-X08-002, drain half
 
 describe('lazywait-sync drain: only an `ok` answer counts as a dispatch', () => {

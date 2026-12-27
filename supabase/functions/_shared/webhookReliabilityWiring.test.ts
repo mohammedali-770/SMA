@@ -44,7 +44,7 @@ describe('lazywait-webhook', () => {
   // THE CASE THAT WOULD HAVE CAUGHT THE ORIGINAL BUG. A 200 tells Lazywait the
   // delivery succeeded, so it never retries and the event is gone for good.
   it('refuses, rather than acknowledges, when the webhook secret is missing', () => {
-    expect(src).toMatch(/if\s*\(!secret\)/);
+    expect(src).toMatch(/if\s*\(secrets\.length === 0\)/);
     expect(src).toMatch(/return json\([^)]*\},\s*503\s*\)/);
     expect(src).not.toMatch(/reason:\s*'webhook secret not configured'[^)]*\},\s*200/);
   });

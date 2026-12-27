@@ -42,6 +42,10 @@ verify_jwt = true
 [functions.lazywait-snooze-sync]
 verify_jwt = false
 
+# Same caller and gate as lazywait-snooze-sync: Postgres, with the shared secret.
+[functions.lazywait-payment-sync]
+verify_jwt = false
+
 # Called by Lazywait POS; authenticated by the HMAC webhook signature.
 [functions.lazywait-webhook]
 verify_jwt = false

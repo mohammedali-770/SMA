@@ -46,6 +46,7 @@ describe('Lazywait base_url placeholder', () => {
     const publicKeys = PROVIDER_SPECS.lazywait.publicFields.map((f) => f.key);
     expect(publicKeys).not.toContain('api_token');
     expect(publicKeys).not.toContain('webhook_secret');
+    expect(publicKeys).not.toContain('webhook_secret_orders');
     expect(publicKeys).not.toContain('sync_trigger_secret');
   });
 });

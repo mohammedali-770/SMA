@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**371 TypeScript test files declaring 5297 test blocks, plus 127 SQL suites.**
+**372 TypeScript test files declaring 5316 test blocks, plus 128 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -144,6 +144,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/place_order_variants_test.sql`
 - `supabase/tests/platform_rollup_suppression_test.sql`
 - `supabase/tests/pos_failed_never_connected_test.sql`
+- `supabase/tests/pos_payment_status_test.sql`
 - `supabase/tests/pos_resend_refund_guards_test.sql`
 - `supabase/tests/product_variants_guest_read_test.sql`
 - `supabase/tests/promo_disclosure_test.sql`
@@ -489,7 +490,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-87 files, 1538 declared test blocks.
+88 files, 1557 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -523,11 +524,12 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/lazywaitGateLogWiring.test.ts` | 6 | lazywait-sync: a gate refusal that writes no row logs the order id |
 | `supabase/functions/_shared/lazywaitOrderPayments.test.ts` | 8 | a card order certain to be paid |
 | `supabase/functions/_shared/lazywaitPaidLookupDeferral.test.ts` | 7 | a card-paid order whose payment lookup fails is deferred, never sent unpaid |
+| `supabase/functions/_shared/lazywaitPaymentSyncHandler.test.ts` | 9 | lazywait-payment-sync |
 | `supabase/functions/_shared/lazywaitReapWithoutWorkerWiring.test.ts` | 2 | the SQL reap matches the worker |
 | `supabase/functions/_shared/lazywaitSnooze.test.ts` | 7 | readLazywaitSnoozes |
 | `supabase/functions/_shared/lazywaitSnoozeSyncHandler.test.ts` | 7 | lazywait-snooze-sync |
 | `supabase/functions/_shared/lazywaitSweepsWiring.test.ts` | 9 | lazywait-sync sweeps run when the integration is off or misconfigured |
-| `supabase/functions/_shared/lazywaitWebhookHandler.test.ts` | 14 | lazywait-webhook gate |
+| `supabase/functions/_shared/lazywaitWebhookHandler.test.ts` | 21 | lazywait-webhook gate |
 | `supabase/functions/_shared/legacyKeyGuard.test.ts` | 6 | the legacy Supabase API keys stay out of the tree |
 | `supabase/functions/_shared/moyasar.test.ts` | 123 | minor units (halalas) |
 | `supabase/functions/_shared/moyasarBindingMismatch.test.ts` | 5 | a paid Moyasar payment that does not match its attempt (%s flow) |
@@ -563,7 +565,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/pushOrderUpdatesPreference.test.ts` | 3 | push-dispatch honours order_updates_enabled = false |
 | `supabase/functions/_shared/pushPosSyncCancelled.test.ts` | 6 | push-dispatch pos_sync: a cancelled order is told nothing about the POS |
 | `supabase/functions/_shared/pushReadyCopyWiring.test.ts` | 5 | push-dispatch ready copy is order-type aware |
-| `supabase/functions/_shared/pushStaleAudienceCopy.test.ts` | 17 | pos_sync: a queued message that has gone stale is closed, not sent |
+| `supabase/functions/_shared/pushStaleAudienceCopy.test.ts` | 20 | pos_sync: a queued message that has gone stale is closed, not sent |
 | `supabase/functions/_shared/rest.test.ts` | 42 | cleanSelect — whitespace stripped exactly as postgrest-js stripped it |
 | `supabase/functions/_shared/restNoSupabaseJs.test.ts` | 5 | order-intake carries no npm dependency |
 | `supabase/functions/_shared/smtpTarget.test.ts` | 33 | parseSmtpTarget |

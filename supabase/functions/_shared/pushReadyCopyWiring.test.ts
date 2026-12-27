@@ -46,7 +46,7 @@ describe('push-dispatch ready copy is order-type aware', () => {
   it('reads order_type on the row it already fetches', () => {
     // Without this the branch has nothing to branch on. It must come from the
     // ORDER ROW, never the request body — otherwise a caller picks the copy.
-    expect(code()).toContain("select('id, customer_id, status, order_type')");
+    expect(code()).toContain("select('id, customer_id, status, order_type, payment_method, payment_status')");
   });
 
   it('selects delivery copy for ready, and only for ready', () => {
