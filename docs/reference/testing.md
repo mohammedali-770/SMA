@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**368 TypeScript test files declaring 5279 test blocks, plus 127 SQL suites.**
+**370 TypeScript test files declaring 5290 test blocks, plus 127 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -317,7 +317,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-162 files, 2168 declared test blocks.
+164 files, 2179 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -381,7 +381,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/view/shared/ModalShell.test.tsx` | 21 | modality is claimed only because it is enforced |
 | `src/components/admin/view/stats/branchSales.test.ts` | 38 | buildBranchSalesRows |
 | `src/components/AuthScreen.test.tsx` | 7 | AuthScreen |
-| `src/components/ObservabilityErrorBoundary.test.tsx` | 4 | admin ObservabilityErrorBoundary |
+| `src/components/ObservabilityErrorBoundary.test.tsx` | 5 | admin ObservabilityErrorBoundary |
 | `src/components/ops/branchConsole.test.ts` | 56 | duration and reason vocabularies |
 | `src/components/ops/BranchConsole.test.tsx` | 43 | BranchConsole |
 | `src/components/ops/BranchDetailPanel.test.tsx` | 2 | BranchDetailPanel contact line (F-X14-007) |
@@ -399,6 +399,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/StaffMfaGate.test.tsx` | 21 | StaffMfaGate |
 | `src/context/AppContext.test.ts` | 18 | ORDER_STATUS_TRANSITIONS |
 | `src/context/consoleLoadWiring.test.ts` | 9 | Lazywait monitor |
+| `src/context/firstOrderLoad.test.tsx` | 1 | first order load |
 | `src/context/signOutWiring.test.ts` | 2 | sign-out only resets the screen after the session really ended |
 | `src/context/staffInitialLoad.test.ts` | 5 | runStaffInitialLoad |
 | `src/design-system/buttonState.test.ts` | 10 | resolveButtonState |
@@ -475,10 +476,11 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/riyadhWindowWiring.test.ts` | 1 | scheduling windows are Riyadh time |
 | `src/lib/roles.test.ts` | 6 | role surface routing |
 | `src/lib/sessionPersistence.test.ts` | 3 | supabase client session persistence |
-| `src/lib/staleAssetRecovery.test.ts` | 15 | failedAssetUrl |
+| `src/lib/staleAssetRecovery.test.ts` | 18 | failedAssetUrl |
 | `src/lib/supabaseKey.test.ts` | 18 | publicSupabaseKey |
 | `src/lib/supportContact.test.ts` | 15 | placeholder guard (no placeholder ever reaches a customer) |
 | `src/lib/vercelConfig.test.ts` | 13 | vercel.json is expressible by this model |
+| `src/lib/vercelIgnoreBuild.test.ts` | 6 | which changes Vercel builds |
 | `src/lib/webBudget.test.ts` | 8 | startupFontNames |
 | `src/lib/westernDigits.guard.test.ts` | 7 | Western digits in source (F-X14-011) |
 | `src/utils/calculations.test.ts` | 80 | getVATBreakdown |

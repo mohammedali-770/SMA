@@ -84,4 +84,5 @@ The *job name* is what GitHub reports as a status check context. When configurin
 - `scripts/lib`
 - `scripts/sync-design-system.mjs` — Mirrors the canonical design-system modules into each app
 - `scripts/test-phone-allowlist.json`
+- `scripts/vercel-ignore-build.mjs` — Vercel's Ignored Build Step (`ignoreCommand` in vercel.json)
 - `scripts/web-budget.mjs` — Web performance budget for the customer app at /app. Fails the build when a shipped artifact grows past its threshold

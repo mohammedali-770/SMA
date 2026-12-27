@@ -305,8 +305,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [authReady, setAuthReady] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserProfile>(GUEST_USER);
-  // Mirror of currentUser for the stable ([]-dep) order fetchers below: they pick
-  // the customer table read or the staff RPC by LIVE role without being recreated
+  // Mirror of currentUser for the stable ([]-dep) order fetchers below: the
+  // poll picks the customer table read or the staff RPC by LIVE role without being recreated
   // on every profile change. Staff order reads go through the SECURITY DEFINER
   // admin RPCs (staff hold no direct privilege on public.orders); a customer
   // reads the column-scoped table. See supabase migration 20260724200000.
@@ -446,9 +446,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
    * `ordersApi.stats` for the aggregate — so nothing left in this list needs to
    * be complete. What reads it now is the live board, which only ever showed
    * recent work anyway.
+   *
+   * The role is an ARGUMENT, not read from `currentUserRef`: the first load runs
+   * before React has rendered the signed-in user, so the ref still holds the
+   * guest, whose role is `customer`. Staff then got the customer projection,
+   * which has no order number, and Live Orders crashed on it until the next poll.
    */
-  const refreshOrders = useCallback(async () => {
-    const rows = currentUserRef.current.role === 'customer'
+  const refreshOrders = useCallback(async (role: UserProfile['role']) => {
+    const rows = role === 'customer'
       ? await ordersApi.listWithItems(ORDERS_POLL_LIMIT)
       : await ordersApi.adminListWithItems(ORDERS_POLL_LIMIT);
     setOrders(rows.map(mapOrder));
@@ -551,7 +556,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       if (user.role === 'customer') {
         selectDefaultBranch(await refreshCatalog());
-        await refreshOrders();
+        await refreshOrders(user.role);
         setAddresses((await addressesApi.listMine()).map(mapAddress));
         setProfiles([user]);
         return;
@@ -567,7 +572,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setProfiles([user]);
       const failure = await runStaffInitialLoad({
         loadCatalog: refreshCatalog,
-        loadOrders: refreshOrders,
+        loadOrders: () => refreshOrders(user.role),
         onCatalog: selectDefaultBranch,
       });
       if (failure !== null) setDataError(failure);

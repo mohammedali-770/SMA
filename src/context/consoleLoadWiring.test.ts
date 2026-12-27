@@ -101,13 +101,13 @@ describe('staff sign-in load', () => {
 
   it('starts catalog and orders together for staff, through runStaffInitialLoad', () => {
     expect(body).toMatch(
-      /runStaffInitialLoad\(\{\s*loadCatalog:\s*refreshCatalog,\s*loadOrders:\s*refreshOrders,\s*onCatalog:\s*selectDefaultBranch/,
+      /runStaffInitialLoad\(\{\s*loadCatalog:\s*refreshCatalog,\s*loadOrders:\s*\(\)\s*=>\s*refreshOrders\(user\.role\),\s*onCatalog:\s*selectDefaultBranch/,
     );
     // The staff arm must not await the catalog and then the orders in series.
     const staffArm = body.slice(body.indexOf("if (user.role === 'customer')"));
     const afterCustomer = staffArm.slice(staffArm.indexOf('return;') + 'return;'.length);
     expect(afterCustomer).not.toMatch(/await refreshCatalog\(\)/);
-    expect(afterCustomer).not.toMatch(/await refreshOrders\(\)/);
+    expect(afterCustomer).not.toMatch(/await refreshOrders\(/);
   });
 
   it('keeps the ops-console roles on the catalog-only path', () => {

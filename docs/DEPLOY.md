@@ -199,7 +199,7 @@ Use Vercel Deployments to verify:
 
 - there is a **Production** deployment, not only Preview deployments;
 - it came from `claude/project-build-ie4b56`;
-- its commit SHA is the release you intend to serve.
+- its commit SHA is the release you intend to serve, or the newest merge that changed the web build (§9: other merges are skipped).
 
 Where the built application embeds the Vercel commit SHA, compare the deployed SHA to the production-branch head. A stale alias should be treated as a release failure.
 
@@ -219,7 +219,7 @@ The SPA catch-all returns `index.html` with HTTP 200 for any unknown application
 
 **A 404 under those prefixes still carries the `immutable` header.** Vercel attaches `headers` by request path before it looks for a file — `vercel build` compiles them to `continue: true` routes ahead of `{ handle: 'filesystem' }` — and `vercel.json` has no way to condition a header on status. A browser can therefore hold a miss for a year. That only matters for a client that asked for a file the current deploy does not have, i.e. a tab that outlived its deploy, and two things cover it:
 
-- the staff console listens for `vite:preloadError` (`src/lib/staleAssetRecovery.ts`): it refetches the failing URL with `cache: 'reload'`, which overwrites the cached miss, then reloads once, guarded by a sessionStorage timestamp so a broken deploy cannot loop. Measured on a local replica of these rules: a chunk cached as 404, restored by a rollback, still failed from cache on a plain request; after the listener ran it loaded, with one reload;
+- the staff console listens for `vite:preloadError` (`src/lib/staleAssetRecovery.ts`): it refetches the failing URL with `cache: 'reload'`, which overwrites the cached miss, then reloads once, guarded by a sessionStorage timestamp so a broken deploy cannot loop. Measured on a local replica of these rules: a chunk cached as 404, restored by a rollback, still failed from cache on a plain request; after the listener ran it loaded, with one reload. If the console still reaches the "Something unexpected went wrong" page, its **Try again** button does the same refetch and reload (`reloadAfterError`);
 - the customer app is one bundle, so it has no lazy chunk to miss. Its only exposure is an `index.html` fetched from one deploy whose entry request lands on the next; a reload fixes that, because `index.html` is revalidated every time.
 
 **Vercel Skew Protection is the complete fix and is an owner option, not configured here.** With it, a client keeps receiving the assets of the deploy it loaded, so a removed chunk is never requested from a deploy that lacks it. It is a project setting in the Vercel dashboard, available by plan, and changing it is a Vercel Production change under CLAUDE.md §5. Nothing in this repository depends on it.
@@ -269,6 +269,19 @@ If production policy is intended to be “deploy only after all CI checks pass,�
 
 Do not enable a second deploy path while auto-deploy is still active and accidentally double-deploy every merge.
 
+### Which pushes Vercel builds (since 2026-12-27)
+
+The free plan allows 100 deployments a day, and it was used up on 2026-12-16. Two settings in `vercel.json` cut the needless ones:
+
+- **`git.deploymentEnabled`: only `claude/project-build-ie4b56` deploys.** A push to any other branch creates no deployment, so pull requests no longer get a Vercel preview. CI still runs the same `npm run build` on every pull request. To get a preview for one branch, add that branch as `true` in its own `vercel.json`, and take the line out before merging. A branch cut before this change keeps its previews until it picks up the new `vercel.json`.
+- **`ignoreCommand`: a merge that changes nothing in the web build is skipped.** `scripts/vercel-ignore-build.mjs` compares the merge with the last successful deployment and skips it only when every changed file is on its list (documents, `supabase/`, workflows, tests, EAS files). A file that is not on the list, or any doubt, builds. A skipped merge shows as **Canceled** in Vercel and **still counts** towards the 100 a day, because Vercel creates the deployment before it asks.
+
+What follows from it:
+
+- Production can be on an older commit than the branch head. That is correct when only skipped merges came after it; the skipped deployment's log names the reason.
+- **To rebuild without a web change** (a published legal document, a changed environment variable): in Vercel, Deployments, open the menu of the newest production deployment, choose **Redeploy** and untick **Use project's Ignore Build Step**. Or put the line `Vercel-Build: force` in the merge's commit message.
+- When a build input moves to a new place, check the list in the script. `src/lib/vercelIgnoreBuild.test.ts` fails if shipped source imports a listed file.
+
 **The gated deploy job runs a pinned Vercel CLI** (`vercel@65.3.1`, pinned 2026-11-10). It used to run `npx vercel@latest` three times with the production token, so whatever release npm served that day would have run next to it. The EAS workflows pin `eas-cli` (25.3.0) and install with `--ignore-scripts`, because `EXPO_TOKEN` is in their environment; the two Supabase workflows pin the Supabase CLI (2.122.0). `scripts/check-workflow-pins.mjs`, run by the `Change-control guard` job, fails on any `latest`. Bump a pin deliberately, in its own commit, and say which version and why — `docs/DEPENDENCY_ADVISORIES.md` §8.
 
 ## 10. Environment-variable changes
@@ -277,7 +290,7 @@ Vite/Expo public env values are build-time inputs. Changing them requires a new 
 
 After changing env values:
 
-1. create/redeploy the intended environment;
+1. create/redeploy the intended environment, with **Use project's Ignore Build Step** unticked (§9);
 2. verify the deployment used the new configuration without leaking values into logs;
 3. verify the production alias moved to the intended artifact only when approved.
 

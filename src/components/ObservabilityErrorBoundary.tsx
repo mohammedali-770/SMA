@@ -5,7 +5,10 @@
  *
  * Deliberate properties (mirrors the mobile boundary contract):
  *  - captures the FIRST error per failure only (no capture loops; the shared
- *    shouldCaptureBoundaryError guard lives in webCore); retry resets it;
+ *    shouldCaptureBoundaryError guard lives in webCore);
+ *  - "Try again" RELOADS the page instead of re-rendering. React keeps a
+ *    rejected lazy import rejected, so a re-render after a missing chunk
+ *    returned straight to this screen;
  *  - never shows a stack trace or technical details;
  *  - static EN + AR copy with correct LTR/RTL direction per line, rendered
  *    outside every provider so a crash during app bootstrap still produces a
@@ -16,16 +19,17 @@
 import React from 'react';
 
 import { captureWebRenderError } from '../lib/observability';
+import { reloadAfterError } from '../lib/staleAssetRecovery';
 
 interface Props { children: React.ReactNode }
-interface State { hasError: boolean }
+interface State { hasError: boolean; error?: unknown; reloading?: boolean }
 
 export class ObservabilityErrorBoundary extends React.Component<Props, State> {
   state: State = { hasError: false };
   private captured = false;
 
-  static getDerivedStateFromError(): State {
-    return { hasError: true };
+  static getDerivedStateFromError(error: unknown): State {
+    return { hasError: true, error };
   }
 
   componentDidCatch(error: unknown, info: { componentStack?: string | null }): void {
@@ -35,8 +39,8 @@ export class ObservabilityErrorBoundary extends React.Component<Props, State> {
   }
 
   private retry = (): void => {
-    this.captured = false;
-    this.setState({ hasError: false });
+    this.setState({ reloading: true });
+    void reloadAfterError(this.state.error);
   };
 
   render(): React.ReactNode {
@@ -58,7 +62,8 @@ export class ObservabilityErrorBoundary extends React.Component<Props, State> {
         <button
           type="button"
           onClick={this.retry}
-          className="ds-motion mt-4 rounded-[var(--radius-ds-md)] bg-ember px-6 py-2.5 text-xs font-bold text-on-ember transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+          disabled={this.state.reloading}
+          className="ds-motion mt-4 rounded-[var(--radius-ds-md)] bg-ember px-6 py-2.5 text-xs font-bold text-on-ember transition-opacity duration-150 hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           Try again · إعادة المحاولة
         </button>

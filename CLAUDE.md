@@ -2305,6 +2305,8 @@ Source contains CI checks and a controlled deployment path, but source cannot pr
 
 **Measured 2026-11-11: a merge reaches production without the gated job.** On the #424 merge (`577e7e7`), `Deploy to Vercel (gated on CI)` was **skipped**, because the repository variable `DEPLOY_GATE_ENABLED` is not `'true'`. By 05:15 UTC production `/app` was nevertheless serving that merge's bundle. So something outside this repository's workflows deploys the default branch, most plausibly Vercel's own Git integration. Until that changes, assume every merge to the default branch ships the web build, `/app` included, and order a migration apply ahead of the merge that needs it. This is dashboard state and can change without a commit. Detail: `docs/DEPLOY.md` §9.
 
+**Since 2026-12-27 a merge that changes nothing in the web build is skipped, and other branches get no preview** (`vercel.json`, `scripts/vercel-ignore-build.mjs`; owner request, "build only when needed"). A web-facing merge still ships as above. A documents-only merge no longer rebuilds the public legal page: add the line `Vercel-Build: force` to its commit message when it must.
+
 Any change to Vercel Production behavior requires explicit owner approval. Follow `docs/OWNER_ACTIONS.md` and `docs/DEPLOY.md`; do not enable a second deployment path blindly and double-deploy every merge.
 
 ## 14. Documentation consistency is part of the change

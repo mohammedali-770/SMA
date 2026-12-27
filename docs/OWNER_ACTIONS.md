@@ -5172,7 +5172,8 @@ gap PG-08 asks you to approve it:
    built, so until then it keeps the cash-only text. Today a merge to the
    default branch is that rebuild (§34; `DEPLOY.md` §9, which says to re-check
    this), for example the pull request that records the publication; that merge
-   is its own approval. Do not add another deploy path. Then have
+   is its own approval. **Since 2026-12-27 a documents-only merge is skipped**, so
+   its commit message must carry the line `Vercel-Build: force` (`DEPLOY.md` §9). Do not add another deploy path. Then have
    `https://app.spicymeal.com.sa/privacy` fetched with `<script>` stripped, as
    §34 did, and check the new version numbers and the "Published documents as
    of" date: one fetch covers every legal URL. Looking at the page normally
