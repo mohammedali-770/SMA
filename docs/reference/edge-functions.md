@@ -23,6 +23,7 @@ Every Deno Edge Function in the repository, what it does, how it reaches product
 | `auth-send-sms-whatsapp` | Supabase Auth **Send SMS Hook** (verify_jwt=false) | by hand | service role |
 | `email-test-config` | ADMIN-only (verify_jwt=true + is_admin check) | by hand | service role |
 | `lazywait-catalog` | admin-initiated, SERVER-SIDE catalog pull | by hand | service role |
+| `lazywait-snooze-sync` | a size snoozed in Lazywait stops selling in the app at that branch, and comes back when the snooze ends (docs/LAZYWAIT.md, "Snoozed items") | by hand | service role |
 | `lazywait-sync` | server-side POS sync worker (invoked by a schedule/cron, NOT by the app). Claims due orders (FOR UPDATE SKIP LOCKED), pushes each to the confirmed… | by hand | service role |
 | `lazywait-webhook` | inbound receiver for Lazywait POS callbacks | by hand | service role |
 | `operations-alert-dispatch` | the thing that finally tells a human | by hand | service role |
@@ -90,6 +91,9 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/lazywaitOrderPayments.test.ts`
 - `_shared/lazywaitPaidLookupDeferral.test.ts`
 - `_shared/lazywaitReapWithoutWorkerWiring.test.ts`
+- `_shared/lazywaitSnooze.test.ts`
+- `_shared/lazywaitSnooze.ts`
+- `_shared/lazywaitSnoozeSyncHandler.test.ts`
 - `_shared/lazywaitSweepsWiring.test.ts`
 - `_shared/lazywaitWebhookHandler.test.ts`
 - `_shared/legacyKeyGuard.test.ts`

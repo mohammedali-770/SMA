@@ -37,6 +37,11 @@ verify_jwt = false
 [functions.lazywait-catalog]
 verify_jwt = true
 
+# Closes in the app the sizes Lazywait has snoozed. Called by pg_cron with the
+# same x-sync-secret as lazywait-sync, failing closed; reads from Lazywait only.
+[functions.lazywait-snooze-sync]
+verify_jwt = false
+
 # Called by Lazywait POS; authenticated by the HMAC webhook signature.
 [functions.lazywait-webhook]
 verify_jwt = false

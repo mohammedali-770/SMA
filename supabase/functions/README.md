@@ -22,6 +22,7 @@ Functions fall into three invocation models:
 | --- | --- | --- | --- |
 | `order-intake` | true | active | Authenticated order-intake/orchestration wrapper around server-authoritative ordering contracts |
 | `lazywait-sync` | false | active | POS synchronization worker with claim/fencing/retry/confirmation-required handling |
+| `lazywait-snooze-sync` | false | written 2026-12-27, not deployed | Closes in the app the sizes Lazywait has snoozed, every 2 minutes (`docs/LAZYWAIT.md`, *Snoozed items*). Fails closed without `x-sync-secret`; reads from Lazywait only |
 | `lazywait-catalog` | true | active | Admin-only Lazywait catalog pull/mapping support |
 | `lazywait-webhook` | false | active | Lazywait callback receiver with signature validation and sanitized handling |
 

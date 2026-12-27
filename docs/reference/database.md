@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **185**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261216120000_erasure_and_retention.sql`.
+Migration files in the repository: **186**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261217120000_lazywait_snooze_sync.sql`.
 
 ## Tables
 
@@ -135,6 +135,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `admin_upsert_branch_reference` | 1 | `20260917120000_branch_reference_entries.sql` |
 | `admin_upsert_branch_working_hours` | 1 | `20260820120500_branch_delivery_rpcs.sql` |
 | `anonymize_account_data` | 6 | `20261216120000_erasure_and_retention.sql` |
+| `apply_lazywait_snoozes` | 1 | `20261217120000_lazywait_snooze_sync.sql` |
 | `assert_order_item_modifier_contract` | 1 | `20260810132000_order_modifier_contract.sql` |
 | `audit_admin_table_change` | 1 | `20261007120000_audit_trail.sql` |
 | `audit_order_status_change` | 1 | `20261007120000_audit_trail.sql` |
@@ -221,6 +222,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `insert_order_from_snapshot` | 8 | `20261205120000_money_path_residuals.sql` |
 | `invoke_account_deletion_processor` | 1 | `20260716180000_account_deletion_scheduler_job.sql` |
 | `invoke_admin_push_dispatch` | 1 | `20260928120000_admin_push_closure_notifications.sql` |
+| `invoke_lazywait_snooze_sync` | 1 | `20261217120000_lazywait_snooze_sync.sql` |
 | `invoke_lazywait_sync_processor` | 2 | `20261204120000_lazywait_reap_when_worker_unreachable.sql` |
 | `invoke_operations_alert_dispatch` | 1 | `20260903130000_operations_alert_dispatch_scheduler.sql` |
 | `invoke_payment_reconcile_processor` | 1 | `20261202120000_payment_reconcile_sweep.sql` |
