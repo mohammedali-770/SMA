@@ -812,8 +812,11 @@ const PAYMENT_LOOKUP_RETRY_MS = 30_000;
  * How long an order waits for the customer search. On the checkout path the
  * customer is waiting too, inside order-intake's 11 s, and the search runs
  * beside the database reads. On the cron path nobody is waiting.
+ *
+ * 6 s since 2026-12-27: the first match in production took 4.0 s, all of the 4 s
+ * it was allowed then, and the rest of that send took about 2.3 s.
  */
-const CRM_TIMEOUT_MS = 4_000;
+const CRM_TIMEOUT_MS = 6_000;
 const CRM_TIMEOUT_CRON_MS = 8_000;
 
 /**

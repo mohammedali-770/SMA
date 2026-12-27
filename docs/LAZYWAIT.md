@@ -1182,10 +1182,11 @@ name from the app, as before.
 - **Only an exact number counts.** The first row whose whole phone number is the
   customer's is used; a partial match, or the same digits under another country
   code, is not. Before, the first row was taken unchecked (audit F-EFL-05-007).
-- **It cannot stop an order.** It runs beside the database reads, for at most 4 s
+- **It cannot stop an order.** It runs beside the database reads, for at most 6 s
   at checkout and 8 s on the cron path. A timeout, a refusal or an answer it
   cannot read means "no match". The cost is that a slow Lazywait can delay the
-  branch number by up to 4 s, inside `order-intake`'s 11 s.
+  branch number by up to 6 s, inside `order-intake`'s 11 s. It was 4 s until the
+  first match in production took 4.0 s (SM-2026-000122, 2026-12-27).
 - **The response format is not documented to us.** A bare list and the usual
   wrappers are accepted. The log line `lazywait-sync.crm` carries the outcome
   (`matched`, `no_match`, `timeout`, `http_403`, `unexpected_response`) and the
@@ -1255,7 +1256,7 @@ the id filter and the ordering; `20261012120000` added the same
 | Claim | `claim_lazywait_sync_one` | `claim_lazywait_sync_batch` |
 | `reap_stale_lazywait_syncs` | runs, **deferred** past the response | runs, awaited |
 | Notification drain | runs, **deferred** past the response | runs, awaited |
-| CRM search | inline, at most 4 s, beside the database reads | the same, at most 8 s |
+| CRM search | inline, at most 6 s, beside the database reads | the same, at most 8 s |
 
 Untargeted is byte-for-byte the old behaviour. Targeted exists because the kick
 used to send `{limit: 5}`, and `claim_lazywait_sync_batch` orders by `created_at`
