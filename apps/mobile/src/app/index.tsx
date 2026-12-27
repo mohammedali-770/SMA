@@ -5,17 +5,18 @@
  * account (App Store 5.1.1(v)); sign-in is asked for where an account is needed
  * — checkout, delivery, orders, profile — and returns there afterwards.
  *
- * The intro continues the native splash rather than replacing it: same cream
- * ground, same warm disc, same mark, same place (app.json, expo-splash-screen).
+ * The intro continues the native splash rather than replacing it: same ground,
+ * same disc, same mark, same place (app.json, expo-splash-screen). Like the
+ * splash it has a light and a dark look, chosen by the DEVICE's setting.
  * The mark then hops, a red ring opens around it, the lockup lifts and the name
  * rises under a short red stroke. It leaves by fading into the app's own
- * ground, so the dark theme is reached without a cut.
+ * ground, which differs only when the customer overrode the theme in Profile.
  */
 import { Image } from 'expo-image';
 import { Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, useColorScheme, View } from 'react-native';
 
 import { useDesignSystemFonts } from '../design-system/fonts';
 import { color, radius, space } from '../design-system/generated/tokens';
@@ -23,6 +24,7 @@ import { Text } from '../design-system/ui/Text';
 import { useI18n } from '../i18n/I18nProvider';
 import { useAuth } from '../store';
 import { makeStyles } from '../theme/makeStyles';
+import { darkPalette } from '../theme/palette';
 
 /**
  * Point sizes shared with the native splash image (scripts/build-logo-mark.mjs;
@@ -36,12 +38,39 @@ const LIFT = 56;
 /** The least time the finished lockup is on screen, so the name can be read. */
 const HOLD_MS = 500;
 
+/**
+ * The two looks. Each must match its native splash: `backgroundColor` in
+ * app.json, and the disc colour in scripts/build-logo-mark.mjs. On the dark
+ * ground the disc is white, because the mark's outline is dark.
+ */
+const LOOKS = {
+  light: {
+    ground: color.appBg,
+    disc: color.appSurface2,
+    accent: color.ember,
+    name: color.appText,
+    since: color.emberText,
+    statusBar: 'dark' as const,
+  },
+  dark: {
+    ground: darkPalette.appBg,
+    disc: darkPalette.onEmber,
+    accent: darkPalette.ember,
+    name: darkPalette.appText,
+    since: darkPalette.emberText,
+    statusBar: 'light' as const,
+  },
+};
+
 const run = (value: Animated.Value, toValue: number, duration: number, easing = Easing.out(Easing.cubic)) =>
   Animated.timing(value, { toValue, duration, easing, useNativeDriver: true });
 
 function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
   const styles = useStyles();
   const { pick } = useI18n();
+  // The device's setting, not the app's theme: the native splash follows the
+  // device, and this screen has to continue it.
+  const look = LOOKS[useColorScheme() === 'dark' ? 'dark' : 'light'];
   // The native splash covers this screen until the fonts are ready. Starting
   // before that would play the animation behind it.
   const { ready: fontsReady } = useDesignSystemFonts();
@@ -107,11 +136,11 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
 
   return (
     <View
-      style={styles.root}
+      style={[styles.root, { backgroundColor: look.ground }]}
       accessible
       accessibilityLabel={pick('Spicy Meal. Since 1997.', 'سبايسي ميل. منذ 1997.')}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={look.statusBar} />
       <Animated.View
         style={[
           styles.lockup,
@@ -122,14 +151,19 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
         ]}
       >
         <View style={styles.copy}>
-          <Animated.View style={[styles.stroke, { opacity: stroke, transform: [{ scaleX: stroke }] }]} />
+          <Animated.View
+            style={[
+              styles.stroke,
+              { backgroundColor: look.accent, opacity: stroke, transform: [{ scaleX: stroke }] },
+            ]}
+          />
           <Animated.View style={rise(name)}>
-            <Text variant="display" align="center" style={styles.name}>
+            <Text variant="display" align="center" style={[styles.name, { color: look.name }]}>
               {pick('Spicy Meal', 'سبايسي ميل')}
             </Text>
           </Animated.View>
           <Animated.View style={rise(since)}>
-            <Text variant="heading" align="center" style={styles.since}>
+            <Text variant="heading" align="center" style={{ color: look.since }}>
               {pick('Since 1997', 'منذ 1997')}
             </Text>
           </Animated.View>
@@ -146,12 +180,13 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
             style={[
               styles.ring,
               {
+                borderColor: look.accent,
                 opacity: ring.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.8, 0] }),
                 transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.45] }) }],
               },
             ]}
           />
-          <View style={styles.disc} />
+          <View style={[styles.disc, { backgroundColor: look.disc }]} />
           <Animated.View
             style={{
               transform: [
@@ -186,9 +221,8 @@ export default function Index() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  // The light theme's colours in both themes, because the native splash has one
-  // ground (`backgroundColor` in app.json). `appGround` is the active theme's.
-  root: { flex: 1, backgroundColor: color.appBg },
+  // Colours come from LOOKS, by the device's setting. `appGround` is the app's.
+  root: { flex: 1 },
   lockup: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const },
   stage: {
     width: LAUNCH_DISC,
@@ -201,7 +235,6 @@ const useStyles = makeStyles((colors) => ({
     width: LAUNCH_DISC,
     height: LAUNCH_DISC,
     borderRadius: LAUNCH_DISC / 2,
-    backgroundColor: color.appSurface2,
   },
   ring: {
     position: 'absolute' as const,
@@ -209,7 +242,6 @@ const useStyles = makeStyles((colors) => ({
     height: LAUNCH_DISC,
     borderRadius: LAUNCH_DISC / 2,
     borderWidth: 2,
-    borderColor: color.ember,
   },
   mark: { width: LAUNCH_MARK, height: LAUNCH_MARK },
   copy: {
@@ -225,11 +257,9 @@ const useStyles = makeStyles((colors) => ({
     width: 44,
     height: 4,
     borderRadius: radius.pill,
-    backgroundColor: color.ember,
     marginBottom: space.s2,
   },
-  name: { fontSize: 34, lineHeight: 46, color: color.appText },
-  since: { color: color.emberText },
+  name: { fontSize: 34, lineHeight: 46 },
   appGround: {
     position: 'absolute' as const,
     top: 0,

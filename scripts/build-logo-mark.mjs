@@ -53,6 +53,7 @@ const TARGETS = [
   { path: join(ROOT, 'assets/logo-mark.png'), size: null },
   { path: join(ROOT, 'apps/mobile/assets/logo-mark.png'), size: UI_SIZE },
   { path: join(ROOT, 'apps/mobile/assets/splash-mark.png'), size: 'splash' },
+  { path: join(ROOT, 'apps/mobile/assets/splash-mark-dark.png'), size: 'splash-dark' },
 ];
 
 /** Luminance at or above this is treated as pure backdrop and fully cleared. */
@@ -250,9 +251,12 @@ const SPLASH_SCALE = 3;
 const SPLASH_CANVAS = 312 * SPLASH_SCALE;
 const SPLASH_DISC = 208 * SPLASH_SCALE;
 const SPLASH_MARK = 150 * SPLASH_SCALE;
-/** `appSurface2` of the light palette (design-system/tokens.ts). */
-const SPLASH_DISC_RGB = [0xff, 0xf0, 0xe1];
-function splashDisc(source) {
+/**
+ * The disc under the mark: `appSurface2` of the light palette on the cream
+ * ground, and white on the dark ground, where the mark's dark outline needs it.
+ */
+const SPLASH_DISC_RGB = { splash: [0xff, 0xf0, 0xe1], 'splash-dark': [0xff, 0xff, 0xff] };
+function splashDisc(source, disc) {
   const mark = downscaleArea(source, SPLASH_MARK);
   const side = SPLASH_CANVAS;
   const out = Buffer.alloc(side * side * 4);
@@ -270,7 +274,7 @@ function splashDisc(source) {
       const a = m < 0 ? 0 : mark.pixels[m + 3] / 255;
       const o = ((y * side) + x) * 4;
       for (let c = 0; c < 3; c++) {
-        out[o + c] = Math.round((a === 0 ? 0 : mark.pixels[m + c] * a) + (SPLASH_DISC_RGB[c] * (1 - a)));
+        out[o + c] = Math.round((a === 0 ? 0 : mark.pixels[m + c] * a) + (disc[c] * (1 - a)));
       }
       out[o + 3] = Math.round(cover * 255);
     }
@@ -284,7 +288,7 @@ const encoded = new Map();
 const markAt = (size) => {
   const key = size ?? 'full';
   if (!encoded.has(key)) {
-    const image = size === 'splash' ? splashDisc(master) : size == null ? master : downscaleArea(master, size);
+    const image = size in SPLASH_DISC_RGB ? splashDisc(master, SPLASH_DISC_RGB[size]) : size == null ? master : downscaleArea(master, size);
     encoded.set(key, encodePng(image));
   }
   return encoded.get(key);
