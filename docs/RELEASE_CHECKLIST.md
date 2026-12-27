@@ -74,7 +74,7 @@ merged straight after a first to need a branch update first.
 
 - [ ] Every check relevant to this PR is green or deliberately not required by the documented gate logic.
 - [ ] No failure is being dismissed as “probably unrelated” without evidence.
-- [ ] Vercel Preview/build completed for web-facing changes.
+- [ ] `Production build (Vite + Expo web export)` is green for web-facing changes. Pull requests get no Vercel preview since 2026-12-27 (`DEPLOY.md` §9).
 - [ ] Review conversations are resolved.
 
 ## 3. Database changes
