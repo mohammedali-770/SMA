@@ -6,8 +6,7 @@
  * OpsConsole, the branch and zone modals). A tab opened before the deploy — an
  * installed console is meant to stay open for web push — still asks for the old
  * names. Vite reports that failure as a `vite:preloadError` event on `window`,
- * and without a listener the panel shows "Something unexpected went wrong",
- * whose "Try again" re-renders the same rejected import and cannot recover.
+ * and without a listener the console shows "Something unexpected went wrong".
  *
  * What this does, once per failure burst:
  *   1. refetches every failing URL with `cache: 'reload'`. The response for a
@@ -23,6 +22,9 @@
  * a loop: a second failure within RELOAD_GUARD_WINDOW_MS of the last reload is
  * left to the error boundary. If sessionStorage cannot be written, the guard
  * cannot work, so nothing is reloaded.
+ *
+ * The boundary's "Try again" runs the same two steps (`repairAndReload`). It
+ * needs no guard: each reload there is a person pressing the button.
  *
  * The event is deliberately NOT cancelled. Cancelling makes Vite resolve the
  * import to `undefined`, which React reports as a different, misleading error;
@@ -98,6 +100,31 @@ export interface RecoveryDeps {
 
 export type RecoveryOutcome = 'scheduled' | 'joined' | 'guarded' | 'no-storage';
 
+/** Steps 1 and 2 above: refetch the failing URLs past the cache, then reload. Never rejects. */
+export async function repairAndReload(
+  urls: string[],
+  deps: Pick<RecoveryDeps, 'fetch' | 'reload' | 'setTimeout'>,
+): Promise<void> {
+  const refetches = urls.map((url) =>
+    deps.fetch(url, { cache: 'reload', credentials: 'same-origin' }).catch(() => undefined),
+  );
+  if (refetches.length > 0) {
+    const timeout = new Promise<void>((resolve) => deps.setTimeout(resolve, REFETCH_TIMEOUT_MS));
+    await Promise.race([Promise.allSettled(refetches), timeout]);
+  }
+  deps.reload();
+}
+
+/** "Try again" on the error page: repair the asset `error` names, if any, and reload. */
+export function reloadAfterError(error: unknown, win: Window = window): Promise<void> {
+  const url = failedAssetUrl(error, win.location.origin);
+  return repairAndReload(url ? [url] : [], {
+    fetch: (u, init) => win.fetch(u, init),
+    reload: () => win.location.reload(),
+    setTimeout: (fn, ms) => win.setTimeout(fn, ms),
+  });
+}
+
 /**
  * A handler for `vite:preloadError` payloads. The first failure of a burst
  * claims the guard and schedules the repair; later ones in the same burst only
@@ -105,15 +132,6 @@ export type RecoveryOutcome = 'scheduled' | 'joined' | 'guarded' | 'no-storage';
  */
 export function createStaleAssetRecovery(deps: RecoveryDeps): (reason: unknown) => RecoveryOutcome {
   let pending: Set<string> | null = null;
-
-  const flush = async (urls: string[]) => {
-    const refetches = urls.map((url) =>
-      deps.fetch(url, { cache: 'reload', credentials: 'same-origin' }).catch(() => undefined),
-    );
-    const timeout = new Promise<void>((resolve) => deps.setTimeout(resolve, REFETCH_TIMEOUT_MS));
-    await Promise.race([Promise.allSettled(refetches), timeout]);
-    deps.reload();
-  };
 
   return (reason) => {
     const url = failedAssetUrl(reason, deps.origin);
@@ -138,7 +156,7 @@ export function createStaleAssetRecovery(deps: RecoveryDeps): (reason: unknown) 
     }
     const burst = new Set<string>(url ? [url] : []);
     pending = burst;
-    deps.setTimeout(() => void flush([...burst]), COLLECT_MS);
+    deps.setTimeout(() => void repairAndReload([...burst], deps), COLLECT_MS);
     return 'scheduled';
   };
 }

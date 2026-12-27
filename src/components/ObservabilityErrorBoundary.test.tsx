@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,6 +13,11 @@ vi.mock('../lib/observability', () => ({
   ) => captureWebRenderError(error, stack, alreadyCaptured),
 }));
 
+const reloadAfterError = vi.fn((_error: unknown) => Promise.resolve());
+vi.mock('../lib/staleAssetRecovery', () => ({
+  reloadAfterError: (error: unknown) => reloadAfterError(error),
+}));
+
 import { ObservabilityErrorBoundary } from './ObservabilityErrorBoundary';
 
 const BOOM_MESSAGE = 'boundary-test: secret-free crash';
@@ -24,6 +29,7 @@ function Boom(): React.ReactElement {
 describe('admin ObservabilityErrorBoundary', () => {
   beforeEach(() => {
     captureWebRenderError.mockClear();
+    reloadAfterError.mockClear();
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
   afterEach(() => {
@@ -76,5 +82,19 @@ describe('admin ObservabilityErrorBoundary', () => {
     const ar = screen.getByText('حدث خطأ غير متوقع');
     expect(ar.getAttribute('dir')).toBe('rtl');
     expect(screen.getByRole('button').textContent).toContain('Try again');
+  });
+
+  it('Try again reloads the page once, passing the error, and does not re-render the children', () => {
+    render(
+      <ObservabilityErrorBoundary>
+        <Boom />
+      </ObservabilityErrorBoundary>,
+    );
+    const captures = captureWebRenderError.mock.calls.length;
+    fireEvent.click(screen.getByRole('button'));
+    fireEvent.click(screen.getByRole('button'));
+    expect(reloadAfterError).toHaveBeenCalledTimes(1);
+    expect((reloadAfterError.mock.calls[0][0] as Error).message).toBe(BOOM_MESSAGE);
+    expect(captureWebRenderError.mock.calls.length).toBe(captures);
   });
 });
