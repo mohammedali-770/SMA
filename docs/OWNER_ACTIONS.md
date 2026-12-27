@@ -7851,8 +7851,8 @@ automatically". Rules: `BRANCH_ONBOARDING.md` §5. Each step is its own approval
 
 | # | Step | Needs |
 | --- | --- | --- |
-| 1 | Merge the pull request | open |
-| 2 | Apply `20261219120000`. It opens and closes branches as it lands | open |
+| 1 | Merge the pull request | done: #648, `aeabbc0` |
+| 2 | Apply `20261219120000`. It opens and closes branches as it lands | done 2026-12-27 10:46:45 UTC; no branch needed changing |
 | 3 | Check the next opening and closing times | open |
 | 4 | Merge the console's new hint under *Working hours* (it says orders are not blocked outside these hours). A merge deploys the console, so it follows step 2 | open |
 
