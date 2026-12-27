@@ -7909,21 +7909,24 @@ Two fixes in the customer app, found in Sentry and the Supabase logs:
 
 ## 95. Show payments taken at the till on the order (2026-12-27)
 
-What it does and its rules: `LAZYWAIT.md`, *Payments taken at the till*. Nothing is live yet.
+What it does and its rules: `LAZYWAIT.md`, *Payments taken at the till*. The timer and
+the webhook are live.
 
-1. **Merge the pull request**: your word. The console gets one new field with it,
-   *Orders Webhook Secret*; nothing else changes.
-2. **Put it live**: your word, naming all of it. In this order: apply `20261220120000`;
-   deploy `push-dispatch`, `lazywait-payment-sync` and `lazywait-webhook`; switch on the
-   cron job `lazywait-payment-sync`. From then the timer finds payments, within about 15
-   minutes. The first run also marks the orders of the last 48 hours that Lazywait says
-   are paid; one placed more than 3 hours earlier gets no message.
-3. **Add the webhook in Lazywait, you:** *Modules & Webhooks*, *Orders*, *Add Webhook*,
-   the same address as the snooze webhook, and only `order.paid` selected (all six are
-   selected at first). Copy the secret it shows once.
-4. **Paste that secret in our console, you:** *Integrations*, *Lazywait POS*, *Orders
-   Webhook Secret*, then save. Leave the other secrets empty; they keep their values.
-5. **Take one real cash payment and check it:** the order shows paid within seconds and
-   the phone gets "Payment received".
+1. **Done 2026-12-27:** #656 merged as `2dd8bd7`.
+2. **Done 2026-12-27, on the owner's card choice naming every step:** `20261220120000`
+   applied at 15:05:05 UTC; `push-dispatch` v21, `lazywait-payment-sync` v1 and
+   `lazywait-webhook` v16 deployed, `verify_jwt` false on all three, every file read back
+   byte-identical; the cron job switched on at 15:16:55 UTC. The first run (15:17) checked
+   five orders and marked SM-2026-000124 and SM-2026-000125 paid. The message for 000124
+   was sent to one phone; the customer of 000125 has no registered phone. Until
+   the webhook is added, a payment shows within about 15 minutes during an order's first
+   3 hours.
+3. **Done 2026-12-27:** the owner added the *Orders* webhook in Lazywait, `order.paid` only.
+4. **Done 2026-12-27 16:26:03 UTC:** its secret saved in our console. Events signed with it
+   were refused (401) before that and accepted from 16:26:11 UTC on; those were till
+   orders, not app orders, so none was marked paid.
+5. **See the first app order paid through the webhook.** The owner chose to watch real
+   orders instead of placing a test (2026-12-27). Expect the order to show paid within
+   seconds and the phone to get "Payment received".
 6. **Native read of the new Arabic message:** «تم استلام الدفع ✅» / «تم استلام دفعة طلبك.
    شكراً لاختيارك سبايسي ميل.» It joins the list in §35.

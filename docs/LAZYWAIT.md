@@ -1711,8 +1711,8 @@ refreshes: when the home menu regains focus, or the app returns to the foregroun
 A cash order is paid at the branch or to the driver, by cash or by card, and staff
 record it in Lazywait. The app then marks the order paid and tells the customer
 "Payment received". Owner request 2026-12-27: two of that day's orders were paid in
-Lazywait and still "cash payment required" here. **Not live yet**: steps in
-`OWNER_ACTIONS.md` §95.
+Lazywait and still "cash payment required" here. **Live since
+2026-12-27**, webhook and timer (`OWNER_ACTIONS.md` §95).
 
 **How it works.**
 
