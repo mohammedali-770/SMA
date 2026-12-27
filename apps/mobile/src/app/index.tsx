@@ -1,120 +1,229 @@
 /**
- * Entry route: branded startup moment, then the tabs — signed in or as a guest.
+ * Entry route: the launch intro, then the tabs — signed in or as a guest.
  *
  * A signed-out customer is NOT sent to login. The menu is browsable without an
  * account (App Store 5.1.1(v)); sign-in is asked for where an account is needed
  * — checkout, delivery, orders, profile — and returns there afterwards.
+ *
+ * The intro continues the native splash rather than replacing it: same red
+ * ground, same white disc, same mark, same place (app.json, expo-splash-screen).
+ * The logo then settles and lifts, the name rises under it, and the disc grows
+ * into the app's own background, so the first screen appears out of the logo.
  */
 import { Image } from 'expo-image';
 import { Redirect } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, View, useWindowDimensions } from 'react-native';
 
-import { radius, space } from '../design-system/generated/tokens';
+import { useDesignSystemFonts } from '../design-system/fonts';
+import { color, space } from '../design-system/generated/tokens';
 import { Text } from '../design-system/ui/Text';
 import { useI18n } from '../i18n/I18nProvider';
 import { useAuth } from '../store';
 import { makeStyles } from '../theme/makeStyles';
 
-const INTRO_MIN_MS = 900;
+/**
+ * Point sizes shared with the native splash image (scripts/build-logo-mark.mjs
+ * and `imageWidth` in app.json). Change all three together, or the logo jumps
+ * at the hand-over.
+ */
+const LAUNCH_DISC = 188;
+const LAUNCH_MARK = 144;
+/** How far the logo rises to make room for the name. */
+const LIFT = 44;
+/** The least time the finished lockup is on screen, so the name can be read. */
+const HOLD_MS = 450;
 
-function BrandIntro() {
+const run = (value: Animated.Value, toValue: number, duration: number, easing = Easing.out(Easing.cubic)) =>
+  Animated.timing(value, { toValue, duration, easing, useNativeDriver: true });
+
+function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
   const styles = useStyles();
   const { pick } = useI18n();
-  const opacity = useRef(new Animated.Value(0)).current;
-  const scale = useRef(new Animated.Value(0.88)).current;
-  const ringScale = useRef(new Animated.Value(0.72)).current;
-  const ringOpacity = useRef(new Animated.Value(0)).current;
+  const { width, height } = useWindowDimensions();
+  // The native splash covers this screen until the fonts are ready. Starting
+  // before that would play the animation behind it.
+  const { ready: fontsReady } = useDesignSystemFonts();
+  const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
+  const [entered, setEntered] = useState(false);
+  const [pop] = useState(() => new Animated.Value(1));
+  const [lift] = useState(() => new Animated.Value(0));
+  const [ring] = useState(() => new Animated.Value(0));
+  const [name] = useState(() => new Animated.Value(0));
+  const [since] = useState(() => new Animated.Value(0));
+  const [grow] = useState(() => new Animated.Value(0));
+  const [leave] = useState(() => new Animated.Value(0));
+
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 320,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.spring(scale, { toValue: 1, friction: 7, tension: 70, useNativeDriver: true }),
-      Animated.sequence([
-        Animated.delay(90),
-        Animated.parallel([
-          Animated.timing(ringScale, {
-            toValue: 1,
-            duration: 520,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-          }),
-          Animated.timing(ringOpacity, { toValue: 0.42, duration: 260, useNativeDriver: true }),
-        ]),
-      ]),
-    ]).start();
-  }, [opacity, ringOpacity, ringScale, scale]);
+    let alive = true;
+    AccessibilityInfo.isReduceMotionEnabled().then(
+      (on) => alive && setReduceMotion(on),
+      () => alive && setReduceMotion(false),
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!fontsReady || reduceMotion === null) return undefined;
+    const enter = reduceMotion
+      ? Animated.parallel([run(name, 1, 200), run(since, 1, 200)])
+      : Animated.parallel([
+          Animated.sequence([
+            run(pop, 0.92, 140, Easing.inOut(Easing.quad)),
+            Animated.spring(pop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }),
+          ]),
+          Animated.sequence([Animated.delay(140), run(ring, 1, 700)]),
+          Animated.sequence([Animated.delay(200), run(lift, 1, 460)]),
+          Animated.sequence([Animated.delay(320), run(name, 1, 380)]),
+          Animated.sequence([Animated.delay(430), run(since, 1, 380)]),
+        ]);
+    if (reduceMotion) lift.setValue(1);
+    enter.start();
+    const timer = setTimeout(() => setEntered(true), (reduceMotion ? 200 : 810) + HOLD_MS);
+    return () => {
+      clearTimeout(timer);
+      enter.stop();
+    };
+  }, [fontsReady, reduceMotion, lift, name, pop, ring, since]);
+
+  const leaving = entered && ready;
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const exit = reduceMotion
+      ? run(leave, 1, 200)
+      : Animated.parallel([
+          run(grow, 1, 480, Easing.inOut(Easing.cubic)),
+          Animated.sequence([Animated.delay(200), run(leave, 1, 240)]),
+        ]);
+    exit.start(({ finished }) => {
+      if (finished) onDone();
+    });
+    return () => exit.stop();
+  }, [leaving, reduceMotion, grow, leave, onDone]);
+
+  const translateY = lift.interpolate({ inputRange: [0, 1], outputRange: [0, -LIFT] });
+  // Far enough to pass the furthest corner from the lifted centre.
+  const cover = (2 * Math.hypot(width / 2, height / 2 + LIFT)) / LAUNCH_DISC + 0.2;
+  const rise = (value: Animated.Value) => ({
+    opacity: value,
+    transform: [{ translateY: value.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }],
+  });
+
   return (
     <View
-      style={styles.introRoot}
+      style={styles.root}
+      accessible
       accessibilityLabel={pick('Spicy Meal. Since 1997.', 'سبايسي ميل. منذ 1997.')}
     >
-      <View style={styles.markStage}>
-        <Animated.View style={[styles.ring, { opacity: ringOpacity, transform: [{ scale: ringScale }] }]} />
-        <Animated.View style={{ opacity, transform: [{ scale }] }}>
+      <StatusBar style="light" />
+      <View style={styles.copy}>
+        <Animated.View style={rise(name)}>
+          <Text variant="display" tone="onEmber" align="center" style={styles.name}>
+            {pick('Spicy Meal', 'سبايسي ميل')}
+          </Text>
+        </Animated.View>
+        <Animated.View style={rise(since)}>
+          <Text variant="heading" tone="onEmber" align="center">
+            {pick('Since 1997', 'منذ 1997')}
+          </Text>
+        </Animated.View>
+      </View>
+      <Animated.View style={[styles.stage, { transform: [{ translateY }] }]}>
+        <Animated.View
+          style={[
+            styles.ring,
+            {
+              opacity: ring.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.55, 0] }),
+              transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.7] }) }],
+            },
+          ]}
+        />
+        <Animated.View style={[styles.disc, { transform: [{ scale: pop }] }]} />
+        <Animated.View
+          style={[
+            styles.disc,
+            styles.appGround,
+            {
+              transform: [{ scale: grow.interpolate({ inputRange: [0, 1], outputRange: [0, cover] }) }],
+            },
+          ]}
+        />
+        <Animated.View
+          style={{
+            opacity: leave.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+            transform: [{ scale: pop }],
+          }}
+        >
           {/* The launch screen's LCP image: eager and high priority on web, or it
               queues behind 700 KB of fonts. Only this mark and the chooser's. */}
           <Image
             source={require('../../assets/logo-mark.png')}
-            style={styles.introMark}
+            style={styles.mark}
             contentFit="contain"
             priority="high"
             loading="eager"
           />
         </Animated.View>
-      </View>
-      <Animated.View style={[styles.introCopy, { opacity }]}>
-        <Text variant="display" align="center">
-          {pick('Spicy Meal', 'سبايسي ميل')}
-        </Text>
-        <Text variant="heading" tone="ember" align="center">
-          {pick('Since 1997', 'منذ 1997')}
-        </Text>
       </Animated.View>
-      <View style={styles.dots} accessibilityElementsHidden>
-        <View style={[styles.dot, styles.dotActive]} />
-        <View style={styles.dot} />
-        <View style={styles.dot} />
-      </View>
+      {reduceMotion ? (
+        <Animated.View pointerEvents="none" style={[styles.fade, styles.appGround, { opacity: leave }]} />
+      ) : null}
     </View>
   );
 }
+
 export default function Index() {
   const { status } = useAuth();
   const [introDone, setIntroDone] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setIntroDone(true), INTRO_MIN_MS);
-    return () => clearTimeout(timer);
-  }, []);
-  if (status === 'loading' || !introDone) return <BrandIntro />;
+  const finishIntro = useCallback(() => setIntroDone(true), []);
+  if (!introDone) return <BrandIntro ready={status !== 'loading'} onDone={finishIntro} />;
   return <Redirect href="/(tabs)" />;
 }
+
 const useStyles = makeStyles((colors) => ({
-  introRoot: {
+  // The base brand red in both themes, because the native splash has one colour.
+  root: {
     flex: 1,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    gap: space.s4,
-    backgroundColor: colors.appBg,
-    paddingHorizontal: space.s5,
+    overflow: 'hidden' as const,
+    backgroundColor: color.ember,
   },
-  markStage: { width: 220, height: 220, alignItems: 'center' as const, justifyContent: 'center' as const },
+  stage: {
+    width: LAUNCH_DISC,
+    height: LAUNCH_DISC,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  disc: {
+    position: 'absolute' as const,
+    width: LAUNCH_DISC,
+    height: LAUNCH_DISC,
+    borderRadius: LAUNCH_DISC / 2,
+    backgroundColor: color.onEmber,
+  },
+  appGround: { backgroundColor: colors.appBg },
   ring: {
     position: 'absolute' as const,
-    width: 190,
-    height: 190,
-    borderRadius: 95,
+    width: LAUNCH_DISC,
+    height: LAUNCH_DISC,
+    borderRadius: LAUNCH_DISC / 2,
     borderWidth: 2,
-    borderColor: colors.ember,
-    backgroundColor: colors.appSurface2,
+    borderColor: color.onEmber,
   },
-  introMark: { width: 150, height: 150 },
-  introCopy: { alignItems: 'center' as const, gap: space.s2 },
-  dots: { flexDirection: 'row' as const, gap: space.s2, marginTop: space.s3 },
-  dot: { width: 7, height: 7, borderRadius: radius.pill, backgroundColor: colors.appLine },
-  dotActive: { width: 24, backgroundColor: colors.ember },
+  mark: { width: LAUNCH_MARK, height: LAUNCH_MARK },
+  copy: {
+    position: 'absolute' as const,
+    top: '50%' as const,
+    left: space.s5,
+    right: space.s5,
+    marginTop: LAUNCH_DISC / 2 - LIFT + space.s5,
+    alignItems: 'center' as const,
+    gap: space.s1,
+  },
+  name: { fontSize: 34, lineHeight: 44 },
+  fade: { position: 'absolute' as const, top: 0, right: 0, bottom: 0, left: 0 },
 }));
