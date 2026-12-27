@@ -35,11 +35,20 @@ vi.mock('../lib/api', async (importOriginal) => {
     ...real,
     auth: {
       ...real.auth,
-      myProfile: async () => ({ id: 'u1', role: m.role, full_name: 'T', email: null, phone: null, loyalty_points: 0 }),
+      myProfile: async () => ({
+        id: 'u1',
+        role: m.role,
+        full_name: 'T',
+        email: null,
+        phone: null,
+        loyalty_points: 0,
+      }),
     },
     catalog: {
       ...real.catalog,
-      all: async () => { throw new Error('catalog not needed here'); },
+      all: async () => {
+        throw new Error('catalog not needed here');
+      },
     },
     orders: { ...real.orders, listWithItems: m.listWithItems, adminListWithItems: m.adminListWithItems },
   };
@@ -47,18 +56,30 @@ vi.mock('../lib/api', async (importOriginal) => {
 
 import { AppProvider, useApp } from './AppContext';
 
-const Numbers = () => <p>{useApp().orders.map((o) => o.orderNumber ?? 'MISSING').join(',')}</p>;
+const Numbers = () => (
+  <p>
+    {useApp()
+      .orders.map((o) => o.orderNumber ?? 'MISSING')
+      .join(',')}
+  </p>
+);
 
 describe('first order load', () => {
   beforeEach(() => {
-    m.adminListWithItems.mockReset().mockResolvedValue([{ id: 'o1', order_number: 'SM-1', created_at: '2026-01-01' }]);
+    m.adminListWithItems
+      .mockReset()
+      .mockResolvedValue([{ id: 'o1', order_number: 'SM-1', created_at: '2026-01-01' }]);
     m.listWithItems.mockReset().mockResolvedValue([{ id: 'o1', created_at: '2026-01-01' }]);
   });
   afterEach(cleanup);
 
   it.each(['admin', 'accountant'])('reads the staff feed for %s', async (role) => {
     m.role = role;
-    render(<AppProvider><Numbers /></AppProvider>);
+    render(
+      <AppProvider>
+        <Numbers />
+      </AppProvider>,
+    );
     expect(await screen.findByText('SM-1')).toBeTruthy();
     expect(m.adminListWithItems).toHaveBeenCalledTimes(1);
     expect(m.listWithItems).not.toHaveBeenCalled();
