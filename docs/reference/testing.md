@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**368 TypeScript test files declaring 5275 test blocks, plus 125 SQL suites.**
+**368 TypeScript test files declaring 5279 test blocks, plus 126 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -93,6 +93,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/lazywait_reap_without_worker_test.sql`
 - `supabase/tests/lazywait_requeue_test.sql`
 - `supabase/tests/lazywait_snooze_sync_test.sql`
+- `supabase/tests/lazywait_snooze_webhook_test.sql`
 - `supabase/tests/lazywait_sync_health_summary_test.sql`
 - `supabase/tests/lazywait_sync_scheduler_test.sql`
 - `supabase/tests/lazywait_variant_import_test.sql`
@@ -484,7 +485,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-87 files, 1534 declared test blocks.
+87 files, 1538 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -522,7 +523,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/lazywaitSnooze.test.ts` | 7 | readLazywaitSnoozes |
 | `supabase/functions/_shared/lazywaitSnoozeSyncHandler.test.ts` | 7 | lazywait-snooze-sync |
 | `supabase/functions/_shared/lazywaitSweepsWiring.test.ts` | 9 | lazywait-sync sweeps run when the integration is off or misconfigured |
-| `supabase/functions/_shared/lazywaitWebhookHandler.test.ts` | 10 | lazywait-webhook gate |
+| `supabase/functions/_shared/lazywaitWebhookHandler.test.ts` | 14 | lazywait-webhook gate |
 | `supabase/functions/_shared/legacyKeyGuard.test.ts` | 6 | the legacy Supabase API keys stay out of the tree |
 | `supabase/functions/_shared/moyasar.test.ts` | 123 | minor units (halalas) |
 | `supabase/functions/_shared/moyasarBindingMismatch.test.ts` | 5 | a paid Moyasar payment that does not match its attempt (%s flow) |

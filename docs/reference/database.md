@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **186**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261217120000_lazywait_snooze_sync.sql`.
+Migration files in the repository: **187**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261218120000_lazywait_snooze_webhook.sql`.
 
 ## Tables
 
@@ -52,6 +52,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `integration_sync_logs` | `20260707121300_payments_and_sync.sql` | 0 | 1 |
 | `lazywait_catalog_items` | `20260708150000_lazywait_catalog_mapping.sql` | 1 | **none declared** |
 | `lazywait_catalog_pulls` | `20260708150000_lazywait_catalog_mapping.sql` | 0 | **none declared** |
+| `lazywait_snooze_sync_state` | `20261218120000_lazywait_snooze_webhook.sql` | 0 | **none declared** |
 | `lazywait_sync_requests` | `20260720120000_lazywait_sync_scheduler.sql` | 0 | **none declared** |
 | `legal_documents` | `20260712140000_legal_documents.sql` | 0 | 5 |
 | `loyalty_multipliers` | `20260910120000_loyalty_multipliers.sql` | 0 | 4 |
@@ -324,10 +325,12 @@ A function defined by more than one migration has been redefined; the last defin
 | `reorder_products` | 1 | `20260827150000_menu_display_order.sql` |
 | `request_branch_delivery_pause` | 1 | `20260916120000_branch_delivery_requests.sql` |
 | `request_customer_pos_resend` | 4 | `20261022120000_pos_resend_refund_guards.sql` |
+| `request_lazywait_snooze_sync` | 1 | `20261218120000_lazywait_snooze_webhook.sql` |
 | `requeue_lazywait_order` | 7 | `20261213120000_requeue_refund_wording.sql` |
 | `resolve_account_deletion_request` | 1 | `20260810120000_account_deletion_manual_review_resolution.sql` |
 | `resolve_branch_delivery_request` | 1 | `20260916120000_branch_delivery_requests.sql` |
 | `return_order_give_up` | 1 | `20261208120000_order_give_up_returns.sql` |
+| `run_lazywait_snooze_sync_if_due` | 1 | `20261218120000_lazywait_snooze_webhook.sql` |
 | `run_loyalty_expiry` | 1 | `20260909120000_loyalty_expiry.sql` |
 | `save_admin_push_subscription` | 1 | `20260927120000_admin_push_subscriptions.sql` |
 | `set_branch_delivery_pause` | 1 | `20260820120500_branch_delivery_rpcs.sql` |

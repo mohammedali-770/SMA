@@ -16,6 +16,12 @@ import { syncLogOutcome } from '../_shared/syncLog.ts';
  * we do NOT auto-flip the customer-facing local order status (that stays
  * admin/workflow driven). Supabase remains the source of truth.
  *
+ * SNOOZE EVENTS (2026-12-27) only ask for a snooze check
+ * (request_lazywait_snooze_sync). Nothing in the payload is trusted or used: the
+ * check reads Lazywait's own menu, so a missing, repeated or reordered event
+ * cannot close or reopen the wrong size. A failed request answers 500, because a
+ * retry is harmless here and the timer is the fallback (docs/LAZYWAIT.md).
+ *
  * verify_jwt = false (config.toml): the caller is Lazywait, authenticated by the
  * signature, not a Supabase user JWT.
  *
@@ -38,6 +44,13 @@ import { syncLogOutcome } from '../_shared/syncLog.ts';
  * signature check. Lazywait retrying a callback we simply have no local order for
  * would achieve nothing.
  */
+const SNOOZE_EVENTS = new Set([
+  'product.snoozed',
+  'product.unsnoozed',
+  'category.snoozed',
+  'category.unsnoozed',
+]);
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -60,7 +73,28 @@ Deno.serve(async (req: Request) => {
   const candidates = [rawBody];
   try { candidates.push(JSON.stringify(JSON.parse(rawBody))); } catch { /* not JSON */ }
   const valid = await verifyWebhookSignature(candidates, signature, secret);
-  if (!valid) return json({ error: 'invalid signature' }, 401);
+  if (!valid) {
+    // Lengths only, so a wrong secret can be told from an unexpected format.
+    console.warn(`lazywait-webhook: refused, signature length ${signature?.length ?? 0} (64 expected)`);
+    return json({ error: 'invalid signature' }, 401);
+  }
+
+  if (SNOOZE_EVENTS.has(event)) {
+    const { data: started, error: requestError } = await admin.rpc('request_lazywait_snooze_sync');
+    const snoozeOutcome = syncLogOutcome(requestError);
+    const { error: snoozeLogError } = await admin.from('integration_sync_logs').insert({
+      provider: 'lazywait',
+      direction: 'webhook',
+      status: snoozeOutcome.status,
+      request: { event, check_started: started === true },
+      error: snoozeOutcome.error,
+    });
+    if (snoozeLogError) {
+      console.error('lazywait-webhook: integration_sync_logs insert failed', syncLogOutcome(snoozeLogError).error);
+    }
+    if (requestError) return json({ error: 'snooze check not requested' }, 500);
+    return json({ status: 'accepted', event }, 200);
+  }
 
   let payload: Record<string, unknown> = {};
   try { payload = JSON.parse(rawBody) as Record<string, unknown>; } catch { payload = {}; }

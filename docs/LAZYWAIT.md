@@ -1417,7 +1417,8 @@ drives the real handlers and finds no POS request on any confirmation, and
 Verifies `X-LazyWait-Signature` = HMAC-SHA256 **hex** of the body with the
 webhook secret (checked against the raw body AND re-serialized JSON). Invalid →
 401. Reads `X-LazyWait-Event`; maps `order_ref`→local order and records
-`lazywait_status` (does NOT auto-flip the customer-facing local status). Unknown
+`lazywait_status` (does NOT auto-flip the customer-facing local status). A snooze event
+only asks for a snooze check (*Snoozed items*). Unknown
 events are verified, logged, and accepted (200) — never throw.
 
 ### Two silent failure modes, fixed 2026-09-02 (source only — see Deployment)
@@ -1659,8 +1660,21 @@ carry none, so a snoozed add-on is not followed.
   includes `lazywait_app`. `APP_SNOOZE_CHANNEL = null` would follow any channel.
 - **A category snooze closes every size in it**; the later end time wins.
 
-**How it runs.** The cron job `lazywait-snooze-sync` calls the function every two
-minutes, with the `x-sync-secret` that `lazywait-sync` uses. The function makes two
+**When it runs.** Written 2026-12-27, not live (`OWNER_ACTIONS.md` §91); until then it is
+every two minutes only. Each check is 2 Lazywait requests, so every two minutes is about
+44,000 a month of the plan's 100,000 (60 a minute, shared with order sending).
+
+- **On an event.** Lazywait's *Snooze & Availability* webhook sends `product.snoozed`,
+  `product.unsnoozed`, `category.snoozed` and `category.unsnoozed` to `lazywait-webhook`.
+  A signed one starts a check at once, and the next minute repeats it in case the menu had
+  not caught up. The payload is not used: the check reads the menu itself.
+- **At most one check per 15 seconds**, however many events arrive.
+- **On a timer**, `lazywait_snooze_sync_state.check_every`: 2 minutes at first, 30 once the
+  webhook is proven. It covers an event that never arrives.
+- `branch.paused` and `branch.resumed` also exist and are **not** followed: a branch
+  paused in Lazywait stays open in the app.
+
+**How it runs.** The cron job `lazywait-snooze-sync` calls the function, with the `x-sync-secret` that `lazywait-sync` uses. The function makes two
 GETs and one call to `apply_lazywait_snoozes`, which writes
 `branch_variant_availability` with `source = 'lazywait'`. The app and
 `place_order` already refuse a closed size there, and an item whose sizes are all
@@ -1707,7 +1721,8 @@ refreshes: when the home menu regains focus, or the app returns to the foregroun
   API is not in the API Documentation page and is not used.
 - Lazywait Loyalty is **not** used — app loyalty stays internal in Supabase.
 - Lazywait response `total` is ignored; the Supabase order total is authoritative.
-- Webhook URL registration method + exact event catalog are not fully confirmed.
+- Webhooks are added per module in Lazywait (*Modules & Webhooks*). The snooze module's
+  events were read on 2026-12-27 (*Snoozed items*); the order events are not confirmed.
 
 ## Recommended next task
 The single-branch pilot is **done**: catalog mapping, pickup, add-ons, variant
