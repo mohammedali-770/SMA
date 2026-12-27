@@ -131,7 +131,7 @@ card **cannot** set: its Lazywait secret fields are `api_token` and
 `webhook_secret` only, so the trigger secret is set in SQL, see the merge form
 below): sign in as an **admin**, go to System → Integrations → **Lazywait POS**
 card, enter:
-- `base_url` = `https://apiv2-dev.lazywait.com/v1`  (public) — **the dev host is the live POS**, see `LAZYWAIT.md` "Which host is live"
+- `base_url` = `https://apiv2.lazywait.com/v1`  (public) — **the production host is the live POS since 2026-12-27**, see `LAZYWAIT.md` "Which host is live"
 - `client_id` = `<CLIENT_ID>`  (public)
 - `api_token` = `<ROTATED_API_TOKEN>`  (secret)
 - `webhook_secret` = `<WEBHOOK_SECRET>`  (secret; optional for pilot)
@@ -155,7 +155,7 @@ Leave **Enabled OFF** for now (map first, enable last).
 update public.integration_settings
    set enabled       = false,   -- flip to true only at GO (§8)
        public_config = jsonb_build_object(
-         'base_url','https://apiv2-dev.lazywait.com/v1','client_id','<CLIENT_ID>'),
+         'base_url','https://apiv2.lazywait.com/v1','client_id','<CLIENT_ID>'),
        secret_config = jsonb_build_object(
          'api_token','<ROTATED_API_TOKEN>',
          'webhook_secret','<WEBHOOK_SECRET>',

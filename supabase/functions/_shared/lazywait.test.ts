@@ -8,7 +8,7 @@ import {
   LAZYWAIT_BASE_URL_HOST_NOT_ALLOWED,
   LAZYWAIT_BASE_URL_INVALID, LAZYWAIT_BASE_URL_NOT_CONFIGURED, LazywaitConfigError, lazywaitFetch, MAX_POS_ATTEMPTS,
   MAX_SYNC_ATTEMPTS, normalizePhone, parseRetryAfterMs, POS_DEADLINE_MINUTES, POS_RETRY_OFFSETS_MIN,
-  resolveLazywaitBaseUrl, round2, mapOrderItemRows, ORDER_ITEM_SELECT, posLineName, shouldResendCreateOrder,
+  netOfVat, resolveLazywaitBaseUrl, round2, mapOrderItemRows, ORDER_ITEM_SELECT, posLineName, shouldResendCreateOrder,
   splitPhoneForPos, STALE_SYNC_TIMEOUT_MINUTES, verifyWebhookSignature, type LazywaitConfig,
 } from './lazywait';
 
@@ -514,6 +514,44 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     expect(r.payload.subtotal).toBe(28.01);
     expect(r.payload.tax).toBe(3.65);
     expect(r.payload.total).toBe(28);
+  });
+
+  it('sends lines, add-ons, subtotal, discount and fee WITHOUT VAT, and total and tax as charged', () => {
+    // SM-2026-000120 printed 1.15 for a 1.00 line: the production POS adds VAT.
+    const r = buildCreateOrderPayload({
+      clientId: 'C', branchId: 'B', orderType: 'delivery', customerName: 'A', vatPercentage: 15,
+      deliveryAddress: { label: 'Home' },
+      items: [{
+        menuItemId: 'I', name: 'Meal', quantity: 1, unitPrice: 18,
+        addons: [{ addonId: 'WEDGES', nameEn: 'Wedges', price: 3 }],
+      }],
+      money: { subtotal: 18, discount: 2.3, tax: 2.7, total: 20.7, deliveryFee: 5 },
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const item = (r.payload.order_items as Array<{ price: number; addons: Array<{ price: number }> }>)[0];
+    expect(item.price).toBe(13.0435);
+    expect(item.addons[0].price).toBe(2.6087);
+    // Adding the VAT back gives the menu prices exactly.
+    expect(round2(item.price * 1.15)).toBe(15);
+    expect(round2(item.addons[0].price * 1.15)).toBe(3);
+    expect(r.payload.subtotal).toBe(15.65);
+    expect(r.payload.discount).toBe(2);
+    expect(r.payload.order_delivery_fee).toBe(4.35);
+    expect(r.payload.total).toBe(20.7);
+    expect(r.payload.tax).toBe(2.7);
+    // The POS's own identity: subtotal - discount + fee + VAT = total.
+    expect(round2(15.65 - 2 + 4.35 + 2.7)).toBe(20.7);
+  });
+
+  it('adds back to the menu price for every whole and half riyal price up to 500', () => {
+    for (let gross = 0.5; gross <= 500; gross += 0.5) {
+      expect(round2(netOfVat(gross, 15, 4) * 1.15)).toBe(gross);
+    }
+  });
+
+  it.each([null, undefined, 0, -15, Number.NaN])('takes nothing out for a rate of %s', (rate) => {
+    expect(netOfVat(28, rate, 2)).toBe(28);
   });
 
   it('BLOCKS an order type it has never seen rather than guessing', () => {

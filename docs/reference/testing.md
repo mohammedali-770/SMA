@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**365 TypeScript test files declaring 5247 test blocks, plus 124 SQL suites.**
+**365 TypeScript test files declaring 5251 test blocks, plus 124 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -483,7 +483,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-84 files, 1506 declared test blocks.
+84 files, 1510 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -506,7 +506,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/emailTestConfigHandler.test.ts` | 11 | email-test-config admin gate |
 | `supabase/functions/_shared/emailTestConfigWiring.test.ts` | 7 | email-test-config validates the SMTP endpoint before connecting |
 | `supabase/functions/_shared/functionRegion.test.ts` | 3 | internalFunctionUrl |
-| `supabase/functions/_shared/lazywait.test.ts` | 107 | buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08-24) |
+| `supabase/functions/_shared/lazywait.test.ts` | 110 | buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08-24) |
 | `supabase/functions/_shared/lazywaitApi.test.ts` | 50 | request serialization — paths/methods/query |
 | `supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts` | 11 | %s base-URL guard |
 | `supabase/functions/_shared/lazywaitCancelledGate.test.ts` | 2 | lazywait-sync, told %s by the gate |
@@ -527,7 +527,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/moyasarRefund.test.ts` | 49 | moyasarRefundUrl / moyasarPaymentUrl |
 | `supabase/functions/_shared/operationsAlertDispatchHandler.test.ts` | 20 | operations-alert-dispatch caller gate |
 | `supabase/functions/_shared/orderIntakeHandler.test.ts` | 12 | order-intake refuses before placing anything |
-| `supabase/functions/_shared/orderIntakeSyncWiring.test.ts` | 35 | order-intake — immediate POS sync, and no premature promise |
+| `supabase/functions/_shared/orderIntakeSyncWiring.test.ts` | 36 | order-intake — immediate POS sync, and no premature promise |
 | `supabase/functions/_shared/paymentAdminTestReturnHandler.test.ts` | 3 | payment-admin-test-return |
 | `supabase/functions/_shared/paymentAfterResponse.test.ts` | 3 | runAfterResponse |
 | `supabase/functions/_shared/paymentInitiateGuards.test.ts` | 11 | no invoice outlives its attempt (C1 part 4) |

@@ -518,6 +518,12 @@ export interface CreateOrderInput {
    * a 28.00 cash order unreadable to the driver.
    */
   money?: CreateOrderMoneyInput | null;
+  /**
+   * The VAT rate our VAT-inclusive prices contain (`app_settings.vat_percentage`,
+   * 15). When set, every price on the ticket except `total` and `tax` is sent
+   * WITHOUT VAT, which is how the production POS stores money. See `netOfVat`.
+   */
+  vatPercentage?: number | null;
 }
 
 /**
@@ -529,7 +535,9 @@ export interface CreateOrderInput {
  * shows. Copying them means the ticket cannot disagree with what was charged,
  * and there is no new rounding anywhere in this path.
  *
- * **Everything here is VAT-INCLUSIVE**, because our prices are. `tax` is the VAT
+ * **Everything here is VAT-INCLUSIVE**, because our prices are; the builder takes
+ * the VAT out of `subtotal`, `discount` and `deliveryFee` when it is given the
+ * rate (`CreateOrderInput.vatPercentage`). `tax` is the VAT
  * *contained within* `total`, not an amount to be added to it — for a 28.00
  * order, `total` 28.00 and `tax` 3.65. The printed template already says
  * "Total includes VAT", which is the same convention.
@@ -646,6 +654,31 @@ function trimToNull(v: string | null | undefined): string | null {
   return s.length ? s : null;
 }
 
+/** Decimals kept on a line price sent without VAT. */
+const LINE_DECIMALS = 4;
+
+/**
+ * A VAT-inclusive amount without its VAT, at the given precision.
+ *
+ * WHY. The production POS (`apiv2.lazywait.com`, in use since 2026-12-27) adds
+ * VAT to every line it prints. The first order sent there, SM-2026-000120, was a
+ * 1.00 Ketchup sent at `price` 1.00: the receipt printed the line as 1.15 above
+ * a total of 1.00. Orders made on the tills and by Lazywait's own web ordering
+ * hold `unit_price`, `subtotal` and `discount` without VAT, and only `total`
+ * with it (41.00 = 35.65 + 5.35), so that is the convention to follow.
+ *
+ * Lines keep four decimals so that adding the VAT back gives the menu price
+ * (13.04 x 1.15 is 14.996; 13.0435 x 1.15 is 15.00).
+ *
+ * No rate, or a rate that is not a positive number, returns the amount as it is.
+ */
+export function netOfVat(gross: number, vatPercentage: number | null | undefined, decimals: number): number {
+  const rate = Number(vatPercentage ?? 0);
+  const net = Number.isFinite(rate) && rate > 0 ? gross / (1 + rate / 100) : gross;
+  const f = 10 ** decimals;
+  return Math.round((net + Number.EPSILON) * f) / f;
+}
+
 /** Total money carried by an item's add-on lines (round2 per line, then summed). */
 function addonsTotal(addons: CreateOrderAddonInput[]): number {
   return addons.reduce(
@@ -750,8 +783,13 @@ export function splitPhoneForPos(
  * `details` and its money stays inside `price` — which is precisely what the
  * pre-add-on worker sent, so the ticket's implied total is unchanged either
  * way: `price + Σ(mapped addon.price × quantity) === unitPrice`.
+ *
+ * With `vatPercentage`, the item price and each add-on price are then sent
+ * without VAT (`netOfVat`), so the same sum holds before VAT.
  */
-export function serializeCreateOrderItem(it: CreateOrderItemInput): Record<string, unknown> {
+export function serializeCreateOrderItem(
+  it: CreateOrderItemInput, vatPercentage?: number | null,
+): Record<string, unknown> {
   const { mapped, unmapped } = partitionAddons(it.addons ?? []);
   const names: Record<string, string> = {};
   const nameEn = trimToNull(it.name);
@@ -765,10 +803,10 @@ export function serializeCreateOrderItem(it: CreateOrderItemInput): Record<strin
     name: it.name,
     names,
     quantity: it.quantity,
-    // Server-trusted, VAT-inclusive, MAPPED add-ons subtracted back out (see
+    // Server-trusted, MAPPED add-ons subtracted back out (see
     // above). An unmapped modifier's money stays here, where it already is.
     // The Lazywait response total is NOT trusted.
-    price: round2(round2(it.unitPrice) - addonsTotal(mapped)),
+    price: netOfVat(round2(round2(it.unitPrice) - addonsTotal(mapped)), vatPercentage, LINE_DECIMALS),
   };
   if (it.menuCategoryId != null && String(it.menuCategoryId) !== '') {
     item.menu_category_id = it.menuCategoryId;
@@ -794,7 +832,7 @@ export function serializeCreateOrderItem(it: CreateOrderItemInput): Record<strin
         names: addonNames,
         quantity: Math.max(1, Number(a.quantity ?? 1)),
       };
-      if (a.price != null) addon.price = round2(a.price);
+      if (a.price != null) addon.price = netOfVat(round2(a.price), vatPercentage, LINE_DECIMALS);
       return addon;
     });
   }
@@ -967,7 +1005,7 @@ export function buildCreateOrderPayload(input: CreateOrderInput): BuildResult {
     client_id: input.clientId,
     branch_id: input.branchId,
     order_type: isDelivery ? 'delivery' : 'pickup',
-    order_items: input.items.map(serializeCreateOrderItem),
+    order_items: input.items.map((it) => serializeCreateOrderItem(it, input.vatPercentage)),
     customer_name: input.customerName || 'Guest',
     source: SOURCE,
   };
@@ -1019,11 +1057,10 @@ export function buildCreateOrderPayload(input: CreateOrderInput): BuildResult {
   // POS that computed a subtotal from the lines would have printed 28.00, since
   // the lines were there at 23.00 and 5.00. **It displays what it is given.**
   //
-  // So every value below is copied VERBATIM from the order snapshot —
-  // `orders.subtotal`, `orders.vat_amount`, `orders.total`, `orders.delivery_fee`
-  // and the three discount columns. Nothing is recomputed here, which is the
-  // whole point: these are the same numbers on the customer's receipt, so the
-  // ticket cannot disagree with what was charged, and no rounding is introduced.
+  // So `total` and `tax` are copied VERBATIM from the order snapshot: they are the
+  // numbers on the customer's receipt, so the ticket cannot disagree with what
+  // was charged. `subtotal`, `discount` and the delivery fee are snapshot values
+  // too, sent without their VAT when the caller gives the rate (`netOfVat`).
   //
   // `tax` is the VAT CONTAINED WITHIN `total`, not an amount added to it. The
   // printed template already says "Total includes VAT".
@@ -1034,9 +1071,8 @@ export function buildCreateOrderPayload(input: CreateOrderInput): BuildResult {
   // print 32.20 on a 28.00 order. Adding an unknown trigger to a customer-facing
   // money figure is not worth the tidiness.
   //
-  // Line prices are UNCHANGED and stay VAT-inclusive. They match what the
-  // customer saw in the app and have printed correctly for weeks; re-basing them
-  // exclusive would put prices on the ticket the customer never agreed to.
+  // Changed 2026-12-27: line prices are sent WITHOUT VAT. The production POS adds
+  // it when it prints, so a VAT-inclusive line printed 15% too high.
   //
   // `is_paid` is sent only when the caller passes `isPaid` (below). The sync
   // worker passes it for a card order whose payment is certain (owner decision
@@ -1047,17 +1083,17 @@ export function buildCreateOrderPayload(input: CreateOrderInput): BuildResult {
     // subtotal and total are ALWAYS sent when money is supplied, including a
     // 0.00 total: a comped order printing `Total 0.00` next to the
     // COMPLIMENTARY label is precisely the intended ticket.
-    payload.subtotal = round2(Number(m.subtotal ?? 0));
+    payload.subtotal = netOfVat(Number(m.subtotal ?? 0), input.vatPercentage, 2);
     payload.total = round2(Number(m.total ?? 0));
     // The rest are omitted when zero, matching every other optional field here:
     // a 0.00 VAT line on a comped ticket is noise, not information.
-    const discount = round2(Number(m.discount ?? 0));
+    const discount = netOfVat(Number(m.discount ?? 0), input.vatPercentage, 2);
     if (discount > 0) payload.discount = discount;
     const tax = round2(Number(m.tax ?? 0));
     if (tax > 0) payload.tax = tax;
     // Contract field is `order_delivery_fee`, NOT `delivery_fee`, and it is
     // meaningless on a pickup ticket.
-    const fee = round2(Number(m.deliveryFee ?? 0));
+    const fee = netOfVat(Number(m.deliveryFee ?? 0), input.vatPercentage, 2);
     if (isDelivery && fee > 0) payload.order_delivery_fee = fee;
   }
 

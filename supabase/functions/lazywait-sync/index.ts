@@ -227,6 +227,17 @@ Deno.serve(async (req: Request) => {
     confirmation_required: 0, dead_letter: 0, blocked: 0, skipped: 0,
   };
 
+  // The VAT our prices contain, which the production POS wants taken out of
+  // every line (netOfVat). Same default as place_order when it cannot be read.
+  let vatPercentage = 15;
+  if (orders.length) {
+    const { data: settings, error: settingsErr } = await admin
+      .from('app_settings').select('vat_percentage').eq('id', true).maybeSingle();
+    const stored = (settings as { vat_percentage?: unknown } | null)?.vat_percentage;
+    if (settingsErr) console.error('lazywait-sync: vat_percentage read failed, using 15:', safeErr(settingsErr.message));
+    else if (stored != null && Number.isFinite(Number(stored))) vatPercentage = Number(stored);
+  }
+
   for (const order of orders) {
     const orderId = String(order.id);
     // Phase marker for THIS attempt: flips true the instant before the request
@@ -407,8 +418,8 @@ Deno.serve(async (req: Request) => {
       //
       // Order TOTALS are passed as of 2026-08-27 (Q9). That is a different
       // thing from `is_paid`: it tells the branch what the order is worth, not
-      // that it has been settled. Every value is a stored snapshot column,
-      // copied verbatim — see the money note in `buildCreateOrderPayload`.
+      // that it has been settled. Every value is a stored snapshot column;
+      // the builder takes the VAT out of all but `total` and `tax`.
       const built = buildCreateOrderPayload({
         clientId: lw.clientId,
         branchId: (branch as { lazywait_branch_id?: string } | null)?.lazywait_branch_id ?? null,
@@ -449,6 +460,7 @@ Deno.serve(async (req: Request) => {
           total: Number(order.total ?? 0),
           deliveryFee: Number(order.delivery_fee ?? 0),
         },
+        vatPercentage,
       });
 
       if (!built.ok) {

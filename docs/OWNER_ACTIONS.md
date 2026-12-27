@@ -7773,6 +7773,19 @@ Read live 2026-12-22 (read-only): `online_payment_enabled` is **false**, the
 Moyasar row is enabled in `test` mode, and the refund and reconciliation jobs are
 active. No captured payment is without its order.
 
+## 89. Lazywait production: line prices without VAT (2026-12-27)
+
+The POS connection moved to Lazywait's production account on 2026-12-27. The
+first order there, SM-2026-000120, printed its 1.00 line as 1.15, because the
+production POS adds VAT to the line prices it receives (`LAZYWAIT.md`, payload
+section). Only Al Jesh is open in the app until this is done.
+
+1. **Deploy `lazywait-sync`** (§5, its own approval), after the pull request that
+   adds `netOfVat` merges. No migration is needed.
+2. **Place one order at Al Jesh** with a priced add-on, and check that the printed
+   line prices match the menu and the total matches the app.
+3. **Then open the other branches**, each on the owner's word.
+
 ## Owner-action closeout rule
 
 When an item is completed:

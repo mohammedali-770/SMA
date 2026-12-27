@@ -27,8 +27,8 @@ fixtures under `supabase/functions/_shared/__fixtures__/lazywait/`.
 - Base URL + `client_id` are non-secret (`integration_settings.public_config`).
 - The API token is a **server-only** `Bearer` secret, injected by `lazywaitFetch`
   and never present in any serialized body/query, log, or client bundle.
-- Environment note: examples use `https://apiv2-dev.lazywait.com/v1`, which is
-  the live POS host for this branch (confirmed 2026-08-24). The `lw_live_` key
+- Environment note: examples use `https://apiv2-dev.lazywait.com/v1`. The live
+  POS host is `https://apiv2.lazywait.com/v1` since 2026-12-27. The `lw_live_` key
   prefix in examples is a placeholder; the real token lives server-side only.
 
 ## Endpoint coverage (27)
@@ -211,7 +211,7 @@ every other field is optional. What `buildCreateOrderPayload` sends today:
 ### Deliberate omissions (confirmed field, not sent)
 | Field | Why not |
 |---|---|
-| ~~`subtotal`, `discount`, `tax`, `total`, `order_delivery_fee`~~ | **NOW SENT (2026-08-27, Q9 answered).** Ticket #3 printed `0.00` for subtotal/VAT/total on an order whose lines were right there at 23.00 and 5.00 — proving the POS **displays** what it is given rather than computing from the lines. All five are copied verbatim from the order snapshot (`orders.subtotal`, `vat_amount`, `total`, `delivery_fee`, and the three discount columns summed). `tax` is the VAT **contained within** `total`; line prices stay VAT-inclusive and unchanged. |
+| ~~`subtotal`, `discount`, `tax`, `total`, `order_delivery_fee`~~ | **NOW SENT (2026-08-27, Q9 answered).** Ticket #3 printed `0.00` for subtotal/VAT/total on an order whose lines were right there at 23.00 and 5.00 — proving the POS **displays** what it is given rather than computing from the lines. All five are copied verbatim from the order snapshot (`orders.subtotal`, `vat_amount`, `total`, `delivery_fee`, and the three discount columns summed). `tax` is the VAT **contained within** `total`. **Changed 2026-12-27:** `subtotal`, `discount`, `order_delivery_fee`, line prices and add-on prices are sent **without VAT**, because the production POS adds it when it prints (`LAZYWAIT.md`, payload section). |
 | `tax_percentage` | Still not sent. Optional, and the explicit `tax` amount says the same thing. A percentage is the one field that could invite the POS to recompute `subtotal × 1.15` and print 32.20 on a 28.00 order. |
 | `is_paid` | **Sent since 2026-11-19, for a card order with a captured payment only** (owner decision; `LAZYWAIT.md` "`is_paid` is sent"; corrected 2026-11-24, this row said "Still not sent"). Every other order omits it. What an order is *worth* is not whether it has been *settled*, which is why the flag needs the captured payment record. |
 | `is_included_in_custom_addons` | Nothing in our data model says whether a modifier came through a custom-addons group. Optional, so omitted rather than guessed. |
@@ -226,7 +226,8 @@ the modifier-inclusive price *and* the add-on lines would charge add-ons twice, 
 the serializer subtracts them back out. The invariant
 `price + Σ(addon.price × addon.quantity) === unit_price` is asserted in
 `lazywait.test.ts` (the sum is over **mapped** add-ons only: an unmapped
-modifier is written into `details` as text and its money stays inside `price`). The Lazywait response total remains **untrusted**.
+modifier is written into `details` as text and its money stays inside `price`).
+Both prices are then sent without VAT, at four decimals (2026-12-27). The Lazywait response total remains **untrusted**.
 
 ---
 
@@ -332,7 +333,10 @@ for the genuinely-assumed remainder.
 | (address/lat-long visibility) | n/a | delivery | **Q8 ANSWERED 2026-08-27, negatively.** A real ticket shows NO address row — `delivery_address` is not rendered. The destination reaches the kitchen only via the `order_details` note, which is why that duplication is permanent. |
 
 ### Other items to confirm
-- **Whether a production host is ever in scope.** The live POS is the dev host,
+- **Answered 2026-12-27: production is the live host.** Create Order, the
+  branch and the menu endpoints work there with the same shapes; the ids differ,
+  so branches and menu were imported again, and line prices had to lose their VAT.
+  The text it answers: the live POS is the dev host,
   so Create Order is documented and exercised on the same environment. If the
   integration is ever pointed at `apiv2.lazywait.com`, none of this is known to
   transfer — the catalog ids (`client_id`, item/addon ids) would differ, and
