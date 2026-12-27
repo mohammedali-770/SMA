@@ -72,10 +72,14 @@ async function post(body: string, headers: Record<string, string> = {}): Promise
   );
 }
 
-async function signed(body: string, secret = SECRET): Promise<Response> {
+async function signed(
+  body: string,
+  secret = SECRET,
+  event = 'order.status_changed',
+): Promise<Response> {
   return post(body, {
     'x-lazywait-signature': await hmacSha256Hex(body, secret),
-    'x-lazywait-event': 'order.status_changed',
+    'x-lazywait-event': event,
   });
 }
 
@@ -201,5 +205,45 @@ describe('lazywait-webhook after a valid signature', () => {
     expect(res.status).toBe(200);
     expect(db.inserts[0].row).toMatchObject({ status: 'failed' });
     expect(db.rows('orders')[0].lazywait_status).toBe('1');
+  });
+});
+
+describe('lazywait-webhook on a snooze event', () => {
+  // An order ref in the payload must not turn a snooze event into an order write.
+  const PAYLOAD = JSON.stringify({ order_ref: 'LW-1001', order_status_id: 9, branch_id: 'b1' });
+  const EVENTS = ['product.snoozed', 'product.unsnoozed', 'category.snoozed', 'category.unsnoozed'];
+
+  it.each(EVENTS)('%s asks for one check and uses nothing from the payload', async (event) => {
+    db.rpcs.request_lazywait_snooze_sync = () => true;
+    const res = await signed(PAYLOAD, SECRET, event);
+    expect(res.status).toBe(200);
+    expect(db.rpcLog.map((c) => c.name)).toEqual(['request_lazywait_snooze_sync']);
+    expect(db.writes).toEqual([]);
+    expect(db.inserts).toHaveLength(1);
+    expect(db.inserts[0].row).toMatchObject({
+      status: 'success',
+      request: { event, check_started: true },
+    });
+    expect(JSON.stringify(db.inserts[0].row)).not.toContain('LW-1001');
+  });
+
+  it('answers 500 so Lazywait can retry when the check could not be requested', async () => {
+    db.rpcErrors.request_lazywait_snooze_sync = { message: 'boom', code: '57014' };
+    const res = await signed(PAYLOAD, SECRET, 'product.snoozed');
+    expect(res.status).toBe(500);
+    expect(db.inserts[0].row).toMatchObject({ status: 'failed' });
+  });
+
+  it('asks for nothing when the signature is wrong', async () => {
+    const res = await signed(PAYLOAD, 'another-secret', 'product.snoozed');
+    expect(res.status).toBe(401);
+    expect(db.rpcLog).toEqual([]);
+    expectUntouched();
+  });
+
+  it('asks for nothing on an order event or a branch pause', async () => {
+    await signed(BODY);
+    await signed(PAYLOAD, SECRET, 'branch.paused');
+    expect(db.rpcLog).toEqual([]);
   });
 });

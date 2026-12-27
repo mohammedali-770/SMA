@@ -16,6 +16,9 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-27: ONE unapplied, `20261218120000_lazywait_snooze_webhook`**
+>   (row 148, §95), written, validated and awaiting approval. 187 repository files /
+>   192 live history rows. The bullet below is the earlier position.
 > - **Current position 2026-12-27, AFTER the apply: 186 repository files / 192 live
 >   history rows / 0 unapplied.** `20261217120000` applied 06:59:09 UTC (live
 >   `20261227065909`, row 147, §94), then its function deployed and its job switched
@@ -2152,6 +2155,7 @@ production.
 | 145 | 20261215120000 | image_url_check_strict | `38ef825a3c96` | 20261215105206 | image_url_check_strict | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-15 10:52:06 UTC** (live `20261215105206`) on the owner's word "apply 20261215120000", after #624 merged as `92fc875`; one call, the merged file sent unchanged. Stored statement sha256 `1ee2d968…` and stored body `md5(prosrc)` `3ddd54ef…` equal the merged file with its `\u` escapes decoded except `\u0080` (row 115's pattern). §92. *As written:* Audit F-DELTA-04-002. Redefines `is_https_image_url(text)` (same signature, `sql`, immutable, parallel safe, search_path empty; grants asserted unchanged): a host is required before a `:port` (1-5 digits), may not start with `.` or hold `:`, and an explicit locale-independent list of invisible, no-break and bidi characters is refused. Drops and re-adds `products_image_url_safe` and `homepage_banners_image_url_safe` validated (same text); refuses first, with counts, if a stored URL fails the new rule. Pre-image `md5(prosrc)` `bd60fcad…` (normalized `aef1f147…`); post-image normalized canonical `2b50266d…`, raw `md5(prosrc)` `7b2be3cc…`, `md5(pg_get_functiondef)` `b1b4014a…` as written with `\u` escapes. Money path asserted. No deploy. |
 | 146 | 20261216120000 | erasure_and_retention | `99a9bf9cb12c` | — | — | — | **B** | — | APPLIED 2026-12-20 ~05:32 UTC (SQL editor); history row `20261216120000` added 05:59 UTC | none | high if `db push` | **APPLIED 2026-12-20 by the owner in the SQL editor; bodies verified (CRLF), job 14 active, no row written; history row added by hand on the owner's choice (version = filename, no statements).** Audit item 22 (F-X06-003, F-X06-004, F-X06-008, F-X15-001), owner decision 2026-12-16. Redefines `anonymize_account_data` (POS free-text error → `cleared_on_account_erasure`; comp audit reason → `cleared on account erasure`; two summary keys), `operations_health_snapshot_internal` and `operations_alerts_derive_pre_stranded` (database size against `operations_alert_settings.database_size_cap_bytes`, default 8 GB, warning at 80%); adds `checkout_sessions.personal_data_cleared_at`, `checkout_snapshot_without_personal_data`, `prune_checkout_session_personal_data` and the cron job `checkout-personal-data-prune` (`25 1 * * *`). Applying it writes no row. Pre-images (normalized) `629070db…`, `3366078f…`, `4eeb1253…`; post-images `493f8a8f…`, `ee153344…`, `d182a29e…`. Money path asserted. No deploy. §93. |
 | 147 | 20261217120000 | lazywait_snooze_sync | `67b45748249b` | 20261227065909 | lazywait_snooze_sync | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 06:59:09 UTC on the owner's card choice naming it by version; stored statement and both bodies equal the merged file; job 15 switched on 07:04 UTC after the deploy.** Owner request 2026-12-27. Adds `apply_lazywait_snoozes(jsonb, text[])` and `invoke_lazywait_snooze_sync()` (both `service_role` only) and the cron job `lazywait-snooze-sync` (`*/2 * * * *`), created INACTIVE. Redefines nothing; six functions asserted unmoved, the money path among them. §94. |
+| 148 | 20261218120000 | lazywait_snooze_webhook | `88ac0f37ba08` | — | — | — | **B** | — | NOT APPLIED | none | high if `db push` | **WRITTEN, awaiting approval.** Owner request 2026-12-27. Adds the closed one-row table `lazywait_snooze_sync_state`, `run_lazywait_snooze_sync_if_due()` and `request_lazywait_snooze_sync()` (both `service_role` only), and re-points the cron job `lazywait-snooze-sync` at the first, every minute. Redefines nothing; four functions asserted unmoved, the money path among them. §95. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13073,5 +13077,29 @@ only collect 404 answers.
 local chain of 186 migrations. Seven mutants of the apply function were each caught: the
 staff-closure guard on both paths, the "seen in the answer" guard, inactive sizes, past end
 times, writes with no change, and reopened sizes.
+
+**Rollback** is in the file's header.
+
+## 95. A Lazywait snooze event starts the snooze check — WRITTEN, NOT APPLIED (ledger row 148)
+
+`20261218120000_lazywait_snooze_webhook`, sha256 `88ac0f37ba08c5efd9ad3660ee7eade0b3f886eb71d02957aba21c68c4b2fa71`.
+Owner request 2026-12-27. Why and how it behaves: `docs/LAZYWAIT.md`, *Snoozed items*.
+
+**It adds** the one-row table `lazywait_snooze_sync_state` (closed to client roles);
+`request_lazywait_snooze_sync()`, which `lazywait-webhook` calls for a signed snooze
+event; and `run_lazywait_snooze_sync_if_due()`, which the cron job
+`lazywait-snooze-sync` now calls every minute. A tick with nothing due contacts nobody.
+
+**Applying it changes no behaviour.** `check_every` starts at 2 minutes, today's pace,
+and the job keeps its active flag. No existing function is redefined: `place_order`,
+`compute_order_snapshot`, `apply_lazywait_snoozes` and `invoke_lazywait_snooze_sync` are
+asserted unmoved.
+
+**Order:** apply, then deploy `lazywait-webhook`. Deployed first, it would answer a
+snooze event with 500. Slowing `check_every` to 30 minutes is a later live write, after
+the webhook is proven (`docs/OWNER_ACTIONS.md` §91).
+
+**Validation:** `supabase/tests/lazywait_snooze_webhook_test.sql`, 9 cases, on the full
+local chain: 187 migrations, 126 suites, 0 failures; the existing-data stage changed no row.
 
 **Rollback** is in the file's header.

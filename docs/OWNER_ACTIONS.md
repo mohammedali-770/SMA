@@ -7807,6 +7807,23 @@ which named all four.
 
 To stop it, switch the job off. Sizes it closed reopen at their own end time.
 
+## 91. Use Lazywait's snooze webhook instead of checking every 2 minutes (2026-12-27)
+
+Why: `LAZYWAIT.md`, *Snoozed items*. The check uses about 44,000 of the plan's 100,000
+requests a month. Each step is its own approval (§5), in this order:
+
+| # | Step | Needs |
+| --- | --- | --- |
+| 1 | Merge the pull request | your word |
+| 2 | Apply `20261218120000` | your word, naming the version |
+| 3 | Deploy `lazywait-webhook` | your word |
+| 4 | In Lazywait, *Modules & Webhooks*, *Snooze & Availability*, **Add Webhook** with the function's address, the four snoozed / unsnoozed events and signature only | you, in Lazywait |
+| 5 | Save the webhook's signing secret as **Webhook Secret** in the console (Settings, Integrations, Lazywait). Never in chat | you |
+| 6 | Snooze and unsnooze one item, and check that each event arrived and started a check | you, in Lazywait |
+| 7 | Slow the timer: `check_every` from 2 to 30 minutes | your word, after step 6 |
+
+Until step 7 the app keeps checking every 2 minutes, so nothing is lost if a step waits.
+
 ## Owner-action closeout rule
 
 When an item is completed:
