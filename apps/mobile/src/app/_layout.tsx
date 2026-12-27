@@ -33,7 +33,9 @@ function ThemedNavigation() {
       <StatusBar style={resolved === 'dark' ? 'light' : 'dark'} />
       <NotificationTapBridge />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.appBg } }}>
-        <Stack.Screen name="index" /><Stack.Screen name="(auth)" /><Stack.Screen name="(tabs)" />
+        <Stack.Screen name="index" /><Stack.Screen name="(auth)" />
+        {/* Fade: the launch intro has already turned into this ground colour. */}
+        <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="select" options={{ gestureEnabled: false }} />
         <Stack.Screen name="product/[id]" /><Stack.Screen name="cart" /><Stack.Screen name="checkout" />
         <Stack.Screen name="payment/checkout" options={{ gestureEnabled: false }} />

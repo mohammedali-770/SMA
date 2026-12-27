@@ -37,7 +37,7 @@ const SOURCE = join(ROOT, 'public/logo.png');
  * (null = the trimmed master's own size, 885 px today).
  *
  * The two UI copies are DOWNSCALED to 450 px: 3x the largest place the mark is
- * drawn (the 150 pt launch intro, `apps/mobile/src/app/index.tsx`). At full size
+ * drawn (it was 150 pt when this was set; the launch intro is 144 pt now). At full size
  * it was 388 KB, the launch screen's LCP image, and finished 44 s after the
  * chooser was usable on a throttled cold load; nothing displays more than 150 pt
  * of it. The console's `public/` copy is shown at 56 CSS px at most.
@@ -52,6 +52,8 @@ const TARGETS = [
   { path: join(ROOT, 'public/logo-mark.png'), size: UI_SIZE },
   { path: join(ROOT, 'assets/logo-mark.png'), size: null },
   { path: join(ROOT, 'apps/mobile/assets/logo-mark.png'), size: UI_SIZE },
+  { path: join(ROOT, 'apps/mobile/assets/splash-mark.png'), size: 'splash' },
+  { path: join(ROOT, 'apps/mobile/assets/splash-mark-dark.png'), size: 'splash-dark' },
 ];
 
 /** Luminance at or above this is treated as pure backdrop and fully cleared. */
@@ -236,12 +238,59 @@ function downscaleArea({ width, height, pixels }, side) {
   return { width: side, height: side, pixels: out };
 }
 
+/**
+ * The native launch screen's image: the mark on a soft warm disc, on a
+ * transparent square. `app/index.tsx` draws the same disc and mark at the same
+ * point sizes (LAUNCH_DISC / LAUNCH_MARK there, and `imageWidth` in app.json),
+ * which is what makes the hand-over from the native splash invisible.
+ *
+ * The canvas is 1.5x the disc because Android 12+ shows only the middle two
+ * thirds of a splash icon, as a circle.
+ */
+const SPLASH_SCALE = 3;
+const SPLASH_CANVAS = 312 * SPLASH_SCALE;
+const SPLASH_DISC = 208 * SPLASH_SCALE;
+const SPLASH_MARK = 150 * SPLASH_SCALE;
+/**
+ * The disc under the mark: `appSurface2` of the light palette on the cream
+ * ground, and white on the dark ground, where the mark's dark outline needs it.
+ */
+const SPLASH_DISC_RGB = { splash: [0xff, 0xf0, 0xe1], 'splash-dark': [0xff, 0xff, 0xff] };
+function splashDisc(source, disc) {
+  const mark = downscaleArea(source, SPLASH_MARK);
+  const side = SPLASH_CANVAS;
+  const out = Buffer.alloc(side * side * 4);
+  const centre = side / 2;
+  const inset = (side - SPLASH_MARK) / 2;
+  for (let y = 0; y < side; y++) {
+    for (let x = 0; x < side; x++) {
+      const edge = (SPLASH_DISC / 2) - Math.hypot(x + 0.5 - centre, y + 0.5 - centre) + 0.5;
+      const cover = Math.min(1, Math.max(0, edge));
+      if (cover === 0) continue;
+      const mx = x - inset;
+      const my = y - inset;
+      const inside = mx >= 0 && my >= 0 && mx < SPLASH_MARK && my < SPLASH_MARK;
+      const m = inside ? ((my * SPLASH_MARK) + mx) * 4 : -1;
+      const a = m < 0 ? 0 : mark.pixels[m + 3] / 255;
+      const o = ((y * side) + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        out[o + c] = Math.round((a === 0 ? 0 : mark.pixels[m + c] * a) + (disc[c] * (1 - a)));
+      }
+      out[o + 3] = Math.round(cover * 255);
+    }
+  }
+  return { width: side, height: side, pixels: out };
+}
+
 const check = process.argv.includes('--check');
 const master = trimToSquare(knockOutBackdrop(decodePng(readFileSync(SOURCE))));
 const encoded = new Map();
 const markAt = (size) => {
   const key = size ?? 'full';
-  if (!encoded.has(key)) encoded.set(key, encodePng(size == null ? master : downscaleArea(master, size)));
+  if (!encoded.has(key)) {
+    const image = size in SPLASH_DISC_RGB ? splashDisc(master, SPLASH_DISC_RGB[size]) : size == null ? master : downscaleArea(master, size);
+    encoded.set(key, encodePng(image));
+  }
   return encoded.get(key);
 };
 

@@ -24,11 +24,10 @@ import {
   type MenuSectionItem,
 } from './menuSections';
 import { AlertIcon, DishIcon, SearchIcon } from '../../components/Icons';
-import { OpenClosedBadge } from '../../components/OpenClosedBadge';
 import { Price } from '../../components/Price';
 import { EmptyView, ErrorView, LoadingView } from '../../components/StateViews';
 import { radius, space, type as typeScale } from '../../design-system/generated/tokens';
-import { SelectableChip, StatusPill } from '../../design-system/ui/Chip';
+import { SelectableChip } from '../../design-system/ui/Chip';
 import { ProductCard } from '../../design-system/ui/ProductCard';
 import { Text } from '../../design-system/ui/Text';
 import { useI18n } from '../../i18n/I18nProvider';
@@ -327,59 +326,66 @@ export function HomeMenuScreen({
   return (
     <View style={styles.root}>
       <View style={[styles.topBar, { paddingTop: insets.top + space.s2 }]}>
-        <View style={styles.brandRow}>
-          <Image source={require('../../../assets/logo-mark.png')} style={styles.mark} contentFit="contain" />
-          <View>
+        <Image source={require('../../../assets/logo-mark.png')} style={styles.mark} contentFit="contain" />
+        {orderCtx.context ? (
+          <Pressable
+            style={[styles.context, rtlRow]}
+            onPress={() => guardNavigation(() => router.push('/select'))}
+            accessibilityRole="button"
+          >
+            <View style={styles.contextCopy}>
+              <View style={[styles.contextLine, rtlRow]}>
+                <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.contextType}>
+                  {orderCtx.context.orderType === 'pickup' ? t('otPickup') : t('otDelivery')}
+                </Text>
+                {selectedBranch ? (
+                  <>
+                    <View
+                      style={[
+                        styles.statusDot,
+                        { backgroundColor: branchOpen ? colors.mint : colors.danger },
+                      ]}
+                    />
+                    <Text variant="caption" style={{ color: branchOpen ? colors.mintInk : colors.dangerInk }}>
+                      {branchOpen ? t('open') : t('closed')}
+                    </Text>
+                  </>
+                ) : null}
+              </View>
+              <Text variant="heading" numberOfLines={1}>
+                {pick(orderCtx.context.branchNameEn, orderCtx.context.branchNameAr)}
+              </Text>
+              {orderCtx.context.orderType === 'delivery' ? (
+                <Text variant="caption" tone="secondary" numberOfLines={1}>
+                  {[
+                    orderCtx.context.deliveryFee != null
+                      ? `${t('deliveryFee')} ${formatSAR(orderCtx.context.deliveryFee, lang)}`
+                      : null,
+                    orderCtx.context.deliveryDescription,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Text>
+              ) : null}
+            </View>
+            <Text variant="label" tone="ember">
+              {t('otChange')}
+            </Text>
+          </Pressable>
+        ) : (
+          <View style={styles.brandCopy}>
             <Text variant="title">{pick('Spicy Meal', 'سبايسي ميل')}</Text>
             <Text variant="caption" tone="secondary" numberOfLines={1}>
               {pick('Since 1997', 'منذ 1997')}
             </Text>
           </View>
-        </View>
+        )}
         <Pressable onPress={toggle} hitSlop={8} style={styles.langBtn} accessibilityRole="button">
           <Text variant="label" tone="ember" align="center">
             {lang === 'en' ? 'العربية' : 'EN'}
           </Text>
         </Pressable>
       </View>
-      {orderCtx.context ? (
-        <Pressable
-          style={[styles.branchRow, rtlRow]}
-          onPress={() => guardNavigation(() => router.push('/select'))}
-          accessibilityRole="button"
-        >
-          <View style={styles.ctxAccent} />
-          <View style={{ flex: 1 }}>
-            <View style={[styles.ctxTopRow, rtlRow]}>
-              <StatusPill
-                label={orderCtx.context.orderType === 'pickup' ? t('otPickup') : t('otDelivery')}
-                tone="info"
-              />
-              {selectedBranch ? <OpenClosedBadge open={branchOpen} /> : null}
-            </View>
-            <Text variant="heading" numberOfLines={1}>
-              {pick(orderCtx.context.branchNameEn, orderCtx.context.branchNameAr)}
-            </Text>
-            {orderCtx.context.orderType === 'delivery' ? (
-              <Text variant="caption" tone="secondary" numberOfLines={1}>
-                {[
-                  orderCtx.context.deliveryDescription,
-                  orderCtx.context.deliveryFee != null
-                    ? `${t('deliveryFee')} ${formatSAR(orderCtx.context.deliveryFee, lang)}`
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
-            ) : null}
-          </View>
-          <View style={styles.changeBtn}>
-            <Text variant="label" tone="ember" align="center">
-              {t('otChange')}
-            </Text>
-          </View>
-        </Pressable>
-      ) : null}
       <PaymentStatusNotice />
       {/* The banner is NOT fixed chrome. It is the menu list's header, so it
         scrolls away and gives the vertical space back to the food — see
@@ -505,14 +511,14 @@ export function HomeMenuScreen({
               initialNumToRender={8}
               maxToRenderPerBatch={8}
               windowSize={9}
-              contentContainerStyle={{ padding: space.s4, paddingBottom: cart.count > 0 ? 120 : space.s6 }}
+              contentContainerStyle={[styles.listContent, cart.count > 0 && styles.listContentWithCart]}
               showsVerticalScrollIndicator={false}
             />
           )}
         </>
       )}
       {cart.count > 0 ? (
-        <View style={[styles.cartBar, { paddingBottom: insets.bottom + space.s2 }]}>
+        <View style={styles.cartBar}>
           <Pressable
             style={[styles.cartBtn, rtlRow]}
             onPress={() => guardNavigation(() => router.push('/cart'))}
@@ -595,40 +601,37 @@ const useStyles = makeStyles((color) => ({
   topBar: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
+    gap: space.s2,
     paddingHorizontal: space.s4,
     paddingBottom: space.s3,
     backgroundColor: color.appSurface,
     borderBottomWidth: 1,
     borderBottomColor: color.appLine,
   },
-  brandRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.s2 },
-  mark: { width: 38, height: 38 },
-  langBtn: {
-    paddingHorizontal: space.s3,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: color.ember,
-  },
-  branchRow: {
-    flexDirection: 'row' as const,
+  // The artwork has clear space either side; the negative margin spends it, so
+  // the bird lines up with the cards below and the block beside it keeps its width.
+  mark: { width: 84, height: 84, marginHorizontal: -8, marginVertical: -8 },
+  // Shown until an order type is chosen; the order context takes its place.
+  // The row does not mirror in Arabic, so the wordmark stays beside the logo.
+  brandCopy: { flex: 1, alignItems: 'flex-start' as const },
+  context: {
+    flex: 1,
     alignItems: 'center' as const,
-    gap: space.s3,
-    marginHorizontal: space.s4,
-    marginTop: space.s3,
-    padding: space.s3,
-    backgroundColor: color.appSurface,
+    gap: space.s2,
+    paddingHorizontal: space.s3,
+    paddingVertical: space.s1,
+    backgroundColor: color.appSurface2,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: color.appLine,
-    overflow: 'hidden' as const,
   },
-  ctxAccent: { alignSelf: 'stretch' as const, width: 4, borderRadius: 2, backgroundColor: color.ember },
-  ctxTopRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.s2, marginBottom: 4 },
-  changeBtn: {
+  contextCopy: { flex: 1 },
+  contextType: { flexShrink: 1 },
+  contextLine: { alignItems: 'center' as const, gap: 6 },
+  statusDot: { width: 6, height: 6, borderRadius: radius.pill },
+  langBtn: {
     paddingHorizontal: space.s3,
-    paddingVertical: space.s2,
+    paddingVertical: 6,
     borderRadius: radius.pill,
     borderWidth: 1.5,
     borderColor: color.ember,
@@ -655,25 +658,26 @@ const useStyles = makeStyles((color) => ({
     borderColor: color.appLine,
   },
   searchInput: { flex: 1, paddingVertical: space.s3, fontSize: typeScale.body.size, color: color.appText },
-  chipsWrap: { marginTop: space.s3 },
+  // The bottom margin keeps rows scrolling under the strip from touching the
+  // chips; `listContent` gives the same amount back at the top so the resting
+  // position does not drift down.
+  chipsWrap: { marginTop: space.s3, marginBottom: space.s3 },
+  listContent: { paddingHorizontal: space.s4, paddingTop: space.s1, paddingBottom: space.s6 },
+  // Clears the cart bar (58) and leaves a gap above it.
+  listContentWithCart: { paddingBottom: 58 + space.s4 },
   chips: { paddingHorizontal: space.s4, gap: space.s2 },
   chipsRTL: { flexDirection: 'row-reverse' as const },
   sectionTitle: { marginBottom: space.s3 },
-  cartBar: {
-    position: 'absolute' as const,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: space.s4,
-    paddingTop: space.s2,
-    backgroundColor: 'transparent',
-  },
+  // Docked straight onto the tab bar. No safe-area inset here: this screen is
+  // only ever a tab, and the tab bar below it already covers the home indicator.
+  cartBar: { position: 'absolute' as const, left: 0, right: 0, bottom: 0 },
   cartBtn: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: space.s3,
     backgroundColor: color.ember,
-    borderRadius: radius.lg,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     paddingHorizontal: space.s4,
     paddingVertical: space.s4,
   },
