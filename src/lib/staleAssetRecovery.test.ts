@@ -8,6 +8,7 @@ import {
   createStaleAssetRecovery,
   failedAssetUrl,
   mayReload,
+  reloadAfterError,
   type RecoveryDeps,
 } from './staleAssetRecovery';
 
@@ -53,6 +54,49 @@ describe('mayReload', () => {
   });
   it('treats a future timestamp as recent', () => {
     expect(mayReload(now, String(now + 5_000))).toBe(false);
+  });
+});
+
+describe('reloadAfterError (Try again on the error page)', () => {
+  const fakeWindow = (fetchImpl: () => Promise<unknown>) => {
+    const calls: string[] = [];
+    const fetch = vi.fn((_url: string, _init: RequestInit) => {
+      calls.push('fetch');
+      return fetchImpl();
+    });
+    const win = {
+      location: { origin: ORIGIN, reload: () => calls.push('reload') },
+      fetch,
+      setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
+    } as unknown as Window;
+    return { win, fetch, calls };
+  };
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('refetches the missing chunk past the cache, then reloads', async () => {
+    const { win, fetch, calls } = fakeWindow(() => Promise.resolve());
+    await reloadAfterError(new TypeError(`Failed to fetch dynamically imported module: ${CHUNK}`), win);
+    expect(fetch).toHaveBeenCalledWith(CHUNK, { cache: 'reload', credentials: 'same-origin' });
+    expect(calls).toEqual(['fetch', 'reload']);
+  });
+
+  it('reloads straight away for an error that names no asset', async () => {
+    const { win, calls } = fakeWindow(() => Promise.resolve());
+    await reloadAfterError(new Error('render crash'), win);
+    expect(calls).toEqual(['reload']);
+  });
+
+  it('still reloads when the refetch fails or never answers', async () => {
+    const failed = fakeWindow(() => Promise.reject(new Error('offline')));
+    await reloadAfterError(`Unable to preload CSS for ${CHUNK}`, failed.win);
+    expect(failed.calls).toEqual(['fetch', 'reload']);
+
+    const hung = fakeWindow(() => new Promise(() => {}));
+    const done = reloadAfterError(`Unable to preload CSS for ${CHUNK}`, hung.win);
+    await vi.advanceTimersByTimeAsync(REFETCH_TIMEOUT_MS);
+    await done;
+    expect(hung.calls).toEqual(['fetch', 'reload']);
   });
 });
 
