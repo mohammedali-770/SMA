@@ -7792,16 +7792,18 @@ section). Only Al Jesh is open in the app until this is done.
 
 ## 90. Follow Lazywait's snoozed items in the app (2026-12-27)
 
-What it does and its rules: `LAZYWAIT.md`, *Snoozed items*. Each step is its own
-approval (§5), in this order:
+What it does and its rules: `LAZYWAIT.md`, *Snoozed items*. **LIVE since 2026-12-27**:
+steps 1 to 4 were approved together on one decision card ("Put it live", 06:58 UTC),
+which named all four.
 
-| # | Step | Needs |
+| # | Step | State (UTC) |
 | --- | --- | --- |
-| 1 | Merge the pull request | your word |
-| 2 | Apply `20261217120000` | your word, naming the version |
-| 3 | Deploy `lazywait-snooze-sync` | your word |
-| 4 | Switch on the cron job `lazywait-snooze-sync` | your word |
-| 5 | Snooze one item at Al Jesh in Lazywait, once with an end time and once without, and check the app | you, in Lazywait |
+| 1 | Merge #643 | done, `e423e1f` |
+| 2 | Apply `20261217120000` | done 06:59:09, live `20261227065909` |
+| 3 | Deploy `lazywait-snooze-sync` | done 07:04:04, version 1, `verify_jwt` false; 8 files read back byte-identical; a POST with no secret or a wrong one answers 401 |
+| 4 | Switch on the cron job `lazywait-snooze-sync` | done 07:04:25 (job 15); first run 07:06:00 answered 200 and closed nothing |
+| 5 | Snooze one item at Al Jesh in Lazywait, with an end time | done by the owner: closed by the 07:12 run with Lazywait's end time; two more closed at 07:14; all three reopened by the 07:16 run after the owner ended the snoozes in Lazywait |
+| 6 | Snooze one item with **no** end time and check whether the app follows it | open; you, in Lazywait |
 
 To stop it, switch the job off. Sizes it closed reopen at their own end time.
 
