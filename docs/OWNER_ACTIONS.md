@@ -7925,8 +7925,22 @@ the webhook are live.
 4. **Done 2026-12-27 16:26:03 UTC:** its secret saved in our console. Events signed with it
    were refused (401) before that and accepted from 16:26:11 UTC on; those were till
    orders, not app orders, so none was marked paid.
-5. **See the first app order paid through the webhook.** The owner chose to watch real
-   orders instead of placing a test (2026-12-27). Expect the order to show paid within
-   seconds and the phone to get "Payment received".
+5. **Done 2026-12-27 18:40 UTC:** SM-2026-000126 was the first app order paid through the
+   webhook, marked paid here about 3 seconds after the event.
 6. **Native read of the new Arabic message:** «تم استلام الدفع ✅» / «تم استلام دفعة طلبك.
    شكراً لاختيارك سبايسي ميل.» It joins the list in §35.
+
+## 96. Complete a paid order by itself after 90 minutes (2026-12-27)
+
+Owner decision 2026-12-27, in the project chat: the order completes an hour and a half
+after payment. What it does and its rules: `LAZYWAIT.md`, *Completing a paid order*.
+
+1. **Merge the pull request:** your word.
+2. **Apply `20261221120000_complete_paid_orders`:** your word, naming it by version. It
+   starts working at once: within 5 minutes the paid orders already waiting become
+   completed, with no message to their customers. No deploy and no app update.
+3. **Check:** the orders show completed in the console, and the job
+   `complete-paid-orders` reports success.
+
+To stop it: `select cron.unschedule('complete-paid-orders');`. Orders then wait for staff
+again. The rating, survey and thank-you messages that follow completion are separate work.

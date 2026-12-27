@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **189**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261220120000_pos_payment_status.sql`.
+Migration files in the repository: **190**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261221120000_complete_paid_orders.sql`.
 
 ## Tables
 
@@ -176,6 +176,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `clear_product_snooze` | 1 | `20260820110500_branch_availability_rpcs.sql` |
 | `clear_staff_mfa_pin_on_demotion` | 1 | `20261203120000_staff_mfa_pinned_factor.sql` |
 | `clear_variant_snooze` | 1 | `20260923120000_branch_variant_availability.sql` |
+| `complete_paid_orders` | 1 | `20261221120000_complete_paid_orders.sql` |
 | `compute_campaign_discount` | 2 | `20260920120000_promo_disclosure_hardening.sql` |
 | `compute_order_snapshot` | 9 | `20260924120000_place_order_variant_availability.sql` |
 | `confirm_order_payment` | 4 | `20261003120000_moyasar_only_payments.sql` |
