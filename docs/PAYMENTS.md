@@ -866,6 +866,15 @@ Branch `fix/checkout-loyalty-settings-reread-20261117` is merged: the web checko
 at `/app` has it already (CLAUDE.md §13), app customers get it with the
 `OWNER_ACTIONS.md` §47.17 EAS build.
 
+**The payment switches are re-read too (2026-12-27, next EAS build).** Until then
+the app read them once, when it started. On 2026-12-27 card payment was switched
+off at 08:08 UTC, and an app opened earlier kept offering it: the server refused
+the order three times with a general error. The app now re-reads the switches
+when it returns to the foreground, when checkout opens, and just before an order
+is placed. If the chosen method is off by then, nothing is sent, the method
+leaves the list and the customer is told to choose another. A failed read
+changes nothing; the server still refuses a method that is off.
+
 **Place order waits for a payment run.** In the new build, Place order does
 nothing while an online payment run (for example "Try again" from the status
 dialog) is in flight. Older builds keep a short window here; see §12.

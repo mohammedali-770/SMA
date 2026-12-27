@@ -142,6 +142,7 @@ export const STRINGS = {
 
     // shared UI strings (promoted from repeated inline literals)
     paymentMethodTitle: 'Payment method',
+    paymentMethodChanged: 'This payment method is no longer available. Choose another one and confirm again.',
     payOnline: 'Online Payment',
     cashOnDelivery: 'Cash on Delivery',
     cashOnPickup: 'Cash on Pickup',
@@ -557,6 +558,8 @@ export const STRINGS = {
 
     // نصوص واجهة مشتركة (نُقلت من نصوص مكررة داخل الشاشات)
     paymentMethodTitle: 'طريقة الدفع',
+    // Engineering-drafted Arabic, no native read yet (OWNER_ACTIONS §35).
+    paymentMethodChanged: 'طريقة الدفع هذه لم تعد متاحة. اختر طريقة أخرى ثم أكّد مرة أخرى.',
     payOnline: 'الدفع الإلكتروني',
     cashOnDelivery: 'نقداً عند التوصيل',
     cashOnPickup: 'نقداً عند الاستلام',

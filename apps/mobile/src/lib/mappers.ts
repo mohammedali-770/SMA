@@ -435,7 +435,12 @@ export function mapSupportSettings(s: DbAppSettings): SupportSettings {
 
 /** Admin-configurable payment availability (non-secret). Falls back to cash-on /
  *  online-off so a project without the migration still checks out safely. */
-export function mapPaymentMethodSettings(s: DbAppSettings): PaymentMethodSettings {
+export function mapPaymentMethodSettings(
+  s: Pick<
+    DbAppSettings,
+    'online_payment_enabled' | 'cash_payment_enabled' | 'default_payment_method' | 'payment_outage_mode_enabled'
+  >,
+): PaymentMethodSettings {
   return {
     onlineEnabled: Boolean(s.online_payment_enabled),
     cashEnabled: s.cash_payment_enabled ?? true,
