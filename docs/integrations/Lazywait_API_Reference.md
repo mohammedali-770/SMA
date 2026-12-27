@@ -231,6 +231,20 @@ Both prices are then sent without VAT, at four decimals (2026-12-27). The Lazywa
 
 ---
 
+## Snooze fields in the menu (observed 2026-12-27, not documented by the vendor)
+
+On each `prices[]` row of `GET /menu/products/items` and each row of
+`GET /menu/products/categories`, keyed by branch id:
+
+| Field | Shape | Notes |
+|---|---|---|
+| `stock_snoozed` | `{ branch_id: boolean }` or null | stays `true` after the end time |
+| `stock_snoozed_until` | `{ branch_id: ISO time }` or null | a branch can be missing |
+| `stock_snoozed_channels` | `{ branch_id: string[] }` or null | seen: `pos`, `qr`, `call_center`, `lazywait_app`, `deliverect`, `locate`; missing = every channel |
+
+Read by `lazywait-snooze-sync` (`../LAZYWAIT.md`, *Snoozed items*). `/menu/addons`
+carries no snooze field.
+
 ## `GET /menu/products/items` — the confirmed response shape (observed 2026-08-24)
 
 Not from the contract document: read directly off the **production** host's own

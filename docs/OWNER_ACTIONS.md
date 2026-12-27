@@ -7782,13 +7782,28 @@ section). Only Al Jesh is open in the app until this is done.
 
 1. **Done 2026-12-27:** `lazywait-sync` v33 deployed from `a5c0a2c` (#641) on the
    owner's approval; its 8 files read back byte-identical, `verify_jwt` false.
-   **Then deploy it once more** (§5, its own approval) with the registered-name
-   lookup (`LAZYWAIT.md`, *CRM matching*). That bundle has a ninth file,
-   `_shared/lazywaitCrm.ts`. No migration is needed for either.
+   **Done the same day:** v34 deployed about 06:27 UTC from `dac129f` (#642) on
+   the owner's approval, with the registered-name lookup (`LAZYWAIT.md`, *CRM
+   matching*); its 9 files read back byte-identical, `verify_jwt` false.
 2. **Place one order at Al Jesh** with a priced add-on, and check that the printed
    line prices match the menu, the total matches the app and the name is the one
    registered in Lazywait.
 3. **Then open the other branches**, each on the owner's word.
+
+## 90. Follow Lazywait's snoozed items in the app (2026-12-27)
+
+What it does and its rules: `LAZYWAIT.md`, *Snoozed items*. Each step is its own
+approval (§5), in this order:
+
+| # | Step | Needs |
+| --- | --- | --- |
+| 1 | Merge the pull request | your word |
+| 2 | Apply `20261217120000` | your word, naming the version |
+| 3 | Deploy `lazywait-snooze-sync` | your word |
+| 4 | Switch on the cron job `lazywait-snooze-sync` | your word |
+| 5 | Snooze one item at Al Jesh in Lazywait, once with an end time and once without, and check the app | you, in Lazywait |
+
+To stop it, switch the job off. Sizes it closed reopen at their own end time.
 
 ## Owner-action closeout rule
 

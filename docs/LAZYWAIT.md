@@ -1629,6 +1629,54 @@ psql -h 127.0.0.1 -p 5433 -U postgres -d postgres -v ON_ERROR_STOP=1 \
   -f supabase/tests/lazywait_mapping_test.sql
 ```
 
+## Snoozed items (Lazywait to app)
+
+Owner request, 2026-12-27. A size, or a whole category, snoozed in Lazywait at a
+branch stops selling in the app at that branch, and comes back when the snooze
+ends. One way: the app never writes a snooze to Lazywait.
+
+**State: written, not live.** It needs migration `20261217120000`, a deploy of
+`lazywait-snooze-sync` and its cron job switched on, each its own approval
+(`OWNER_ACTIONS.md` §90).
+
+**Where Lazywait keeps it** (read from the production menu on 2026-12-27; no
+vendor document describes it). Every price row of `GET /menu/products/items`, and
+every row of `GET /menu/products/categories`, has three maps keyed by the Lazywait
+branch id: `stock_snoozed` (true/false), `stock_snoozed_until` (time) and
+`stock_snoozed_channels` (list). Any of them can be null or miss a branch. Add-ons
+carry none, so a snoozed add-on is not followed.
+
+**The rules** (`_shared/lazywaitSnooze.ts`):
+
+- **The end time decides, not the flag.** `stock_snoozed` stays true after the end
+  time has passed.
+- **A snooze with no end time is not followed.** About 27 entries said true with
+  no end time on 2026-12-27, and Lazywait's own list of snoozed items named none
+  of them, so they are leftovers. **Not yet tested:** what a new snooze with no
+  end time looks like. If it looks the same, the app will not follow it. Each run
+  logs how many it skipped (`untimed`).
+- **Channel.** A snooze counts when it covers every channel (no list) or its list
+  includes `lazywait_app`. `APP_SNOOZE_CHANNEL = null` would follow any channel.
+- **A category snooze closes every size in it**; the later end time wins.
+
+**How it runs.** The cron job `lazywait-snooze-sync` calls the function every two
+minutes, with the `x-sync-secret` that `lazywait-sync` uses. The function makes two
+GETs and one call to `apply_lazywait_snoozes`, which writes
+`branch_variant_availability` with `source = 'lazywait'`. The app and
+`place_order` already refuse a closed size there, and an item whose sizes are all
+closed shows as sold out.
+
+- **Any failed, empty or unrecognised answer changes nothing.** It means unknown,
+  not "nothing is snoozed".
+- **Staff closures are never touched.** Only a row this link closed is reopened by
+  it, and only when that size was in Lazywait's answer.
+- **A size reopened in our console while Lazywait still snoozes it closes again**
+  at the next run. End the snooze in Lazywait.
+- **If the link stops, nothing stays closed for ever.** Every closure has an end
+  time, and `branch_availability_sweep` reopens it. New snoozes are then not
+  followed, and staff can close the size in our console. No alert is raised: the
+  job is not on the Operations Health list.
+
 ## Known limitations (confirm with Lazywait)
 - ~~Delivery Create Order schema, addons/modifiers, `price_id`, and
   `customer_cell`/`customer_id` in Create Order are **not confirmed** → not
@@ -1652,20 +1700,10 @@ psql -h 127.0.0.1 -p 5433 -U postgres -d postgres -v ON_ERROR_STOP=1 \
   separate, no-runtime-effect cleanup and were not touched here.
 - No documented Create-Customer endpoint → we never create Lazywait customers (owner, 2026-12-27: not needed for now).
 - No documented sandbox → live end-to-end waits on a test env/creds from Lazywait.
-- **No stock/86/snooze endpoint exists.** Corrected 2026-08-20: this line
-  previously said stock auto-sync was "prepared (webhook + endpoint)", which
-  overstated the code. The typed v2 client covers POS orders, menu
-  products/categories, addons/groups and branches — there is no stock or
-  availability endpoint among them, none is documented in
-  `docs/integrations/Lazywait_API_Reference.md`, and `lazywait-webhook` only maps
-  `order_ref` → `lazywait_status`. Nothing reads or writes
-  `branch_product_availability` from the Lazywait side. Item availability is
-  therefore maintained by staff in the branch-operations console, not synced.
-- If Lazywait later exposes stock reads/events, note that an empty response means
-  **unknown**, not "everything is out of stock" — a naive sync would 86 the whole
-  menu, so any such sync must be additive. The planned availability tables carry a
-  `source` column for exactly this reason, so a POS sync can write the same rows
-  without fighting a manual closure.
+- **Snoozes come from the menu data, not from an endpoint of their own.**
+  Corrected 2026-12-27: this line said no stock or snooze source existed. See
+  *Snoozed items* below. Lazywait has a *Snooze & Availability* module, but its
+  API is not in the API Documentation page and is not used.
 - Lazywait Loyalty is **not** used — app loyalty stays internal in Supabase.
 - Lazywait response `total` is ignored; the Supabase order total is authoritative.
 - Webhook URL registration method + exact event catalog are not fully confirmed.
