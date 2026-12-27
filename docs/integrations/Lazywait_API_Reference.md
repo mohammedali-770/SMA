@@ -179,7 +179,7 @@ every other field is optional. What `buildCreateOrderPayload` sends today:
                  "names": { "en": "Extra Cheese", "ar": "جبن إضافي" },
                  "quantity": 1, "price": 5.00 }]
   }],
-  "customer_name": "<profile.full_name|Guest>",
+  "customer_name": "<name registered in Lazywait|orders.customer_name|Guest>",
   "customer_id": "<profiles.lazywait_customer_id>",
   "customer_cell": "541234567", "country_code": "+966",
   "order_details": "<orders.notes>",
