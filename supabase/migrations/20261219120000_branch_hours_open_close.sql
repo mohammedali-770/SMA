@@ -14,7 +14,7 @@
 --      client roles.
 --   2. public.branch_is_within_hours(uuid, timestamptz): Riyadh time; a window
 --      that crosses midnight counts from the day before; closes_at = opens_at is
---      24 hours; null for a branch with no saved hours.
+--      24 hours; null for a branch with no opening hours.
 --   3. public.apply_branch_schedule(timestamptz) and the cron job
 --      'branch-hours-open-close', every minute.
 --   4. A trigger on branches: an is_active change by anybody else takes the
@@ -29,9 +29,11 @@
 --   - To keep a branch closed that the schedule has already closed, open it and
 --     close it again: the closing is then a person's.
 --   - A branch a person opens outside its hours stays open until its next closing.
---   - A branch with no saved hours is never touched.
+--   - A branch with no opening hours is never touched. Seven closed days count as
+--     none: the console saves those for a branch whose hours nobody has entered,
+--     whenever any of its details are edited.
 --
--- APPLYING IT CHANGES WHO IS OPEN, AT ONCE. Every branch with saved hours follows
+-- APPLYING IT CHANGES WHO IS OPEN, AT ONCE. Every branch with opening hours follows
 -- the schedule from the apply (owner, 2026-12-27: "all other branch shall be open
 -- in thier working hours"), so a closed one that is inside its hours opens, and an
 -- open one outside them closes. Read is_active and the hours first.
@@ -85,7 +87,7 @@ revoke all on table public.branch_schedule_state from public, anon, authenticate
 grant select, insert, update, delete on table public.branch_schedule_state to service_role;
 
 comment on table public.branch_working_hours is
-  'Per-branch trading hours, day_of_week 0=Sunday, Riyadh time. A closes_at <= opens_at means the window crosses midnight; equal means 24 hours. ENFORCED through branches.is_active: apply_branch_schedule (cron, every minute) closes the branch when its hours end and reopens it when they start, unless a person closed it. A branch with no rows here is opened and closed by hand. No order path reads this table. Distinct from app_settings.support_hours_*, one global free-text SUPPORT-hours string on the customer Legal screen.';
+  'Per-branch trading hours, day_of_week 0=Sunday, Riyadh time. A closes_at <= opens_at means the window crosses midnight; equal means 24 hours. ENFORCED through branches.is_active: apply_branch_schedule (cron, every minute) closes the branch when its hours end and reopens it when they start, unless a person closed it. A branch with no rows here, or seven closed days, is opened and closed by hand. No order path reads this table. Distinct from app_settings.support_hours_*, one global free-text SUPPORT-hours string on the customer Legal screen.';
 
 -- ---------------------------------------------------------------------------
 -- 2. Is a branch inside its hours?
@@ -96,7 +98,7 @@ language sql
 stable
 set search_path = public
 as $$
-  -- Null (not false) for a branch with no rows: it has no schedule.
+  -- Null (not false) when no day has hours: the branch has no schedule.
   select bool_or(
            not h.is_closed
            and case
@@ -109,12 +111,13 @@ as $$
                end)
     from public.branch_working_hours h
    cross join (select p_at at time zone 'Asia/Riyadh' as at_local) l
-   where h.branch_id = p_branch_id;
+   where h.branch_id = p_branch_id
+  having bool_or(not h.is_closed);
 $$;
 revoke all on function public.branch_is_within_hours(uuid, timestamptz) from public, anon, authenticated;
 grant execute on function public.branch_is_within_hours(uuid, timestamptz) to service_role;
 comment on function public.branch_is_within_hours(uuid, timestamptz) is
-  'True inside the branch''s working hours (Riyadh time, windows may cross midnight), false outside, null when it has none saved. service_role only.';
+  'True inside the branch''s working hours (Riyadh time, windows may cross midnight), false outside, null when no day has hours. service_role only.';
 
 -- ---------------------------------------------------------------------------
 -- 3. Somebody else opened or closed the branch
@@ -199,7 +202,7 @@ comment on function public.apply_branch_schedule(timestamptz) is
 insert into public.branch_schedule_state (branch_id, closed_by_schedule)
 select b.id, not b.is_active
   from public.branches b
- where exists (select 1 from public.branch_working_hours h where h.branch_id = b.id);
+ where exists (select 1 from public.branch_working_hours h where h.branch_id = b.id and not h.is_closed);
 
 select public.apply_branch_schedule();
 

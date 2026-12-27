@@ -5,7 +5,7 @@
 -- instant below is written in Riyadh time (+03). 2030-01-06 is a Sunday. That
 -- place_order refuses a closed branch is checkout_session_input_match_test's job.
 --   1. The hours themselves: a day window, one past midnight, 24 hours, a closed
---      day, and no hours at all.
+--      day, no hours at all, and seven closed days.
 --   2. Closes at closing time, stays closed all night, opens at opening time.
 --   3. A branch a person closed inside its hours is not reopened, that day or the
 --      next; once a person opens it, the schedule closes and reopens it again.
@@ -51,6 +51,9 @@ begin
 
   -- ---- CASE 1 --------------------------------------------------------------
   if public.branch_is_within_hours(a, now()) is not null then raise exception 'CASE 1 FAILED: no hours'; end if;
+  insert into public.branch_working_hours (branch_id, day_of_week, is_closed)
+  select a, d, true from generate_series(0, 6) d;
+  if public.branch_is_within_hours(a, now()) is not null then raise exception 'CASE 1 FAILED: seven closed days'; end if;
   perform pg_temp.hours(a, '14:00', '23:30');
   for r in select * from (values ('2030-01-06 13:59:59', false), ('2030-01-06 14:00', true),
                                  ('2030-01-06 23:29:59', true), ('2030-01-06 23:30', false),
