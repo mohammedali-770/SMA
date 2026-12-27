@@ -7814,15 +7814,23 @@ requests a month. Each step is its own approval (§5), in this order:
 
 | # | Step | Needs |
 | --- | --- | --- |
-| 1 | Merge the pull request | your word |
-| 2 | Apply `20261218120000` | your word, naming the version |
-| 3 | Deploy `lazywait-webhook` | your word |
+| 1 | Merge the pull request | done, #645 as `6e3e6bd` |
+| 2 | Apply `20261218120000` | done 07:44:19 UTC, live `20261227074419`; stored statement equals the merged file |
+| 3 | Deploy `lazywait-webhook` | done 07:49:53 UTC, version 15 (14 before), `verify_jwt` false, ezbr `0421875d…321d`; 7 files read back byte-identical; `GET` answers 405 and an unsigned `POST` 401 |
 | 4 | In Lazywait, *Modules & Webhooks*, *Snooze & Availability*, **Add Webhook** with the function's address, the four snoozed / unsnoozed events and signature only | you, in Lazywait |
 | 5 | Save the webhook's signing secret as **Webhook Secret** in the console (Settings, Integrations, Lazywait). Never in chat | you |
 | 6 | Snooze and unsnooze one item, and check that each event arrived and started a check | you, in Lazywait |
 | 7 | Slow the timer: `check_every` from 2 to 30 minutes | your word, after step 6 |
 
 Until step 7 the app keeps checking every 2 minutes, so nothing is lost if a step waits.
+
+Steps 1 to 3 were done on 2026-12-27 on the owner's card choice "Put it live" (07:41 UTC),
+whose text named all three. Steps 4 to 7 are open. **Not yet verified:** that Lazywait
+signs this webhook the way the function checks it (`X-LazyWait-Signature`, HMAC-SHA256 hex
+of the body). The first real event settles it; a refused one logs the signature's length
+only.
+
+The address for step 4 is `https://wxfmmnihidsdyemasstf.supabase.co/functions/v1/lazywait-webhook`.
 
 ## Owner-action closeout rule
 

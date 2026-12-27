@@ -1660,8 +1660,9 @@ carry none, so a snoozed add-on is not followed.
   includes `lazywait_app`. `APP_SNOOZE_CHANNEL = null` would follow any channel.
 - **A category snooze closes every size in it**; the later end time wins.
 
-**When it runs.** Written 2026-12-27, not live (`OWNER_ACTIONS.md` §91); until then it is
-every two minutes only. Each check is 2 Lazywait requests, so every two minutes is about
+**When it runs.** The database half and `lazywait-webhook` version 15 are live since
+2026-12-27 07:49 UTC. Until the webhook is added in Lazywait and proven (`OWNER_ACTIONS.md`
+§91, steps 4 to 7), no event arrives and the check runs every two minutes only. Each check is 2 Lazywait requests, so every two minutes is about
 44,000 a month of the plan's 100,000 (60 a minute, shared with order sending).
 
 - **On an event.** Lazywait's *Snooze & Availability* webhook sends `product.snoozed`,
