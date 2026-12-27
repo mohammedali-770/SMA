@@ -239,7 +239,7 @@ function downscaleArea({ width, height, pixels }, side) {
 
 /**
  * The native launch screen's image: the mark on a white disc, transparent
- * around it so the splash's red ground shows. `app/index.tsx` draws the same
+ * around it so the splash's dark ground shows. `app/index.tsx` draws the same
  * disc and mark at the same point size (LAUNCH_DISC / LAUNCH_MARK there), which
  * is what makes the hand-over from the native splash invisible. A disc also
  * survives Android 12+, which crops a splash icon to a 192 dp circle.

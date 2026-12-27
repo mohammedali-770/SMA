@@ -76,7 +76,7 @@
           "image": "./assets/splash-mark.png",
           "imageWidth": 188,
           "resizeMode": "contain",
-          "backgroundColor": "#E02D3D"
+          "backgroundColor": "#151318"
         }
       ],
       "expo-image",

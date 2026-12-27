@@ -5,7 +5,7 @@
  * account (App Store 5.1.1(v)); sign-in is asked for where an account is needed
  * — checkout, delivery, orders, profile — and returns there afterwards.
  *
- * The intro continues the native splash rather than replacing it: same red
+ * The intro continues the native splash rather than replacing it: same dark
  * ground, same white disc, same mark, same place (app.json, expo-splash-screen).
  * The logo then settles and lifts, the name rises under it, and the disc grows
  * into the app's own background, so the first screen appears out of the logo.
@@ -17,11 +17,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, View, useWindowDimensions } from 'react-native';
 
 import { useDesignSystemFonts } from '../design-system/fonts';
-import { color, space } from '../design-system/generated/tokens';
+import { space } from '../design-system/generated/tokens';
 import { Text } from '../design-system/ui/Text';
 import { useI18n } from '../i18n/I18nProvider';
 import { useAuth } from '../store';
 import { makeStyles } from '../theme/makeStyles';
+import { darkPalette } from '../theme/palette';
 
 /**
  * Point sizes shared with the native splash image (scripts/build-logo-mark.mjs
@@ -121,12 +122,12 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
       <StatusBar style="light" />
       <View style={styles.copy}>
         <Animated.View style={rise(name)}>
-          <Text variant="display" tone="onEmber" align="center" style={styles.name}>
+          <Text variant="display" align="center" style={styles.name}>
             {pick('Spicy Meal', 'سبايسي ميل')}
           </Text>
         </Animated.View>
         <Animated.View style={rise(since)}>
-          <Text variant="heading" tone="onEmber" align="center">
+          <Text variant="heading" align="center" style={styles.since}>
             {pick('Since 1997', 'منذ 1997')}
           </Text>
         </Animated.View>
@@ -136,7 +137,7 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
           style={[
             styles.ring,
             {
-              opacity: ring.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.55, 0] }),
+              opacity: ring.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.9, 0] }),
               transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.7] }) }],
             },
           ]}
@@ -184,13 +185,14 @@ export default function Index() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  // The base brand red in both themes, because the native splash has one colour.
+  // The dark theme's ground in both themes, because the native splash has one
+  // colour (`backgroundColor` in app.json). The texts take that theme's inks.
   root: {
     flex: 1,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     overflow: 'hidden' as const,
-    backgroundColor: color.ember,
+    backgroundColor: darkPalette.appBg,
   },
   stage: {
     width: LAUNCH_DISC,
@@ -203,7 +205,7 @@ const useStyles = makeStyles((colors) => ({
     width: LAUNCH_DISC,
     height: LAUNCH_DISC,
     borderRadius: LAUNCH_DISC / 2,
-    backgroundColor: color.onEmber,
+    backgroundColor: darkPalette.onEmber,
   },
   appGround: { backgroundColor: colors.appBg },
   ring: {
@@ -212,7 +214,7 @@ const useStyles = makeStyles((colors) => ({
     height: LAUNCH_DISC,
     borderRadius: LAUNCH_DISC / 2,
     borderWidth: 2,
-    borderColor: color.onEmber,
+    borderColor: darkPalette.ember,
   },
   mark: { width: LAUNCH_MARK, height: LAUNCH_MARK },
   copy: {
@@ -224,6 +226,7 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center' as const,
     gap: space.s1,
   },
-  name: { fontSize: 34, lineHeight: 44 },
+  name: { fontSize: 34, lineHeight: 44, color: darkPalette.appText },
+  since: { color: darkPalette.emberText },
   fade: { position: 'absolute' as const, top: 0, right: 0, bottom: 0, left: 0 },
 }));
