@@ -226,6 +226,9 @@ Tracked in [`OWNER_ACTIONS.md`](OWNER_ACTIONS.md).
    `vite.config.ts`'s `prerenderLegal` plugin is `apply: 'build'` and bakes the
    documents into `legal.html`. **A store's policy checker is exactly a
    no-JavaScript reader**, so until the rebuild it still sees the old text. Here
-   a merge to the default branch is the production rebuild; verify on
+   a merge to the default branch is the production rebuild, **but since
+   2026-12-27 a documents-only merge is skipped**: put the line
+   `Vercel-Build: force` in its commit message, or redeploy (`DEPLOY.md` §9).
+   Verify on
    `https://app.spicymeal.com.sa/privacy` with `<script>` stripped, not on the
    row you just wrote.
