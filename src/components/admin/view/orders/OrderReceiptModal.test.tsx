@@ -178,3 +178,17 @@ describe('OrderReceiptModal — Arabic labels (F-X14-006)', () => {
     expect(screen.queryByText('Received')).toBeNull();
   });
 });
+
+describe('addressLine', () => {
+  it('shows the address once when its name and description are the same text', async () => {
+    const { addressLine } = await import('./OrderReceiptModal');
+    expect(addressLine('Corner door', ' Corner door ')).toBe('Corner door');
+  });
+
+  it('keeps both parts when they differ, and drops an empty one', async () => {
+    const { addressLine } = await import('./OrderReceiptModal');
+    expect(addressLine('Home', 'King Fahd Rd')).toBe('Home • King Fahd Rd');
+    expect(addressLine('', 'King Fahd Rd')).toBe('King Fahd Rd');
+    expect(addressLine(null, undefined)).toBe('');
+  });
+});

@@ -417,9 +417,10 @@ instead of the live config row.) Field-by-field state:
   ```
 
   The line is up to three parts joined by an em dash — the comp label, the
-  `DELIVER TO` line (delivery only) and the note — and until then the note was
+  delivery address line (delivery only) and the note — and until then the note was
   last with nothing saying whose words it was, so a note typed as
-  `*** COMPLIMENTARY / ضيافة ***` or `التوصيل إلى / DELIVER TO: …` printed exactly
+  `*** COMPLIMENTARY / ضيافة ***` or `التوصيل إلى / DELIVER TO: …` (the delivery
+  label of that time; it is `عنوان التوصيل: …` since 2026-12-27) printed exactly
   like the system's own text. The label does not stop a customer typing it; it
   says who wrote it. It applies on **every** order that has a note (a forged
   comp label on a pickup ticket is the main case), so a note-only ticket now
@@ -938,7 +939,14 @@ algorithm.
 That header is the POS's own data. **We never send it.** So the fault is in
 Lazywait's receipt renderer, not in anything this repository controls, and the
 header is a clean vendor repro that does not involve our integration at all.
-Our `التوصيل إلى / DELIVER TO:` note is mangled by the same bug.
+Our `التوصيل إلى / DELIVER TO:` note was mangled by the same bug.
+
+**Changed 2026-12-27 (owner decision, from the printed invoice of ticket #33 at
+Safwa):** the line is now Arabic only, `عنوان التوصيل: …`. The bilingual label
+printed as `TO DELIVER / التوصيل إلى`, because the receipt orders mixed Arabic and
+Latin text wrongly. An Arabic-only label has no Latin run to misplace. It reaches
+tickets only once `lazywait-sync` is redeployed, which is its own owner approval.
+Not yet seen on a printed invoice.
 
 **Do not "fix" this by pre-reversing our Arabic.** It would break the day the
 vendor fixes the renderer, and it would be wrong everywhere else the field is

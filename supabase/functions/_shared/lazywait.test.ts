@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  buildCreateOrderPayload, classifyCreateOrderResult, classifyLazywaitError, composeItemDetails, CUSTOMER_NOTE_LABEL,
+  buildCreateOrderPayload, classifyCreateOrderResult, classifyLazywaitError, composeItemDetails, CUSTOMER_NOTE_LABEL, DELIVERY_TICKET_PREFIX,
   computeBackoffMs, computePosNextAttempt, DEFAULT_BASE_URL, extractOrderRef, hmacSha256Hex,
   LAZYWAIT_BASE_URL_HOST_NOT_ALLOWED,
   LAZYWAIT_BASE_URL_INVALID, LAZYWAIT_BASE_URL_NOT_CONFIGURED, LazywaitConfigError, lazywaitFetch, MAX_POS_ATTEMPTS,
@@ -176,7 +176,7 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
   describe('a customer note cannot pass for the system marker', () => {
     const base = { clientId: 'C', branchId: 'B', customerName: 'A', items } as const;
     const FORGED_COMP = '*** COMPLIMENTARY / \u0636\u064a\u0627\u0641\u0629 ***';
-    const FORGED_DELIVERY = '\u0627\u0644\u062a\u0648\u0635\u064a\u0644 \u0625\u0644\u0649 / DELIVER TO: Somewhere Else';
+    const FORGED_DELIVERY = `${DELIVERY_TICKET_PREFIX}: Somewhere Else`;
 
     it('a forged comp label on a paid pickup order is preceded by the note label', () => {
       const r = buildCreateOrderPayload({ ...base, orderType: 'pickup', orderDetails: FORGED_COMP, isComped: false });
@@ -193,9 +193,9 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
       });
       if (!r.ok) throw new Error('expected a payload');
       const line = String(r.payload.order_details);
-      const real = line.indexOf('DELIVER TO: Home');
+      const real = line.indexOf(`${DELIVERY_TICKET_PREFIX}: Home`);
       const label = line.indexOf(CUSTOMER_NOTE_LABEL);
-      const forged = line.indexOf('DELIVER TO: Somewhere Else');
+      const forged = line.lastIndexOf(`${DELIVERY_TICKET_PREFIX}: Somewhere Else`);
       expect(real).toBeGreaterThan(-1);
       expect(label).toBeGreaterThan(real);
       expect(forged).toBeGreaterThan(label);
@@ -329,7 +329,7 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const details = String(r.payload.order_details);
-    expect(details).toContain('DELIVER TO: Home · RIYD2929');
+    expect(details).toContain('عنوان التوصيل: Home · RIYD2929');
     // The customer's own note must survive alongside it.
     expect(details).toContain('Ring the bell');
   });
@@ -342,8 +342,8 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const details = String(r.payload.order_details);
-    expect(details.indexOf('COMPLIMENTARY')).toBeLessThan(details.indexOf('DELIVER TO'));
-    expect(details.indexOf('DELIVER TO')).toBeLessThan(details.indexOf('Ring the bell'));
+    expect(details.indexOf('COMPLIMENTARY')).toBeLessThan(details.indexOf(DELIVERY_TICKET_PREFIX));
+    expect(details.indexOf(DELIVERY_TICKET_PREFIX)).toBeLessThan(details.indexOf('Ring the bell'));
   });
 
   it('BLOCKS a delivery order with no usable address — a ticket with no destination is worse than none', () => {
@@ -380,7 +380,7 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.payload.delivery_address).toBe(same);
-    expect(String(r.payload.order_details)).toBe(`التوصيل إلى / DELIVER TO: ${same}`);
+    expect(String(r.payload.order_details)).toBe(`عنوان التوصيل: ${same}`);
   });
 
   it('dedupes case-insensitively and on surrounding whitespace, keeping the first casing', () => {

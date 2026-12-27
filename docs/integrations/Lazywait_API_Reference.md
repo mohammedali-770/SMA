@@ -42,7 +42,7 @@ Legend: **C** = confirmed/known casing · **A** = assumption pending Lazywait.
 | GET | `/pos/orders/active-orders` | `getActiveOrders` | optional `branch_id`, `user_id`, `lookback` |
 | GET | `/pos/orders/search` | `searchOrders` | `query` (+ pagination when both) |
 | POST | `/pos/orders` | `fetchOrders` | body `order_refs: string[]` **[A]** |
-| POST | `/pos/orders/create` | `createOrder` | pickup body **C** (vendor contract 2026-08-24, dev host); delivery sent since 2026-08-27 (the destination in `delivery_address` and the `DELIVER TO` line of `order_details`; corrected 2026-11-26 from "**[A]**, gated") |
+| POST | `/pos/orders/create` | `createOrder` | pickup body **C** (vendor contract 2026-08-24, dev host); delivery sent since 2026-08-27 (the destination in `delivery_address` and the `عنوان التوصيل:` line of `order_details`, Arabic only since 2026-12-27; corrected 2026-11-26 from "**[A]**, gated") |
 | PUT | `/pos/orders/:order_ref` | `updateOrder` | `order_items` = **full replacement** **[A]**; `order_ref` in path only |
 | POST | `/pos/orders/update-cash-payment` | `updateCashPayment` | `Trans_Amount` **C** — Tap-frozen, typed only |
 | POST | `/pos/orders/update-online-payment` | `updateOnlinePayment` | **Vendor contract confirmed 2026-11-19, see below.** **No caller since 2026-11-19**: `pushLazywaitOnlinePayment` was removed; the payment travels on the Create Order ticket (`order_payments`) |

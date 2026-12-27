@@ -584,8 +584,12 @@ export const COMP_TICKET_LABEL = '*** COMPLIMENTARY / ضيافة ***';
  * already reads, so putting the address there too costs one line and removes
  * that failure mode. If a real ticket shows `delivery_address` rendered, this
  * duplication can be dropped then — on evidence, not in advance.
+ *
+ * ARABIC ONLY since 2026-12-27 (owner decision, from a printed invoice). The
+ * bilingual form `التوصيل إلى / DELIVER TO` printed as `TO DELIVER / التوصيل إلى`:
+ * the receipt lays mixed Arabic and Latin text out in the wrong order.
  */
-export const DELIVERY_TICKET_PREFIX = 'التوصيل إلى / DELIVER TO';
+export const DELIVERY_TICKET_PREFIX = 'عنوان التوصيل';
 
 /**
  * The label in front of the CUSTOMER'S OWN note on the ticket (F-X10-001).
@@ -593,7 +597,7 @@ export const DELIVERY_TICKET_PREFIX = 'التوصيل إلى / DELIVER TO';
  * `order_details` is one string made of up to three parts joined by an em dash:
  * the system's comp label, the system's delivery line, and the customer's note.
  * Until the note carried its own label, a note of `*** COMPLIMENTARY / ضيافة ***`
- * or `التوصيل إلى / DELIVER TO: <somewhere else>` printed exactly like the
+ * or `عنوان التوصيل: <somewhere else>` printed exactly like the
  * system's own line, and only the customer's own order is affected, but the cost
  * lands on a branch collecting cash on delivery. A label does not stop a customer
  * typing those words; it makes the line say who wrote them, which is what the

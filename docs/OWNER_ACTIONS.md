@@ -7872,3 +7872,15 @@ When an item is completed:
 This file is a current decision register, not an incident diary.
 
 ---
+
+## 93. Delivery address line on the Lazywait invoice (2026-12-27)
+
+The owner read the printed invoice of a delivery order and asked for the address
+line to change. The bilingual label printed out of order, so the line is now Arabic
+only: `عنوان التوصيل: <address>` (`docs/LAZYWAIT.md`). The console's order receipt
+also stops showing the address twice when its name and description are the same text.
+
+1. **Merge the pull request**: your word. The console half goes live with the merge.
+2. **Redeploy `lazywait-sync`**: your word, separately. Until then invoices keep the
+   old line.
+3. **Place one delivery order and read the printed invoice.** Not yet seen on paper.
