@@ -123,7 +123,7 @@ export function describeFailure(err: unknown): Failure {
                 ? 'order_points_reserved'
                 : /\btls\b|\bssl\b|certificate|secure connection|sslhandshake|cert_authority/.test(s)
                   ? 'network_blocked'
-                  : /rate.?limit|too many requests|\b429\b|too many attempts/.test(s)
+                  : /rate.?limit|too many (requests|attempts|verification codes)|\b429\b|you can only request this after/.test(s)
                     ? 'rate_limited'
                     : /timeout|timed out|\baborted\b|abort ?error/.test(s)
                       ? 'timeout'

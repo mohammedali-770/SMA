@@ -41,6 +41,9 @@ describe('describeFailure', () => {
     ['AbortError: aborted', 'timeout'],
     ['429 Too Many Requests', 'rate_limited'],
     ['rate limit exceeded, retry later', 'rate_limited'],
+    // The login code hook's own refusal, and Supabase Auth's resend cooldown.
+    ['Too many verification codes requested. Please wait and try again.', 'rate_limited'],
+    ['For security purposes, you can only request this after 60 seconds.', 'rate_limited'],
     ['500 Internal Server Error', 'server'],
     ['503 Service Unavailable', 'server'],
     ['Coupon has expired', 'unknown'],
