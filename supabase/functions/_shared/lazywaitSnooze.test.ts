@@ -59,6 +59,9 @@ describe('readLazywaitSnoozes', () => {
     expect(closes([])).toBe(true);
     expect(closes(['pos', 'lazywait_app'])).toBe(true);
     expect(closes(['pos', 'deliverect'])).toBe(false);
+    // In Lazywait `qr` and `lazywait_app` cover each other.
+    expect(closes(['qr'])).toBe(true);
+    expect(closes(['qr'], 'website')).toBe(false);
     expect(closes(['pos', 'deliverect'], null)).toBe(true);
   });
 

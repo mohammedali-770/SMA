@@ -2,8 +2,8 @@
  * Which sizes Lazywait has snoozed right now, per branch. PURE: reads the two
  * menu payloads the app already pulls and decides nothing about the database.
  *
- * WHERE LAZYWAIT KEEPS IT (read from the production account, 2026-12-27; no
- * vendor document describes it). Each price row of `/menu/products/items`, and
+ * WHERE LAZYWAIT KEEPS IT (read from the production account, 2026-12-27, and
+ * matching the vendor's Snooze & Availability API reference). Each price row of `/menu/products/items`, and
  * each category of `/menu/products/categories`, carries three maps keyed by the
  * Lazywait branch id:
  *   stock_snoozed           { branch: true | false }
@@ -16,8 +16,9 @@
  *     alone would keep yesterday's sold-out item closed for ever. The end time
  *     decides.
  *   - about 27 entries say true with NO end time. Lazywait's own list of
- *     snoozed items names none of them, so they are leftovers and are NOT
- *     followed; they are counted in `untimed` so a real one can be noticed.
+ *     snoozed items names none of them, and its API refuses a snooze without a
+ *     duration, so they are leftovers and are NOT followed; they are counted in
+ *     `untimed` so a real one can be noticed.
  *
  * No Deno/Node-only APIs, so this runs under Vitest and in the Edge Function.
  */
@@ -27,6 +28,9 @@ import { extractCatalogList } from './lazywaitCatalog.ts';
  * The channel our app counts as (the owner's choice; docs/LAZYWAIT.md). A snooze
  * with no channel list covers every channel. Set to null to follow a snooze on
  * ANY channel.
+ *
+ * `qr` and `lazywait_app` cover each other in Lazywait (its API reference), so a
+ * snooze listing only `qr` also closes the size here.
  */
 export const APP_SNOOZE_CHANNEL: string | null = 'lazywait_app';
 
@@ -60,7 +64,8 @@ function id(v: unknown): string | null {
 
 function coversChannel(channels: unknown, channel: string | null): boolean {
   if (channel === null || !Array.isArray(channels) || channels.length === 0) return true;
-  return channels.includes(channel);
+  if (channels.includes(channel)) return true;
+  return channel === 'lazywait_app' && channels.includes('qr');
 }
 
 /** branch id -> end time (ms), for the snoozes on this row in effect at `now`. */
