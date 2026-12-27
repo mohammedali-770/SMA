@@ -238,24 +238,30 @@ function downscaleArea({ width, height, pixels }, side) {
 }
 
 /**
- * The native launch screen's image: the mark on a white disc, transparent
- * around it so the splash's dark ground shows. `app/index.tsx` draws the same
- * disc and mark at the same point size (LAUNCH_DISC / LAUNCH_MARK there), which
- * is what makes the hand-over from the native splash invisible. A disc also
- * survives Android 12+, which crops a splash icon to a 192 dp circle.
+ * The native launch screen's image: the mark on a soft warm disc, on a
+ * transparent square. `app/index.tsx` draws the same disc and mark at the same
+ * point sizes (LAUNCH_DISC / LAUNCH_MARK there, and `imageWidth` in app.json),
+ * which is what makes the hand-over from the native splash invisible.
+ *
+ * The canvas is 1.5x the disc because Android 12+ shows only the middle two
+ * thirds of a splash icon, as a circle.
  */
-const SPLASH_SCALE = 4;
-const SPLASH_DISC = 188 * SPLASH_SCALE;
-const SPLASH_MARK = 144 * SPLASH_SCALE;
+const SPLASH_SCALE = 3;
+const SPLASH_CANVAS = 312 * SPLASH_SCALE;
+const SPLASH_DISC = 208 * SPLASH_SCALE;
+const SPLASH_MARK = 150 * SPLASH_SCALE;
+/** `appSurface2` of the light palette (design-system/tokens.ts). */
+const SPLASH_DISC_RGB = [0xff, 0xf0, 0xe1];
 function splashDisc(source) {
   const mark = downscaleArea(source, SPLASH_MARK);
-  const side = SPLASH_DISC;
+  const side = SPLASH_CANVAS;
   const out = Buffer.alloc(side * side * 4);
   const centre = side / 2;
   const inset = (side - SPLASH_MARK) / 2;
   for (let y = 0; y < side; y++) {
     for (let x = 0; x < side; x++) {
-      const cover = Math.min(1, Math.max(0, centre - Math.hypot(x + 0.5 - centre, y + 0.5 - centre) + 0.5));
+      const edge = (SPLASH_DISC / 2) - Math.hypot(x + 0.5 - centre, y + 0.5 - centre) + 0.5;
+      const cover = Math.min(1, Math.max(0, edge));
       if (cover === 0) continue;
       const mx = x - inset;
       const my = y - inset;
@@ -263,7 +269,9 @@ function splashDisc(source) {
       const m = inside ? ((my * SPLASH_MARK) + mx) * 4 : -1;
       const a = m < 0 ? 0 : mark.pixels[m + 3] / 255;
       const o = ((y * side) + x) * 4;
-      for (let c = 0; c < 3; c++) out[o + c] = Math.round((a === 0 ? 0 : mark.pixels[m + c] * a) + (255 * (1 - a)));
+      for (let c = 0; c < 3; c++) {
+        out[o + c] = Math.round((a === 0 ? 0 : mark.pixels[m + c] * a) + (SPLASH_DISC_RGB[c] * (1 - a)));
+      }
       out[o + 3] = Math.round(cover * 255);
     }
   }

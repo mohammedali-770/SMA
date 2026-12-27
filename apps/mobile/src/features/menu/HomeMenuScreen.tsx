@@ -328,17 +328,10 @@ export function HomeMenuScreen({
       <View style={[styles.topBar, { paddingTop: insets.top + space.s2 }]}>
         <Image source={require('../../../assets/logo-mark.png')} style={styles.mark} contentFit="contain" />
         {orderCtx.context ? (
-          // On two lines so the name and the order context both fit one row.
-          <Text variant="heading" style={styles.brandStacked}>
-            {pick('Spicy\nMeal', 'سبايسي\nميل')}
-          </Text>
-        ) : null}
-        {orderCtx.context ? (
           <Pressable
             style={[styles.context, rtlRow]}
             onPress={() => guardNavigation(() => router.push('/select'))}
             accessibilityRole="button"
-            accessibilityHint={t('otChange')}
           >
             <View style={styles.contextCopy}>
               <View style={[styles.contextLine, rtlRow]}>
@@ -375,7 +368,9 @@ export function HomeMenuScreen({
                 </Text>
               ) : null}
             </View>
-            <View style={styles.contextArrow} />
+            <Text variant="label" tone="ember">
+              {t('otChange')}
+            </Text>
           </Pressable>
         ) : (
           <View style={styles.brandCopy}>
@@ -615,10 +610,9 @@ const useStyles = makeStyles((color) => ({
   },
   // The artwork has clear space either side; the negative margin spends it, so
   // the bird lines up with the cards below and the block beside it keeps its width.
-  mark: { width: 68, height: 68, marginHorizontal: -6, marginVertical: -2 },
+  mark: { width: 84, height: 84, marginHorizontal: -8, marginVertical: -8 },
   // Shown until an order type is chosen; the order context takes its place.
   // The row does not mirror in Arabic, so the wordmark stays beside the logo.
-  brandStacked: { lineHeight: 22 },
   brandCopy: { flex: 1, alignItems: 'flex-start' as const },
   context: {
     flex: 1,
@@ -633,16 +627,6 @@ const useStyles = makeStyles((color) => ({
   },
   contextCopy: { flex: 1 },
   contextType: { flexShrink: 1 },
-  // A down arrow: two edges of a small square, turned.
-  contextArrow: {
-    width: 8,
-    height: 8,
-    marginTop: -4,
-    borderRightWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: color.ember,
-    transform: [{ rotate: '45deg' }],
-  },
   contextLine: { alignItems: 'center' as const, gap: 6 },
   statusDot: { width: 6, height: 6, borderRadius: radius.pill },
   langBtn: {
