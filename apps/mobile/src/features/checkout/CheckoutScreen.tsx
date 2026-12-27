@@ -110,7 +110,7 @@ export function CheckoutScreen() {
   // branch on any other rate showed customers a FALSE tax rate. This
   // interpolates the configured rate into the label and changes nothing about
   // the calculation, the inclusivity or the totals.
-  const { selectedBranch, loyalty, payment, deliveryZones, branchIsOpen, brand, refreshAvailability } = useCatalog();
+  const { selectedBranch, loyalty, payment, deliveryZones, branchIsOpen, brand, refreshAvailability, refreshPayment } = useCatalog();
   const cart = useCart();
 
   // Order type + branch are PRESELECTED from the order context (chosen in the
@@ -233,6 +233,10 @@ export function CheckoutScreen() {
     setPaymentMethod((prev) => clearIfUnavailable(payment, prev, Platform.OS));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [payment.onlineEnabled, payment.cashEnabled]);
+
+  // The switches as they are now, not as they were when the app started. A
+  // failed read keeps the ones already held.
+  useEffect(() => { void refreshPayment(); }, [refreshPayment]);
 
   // The customer's own last choice, for this account on this device.
   useEffect(() => {
@@ -837,6 +841,17 @@ export function CheckoutScreen() {
       });
       if (redemptionChange.action === 'block') {
         setError(t('loyaltyRedemptionChanged'));
+        return;
+      }
+
+      // The chosen payment method can be switched off while checkout sits open.
+      // Say so and stop, rather than send an order the server refuses with a
+      // general error. The fresh settings are on screen by now, so the method is
+      // gone from the list and the choice is cleared. A failed read (null)
+      // blocks nothing, as above.
+      const freshPayment = await refreshPayment();
+      if (freshPayment && !clearIfUnavailable(freshPayment, paymentMethod, Platform.OS)) {
+        setError(t('paymentMethodChanged'));
         return;
       }
 

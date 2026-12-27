@@ -18,7 +18,7 @@ import {
   APP_SETTINGS_SELECT, BRANCH_SELECT, CATEGORY_SELECT, MODIFIER_GROUP_SELECT, MODIFIER_SELECT,
   PRODUCT_SELECT, PRODUCT_VARIANT_SELECT,
 } from '../lib/catalogSelect';
-import { mapLoyaltyRedemption } from '../lib/mappers';
+import { mapLoyaltyRedemption, mapPaymentMethodSettings } from '../lib/mappers';
 import { CUSTOMER_ORDER_SELECT } from '../lib/orderSelect';
 import { supabase } from '../lib/supabase';
 import { regionalFunction } from '../lib/functionRegion';
@@ -33,6 +33,7 @@ import type {
   DbProduct, DbProductModifierGroup, DbProductVariant, DbProfile, DbPushDevice, OrderType,
 } from '../types/db';
 import type { LoyaltyRedemptionSettings } from '../types/models';
+import type { PaymentMethodSettings } from '../lib/payment';
 
 /** Return the data or throw the PostgREST error (never a silent null). */
 function ok<T>(res: { data: T | null; error: { message: string } | null }): T {
@@ -228,6 +229,24 @@ export const catalog = {
       .maybeSingle();
     if (error || !data) return null;
     return mapLoyaltyRedemption(data as Parameters<typeof mapLoyaltyRedemption>[0]);
+  },
+  /**
+   * The payment switches, re-read on demand (`CatalogProvider.refreshPayment`).
+   *
+   * Without it an app left open kept offering a method an administrator had
+   * switched off, and the server refused the order (2026-12-27).
+   *
+   * `null` when it could not be read, so a failed read is never mistaken for
+   * "switched off". Same contract as `readLoyaltyRedemption` above.
+   */
+  async readPaymentSettings(): Promise<PaymentMethodSettings | null> {
+    const { data, error } = await supabase
+      .from('app_settings')
+      .select('online_payment_enabled, cash_payment_enabled, default_payment_method, payment_outage_mode_enabled')
+      .eq('id', true)
+      .maybeSingle();
+    if (error || !data) return null;
+    return mapPaymentMethodSettings(data as Parameters<typeof mapPaymentMethodSettings>[0]);
   },
   /**
    * The expiry schedule, re-read on demand.

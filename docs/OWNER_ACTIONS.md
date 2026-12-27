@@ -7884,3 +7884,24 @@ also stops showing the address twice when its name and description are the same 
 2. **Redeploy `lazywait-sync`**: your word, separately. Until then invoices keep the
    old line.
 3. **Place one delivery order and read the printed invoice.** Not yet seen on paper.
+
+## 94. App fixes from the pre-announcement error watch (2026-12-27)
+
+Two fixes in the customer app, found in Sentry and the Supabase logs:
+
+- **Android: every navigation button could stop working, and crash the app, after
+  Android recreated the app's screen** (Sentry `REACT-NATIVE-S`, two events on
+  2026-12-21, build 7). `expo-router` 58.0.30 disconnected its shared `router`
+  when the old screen was removed after the new one had started. 58.0.34 and later
+  keep the newer one. The app moves to 58.0.35, with `expo-constants` and
+  `expo-linking` at the versions it asks for. The cause is read from the library's
+  source and the crash's breadcrumbs; it was not reproduced on a phone.
+- **Payment methods follow the console while the app is open** (`PAYMENTS.md` §4).
+
+1. **Merge the pull request**: your word. The web build at `/app` updates with it.
+2. **EAS build and store release**: your word, separately. Customers get both fixes
+   only then.
+3. **Check on an Android phone before release:** with *Don't keep activities* on in
+   Developer options, leave the app, return, and press **Sign in**.
+4. **Native read of one new Arabic line:** «طريقة الدفع هذه لم تعد متاحة. اختر طريقة
+   أخرى ثم أكّد مرة أخرى.»

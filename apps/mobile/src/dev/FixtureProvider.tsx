@@ -147,6 +147,7 @@ function FixtureProviderInner({
         // cast below hides a missing key, so anything the real screens invoke
         // has to be spelled out here or the fixture crashes at run time.
         refreshAvailability: async () => null,
+        refreshPayment: async () => null,
         branchIsOpen: () => true,
         getProduct: (id: string) => FIXTURE_PRODUCTS.find((p) => p.id === id),
         groupsForProduct: () => [],

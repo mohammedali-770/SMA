@@ -76,6 +76,13 @@ export interface CatalogValue {
    * Null means the refresh failed and the caller should not draw conclusions.
    */
   refreshAvailability: () => Promise<AvailabilitySnapshot | null>;
+  /**
+   * Re-read ONLY which payment methods are switched on. Runs on every
+   * foreground, when checkout opens and just before an order is submitted.
+   * Returns the fresh settings, for the same reason as `refreshAvailability`;
+   * null means the read failed, and the settings already held stay in use.
+   */
+  refreshPayment: () => Promise<PaymentMethodSettings | null>;
 
   branches: Branch[];
   categories: Category[];
@@ -161,6 +168,8 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   // Only the newest price refresh may write. Bumped by a full load too, so a
   // refresh that started before a reload cannot overwrite the reload's rows.
   const priceSeq = useRef(0);
+  // The same rule for the payment settings.
+  const paymentSeq = useRef(0);
 
   // NOTE: the branch itself is not persisted here — OrderContextProvider owns
   // the persisted pickup/delivery decision and mirrors its (re-validated)
@@ -172,6 +181,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     mounted.current = true;
     const seq = ++loadSeq.current;
     priceSeq.current += 1;
+    paymentSeq.current += 1;
     const isCurrent = () => mounted.current && seq === loadSeq.current;
     setLoading(true);
     setErrorKey(null);
@@ -283,6 +293,15 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const refreshPayment = useCallback(async (): Promise<PaymentMethodSettings | null> => {
+    const seq = ++paymentSeq.current;
+    // `null` on a thrown error too: a failed read keeps what the app has, and
+    // the server still refuses a method that is off.
+    const fresh = await catalog.readPaymentSettings().catch(() => null);
+    if (fresh && mounted.current && seq === paymentSeq.current) setPayment(fresh);
+    return fresh;
+  }, []);
+
   // Foreground is the moment stale availability matters most: the app may have
   // sat in the background for hours while the branch closed half the menu.
   useEffect(() => {
@@ -291,6 +310,14 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     });
     return () => sub.remove();
   }, [refreshAvailability]);
+
+  // The payment switches go stale the same way.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshPayment();
+    });
+    return () => sub.remove();
+  }, [refreshPayment]);
 
   const selectedBranch = useMemo(
     () => branches.find((b) => b.id === selectedBranchId) ?? null,
@@ -342,13 +369,13 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const branchIsOpen = useCallback((branch: Branch | null | undefined) => Boolean(branch?.isActive), []);
 
   const value = useMemo<CatalogValue>(() => ({
-    loading, error, reload, refreshAvailability,
+    loading, error, reload, refreshAvailability, refreshPayment,
     branches, categories, products, modifierGroupsById, brand, loyalty, payment, support, deliveryZones,
     selectedBranchId, selectedBranch, setSelectedBranch,
     getProduct, groupsForProduct, isAvailable, isModifierAvailable, isVariantAvailable, isOrderable,
     branchIsOpen,
   }), [
-    loading, error, reload, refreshAvailability, branches, categories, products, modifierGroupsById, brand, loyalty, payment, support, deliveryZones,
+    loading, error, reload, refreshAvailability, refreshPayment, branches, categories, products, modifierGroupsById, brand, loyalty, payment, support, deliveryZones,
     selectedBranchId, selectedBranch, setSelectedBranch, getProduct, groupsForProduct, isAvailable,
     isModifierAvailable, isVariantAvailable, isOrderable, branchIsOpen,
   ]);
