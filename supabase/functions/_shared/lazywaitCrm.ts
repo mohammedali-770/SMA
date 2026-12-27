@@ -12,7 +12,10 @@ import { lazywaitFetch, normalizePhone, splitPhoneForPos, type LazywaitConfig } 
  * READ-ONLY. It never creates a customer: Lazywait's create endpoint is not
  * documented to us.
  */
-export interface CrmCustomer { id: string; name: string | null }
+export interface CrmCustomer {
+  id: string;
+  name: string | null;
+}
 
 export interface CrmLookup {
   customer: CrmCustomer | null;
@@ -65,7 +68,9 @@ export function matchCrmCustomer(data: unknown, phone: string | null | undefined
     sawPhone = true;
     if (normalizePhone(cell) !== wanted) continue;
     // A local number that belongs to another country is a different number.
-    const country = (first(row, ['country_code', 'customer_country_code']) ?? '').replace(/\D/g, '').replace(/^00/, '');
+    const country = (first(row, ['country_code', 'customer_country_code']) ?? '')
+      .replace(/\D/g, '')
+      .replace(/^00/, '');
     if (country && !wanted.startsWith(`+${country}`)) continue;
     const id = first(row, ['id', 'customer_id']);
     if (!id) continue;
@@ -83,16 +88,25 @@ export function matchCrmCustomer(data: unknown, phone: string | null | undefined
  * customer", and the order goes out with the name from the app.
  */
 export async function findCrmCustomer(
-  cfg: LazywaitConfig, phone: string | null | undefined, timeoutMs: number,
+  cfg: LazywaitConfig,
+  phone: string | null | undefined,
+  timeoutMs: number,
 ): Promise<CrmLookup> {
   const local = splitPhoneForPos(phone);
   if (!local) return { customer: null, outcome: 'no_local_number' };
   try {
     const res = await lazywaitFetch(cfg, {
-      method: 'GET', path: '/crm/customers/search', query: { query: local.cell }, timeoutMs,
+      method: 'GET',
+      path: '/crm/customers/search',
+      query: { query: local.cell },
+      timeoutMs,
     });
     if (!res.ok) {
-      return { customer: null, outcome: res.status > 0 ? `http_${res.status}` : res.error === 'timeout' ? 'timeout' : 'network_error' };
+      return {
+        customer: null,
+        outcome:
+          res.status > 0 ? `http_${res.status}` : res.error === 'timeout' ? 'timeout' : 'network_error',
+      };
     }
     return matchCrmCustomer(res.data, phone);
   } catch {

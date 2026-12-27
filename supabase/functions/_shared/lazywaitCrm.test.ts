@@ -14,8 +14,17 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('matchCrmCustomer', () => {
   it('finds the row in a bare list and in the usual wrappers', () => {
-    for (const data of [[row], { customers: [row] }, { data: [row] }, { data: { customers: [row] } }, { results: [row] }]) {
-      expect(matchCrmCustomer(data, PHONE)).toEqual({ customer: { id: 'A1', name: 'Registered Name' }, outcome: 'matched' });
+    for (const data of [
+      [row],
+      { customers: [row] },
+      { data: [row] },
+      { data: { customers: [row] } },
+      { results: [row] },
+    ]) {
+      expect(matchCrmCustomer(data, PHONE)).toEqual({
+        customer: { id: 'A1', name: 'Registered Name' },
+        outcome: 'matched',
+      });
     }
   });
 
@@ -26,7 +35,11 @@ describe('matchCrmCustomer', () => {
   });
 
   it('never takes a row whose number is not the whole number', () => {
-    const others = [{ ...row, phone: '500000012' }, { ...row, phone: '50000000' }, { ...row, phone: '5000000011' }];
+    const others = [
+      { ...row, phone: '500000012' },
+      { ...row, phone: '50000000' },
+      { ...row, phone: '5000000011' },
+    ];
     expect(matchCrmCustomer(others, PHONE)).toEqual({ customer: null, outcome: 'no_match' });
     expect(matchCrmCustomer([...others, { ...row, id: 'B2' }], PHONE).customer?.id).toBe('B2');
   });
@@ -37,8 +50,9 @@ describe('matchCrmCustomer', () => {
   });
 
   it('reads the customer_* field names, and a match with no name gives a null name', () => {
-    expect(matchCrmCustomer([{ customer_id: 7, customer_name: 'N', customer_cell: '500000001' }], PHONE).customer)
-      .toEqual({ id: '7', name: 'N' });
+    expect(
+      matchCrmCustomer([{ customer_id: 7, customer_name: 'N', customer_cell: '500000001' }], PHONE).customer,
+    ).toEqual({ id: '7', name: 'N' });
     expect(matchCrmCustomer([{ ...row, name: '  ' }], PHONE).customer).toEqual({ id: 'A1', name: null });
   });
 
@@ -63,7 +77,10 @@ describe('findCrmCustomer', () => {
   it('makes no request without a Saudi number', async () => {
     const f = answer([row]);
     expect(await findCrmCustomer(cfg, null, 1000)).toEqual({ customer: null, outcome: 'no_local_number' });
-    expect(await findCrmCustomer(cfg, '+971501234567', 1000)).toEqual({ customer: null, outcome: 'no_local_number' });
+    expect(await findCrmCustomer(cfg, '+971501234567', 1000)).toEqual({
+      customer: null,
+      outcome: 'no_local_number',
+    });
     expect(f).not.toHaveBeenCalled();
   });
 
@@ -72,13 +89,22 @@ describe('findCrmCustomer', () => {
     expect(await findCrmCustomer(cfg, PHONE, 1000)).toEqual({ customer: null, outcome: 'http_403' });
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('boom')));
     expect(await findCrmCustomer(cfg, PHONE, 1000)).toEqual({ customer: null, outcome: 'network_error' });
-    expect(await findCrmCustomer({ ...cfg, baseUrl: '' }, PHONE, 1000)).toEqual({ customer: null, outcome: 'error' });
+    expect(await findCrmCustomer({ ...cfg, baseUrl: '' }, PHONE, 1000)).toEqual({
+      customer: null,
+      outcome: 'error',
+    });
   });
 
   it('gives up at the time limit', async () => {
-    vi.stubGlobal('fetch', (_u: string, init: RequestInit) => new Promise((_r, reject) => {
-      init.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
-    }));
+    vi.stubGlobal(
+      'fetch',
+      (_u: string, init: RequestInit) =>
+        new Promise((_r, reject) => {
+          init.signal?.addEventListener('abort', () =>
+            reject(Object.assign(new Error('aborted'), { name: 'AbortError' })),
+          );
+        }),
+    );
     expect(await findCrmCustomer(cfg, PHONE, 20)).toEqual({ customer: null, outcome: 'timeout' });
   });
 });
