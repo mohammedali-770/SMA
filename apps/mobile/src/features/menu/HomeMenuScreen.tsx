@@ -505,14 +505,14 @@ export function HomeMenuScreen({
               initialNumToRender={8}
               maxToRenderPerBatch={8}
               windowSize={9}
-              contentContainerStyle={{ padding: space.s4, paddingBottom: cart.count > 0 ? 120 : space.s6 }}
+              contentContainerStyle={[styles.listContent, cart.count > 0 && styles.listContentWithCart]}
               showsVerticalScrollIndicator={false}
             />
           )}
         </>
       )}
       {cart.count > 0 ? (
-        <View style={[styles.cartBar, { paddingBottom: insets.bottom + space.s2 }]}>
+        <View style={styles.cartBar}>
           <Pressable
             style={[styles.cartBtn, rtlRow]}
             onPress={() => guardNavigation(() => router.push('/cart'))}
@@ -655,25 +655,26 @@ const useStyles = makeStyles((color) => ({
     borderColor: color.appLine,
   },
   searchInput: { flex: 1, paddingVertical: space.s3, fontSize: typeScale.body.size, color: color.appText },
-  chipsWrap: { marginTop: space.s3 },
+  // The bottom margin keeps rows scrolling under the strip from touching the
+  // chips; `listContent` gives the same amount back at the top so the resting
+  // position does not drift down.
+  chipsWrap: { marginTop: space.s3, marginBottom: space.s3 },
+  listContent: { paddingHorizontal: space.s4, paddingTop: space.s1, paddingBottom: space.s6 },
+  // Clears the cart bar (58) and leaves a gap above it.
+  listContentWithCart: { paddingBottom: 58 + space.s4 },
   chips: { paddingHorizontal: space.s4, gap: space.s2 },
   chipsRTL: { flexDirection: 'row-reverse' as const },
   sectionTitle: { marginBottom: space.s3 },
-  cartBar: {
-    position: 'absolute' as const,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: space.s4,
-    paddingTop: space.s2,
-    backgroundColor: 'transparent',
-  },
+  // Docked straight onto the tab bar. No safe-area inset here: this screen is
+  // only ever a tab, and the tab bar below it already covers the home indicator.
+  cartBar: { position: 'absolute' as const, left: 0, right: 0, bottom: 0 },
   cartBtn: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: space.s3,
     backgroundColor: color.ember,
-    borderRadius: radius.lg,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     paddingHorizontal: space.s4,
     paddingVertical: space.s4,
   },
