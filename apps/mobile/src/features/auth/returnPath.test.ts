@@ -21,6 +21,7 @@ describe('safeReturnPath — what is allowed through', () => {
     ['/profile/notifications', '/profile/notifications'],
     ['/account/delete', '/account/delete'],
     [`/receipt/${ORDER}`, `/receipt/${ORDER}`],
+    [`/survey/${ORDER}`, `/survey/${ORDER}`],
     [`/profile/address/${ORDER}`, `/profile/address/${ORDER}`],
     ['/profile/address/new', '/profile/address/new'],
   ])('%s', (raw, expected) => {
@@ -59,6 +60,7 @@ describe('safeReturnPath — what is refused', () => {
     ['the login route itself (no loops)', '/login'],
     ['a payment route', '/payment/return'],
     ['a malformed receipt id', '/receipt/not-a-uuid'],
+    ['a malformed survey id', '/survey/not-a-uuid'],
     ['a receipt with a trailing segment', `/receipt/${ORDER}/x`],
     ['a malformed address id', '/profile/address/../../x'],
     ['a parameter on a route that takes none', '/checkout?next=//evil.example'],

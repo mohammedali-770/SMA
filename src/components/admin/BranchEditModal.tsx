@@ -40,6 +40,9 @@ const parseTyped = (v: string): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
+/** Same rule as the database CHECK (20261222120000), so a refusal is explained here. */
+const GOOGLE_REVIEW_URL = /^https:\/\/(search\.google\.com|www\.google\.com|maps\.google\.com|maps\.app\.goo\.gl|g\.page)\/\S+$/;
+
 /**
  * Admin branch editor (modal). Edits name (EN/AR), address (EN/AR), phone,
  * branch LOCATION (map pin + manual lat/lng), fees, minimums, ETA, and channel
@@ -60,6 +63,7 @@ export const BranchEditModal: React.FC<Props> = ({ branch, disabled, isRTL, onCl
   const [addressAr, setAddressAr] = useState(branch.addressAr ?? '');
   const [phone, setPhone] = useState(branch.phone ?? '');
   const [email, setEmail] = useState(branch.email ?? '');
+  const [reviewUrl, setReviewUrl] = useState(branch.googleReviewUrl ?? '');
   // Hours live in their own table, so they load here and save alongside the
   // branch patch — one Save button, not two.
   const [week, setWeek] = useState<WorkingHoursDay[]>(() => weekFrom([]));
@@ -83,7 +87,7 @@ export const BranchEditModal: React.FC<Props> = ({ branch, disabled, isRTL, onCl
   // modal left open across someone else's change must not write the old values
   // of fields it never touched back over it (F-WAD-01-002).
   const initial = useRef({
-    nameEn, nameAr, addressEn, addressAr, phone, email, latText, lngText, feeText, minText, etaMin,
+    nameEn, nameAr, addressEn, addressAr, phone, email, reviewUrl, latText, lngText, feeText, minText, etaMin,
     deliveryEnabled, pickupEnabled, isActive,
   });
 
@@ -107,6 +111,7 @@ export const BranchEditModal: React.FC<Props> = ({ branch, disabled, isRTL, onCl
     if (fee === null) return isRTL ? 'رسوم التوصيل يجب أن تكون رقماً.' : 'The delivery fee must be a number.';
     if (min === null) return isRTL ? 'الحد الأدنى للتوصيل يجب أن يكون رقماً.' : 'The delivery minimum must be a number.';
     if (fee < 0 || min < 0) return isRTL ? 'القيم لا يمكن أن تكون سالبة.' : 'Values cannot be negative.';
+    if (reviewUrl.trim() && !GOOGLE_REVIEW_URL.test(reviewUrl.trim())) return isRTL ? 'رابط التقييم يجب أن يكون رابطاً من قوقل ماب.' : 'The review link must be a Google Maps link.';
     return null;
   };
 
@@ -120,6 +125,7 @@ export const BranchEditModal: React.FC<Props> = ({ branch, disabled, isRTL, onCl
     if (addressAr !== was.addressAr) out.addressAr = addressAr.trim();
     if (phone !== was.phone) out.phone = phone.trim();
     if (email !== was.email) out.email = email.trim();
+    if (reviewUrl !== was.reviewUrl) out.googleReviewUrl = reviewUrl.trim();
     // The pin is one fact: both coordinates travel together.
     if (latText !== was.latText || lngText !== was.lngText) {
       out.latitude = lat ?? 0;
@@ -212,6 +218,7 @@ export const BranchEditModal: React.FC<Props> = ({ branch, disabled, isRTL, onCl
         <Field label={label('Estimated delivery (min)', 'وقت التوصيل (دقيقة)')} type="number" value={etaMin} onValueChange={setEtaMin} disabled={disabled} numeric placeholder="—" />
         <Field label={label('Delivery fee (SAR)', 'رسوم التوصيل')} type="number" value={feeText} onValueChange={setFeeText} disabled={disabled} numeric />
         <Field label={label('Delivery minimum (SAR)', 'الحد الأدنى للتوصيل')} type="number" value={minText} onValueChange={setMinText} disabled={disabled} numeric />
+        <Field label={label('Google Maps review link', 'رابط التقييم في قوقل ماب')} type="url" dir="ltr" value={reviewUrl} onValueChange={setReviewUrl} disabled={disabled} placeholder="https://search.google.com/local/writereview?placeid=…" hint={label('Opened from the message after a customer’s third order.', 'يفتح من الرسالة بعد ثالث طلب للعميل.')} />
       </div>
 
       {/* Branch location setter */}

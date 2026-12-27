@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { STRINGS } from '../../i18n/strings';
 import {
   consentScreenVisible, DEFAULT_DEVICE_PREFS, deviceLangSyncPrefs, deviceShouldStayActive, enableFlowPlan,
-  NOTIFICATION_FALLBACK_ROUTE, notificationResponseKey, PUSH_CLIENT_ENABLED, resolveNotificationRoute,
+  NOTIFICATION_FALLBACK_ROUTE, notificationResponseKey, PUSH_CLIENT_ENABLED, resolveExternalFollowUp, resolveNotificationRoute,
   shouldHandleResponse, shouldRegisterOnSignIn, shouldShowConsentNotice, toggleRequiresPermission,
 } from './notificationPolicy';
 
@@ -28,6 +28,31 @@ describe('resolveNotificationRoute (allow-listed internal routes ONLY)', () => {
     expect(resolveNotificationRoute({ type: 'external', route: '/checkout' })).toBe(NOTIFICATION_FALLBACK_ROUTE);
     expect(resolveNotificationRoute('https://evil.example')).toBe(NOTIFICATION_FALLBACK_ROUTE);
     expect(resolveNotificationRoute(null)).toBe(NOTIFICATION_FALLBACK_ROUTE);
+  });
+});
+
+describe('post-order messages', () => {
+  it('the survey opens that order\'s survey, and only with a valid id', () => {
+    expect(resolveNotificationRoute({ type: 'order', orderId: OID, followUp: 'survey' })).toBe(`/survey/${OID}`);
+    expect(resolveNotificationRoute({ type: 'order', orderId: '../x', followUp: 'survey' })).toBe('/(tabs)/orders');
+  });
+  it('rating and Google Maps leave the app, with the receipt as the way back in', () => {
+    expect(resolveExternalFollowUp({ type: 'order', orderId: OID, followUp: 'rate_app' })).toEqual({ kind: 'rate_app' });
+    expect(resolveExternalFollowUp({ type: 'order', orderId: OID, followUp: 'google_review' }))
+      .toEqual({ kind: 'google_review', orderId: OID });
+    expect(resolveNotificationRoute({ type: 'order', orderId: OID, followUp: 'google_review' })).toBe(`/receipt/${OID}`);
+  });
+  it('nothing else leaves the app, and a url in the payload is ignored', () => {
+    for (const data of [
+      null, 'x', { type: 'thanks' }, { type: 'order', orderId: OID }, { type: 'order', orderId: OID, followUp: 'survey' },
+      { type: 'order', orderId: 'x', followUp: 'google_review' }, { type: 'promo', orderId: OID, followUp: 'rate_app' },
+      { type: 'order', orderId: OID, followUp: 'https://evil.example' },
+    ]) expect(resolveExternalFollowUp(data)).toBeNull();
+    expect(resolveExternalFollowUp({ type: 'order', orderId: OID, followUp: 'rate_app', url: 'https://evil.example' }))
+      .toEqual({ kind: 'rate_app' });
+  });
+  it('the thank-you goes nowhere in particular', () => {
+    expect(resolveNotificationRoute({ type: 'thanks' })).toBe(NOTIFICATION_FALLBACK_ROUTE);
   });
 });
 

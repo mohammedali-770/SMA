@@ -42,6 +42,7 @@ function ThemedNavigation() {
         <Stack.Screen name="payment/return" options={{ gestureEnabled: false }} />
         <Stack.Screen name="legal/index" /><Stack.Screen name="legal/[type]" />
         <Stack.Screen name="receipt/[id]" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="survey/[id]" />
         <Stack.Screen name="account/delete" /><Stack.Screen name="profile/addresses" /><Stack.Screen name="profile/address/[id]" />
         <Stack.Screen name="profile/notifications" /><Stack.Screen name="profile/account" />
       </Stack>

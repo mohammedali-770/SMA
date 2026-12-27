@@ -30,6 +30,13 @@ import { expoPushHeaders } from './expoHeaders.ts';
  *       Its notification_log row also records the sending admin and the four
  *       strings (sent_by, content; 20261007120000, see broadcastLog.ts).
  *
+ *   order_follow_up  { orderId, token }
+ *       Caller: Postgres (run_order_follow_ups), 90 minutes after an order was
+ *       paid. The single-use token is the authorization: only a row the database
+ *       just handed out can be claimed, and the database decides which message it
+ *       is (docs/ORDER_FOLLOW_UPS.md). Nothing in the request chooses the copy or
+ *       the customer.
+ *
  * MASTER FLAG: integration_settings (provider_type='push') must be ENABLED
  * with provider 'expo' — otherwise every action no-ops with
  * {status:'disabled'}. It was seeded DISABLED and enabled by the owner on
@@ -37,7 +44,7 @@ import { expoPushHeaders } from './expoHeaders.ts';
  * Disabling that row remains the kill switch for ALL sending, order updates
  * included (see functions/README.md).
  *
- * PAYLOAD SAFETY: notification data carries ONLY { type, orderId } — never
+ * PAYLOAD SAFETY: notification data carries ONLY { type, orderId, followUp } — never
  * customer, order-content, amount, or payment data; titles/bodies are fixed
  * localized status strings. Tap navigation in the app resolves through an
  * allow-list (notificationPolicy.resolveNotificationRoute).
@@ -197,6 +204,45 @@ const PAYMENT_RECEIVED_COPY = {
   en: { title: 'Payment received ✅', body: 'Your order is paid. Thank you for choosing Spicy Meal.' },
   ar: { title: 'تم استلام الدفع ✅', body: 'تم استلام دفعة طلبك. شكراً لاختيارك سبايسي ميل.' },
 };
+
+/**
+ * The one message after a completed order (docs/ORDER_FOLLOW_UPS.md). `type` is
+ * what the app does on a tap: `order` with a `followUp` opens that step, and an app
+ * build that does not know `followUp` opens the receipt. The thank-you has no
+ * destination on purpose (owner, 2026-12-27: no link, nothing).
+ */
+type FollowUpStep = 'rate_app' | 'survey' | 'google_review' | 'thanks';
+type FollowUpClaim = { step: FollowUpStep; customer_id: string; branch_ar: string; branch_en: string };
+function followUpCopy({ step, branch_ar, branch_en }: FollowUpClaim) {
+  switch (step) {
+    case 'rate_app':
+      return {
+        en: { title: 'How is our app? ⭐', body: 'Rate the Spicy Meal app. Your opinion matters to us.' },
+        ar: { title: 'كيف تجربتك مع التطبيق؟ ⭐', body: 'قيّم تطبيق سبايسي ميل، رأيك يهمنا.' },
+      };
+    case 'survey':
+      return {
+        en: { title: 'How was your order?', body: 'Three quick questions to help us do better.' },
+        ar: { title: 'كيف كان طلبك؟', body: 'ثلاثة أسئلة سريعة تساعدنا نتحسن.' },
+      };
+    case 'google_review':
+      return {
+        en: { title: 'Enjoy your meal ❤️', body: 'Don’t forget to rate us on Google Maps.' },
+        ar: { title: 'بالعافية عليك ❤️', body: 'ولا تنسى تقيمنا على قوقل ماب.' },
+      };
+    case 'thanks':
+      return {
+        en: {
+          title: 'Enjoy your meal ❤️',
+          body: branch_en ? `How was your order from our ${branch_en} branch?` : 'How was your order?',
+        },
+        ar: {
+          title: 'بالعافية عليك ❤️',
+          body: branch_ar ? `كيف كان طلبك من فرع ${branch_ar}؟` : 'كيف كان طلبك؟',
+        },
+      };
+  }
+}
 
 // POS confirmation-lifecycle copy (EN/AR). Body strings are the EXACT approved
 // customer messages. Data-free like STATUS_COPY. These correspond to the four
@@ -396,7 +442,7 @@ Deno.serve(async (req: Request) => {
   }
 
   let body: {
-    action?: string; orderId?: string; status?: string;
+    action?: string; orderId?: string; status?: string; token?: string;
     titleEn?: string; titleAr?: string; bodyEn?: string; bodyAr?: string;
   };
   try { body = await req.json(); } catch { return json({ error: 'invalid json' }, 400); }
@@ -547,6 +593,49 @@ Deno.serve(async (req: Request) => {
       .eq('kind', 'order_status').eq('order_id', orderId).eq('status', status)
       .eq('send_status', 'processing').eq('attempt_count', myAttempt);
     return json({ status: 'ok', send_status: sendStatus, ...result }, 200);
+  }
+
+  // ------------------------------------------------------------- order_follow_up
+  if (body.action === 'order_follow_up') {
+    const orderId = String(body.orderId ?? '');
+    const token = String(body.token ?? '');
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuid.test(orderId) || !uuid.test(token)) return json({ error: 'invalid request' }, 400);
+
+    const { data, error: claimError } = await admin.rpc('claim_order_follow_up', {
+      p_order_id: orderId, p_token: token,
+    });
+    if (claimError) return json({ status: 'error', reason: 'claim failed (transient)' }, 500);
+    const claim = data as FollowUpClaim | null;
+    if (!claim) return json({ status: 'skipped' }, 200);
+    const finish = async (result: 'sent' | 'no_targets' | 'failed' | 'pending') => {
+      const { error } = await admin.rpc('finish_order_follow_up', {
+        p_order_id: orderId, p_token: token, p_result: result,
+      });
+      if (error) console.error(`push-dispatch: follow-up not closed (${error.code ?? 'unknown'})`);
+    };
+
+    const { data: devices, error: devicesError } = await admin.from('push_devices')
+      .select('id, expo_push_token, lang')
+      .eq('customer_id', claim.customer_id)
+      .eq('is_active', true)
+      .eq('order_updates_enabled', true);
+    if (devicesError) {
+      // Nobody was messaged, so the row goes back and is tried again.
+      await finish('pending');
+      return json({ status: 'error', reason: 'device lookup failed (transient)' }, 500);
+    }
+    if (!devices || devices.length === 0) {
+      await finish('no_targets');
+      return json({ status: 'ok', send_status: 'no_targets' }, 200);
+    }
+    const result = await sendToDevices(admin, devices as DeviceRow[], followUpCopy(claim),
+      claim.step === 'thanks' ? { type: 'thanks' } : { type: 'order', orderId, followUp: claim.step });
+    const sendStatus = result.sent > 0 ? 'sent' : 'failed';
+    await finish(sendStatus);
+    // The caller is anonymous until the token is checked, and Postgres reads nothing
+    // from the answer, so it says nothing about the customer.
+    return json({ status: 'ok', send_status: sendStatus }, 200);
   }
 
   // ------------------------------------------------------------------------ test

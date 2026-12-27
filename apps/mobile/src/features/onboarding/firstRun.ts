@@ -128,12 +128,13 @@ export function shouldRequestReview(input: {
 }
 
 /**
- * A completed order from the customer's point of view: the branch has it and
- * nothing failed. Anything mid-flight or broken is not a moment to ask for
- * five stars.
+ * A completed order: delivered or collected. Until 2026-12-27 any order the branch
+ * had accepted counted, so a customer was asked to rate the app before the food was
+ * cooked. The owner's rule is to ask after the order (docs/ORDER_FOLLOW_UPS.md);
+ * the notification does that, and this covers a customer who opens the receipt of a
+ * finished order without having tapped one.
  */
 export function isCompletedForReview(status: string | null | undefined, syncState?: string | null): boolean {
-  if (!status) return false;
   if (syncState && syncState !== 'synced') return false;
-  return status === 'delivered' || status === 'ready' || status === 'out_for_delivery' || status === 'preparing' || status === 'received';
+  return status === 'delivered';
 }

@@ -78,13 +78,15 @@ describe('shouldRequestReview', () => {
 });
 
 describe('isCompletedForReview', () => {
-  it('counts an order the branch actually has', () => {
+  it('counts a delivered or collected order only, never one still being made', () => {
     expect(isCompletedForReview('delivered', 'synced')).toBe(true);
-    expect(isCompletedForReview('received', 'synced')).toBe(true);
+    for (const status of ['received', 'preparing', 'ready', 'out_for_delivery']) {
+      expect(isCompletedForReview(status, 'synced')).toBe(false);
+    }
   });
   it('rejects an order still failing to reach the branch', () => {
-    expect(isCompletedForReview('received', 'failed')).toBe(false);
-    expect(isCompletedForReview('received', 'pending')).toBe(false);
+    expect(isCompletedForReview('delivered', 'failed')).toBe(false);
+    expect(isCompletedForReview('delivered', 'pending')).toBe(false);
   });
   it('rejects cancelled and missing statuses', () => {
     expect(isCompletedForReview('cancelled', 'synced')).toBe(false);

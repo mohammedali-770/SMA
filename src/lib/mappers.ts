@@ -41,6 +41,7 @@ export function mapBranch(b: DbBranch): Branch {
     pickupEnabled: b.pickup_enabled ?? true,
     deliveryTemporarilyClosed: b.delivery_temporarily_closed ?? false,
     deliveryClosedUntil: b.delivery_closed_until ?? null,
+    googleReviewUrl: b.google_review_url ?? undefined,
     estimatedDeliveryMinutes: b.estimated_delivery_minutes ?? undefined,
   };
 }
@@ -449,6 +450,7 @@ export function branchPatchToDb(patch: Partial<Branch>): Partial<DbBranch> {
   // BEFORE trigger nulls it whenever the pause lifts. Letting a client patch
   // carry it would let a stale form strand a timer on a running branch, or
   // forge a resume time nothing will honour. Read-only on this side, on purpose.
+  if (patch.googleReviewUrl !== undefined) out.google_review_url = patch.googleReviewUrl || null;
   if (patch.estimatedDeliveryMinutes !== undefined) {
     out.estimated_delivery_minutes = patch.estimatedDeliveryMinutes ?? null;
   }

@@ -38,6 +38,7 @@ The customer app uses expo-router, so the file path *is* the route. A path segme
 | `/profile/notifications` | `apps/mobile/src/app/profile/notifications.tsx` |
 | `/receipt/[id]` | `apps/mobile/src/app/receipt/[id].tsx` |
 | `/select` | `apps/mobile/src/app/select.tsx` |
+| `/survey/[id]` | `apps/mobile/src/app/survey/[id].tsx` |
 
 Layout files (not routes of their own): `(auth)/_layout.tsx`, `(tabs)/_layout.tsx`, `_layout.tsx`.
 
@@ -51,6 +52,7 @@ Screens are thin. Behaviour lives in feature modules, each of which keeps its pu
 | `auth` | 6 |
 | `cart` | 10 |
 | `checkout` | 28 |
+| `followups` | 2 |
 | `legal` | 2 |
 | `menu` | 5 |
 | `notifications` | 11 |

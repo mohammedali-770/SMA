@@ -4,7 +4,8 @@
  * Taps navigate ONLY through resolveNotificationRoute's allow-list of
  * internal routes ({type:'order', orderId} → receipt; anything else → safe
  * tabs) — a payload can never open an arbitrary route, external URL, or the
- * payment flow.
+ * payment flow. Two post-order messages leave the app, for an address the app or
+ * our server holds (openExternalFollowUp); if that fails, the route is used.
  *
  * Exactly-once: the same tap can surface TWICE (the live listener AND the
  * cold-start getLastNotificationResponseAsync read). Both paths go through
@@ -16,7 +17,10 @@ import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
 
-import { notificationResponseKey, resolveNotificationRoute, shouldHandleResponse } from './notificationPolicy';
+import { openExternalFollowUp } from '../followups/openExternalFollowUp';
+import {
+  notificationResponseKey, resolveExternalFollowUp, resolveNotificationRoute, shouldHandleResponse,
+} from './notificationPolicy';
 
 // Show foreground notifications as a banner (no sound spam, no badge math).
 Notifications.setNotificationHandler({
@@ -35,9 +39,14 @@ export function NotificationTapBridge() {
   useEffect(() => {
     const handleOnce = (response: Notifications.NotificationResponse) => {
       if (!shouldHandleResponse(handledKeys.current, notificationResponseKey(response))) return;
-      const route = resolveNotificationRoute(response.notification.request.content.data);
+      const data = response.notification.request.content.data;
+      const route = resolveNotificationRoute(data);
+      const external = resolveExternalFollowUp(data);
       // Defer one tick so navigation never races the root layout mount.
-      setTimeout(() => router.push(route as never), 0);
+      setTimeout(() => {
+        if (!external) { router.push(route as never); return; }
+        void openExternalFollowUp(external).then((opened) => { if (!opened) router.push(route as never); });
+      }, 0);
     };
 
     const sub = Notifications.addNotificationResponseReceivedListener(handleOnce);

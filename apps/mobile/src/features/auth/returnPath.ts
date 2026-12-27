@@ -74,7 +74,7 @@ export function safeReturnPath(raw: unknown): string | null {
   if (TAB_ROUTES[path]) return TAB_ROUTES[path];
   if (STACK_ROUTES.has(path)) return path;
 
-  const receipt = /^\/receipt\/([^/]+)$/.exec(path);
+  const receipt = /^\/(?:receipt|survey)\/([^/]+)$/.exec(path);
   if (receipt && UUID_RE.test(receipt[1])) return path;
   const address = /^\/profile\/address\/([^/]+)$/.exec(path);
   if (address && (address[1] === NEW_ADDRESS || UUID_RE.test(address[1]))) return path;

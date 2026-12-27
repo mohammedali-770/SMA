@@ -446,6 +446,14 @@ export const orders = {
   requestResend: async (id: string) =>
     ok<{ outcome: 'accepted' | 'unavailable'; state: string; reason?: string; message?: string }>(
       await supabase.rpc('request_customer_pos_resend', { p_order_id: id })),
+  /** Google Maps review page of the branch of one of my orders, or null. */
+  reviewUrl: async (id: string) =>
+    ok<string | null>(await supabase.rpc('my_order_review_url', { p_order_id: id })),
+  /** 3 excellent, 2 good, 1 poor. False when this order was already answered. */
+  submitSurvey: async (id: string, a: { food: number; speed: number; service: number }) =>
+    ok<boolean>(await supabase.rpc('submit_order_survey', {
+      p_order_id: id, p_food: a.food, p_speed: a.speed, p_service: a.service,
+    })),
 };
 
 /** A temporary, pre-payment checkout session (NOT an order). */

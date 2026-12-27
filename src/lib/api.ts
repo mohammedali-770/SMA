@@ -47,6 +47,8 @@ export interface DbBranch {
    */
   delivery_closed_until?: string | null;
   estimated_delivery_minutes?: number | null;
+  /** 20261222120000. Absent before it is applied. */
+  google_review_url?: string | null;
 }
 /** An active per-branch delivery coverage polygon (non-secret; safe columns only). */
 export interface DbBranchDeliveryZone {
@@ -230,6 +232,10 @@ export interface AdminBranchStats {
  * in-memory order list. `total_amount` spans EVERY status, including cancelled,
  * because that is what the average-ticket tile has always divided by.
  */
+/** One branch in `admin_order_survey_summary()`: averages out of 3 (3 excellent, 1 poor). */
+export interface OrderSurveySummaryRow {
+  branch_id: string | null; responses: number; food: number; speed: number; service: number;
+}
 /** `admin_loyalty_stats()` — every row with `role = 'customer'`, as one figure each. */
 export interface AdminLoyaltyStats {
   member_count: number;
@@ -449,6 +455,11 @@ export const loyalty = {
    * on how many customers the browser happens to have downloaded.
    */
   stats: async () => ok<AdminLoyaltyStats>(await supabase.rpc('admin_loyalty_stats')),
+};
+
+/** Post-order survey results (docs/ORDER_FOLLOW_UPS.md). `is_staff()` enforced inside. */
+export const orderSurveys = {
+  summary: async () => ok<OrderSurveySummaryRow[]>(await supabase.rpc('admin_order_survey_summary')),
 };
 
 // ---------------------------------------------------------------------------

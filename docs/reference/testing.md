@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**372 TypeScript test files declaring 5316 test blocks, plus 128 SQL suites.**
+**374 TypeScript test files declaring 5328 test blocks, plus 129 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -125,6 +125,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/order_confirmation_state_machine_test.sql`
 - `supabase/tests/order_flow_alert_condition_test.sql`
 - `supabase/tests/order_flow_health_card_test.sql`
+- `supabase/tests/order_follow_ups_test.sql`
 - `supabase/tests/order_give_up_returns_test.sql`
 - `supabase/tests/order_integrity_alert_per_rule_test.sql`
 - `supabase/tests/order_integrity_stranded_health_test.sql`
@@ -193,7 +194,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-119 files, 1569 declared test blocks.
+119 files, 1573 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -245,7 +246,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/menu/categoryFocus.test.ts` | 17 | categoryFocusReducer |
 | `apps/mobile/src/features/menu/menuSections.test.ts` | 27 | menuItemKey (branch-selection crash regression) |
 | `apps/mobile/src/features/notifications/languageSyncWiring.test.ts` | 15 | syncDeviceLang sends the new language through register_push_device with the stored preferences |
-| `apps/mobile/src/features/notifications/notificationPolicy.test.ts` | 37 | resolveNotificationRoute (allow-listed internal routes ONLY) |
+| `apps/mobile/src/features/notifications/notificationPolicy.test.ts` | 41 | resolveNotificationRoute (allow-listed internal routes ONLY) |
 | `apps/mobile/src/features/notifications/pushDeviceOwnership.test.ts` | 8 | cross-account token transfer (Codex P1 scenarios) |
 | `apps/mobile/src/features/notifications/sendLifecycle.test.ts` | 12 | order-status send lifecycle (claim / retry semantics) |
 | `apps/mobile/src/features/onboarding/firstRun.test.ts` | 19 | shouldRequestFirstRunPermissions |
@@ -319,7 +320,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-164 files, 2181 declared test blocks.
+165 files, 2184 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -382,6 +383,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/view/PushBell.test.tsx` | 9 | pushBellLabel |
 | `src/components/admin/view/shared/ModalShell.test.tsx` | 21 | modality is claimed only because it is enforced |
 | `src/components/admin/view/stats/branchSales.test.ts` | 38 | buildBranchSalesRows |
+| `src/components/admin/view/stats/SurveyResultsCard.test.tsx` | 3 | SurveyResultsCard |
 | `src/components/AuthScreen.test.tsx` | 7 | AuthScreen |
 | `src/components/ObservabilityErrorBoundary.test.tsx` | 5 | admin ObservabilityErrorBoundary |
 | `src/components/ops/branchConsole.test.ts` | 56 | duration and reason vocabularies |
@@ -490,7 +492,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-88 files, 1557 declared test blocks.
+89 files, 1562 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -562,6 +564,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/posPaidFlag.test.ts` | 32 | posIsPaidFlag: a ticket is created paid only when the payment is certain |
 | `supabase/functions/_shared/pushAdminGateBehaviour.test.ts` | 9 | push-dispatch %s: the admin gate |
 | `supabase/functions/_shared/pushDispatchTimeoutWiring.test.ts` | 7 | push-dispatch: the Expo send is bounded |
+| `supabase/functions/_shared/pushOrderFollowUp.test.ts` | 5 | order_follow_up |
 | `supabase/functions/_shared/pushOrderUpdatesPreference.test.ts` | 3 | push-dispatch honours order_updates_enabled = false |
 | `supabase/functions/_shared/pushPosSyncCancelled.test.ts` | 6 | push-dispatch pos_sync: a cancelled order is told nothing about the POS |
 | `supabase/functions/_shared/pushReadyCopyWiring.test.ts` | 5 | push-dispatch ready copy is order-type aware |

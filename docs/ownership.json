@@ -65,6 +65,18 @@
       ]
     },
     {
+      "id": "order-follow-ups",
+      "why": "The messages after an order reach real customers on a timer and send them to an outside page. The order of the messages, who is skipped and what a tap opens are owner decisions recorded in one document.",
+      "sources": [
+        "supabase/migrations/*order_follow_ups*",
+        "apps/mobile/src/features/followups/**",
+        "src/components/admin/view/stats/SurveyResultsCard.tsx"
+      ],
+      "docs": [
+        "docs/ORDER_FOLLOW_UPS.md"
+      ]
+    },
+    {
       "id": "admin-push",
       "why": "Web push to the staff console is a SEPARATE channel from the customer Expo push, and the separation is the safety property. A change to the manifest, the service worker, the readiness check or the sender can silently stop an admin receiving closure alerts, or — far worse — blur the line between the staff channel and the live customer one. The sender also holds the VAPID signing key and decides who a send may reach.",
       "sources": [

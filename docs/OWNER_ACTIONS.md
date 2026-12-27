@@ -7930,3 +7930,18 @@ the webhook are live.
    seconds and the phone to get "Payment received".
 6. **Native read of the new Arabic message:** «تم استلام الدفع ✅» / «تم استلام دفعة طلبك.
    شكراً لاختيارك سبايسي ميل.» It joins the list in §35.
+
+## 97. Messages after an order: rate, survey, Google Maps, thanks (2026-12-27)
+
+What it does and its rules: `ORDER_FOLLOW_UPS.md`. Each step below is its own approval.
+
+1. **Merge the pull request.** The console then shows the survey card and the review-link
+   field. Do not save a review link before step 2.
+2. **Apply `20261222120000_order_follow_ups`**, by version. It sends nothing.
+3. **Deploy `push-dispatch`.** After step 2, never before.
+4. **Open one Google review link on a phone.** The 16 links were worked out from the map
+   links on the website and nobody has opened one. Correct any of them in the branch editor.
+5. **Build and release the app update.** The survey screen and the taps are in it.
+6. **Switch the cron job `order-follow-ups` on**, once customers run that version.
+7. **Read the new Arabic messages** in `ORDER_FOLLOW_UPS.md`. Messages 3 and 4 are the
+   owner's own words; 1, 2 and the survey screen are engineering-drafted.

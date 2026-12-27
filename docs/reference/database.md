@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **189**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261220120000_pos_payment_status.sql`.
+Migration files in the repository: **190**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261222120000_order_follow_ups.sql`.
 
 ## Tables
 
@@ -40,7 +40,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `branch_schedule_state` | `20261219120000_branch_hours_open_close.sql` | 0 | **none declared** |
 | `branch_variant_availability` | `20260923120000_branch_variant_availability.sql` | 0 | 2 |
 | `branch_working_hours` | `20260820120000_branch_delivery_control.sql` | 0 | 1 |
-| `branches` | `20260707120200_catalog.sql` | 3 | 3 |
+| `branches` | `20260707120200_catalog.sql` | 4 | 3 |
 | `campaign_redemptions` | `20260728120000_discounts_campaigns.sql` | 0 | 1 |
 | `campaigns` | `20260728120000_discounts_campaigns.sql` | 0 | 5 |
 | `categories` | `20260707120200_catalog.sql` | 1 | 3 |
@@ -70,6 +70,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `operations_digest_runs` | `20260723090000_smart_operations_alerts_digest.sql` | 0 | **none declared** |
 | `ops_change_events` | `20260820130000_ops_change_events.sql` | 1 | 1 |
 | `order_change_events` | `20260724200000_order_read_contracts.sql` | 0 | 1 |
+| `order_follow_ups` | `20261222120000_order_follow_ups.sql` | 0 | **none declared** |
 | `order_input_fingerprints` | `20261024120000_cash_order_input_match_expired_session_lookup.sql` | 0 | **none declared** |
 | `order_integrity_alert_outbox` | `20260721170000_order_integrity_watchdog.sql` | 0 | **none declared** |
 | `order_integrity_config` | `20260721170000_order_integrity_watchdog.sql` | 0 | **none declared** |
@@ -79,6 +80,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `order_items` | `20260707120500_orders.sql` | 2 | 2 |
 | `order_refunds` | `20260724120000_order_confirmation_state_machine.sql` | 1 | 1 |
 | `order_status_audit` | `20261007120000_audit_trail.sql` | 0 | 1 |
+| `order_surveys` | `20261222120000_order_follow_ups.sql` | 0 | **none declared** |
 | `orders` | `20260707120500_orders.sql` | 8 | 2 |
 | `otp_challenges` | `20260710140000_whatsapp_otp.sql` | 1 | **none declared** |
 | `otp_send_reservations` | `20260831130000_otp_login_rate_limit.sql` | 0 | **none declared** |
@@ -121,6 +123,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `admin_loyalty_stats` | 1 | `20261008120000_admin_loyalty_stats.sql` |
 | `admin_mark_pos_handled_manually` | 1 | `20261210120000_parked_order_exits.sql` |
 | `admin_order_stats` | 1 | `20260806130000_admin_ranged_orders_and_stats.sql` |
+| `admin_order_survey_summary` | 1 | `20261222120000_order_follow_ups.sql` |
 | `admin_pin_staff_factor` | 1 | `20261203120000_staff_mfa_pinned_factor.sql` |
 | `admin_push_availability_copy` | 1 | `20260928120000_admin_push_closure_notifications.sql` |
 | `admin_push_delivery_copy` | 1 | `20260928120000_admin_push_closure_notifications.sql` |
@@ -164,6 +167,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `claim_lazywait_sync_batch` | 4 | `20261012120000_cancelled_orders_guard.sql` |
 | `claim_lazywait_sync_one` | 4 | `20261012120000_cancelled_orders_guard.sql` |
 | `claim_operations_alert_emails` | 1 | `20260903120000_operations_alert_email_dispatch.sql` |
+| `claim_order_follow_up` | 1 | `20261222120000_order_follow_ups.sql` |
 | `claim_order_refund` | 4 | `20261022120000_pos_resend_refund_guards.sql` |
 | `claim_payment_reconcile_batch` | 1 | `20261202120000_payment_reconcile_sweep.sql` |
 | `claim_pos_payment_checks` | 1 | `20261220120000_pos_payment_status.sql` |
@@ -216,6 +220,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `finalize_operations_alert_email` | 1 | `20260903120000_operations_alert_email_dispatch.sql` |
 | `finalize_order_refund` | 2 | `20261016120000_refund_retry_backoff.sql` |
 | `finalize_pos_sync_notification` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
+| `finish_order_follow_up` | 1 | `20261222120000_order_follow_ups.sql` |
 | `guard_address_delete_live_checkout` | 1 | `20260801120100_checkout_session_address_fk_set_null.sql` |
 | `guard_catalog_delete_open_checkout` | 1 | `20261021120000_catalog_delete_open_checkout_guard.sql` |
 | `guard_order_progress_refund` | 2 | `20261208120000_order_give_up_returns.sql` |
@@ -254,6 +259,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `loyalty_points_reserved` | 1 | `20261019120000_loyalty_points_reservation.sql` |
 | `loyalty_safe_reason` | 1 | `20260724130000_loyalty_reason_no_order_number.sql` |
 | `mark_phone_verified` | 2 | `20260827100000_comp_members_by_phone.sql` |
+| `my_order_review_url` | 1 | `20261222120000_order_follow_ups.sql` |
 | `normalize_branch_availability` | 1 | `20260820110000_branch_availability_snooze.sql` |
 | `normalize_branch_delivery_pause` | 1 | `20260820120000_branch_delivery_control.sql` |
 | `normalize_delivery_area` | 1 | `20260820120000_branch_delivery_control.sql` |
@@ -319,6 +325,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `prune_checkout_session_personal_data` | 1 | `20261216120000_erasure_and_retention.sql` |
 | `prune_operational_run_history` | 1 | `20261001120000_prune_operational_run_history.sql` |
 | `purge_expired_otp_records` | 1 | `20260911120000_otp_retention_sweep.sql` |
+| `queue_order_follow_up` | 1 | `20261222120000_order_follow_ups.sql` |
 | `reap_stale_lazywait_syncs` | 2 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
 | `record_admin_action` | 1 | `20261007120000_audit_trail.sql` |
 | `record_lazywait_sync` | 3 | `20260721130000_lazywait_synced_ref_guard.sql` |
@@ -341,6 +348,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `return_order_give_up` | 1 | `20261208120000_order_give_up_returns.sql` |
 | `run_lazywait_snooze_sync_if_due` | 1 | `20261218120000_lazywait_snooze_webhook.sql` |
 | `run_loyalty_expiry` | 1 | `20260909120000_loyalty_expiry.sql` |
+| `run_order_follow_ups` | 1 | `20261222120000_order_follow_ups.sql` |
 | `run_pos_payment_sync_if_due` | 1 | `20261220120000_pos_payment_status.sql` |
 | `save_admin_push_subscription` | 1 | `20260927120000_admin_push_subscriptions.sql` |
 | `set_branch_delivery_pause` | 1 | `20260820120500_branch_delivery_rpcs.sql` |
@@ -367,6 +375,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `staff_factor_pinned_for` | 1 | `20261203120000_staff_mfa_pinned_factor.sql` |
 | `staff_mfa_status` | 1 | `20261203120000_staff_mfa_pinned_factor.sql` |
 | `stamp_payment_record_ts` | 1 | `20260712120000_tap_payments.sql` |
+| `submit_order_survey` | 1 | `20261222120000_order_follow_ups.sql` |
 | `tap_begin_payment_attempt` | 2 | `20260724180000_tap_reference_order_opaque.sql` |
 | `tap_begin_session_attempt` | 2 | `20260712170000_checkout_sessions_hardening.sql` |
 | `text_has_internal_order_number` | 1 | `20260724130000_loyalty_reason_no_order_number.sql` |
@@ -380,4 +389,4 @@ A function defined by more than one migration has been redefined; the last defin
 
 ## Triggers
 
-88 trigger names are declared across the migration set: `aa_normalize_known_pos_failure_for_manual_resend`, `admin_push_enqueue_availability`, `admin_push_enqueue_delivery`, `append_only_rows`, `append_only_truncate`, `audit_admin_action`, `audit_order_status_change`, `branches_manual_open_close`, `emit_branch_availability_event`, `emit_branch_delivery_event`, `emit_delivery_area_event`, `emit_modifier_availability_event`, `emit_orders_change_event`, `emit_variant_availability_event`, `enforce_customer_manual_resend_limit`, `enforce_deletion_lock_addresses`, `enforce_deletion_lock_checkout_sessions`, `enforce_deletion_lock_orders`, `enforce_deletion_lock_push_devices`, `enforce_orders_refund_transition`, `guard_used_coupon_identity`, `normalize_branch_availability`, `normalize_branch_delivery_pause`, `normalize_delivery_area`, `normalize_manual_pos_sync_notification`, `normalize_modifier_availability`, `normalize_variant_availability`, `on_auth_user_created`, `on_auth_user_phone_confirmed`, `open_orders_refund_record`, `profiles_clear_staff_mfa_pin`, `set_account_deletion_requests_updated_at`, `set_addresses_updated_at`, `set_admin_push_outbox_updated_at`, `set_admin_push_subscriptions_updated_at`, `set_app_settings_loyalty_expiry_next_run`, `set_app_settings_updated_at`, `set_branch_delivery_areas_updated_at`, `set_branch_delivery_zones_updated_at`, `set_branch_modifier_availability_updated_at`, `set_branch_variant_availability_updated_at`, `set_branch_working_hours_updated_at`, `set_campaigns_updated_at`, `set_checkout_sessions_updated_at`, `set_comp_members_updated_at`, `set_coupons_updated_at`, `set_homepage_banners_updated_at`, `set_integration_settings_updated_at`, `set_legal_documents_updated_at`, `set_loyalty_multipliers_updated_at`, `set_loyalty_transactions_safe_reason`, `set_notification_log_updated_at`, `set_operations_alert_outbox_updated_at`, `set_operations_alert_settings_updated_at`, `set_operations_alert_state_updated_at`, `set_order_refunds_updated_at`, `set_orders_lazywait_initial_sync`, `set_orders_number`, `set_orders_refund_enrollment`, `set_orders_refund_give_up_return`, `set_orders_refund_progress_guard`, `set_orders_updated_at`, `set_otp_challenges_updated_at`, `set_payment_records_updated_at`, `set_pos_sync_deadline`, `set_product_variants_updated_at`, `set_profiles_updated_at`, `set_push_devices_updated_at`, `set_staff_branch_assignments_updated_at`, `signal_area_change`, `signal_availability_change`, `signal_delivery_change`, `signal_modifier_availability_change`, `signal_variant_availability_change`, `stamp_payment_record_ts`, `trg_addresses_bounds`, `trg_addresses_guard_live_checkout`, `trg_addresses_require_description`, `trg_addresses_single_default`, `trg_checkout_sessions_drop_attempt_records`, `trg_checkout_sessions_item_note_length`, `trg_checkout_sessions_note_length`, `trg_enforce_order_item_note`, `trg_modifiers_guard_open_checkout`, `trg_orders_note_length`, `trg_product_variants_guard_open_checkout`, `trg_products_guard_open_checkout`, `trg_profiles_text_bounds`.
+89 trigger names are declared across the migration set: `aa_normalize_known_pos_failure_for_manual_resend`, `admin_push_enqueue_availability`, `admin_push_enqueue_delivery`, `append_only_rows`, `append_only_truncate`, `audit_admin_action`, `audit_order_status_change`, `branches_manual_open_close`, `emit_branch_availability_event`, `emit_branch_delivery_event`, `emit_delivery_area_event`, `emit_modifier_availability_event`, `emit_orders_change_event`, `emit_variant_availability_event`, `enforce_customer_manual_resend_limit`, `enforce_deletion_lock_addresses`, `enforce_deletion_lock_checkout_sessions`, `enforce_deletion_lock_orders`, `enforce_deletion_lock_push_devices`, `enforce_orders_refund_transition`, `guard_used_coupon_identity`, `normalize_branch_availability`, `normalize_branch_delivery_pause`, `normalize_delivery_area`, `normalize_manual_pos_sync_notification`, `normalize_modifier_availability`, `normalize_variant_availability`, `on_auth_user_created`, `on_auth_user_phone_confirmed`, `open_orders_refund_record`, `profiles_clear_staff_mfa_pin`, `queue_order_follow_up`, `set_account_deletion_requests_updated_at`, `set_addresses_updated_at`, `set_admin_push_outbox_updated_at`, `set_admin_push_subscriptions_updated_at`, `set_app_settings_loyalty_expiry_next_run`, `set_app_settings_updated_at`, `set_branch_delivery_areas_updated_at`, `set_branch_delivery_zones_updated_at`, `set_branch_modifier_availability_updated_at`, `set_branch_variant_availability_updated_at`, `set_branch_working_hours_updated_at`, `set_campaigns_updated_at`, `set_checkout_sessions_updated_at`, `set_comp_members_updated_at`, `set_coupons_updated_at`, `set_homepage_banners_updated_at`, `set_integration_settings_updated_at`, `set_legal_documents_updated_at`, `set_loyalty_multipliers_updated_at`, `set_loyalty_transactions_safe_reason`, `set_notification_log_updated_at`, `set_operations_alert_outbox_updated_at`, `set_operations_alert_settings_updated_at`, `set_operations_alert_state_updated_at`, `set_order_refunds_updated_at`, `set_orders_lazywait_initial_sync`, `set_orders_number`, `set_orders_refund_enrollment`, `set_orders_refund_give_up_return`, `set_orders_refund_progress_guard`, `set_orders_updated_at`, `set_otp_challenges_updated_at`, `set_payment_records_updated_at`, `set_pos_sync_deadline`, `set_product_variants_updated_at`, `set_profiles_updated_at`, `set_push_devices_updated_at`, `set_staff_branch_assignments_updated_at`, `signal_area_change`, `signal_availability_change`, `signal_delivery_change`, `signal_modifier_availability_change`, `signal_variant_availability_change`, `stamp_payment_record_ts`, `trg_addresses_bounds`, `trg_addresses_guard_live_checkout`, `trg_addresses_require_description`, `trg_addresses_single_default`, `trg_checkout_sessions_drop_attempt_records`, `trg_checkout_sessions_item_note_length`, `trg_checkout_sessions_note_length`, `trg_enforce_order_item_note`, `trg_modifiers_guard_open_checkout`, `trg_orders_note_length`, `trg_product_variants_guard_open_checkout`, `trg_products_guard_open_checkout`, `trg_profiles_text_bounds`.

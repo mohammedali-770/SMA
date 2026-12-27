@@ -8,6 +8,7 @@ import { Price } from '../Price';
 import { ADMIN_LOCALES } from './adminLocales';
 import { BranchAvailabilityPanel, OperationalBranchesCard } from './view/stats/BranchAvailability';
 import { BranchSalesSection } from './view/stats/BranchSalesSection';
+import { SurveyResultsCard } from './view/stats/SurveyResultsCard';
 import { buildBranchSalesRowsFromTotals, type BranchTotals } from './view/stats/branchSales';
 import { formatCount } from '../../design-system/generated/money';
 
@@ -166,6 +167,8 @@ export const StatsPanel: React.FC = () => {
       {showAvailability ? <BranchAvailabilityPanel rows={branchRows} lang={adminLang} /> : null}
 
       <BranchSalesSection rows={branchRows} lang={adminLang} />
+
+      <SurveyResultsCard branches={branches} lang={adminLang} />
     </div>
   );
 };

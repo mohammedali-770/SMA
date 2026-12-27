@@ -45,6 +45,8 @@ export interface Branch {
    * `deliveryTemporarilyClosed` for that.
    */
   deliveryClosedUntil?: string | null;
+  /** Google Maps review page the app opens from the third post-order message. */
+  googleReviewUrl?: string;
   estimatedDeliveryMinutes?: number; // display-only ETA; not used in pricing
 }
 

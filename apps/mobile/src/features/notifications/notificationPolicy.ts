@@ -8,7 +8,7 @@
  *  - Notification taps can navigate ONLY to allow-listed INTERNAL routes,
  *    derived from typed payload fields — never from a URL in the payload.
  *    A malicious/garbled payload resolves to the safe default (home tab).
- *  - Payloads are expected to carry ONLY { type, orderId? } — no customer,
+ *  - Payloads are expected to carry ONLY { type, orderId?, followUp? } — no customer,
  *    order-content, or payment data (the server enforces this too).
  */
 
@@ -50,18 +50,38 @@ export const NOTIFICATION_FALLBACK_ROUTE = '/(tabs)';
  * Resolve a tap payload to an internal route. Allow-list only:
  *   { type: 'order', orderId: <uuid> } → that order's receipt
  *   { type: 'order' } (no/invalid id)  → the Orders tab
+ *   { type: 'order', orderId, followUp: 'survey' } → that order's survey
  *   { type: 'promo' }                  → the home menu
  *   anything else                      → the home menu
  */
 export function resolveNotificationRoute(data: unknown): string {
   if (!data || typeof data !== 'object') return NOTIFICATION_FALLBACK_ROUTE;
-  const d = data as { type?: unknown; orderId?: unknown };
+  const d = data as { type?: unknown; orderId?: unknown; followUp?: unknown };
   if (d.type === 'order') {
-    if (typeof d.orderId === 'string' && UUID_RE.test(d.orderId)) return `/receipt/${d.orderId}`;
+    if (typeof d.orderId === 'string' && UUID_RE.test(d.orderId)) {
+      return d.followUp === 'survey' ? `/survey/${d.orderId}` : `/receipt/${d.orderId}`;
+    }
     return '/(tabs)/orders';
   }
   if (d.type === 'promo') return NOTIFICATION_FALLBACK_ROUTE;
   return NOTIFICATION_FALLBACK_ROUTE;
+}
+
+/**
+ * The two post-order messages whose tap leaves the app (docs/ORDER_FOLLOW_UPS.md):
+ * our own store page, or the branch's Google Maps review page. The payload only
+ * NAMES which one. The address comes from this app or from our own server, never
+ * from the notification, so the rule above still holds. Null for every other tap.
+ */
+export type ExternalFollowUp = { kind: 'rate_app' } | { kind: 'google_review'; orderId: string };
+
+export function resolveExternalFollowUp(data: unknown): ExternalFollowUp | null {
+  if (!data || typeof data !== 'object') return null;
+  const d = data as { type?: unknown; orderId?: unknown; followUp?: unknown };
+  if (d.type !== 'order' || typeof d.orderId !== 'string' || !UUID_RE.test(d.orderId)) return null;
+  if (d.followUp === 'rate_app') return { kind: 'rate_app' };
+  if (d.followUp === 'google_review') return { kind: 'google_review', orderId: d.orderId };
+  return null;
 }
 
 export interface DevicePrefs {
