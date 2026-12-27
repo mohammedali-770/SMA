@@ -1640,8 +1640,8 @@ ends. One way: the app never writes a snooze to Lazywait.
 in Lazywait closed within two minutes, and reopened within two minutes of the
 snoozes being ended there (`OWNER_ACTIONS.md` §90).
 
-**Where Lazywait keeps it** (read from the production menu on 2026-12-27; no
-vendor document describes it). Every price row of `GET /menu/products/items`, and
+**Where Lazywait keeps it** (read from the production menu on 2026-12-27, and
+matching the vendor's *Snooze & Availability* API reference the owner supplied that day). Every price row of `GET /menu/products/items`, and
 every row of `GET /menu/products/categories`, has three maps keyed by the Lazywait
 branch id: `stock_snoozed` (true/false), `stock_snoozed_until` (time) and
 `stock_snoozed_channels` (list). Any of them can be null or miss a branch. Add-ons
@@ -1653,24 +1653,26 @@ carry none, so a snoozed add-on is not followed.
   time has passed.
 - **A snooze with no end time is not followed.** About 27 entries said true with
   no end time on 2026-12-27, and Lazywait's own list of snoozed items named none
-  of them, so they are leftovers. **Not yet tested:** what a new snooze with no
-  end time looks like. If it looks the same, the app will not follow it. Each run
+  of them. The API reference requires a duration on every snooze, seven days at
+  most, so a new one always has an end time and these are leftovers. Each run
   logs how many it skipped (`untimed`).
 - **Channel.** A snooze counts when it covers every channel (no list) or its list
-  includes `lazywait_app`. `APP_SNOOZE_CHANNEL = null` would follow any channel.
+  includes `lazywait_app` or `qr`, which cover each other in Lazywait.
+  `APP_SNOOZE_CHANNEL = null` would follow any channel.
 - **A category snooze closes every size in it**; the later end time wins.
 
-**When it runs.** Written 2026-12-27, not live (`OWNER_ACTIONS.md` §91); until then it is
-every two minutes only. Each check is 2 Lazywait requests, so every two minutes is about
-44,000 a month of the plan's 100,000 (60 a minute, shared with order sending).
+**When it runs.** On Lazywait's webhook, and every 30 minutes, live since 2026-12-27
+(`OWNER_ACTIONS.md` §91). Each check is 2 Lazywait requests, so the timer uses about
+2,900 a month of the plan's 100,000 (60 a minute, shared with order sending). Every two
+minutes, as before the webhook, used about 44,000.
 
 - **On an event.** Lazywait's *Snooze & Availability* webhook sends `product.snoozed`,
   `product.unsnoozed`, `category.snoozed` and `category.unsnoozed` to `lazywait-webhook`.
   A signed one starts a check at once, and the next minute repeats it in case the menu had
   not caught up. The payload is not used: the check reads the menu itself.
 - **At most one check per 15 seconds**, however many events arrive.
-- **On a timer**, `lazywait_snooze_sync_state.check_every`: 2 minutes at first, 30 once the
-  webhook is proven. It covers an event that never arrives.
+- **On a timer**, `lazywait_snooze_sync_state.check_every`, 30 minutes (2 until
+  2026-12-27 08:06 UTC). It covers an event that never arrives.
 - `branch.paused` and `branch.resumed` also exist and are **not** followed: a branch
   paused in Lazywait stays open in the app.
 

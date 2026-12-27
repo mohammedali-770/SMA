@@ -7814,15 +7814,26 @@ requests a month. Each step is its own approval (§5), in this order:
 
 | # | Step | Needs |
 | --- | --- | --- |
-| 1 | Merge the pull request | your word |
-| 2 | Apply `20261218120000` | your word, naming the version |
-| 3 | Deploy `lazywait-webhook` | your word |
-| 4 | In Lazywait, *Modules & Webhooks*, *Snooze & Availability*, **Add Webhook** with the function's address, the four snoozed / unsnoozed events and signature only | you, in Lazywait |
-| 5 | Save the webhook's signing secret as **Webhook Secret** in the console (Settings, Integrations, Lazywait). Never in chat | you |
-| 6 | Snooze and unsnooze one item, and check that each event arrived and started a check | you, in Lazywait |
-| 7 | Slow the timer: `check_every` from 2 to 30 minutes | your word, after step 6 |
+| 1 | Merge the pull request | done, #645 as `6e3e6bd` |
+| 2 | Apply `20261218120000` | done 07:44:19 UTC, live `20261227074419`; stored statement equals the merged file |
+| 3 | Deploy `lazywait-webhook` | done 07:49:53 UTC, version 15 (14 before), `verify_jwt` false, ezbr `0421875d…321d`; 7 files read back byte-identical; `GET` answers 405 and an unsigned `POST` 401 |
+| 4 | In Lazywait, *Modules & Webhooks*, *Snooze & Availability*, **Add Webhook** with the function's address, the four snoozed / unsnoozed events and signature only | done by the owner |
+| 5 | Save the webhook's signing secret as **Webhook Secret** in the console (Settings, Integrations, Lazywait). Never in chat. Lazywait shows it once, in a banner at the top of the page | done by the owner, 08:02:41 UTC |
+| 6 | Snooze and unsnooze one item, and check that each event arrived | done, all 11 sizes of Coral at Al Jesh |
+| 7 | Slow the timer: `check_every` from 2 to 30 minutes | done 08:06:40 UTC, on the owner's card choice "Do both" |
+| 8 | Redeploy `lazywait-snooze-sync` with the QR-channel fix (`LAZYWAIT.md`, *Channel*) | approved on the same card; after the merge |
 
-Until step 7 the app keeps checking every 2 minutes, so nothing is lost if a step waits.
+The 30-minute check stays on purpose: it catches an event that never arrives.
+
+Steps 1 to 3 were done on 2026-12-27 on the owner's card choice "Put it live" (07:41 UTC),
+whose text named all three. **Steps 4 to 6, the same day:** Lazywait's `test.ping` was
+accepted at 08:03:49 UTC, so the signature is what the function checks (`X-LazyWait-Signature`,
+HMAC-SHA256 hex of the body). `product.unsnoozed` arrived at 08:05:22 and the sizes reopened
+at 08:05:24, on the check it started. `product.snoozed` arrived at 08:05:12, but the timer's
+own check had closed them at 08:05:06, so that event was accepted and started none (one check
+per 15 seconds). **A close started by an event has not been seen yet.**
+
+The address for step 4 is `https://wxfmmnihidsdyemasstf.supabase.co/functions/v1/lazywait-webhook`.
 
 ## Owner-action closeout rule
 
