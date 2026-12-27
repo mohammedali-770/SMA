@@ -235,7 +235,7 @@ Columns added by `20260708130000_lazywait_integration`; the pull/confirm flow by
 | Local column | Lazywait field | Catalog endpoint |
 |---|---|---|
 | `branches.lazywait_branch_id` | `branch_id` | `GET /platform/branches` |
-| `categories.lazywait_category_id` | `category_id` | `GET /menu/products/categories` |
+| `categories.lazywait_category_id` | `menu_category_id` (equal to `id`; production sends no `category_id`) | `GET /menu/products/categories` |
 | `products.lazywait_item_id` | `menu_item_id` | `GET /menu/products/items` |
 | `products.lazywait_price_id` + `lazywait_price_ref` | the CHEAPEST tier's `price_id` + snapshot (a fallback for an untiered line; the ordered tier wins) | `GET /menu/products/items` |
 | **`product_variants.lazywait_price_id`** + `lazywait_price_ref` | **`price_id`** + price snapshot — **this is what Create Order sends** | `GET /menu/products/items` |
@@ -1635,9 +1635,9 @@ Owner request, 2026-12-27. A size, or a whole category, snoozed in Lazywait at a
 branch stops selling in the app at that branch, and comes back when the snooze
 ends. One way: the app never writes a snooze to Lazywait.
 
-**State: written, not live.** It needs migration `20261217120000`, a deploy of
-`lazywait-snooze-sync` and its cron job switched on, each its own approval
-(`OWNER_ACTIONS.md` §90).
+**State: live since 2026-12-27.** Proven at Al Jesh the same day: three sizes snoozed
+in Lazywait closed within two minutes, and reopened within two minutes of the
+snoozes being ended there (`OWNER_ACTIONS.md` §90).
 
 **Where Lazywait keeps it** (read from the production menu on 2026-12-27; no
 vendor document describes it). Every price row of `GET /menu/products/items`, and
@@ -1664,7 +1664,8 @@ minutes, with the `x-sync-secret` that `lazywait-sync` uses. The function makes 
 GETs and one call to `apply_lazywait_snoozes`, which writes
 `branch_variant_availability` with `source = 'lazywait'`. The app and
 `place_order` already refuse a closed size there, and an item whose sizes are all
-closed shows as sold out.
+closed shows as sold out. An app already open shows the change when it next
+refreshes: when the home menu regains focus, or the app returns to the foreground.
 
 - **Any failed, empty or unrecognised answer changes nothing.** It means unknown,
   not "nothing is snoozed".
