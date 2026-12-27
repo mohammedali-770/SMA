@@ -41,7 +41,8 @@ export function mapBranch(b: DbBranch): Branch {
     pickupEnabled: b.pickup_enabled ?? true,
     deliveryTemporarilyClosed: b.delivery_temporarily_closed ?? false,
     deliveryClosedUntil: b.delivery_closed_until ?? null,
-    googleReviewUrl: b.google_review_url ?? undefined,
+    // undefined = the column is not there yet (20261222120000), so the editor hides the field.
+    googleReviewUrl: b.google_review_url === undefined ? undefined : (b.google_review_url ?? ''),
     estimatedDeliveryMinutes: b.estimated_delivery_minutes ?? undefined,
   };
 }

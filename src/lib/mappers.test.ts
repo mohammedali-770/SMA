@@ -30,6 +30,9 @@ describe('catalog mappers', () => {
       phone: null, latitude: null, longitude: null,
       delivery_fee: 15, min_delivery_order: 40, is_active: true,
     };
+    // A missing review-link column is not an empty one: the editor hides the field for the first.
+    expect(mapBranch(base).googleReviewUrl).toBeUndefined();
+    expect(mapBranch({ ...base, google_review_url: null }).googleReviewUrl).toBe('');
     expect(mapBranch(base).deliveryClosedUntil).toBeNull();
     expect(mapBranch({ ...base, delivery_closed_until: '2026-08-20T18:00:00Z' }).deliveryClosedUntil)
       .toBe('2026-08-20T18:00:00Z');

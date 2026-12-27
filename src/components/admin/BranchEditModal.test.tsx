@@ -40,10 +40,10 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-function open(onSave = vi.fn()) {
+function open(onSave = vi.fn(), over: Partial<Branch> = {}) {
   render(
     <BranchEditModal
-      branch={branch}
+      branch={{ ...branch, ...over }}
       isRTL={false}
       disabled={false}
       onClose={vi.fn()}
@@ -192,6 +192,29 @@ describe('BranchEditModal — sends only what was changed (F-WAD-01-002)', () =>
     fireEvent.click(await screen.findByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(config.saveWorkingHours).toHaveBeenCalled());
     expect(onSave).not.toHaveBeenCalled();
+  });
+});
+
+describe('BranchEditModal — Google review link', () => {
+  const field = () => screen.queryByLabelText(/^Google Maps review link/i);
+
+  it('is hidden while the database has no column for it', async () => {
+    open();
+    await waitFor(() => expect(config.workingHours).toHaveBeenCalled());
+    expect(field()).toBeNull();
+  });
+
+  it('refuses another site and saves a Google link alone', async () => {
+    const onSave = open(vi.fn(), { googleReviewUrl: '' });
+    await waitFor(() => expect(config.workingHours).toHaveBeenCalled());
+    fireEvent.change(field()!, { target: { value: 'https://evil.example/x' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Save$/i }));
+    expect(await screen.findByText(/must be a Google Maps link/i)).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.change(field()!, { target: { value: 'https://g.page/r/abc/review' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Save$/i }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0]).toEqual({ googleReviewUrl: 'https://g.page/r/abc/review' });
   });
 });
 

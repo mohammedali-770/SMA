@@ -7935,13 +7935,15 @@ the webhook are live.
 
 What it does and its rules: `ORDER_FOLLOW_UPS.md`. Each step below is its own approval.
 
-1. **Merge the pull request.** The console then shows the survey card and the review-link
-   field. Do not save a review link before step 2.
+1. **Merge the pull request.** The console's survey card and review-link field stay hidden
+   until step 2.
 2. **Apply `20261222120000_order_follow_ups`**, by version. It sends nothing.
 3. **Deploy `push-dispatch`.** After step 2, never before.
 4. **Open one Google review link on a phone.** The 16 links were worked out from the map
    links on the website and nobody has opened one. Correct any of them in the branch editor.
 5. **Build and release the app update.** The survey screen and the taps are in it.
-6. **Switch the cron job `order-follow-ups` on**, once customers run that version.
+6. **Switch the cron job `order-follow-ups` on**, once customers run that version, and only
+   with the owner's recorded answer on who receives the messages: everyone with order
+   updates on (as built), or only customers who switched offers on.
 7. **Read the new Arabic messages** in `ORDER_FOLLOW_UPS.md`. Messages 3 and 4 are the
    owner's own words; 1, 2 and the survey screen are engineering-drafted.

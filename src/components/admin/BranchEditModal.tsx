@@ -218,7 +218,9 @@ export const BranchEditModal: React.FC<Props> = ({ branch, disabled, isRTL, onCl
         <Field label={label('Estimated delivery (min)', 'وقت التوصيل (دقيقة)')} type="number" value={etaMin} onValueChange={setEtaMin} disabled={disabled} numeric placeholder="—" />
         <Field label={label('Delivery fee (SAR)', 'رسوم التوصيل')} type="number" value={feeText} onValueChange={setFeeText} disabled={disabled} numeric />
         <Field label={label('Delivery minimum (SAR)', 'الحد الأدنى للتوصيل')} type="number" value={minText} onValueChange={setMinText} disabled={disabled} numeric />
-        <Field label={label('Google Maps review link', 'رابط التقييم في قوقل ماب')} type="url" dir="ltr" value={reviewUrl} onValueChange={setReviewUrl} disabled={disabled} placeholder="https://search.google.com/local/writereview?placeid=…" hint={label('Opened from the message after a customer’s third order.', 'يفتح من الرسالة بعد ثالث طلب للعميل.')} />
+        {branch.googleReviewUrl !== undefined && (
+          <Field label={label('Google Maps review link', 'رابط التقييم في قوقل ماب')} type="url" dir="ltr" value={reviewUrl} onValueChange={setReviewUrl} disabled={disabled} placeholder="https://search.google.com/local/writereview?placeid=…" hint={label('Opened from the message after a customer’s third order.', 'يفتح من الرسالة بعد ثالث طلب للعميل.')} />
+        )}
       </div>
 
       {/* Branch location setter */}
