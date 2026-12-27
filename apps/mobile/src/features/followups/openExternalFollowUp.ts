@@ -5,9 +5,10 @@ import { orders } from '../../services/api';
 import type { ExternalFollowUp } from '../notifications/notificationPolicy';
 import { markReviewAsked } from '../onboarding/firstRunStore';
 
-const STORE_REVIEW_URL = Platform.OS === 'ios'
-  ? 'https://apps.apple.com/app/id6836319823?action=write-review'
-  : 'https://play.google.com/store/apps/details?id=sa.com.spicymeal.app';
+const STORE_REVIEW_URL =
+  Platform.OS === 'ios'
+    ? 'https://apps.apple.com/app/id6836319823?action=write-review'
+    : 'https://play.google.com/store/apps/details?id=sa.com.spicymeal.app';
 
 /** False when nothing opened, so the caller can show the order instead. */
 export async function openExternalFollowUp(followUp: ExternalFollowUp): Promise<boolean> {

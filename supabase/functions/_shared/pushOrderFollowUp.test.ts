@@ -23,27 +23,52 @@ let finished: unknown[];
 let expoOk: boolean;
 
 beforeEach(() => {
-  db = freshDb({ SUPABASE_URL: 'https://project.example', SUPABASE_SECRET_KEYS: '{"default":"sb_secret_fixture0000"}' });
+  db = freshDb({
+    SUPABASE_URL: 'https://project.example',
+    SUPABASE_SECRET_KEYS: '{"default":"sb_secret_fixture0000"}',
+  });
   db.rows('integration_settings').push({
-    provider_type: 'push', enabled: true, provider_name: 'expo', public_config: { provider: 'expo' }, secret_config: {},
+    provider_type: 'push',
+    enabled: true,
+    provider_name: 'expo',
+    public_config: { provider: 'expo' },
+    secret_config: {},
   });
   for (const [customer_id, tag, over] of [
-    ['c1', 'ar', { lang: 'ar' }], ['c1', 'en', {}], ['c1', 'silenced', { order_updates_enabled: false }],
-    ['c1', 'gone', { is_active: false }], ['c2', 'stranger', {}],
+    ['c1', 'ar', { lang: 'ar' }],
+    ['c1', 'en', {}],
+    ['c1', 'silenced', { order_updates_enabled: false }],
+    ['c1', 'gone', { is_active: false }],
+    ['c2', 'stranger', {}],
   ] as [string, string, Row][]) {
     db.rows('push_devices').push({
-      id: tag, customer_id, expo_push_token: tag, lang: 'en', is_active: true, order_updates_enabled: true, ...over,
+      id: tag,
+      customer_id,
+      expo_push_token: tag,
+      lang: 'en',
+      is_active: true,
+      order_updates_enabled: true,
+      ...over,
     });
   }
   sent = [];
   finished = [];
   expoOk = true;
-  db.rpcs.finish_order_follow_up = (_db, args) => { finished.push(args.p_result); return true; };
-  vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
-    const messages = JSON.parse(String(init.body)) as Message[];
-    sent.push(...messages);
-    return new Response(JSON.stringify({ data: messages.map(() => ({ status: expoOk ? 'ok' : 'error' })) }), { status: 200 });
-  }));
+  db.rpcs.finish_order_follow_up = (_db, args) => {
+    finished.push(args.p_result);
+    return true;
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (_url: string, init: RequestInit) => {
+      const messages = JSON.parse(String(init.body)) as Message[];
+      sent.push(...messages);
+      return new Response(
+        JSON.stringify({ data: messages.map(() => ({ status: expoOk ? 'ok' : 'error' })) }),
+        { status: 200 },
+      );
+    }),
+  );
 });
 
 function due(step: string | null, over: Row = {}) {
@@ -55,19 +80,29 @@ function due(step: string | null, over: Row = {}) {
 
 async function call(body: Record<string, unknown> = {}) {
   const handler = await loadHandler('push-dispatch', () => import('../push-dispatch/index.ts'));
-  const res = await handler(new Request('https://project.example/functions/v1/push-dispatch', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'order_follow_up', orderId: ORDER, token: TOKEN, ...body }),
-  }));
+  const res = await handler(
+    new Request('https://project.example/functions/v1/push-dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'order_follow_up', orderId: ORDER, token: TOKEN, ...body }),
+    }),
+  );
   return { status: res.status, body: (await res.json()) as Row };
 }
 
 describe('order_follow_up', () => {
   it.each([
-    ['rate_app', 'قيّم تطبيق سبايسي ميل، رأيك يهمنا.', { type: 'order', orderId: ORDER, followUp: 'rate_app' }],
+    [
+      'rate_app',
+      'قيّم تطبيق سبايسي ميل، رأيك يهمنا.',
+      { type: 'order', orderId: ORDER, followUp: 'rate_app' },
+    ],
     ['survey', 'ثلاثة أسئلة سريعة تساعدنا نتحسن.', { type: 'order', orderId: ORDER, followUp: 'survey' }],
-    ['google_review', 'ولا تنسى تقيمنا على قوقل ماب.', { type: 'order', orderId: ORDER, followUp: 'google_review' }],
+    [
+      'google_review',
+      'ولا تنسى تقيمنا على قوقل ماب.',
+      { type: 'order', orderId: ORDER, followUp: 'google_review' },
+    ],
     ['thanks', 'كيف كان طلبك من فرع الناصرة؟', { type: 'thanks' }],
   ])('sends %s to the customer’s own reachable phones', async (step, arabic, data) => {
     due(step);

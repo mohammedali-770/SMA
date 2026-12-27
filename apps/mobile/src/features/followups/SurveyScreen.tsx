@@ -62,8 +62,12 @@ export function SurveyScreen({ orderId }: { orderId: string }) {
       <Screen edges={['top', 'left', 'right', 'bottom']}>
         <View style={styles.done} accessibilityLiveRegion="polite">
           <CheckCircleIcon size={56} color={colors.mintInk} />
-          <Text variant="title" align="center" heading={1}>{t('sv_thanks')}</Text>
-          <Text variant="body" tone="secondary" align="center">{t('sv_thanks_body')}</Text>
+          <Text variant="title" align="center" heading={1}>
+            {t('sv_thanks')}
+          </Text>
+          <Text variant="body" tone="secondary" align="center">
+            {t('sv_thanks_body')}
+          </Text>
         </View>
         <View style={styles.footer}>
           <View style={columnStyles.column}>
@@ -81,7 +85,9 @@ export function SurveyScreen({ orderId }: { orderId: string }) {
         <View style={[columnStyles.column, styles.questions]}>
           {QUESTIONS.map((q) => (
             <View key={q.key} style={styles.card}>
-              <Text variant="heading" heading={2}>{t(q.label)}</Text>
+              <Text variant="heading" heading={2}>
+                {t(q.label)}
+              </Text>
               <View style={[styles.answers, rtlRow]}>
                 {ANSWERS.map((a) => (
                   <SelectableChip
@@ -102,7 +108,9 @@ export function SurveyScreen({ orderId }: { orderId: string }) {
         <View style={columnStyles.column}>
           <Button
             label={t('sv_send')}
-            onPress={() => { void send(); }}
+            onPress={() => {
+              void send();
+            }}
             disabled={!complete}
             loading={phase === 'sending'}
             variant="primary"
