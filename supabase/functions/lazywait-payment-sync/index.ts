@@ -62,34 +62,36 @@ Deno.serve(async (req: Request) => {
   const due = (data ?? []) as Due[];
 
   const summary = { status: 'ok', checked: due.length, paid: 0, notified: 0, failed: 0 };
-  await Promise.all(due.map(async (row) => {
-    const answer = await lazywaitFetch<unknown>(lw, {
-      method: 'GET',
-      path: '/pos/order',
-      query: { branch_id: row.lazywait_branch_id, order_ref: row.lazywait_ref },
-      timeoutMs: TIMEOUT_MS,
-    });
-    if (!answer.ok) {
-      // The status only: a POS error message is free text and stays out of the log.
-      console.error(`lazywait-payment-sync: order lookup answered ${answer.status}`);
-      summary.failed += 1;
-      return;
-    }
-    if (!isPaid(answer.data, row.lazywait_ref)) return;
+  await Promise.all(
+    due.map(async (row) => {
+      const answer = await lazywaitFetch<unknown>(lw, {
+        method: 'GET',
+        path: '/pos/order',
+        query: { branch_id: row.lazywait_branch_id, order_ref: row.lazywait_ref },
+        timeoutMs: TIMEOUT_MS,
+      });
+      if (!answer.ok) {
+        // The status only: a POS error message is free text and stays out of the log.
+        console.error(`lazywait-payment-sync: order lookup answered ${answer.status}`);
+        summary.failed += 1;
+        return;
+      }
+      if (!isPaid(answer.data, row.lazywait_ref)) return;
 
-    const { data: result, error: recordError } = await admin.rpc('record_pos_payment', {
-      p_order_id: row.order_id,
-    });
-    if (recordError) {
-      console.error(`lazywait-payment-sync: record failed ${recordError.code ?? 'unknown'}`);
-      summary.failed += 1;
-      return;
-    }
-    const outcome = result as { recorded?: boolean; notify?: boolean } | null;
-    if (outcome?.recorded !== true) return;
-    summary.paid += 1;
-    if (outcome.notify === true && await tellCustomer(row.order_id)) summary.notified += 1;
-  }));
+      const { data: result, error: recordError } = await admin.rpc('record_pos_payment', {
+        p_order_id: row.order_id,
+      });
+      if (recordError) {
+        console.error(`lazywait-payment-sync: record failed ${recordError.code ?? 'unknown'}`);
+        summary.failed += 1;
+        return;
+      }
+      const outcome = result as { recorded?: boolean; notify?: boolean } | null;
+      if (outcome?.recorded !== true) return;
+      summary.paid += 1;
+      if (outcome.notify === true && (await tellCustomer(row.order_id))) summary.notified += 1;
+    }),
+  );
 
   console.log(`lazywait-payment-sync ${JSON.stringify(summary)}`);
   return json(summary, 200);
@@ -99,9 +101,11 @@ function isPaid(data: unknown, ref: string): boolean {
   // Documented as a bare object; a `data` wrapper is what other endpoints send.
   const body = (data ?? {}) as Record<string, unknown>;
   const order = (body.data ?? body) as Record<string, unknown>;
-  return order.is_paid === true
-    && order.order_ref === ref
-    && !/cancel|void|refund/i.test(String(order.order_status_id ?? ''));
+  return (
+    order.is_paid === true &&
+    order.order_ref === ref &&
+    !/cancel|void|refund/i.test(String(order.order_status_id ?? ''))
+  );
 }
 
 /** Best effort: the payment is already recorded, and a lost push must not undo it. */
@@ -116,7 +120,7 @@ async function tellCustomer(orderId: string): Promise<boolean> {
       body: JSON.stringify({ action: 'order_status', orderId, status: 'payment_received' }),
       signal: AbortSignal.timeout(20_000),
     });
-    const answer = await res.json().catch(() => null) as { send_status?: string } | null;
+    const answer = (await res.json().catch(() => null)) as { send_status?: string } | null;
     return res.ok && answer?.send_status === 'sent';
   } catch {
     console.error('lazywait-payment-sync: the payment message was not sent');

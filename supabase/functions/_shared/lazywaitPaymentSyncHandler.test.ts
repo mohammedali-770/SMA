@@ -48,7 +48,10 @@ beforeEach(() => {
 });
 
 async function call(secret: string | null = SECRET) {
-  const handler = await loadHandler('lazywait-payment-sync', () => import('../lazywait-payment-sync/index.ts'));
+  const handler = await loadHandler(
+    'lazywait-payment-sync',
+    () => import('../lazywait-payment-sync/index.ts'),
+  );
   return send(handler, 'lazywait-payment-sync', {
     body: {},
     headers: secret === null ? {} : { 'x-sync-secret': secret },
@@ -65,7 +68,11 @@ describe('lazywait-payment-sync', () => {
 
     expect(fetchLog.map((c) => c.method)).toEqual(['GET', 'POST']);
     const asked = new URL(fetchLog[0].url).searchParams;
-    expect(Object.fromEntries(asked)).toEqual({ client_id: 'client-fixture', branch_id: 'b1', order_ref: REF });
+    expect(Object.fromEntries(asked)).toEqual({
+      client_id: 'client-fixture',
+      branch_id: 'b1',
+      order_ref: REF,
+    });
     expect(fetchLog[1].headers.apikey).toBe('sb_secret_fixture0000');
     expect(JSON.parse(fetchLog[1].body!)).toEqual({
       action: 'order_status',
