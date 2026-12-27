@@ -185,6 +185,19 @@ const DELIVERED_PICKUP_COPY = {
   ar: { title: 'تم الاستلام 🎉', body: STATUS_COPY.delivered.ar.body },
 };
 
+/**
+ * A cash order was paid at the till or to the driver (lazywait-payment-sync,
+ * 2026-12-27). Not an order status: it is announced once, whatever step the order
+ * is at, and only the server may ask for it. No amount and no method, because the
+ * customer may have paid by card at the counter. The Arabic is engineering-drafted
+ * and has not had a native read (docs/OWNER_ACTIONS.md §35).
+ */
+const PAYMENT_RECEIVED = 'payment_received';
+const PAYMENT_RECEIVED_COPY = {
+  en: { title: 'Payment received ✅', body: 'Your order is paid. Thank you for choosing Spicy Meal.' },
+  ar: { title: 'تم استلام الدفع ✅', body: 'تم استلام دفعة طلبك. شكراً لاختيارك سبايسي ميل.' },
+};
+
 // POS confirmation-lifecycle copy (EN/AR). Body strings are the EXACT approved
 // customer messages. Data-free like STATUS_COPY. These correspond to the four
 // deduplicated pos_sync transitions the sync worker/reaper enqueue.
@@ -398,8 +411,9 @@ Deno.serve(async (req: Request) => {
       adminId = who.userId;
     }
 
+    const paymentReceived = fromService && body.status === PAYMENT_RECEIVED;
     const status = String(body.status ?? '') as OrderStatus;
-    if (!(status in STATUS_COPY)) return json({ error: 'unknown status' }, 400);
+    if (!paymentReceived && !(status in STATUS_COPY)) return json({ error: 'unknown status' }, 400);
     const orderId = String(body.orderId ?? '');
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)) {
       return json({ error: 'invalid orderId' }, 400);
@@ -411,9 +425,12 @@ Deno.serve(async (req: Request) => {
     // trip, no new authorization surface (service-role client, RLS already
     // bypassed) — and is what picks the `ready` copy further down.
     const { data: order } = await admin.from('orders')
-      .select('id, customer_id, status, order_type').eq('id', orderId).maybeSingle();
+      .select('id, customer_id, status, order_type, payment_method, payment_status').eq('id', orderId).maybeSingle();
     if (!order) return json({ error: 'order not found' }, 404);
-    if (order.status !== status) return json({ status: 'skipped', reason: 'status mismatch' }, 200);
+    const isTrue = paymentReceived
+      ? order.payment_method === 'cash' && order.payment_status === 'paid' && order.status !== 'cancelled'
+      : order.status === status;
+    if (!isTrue) return json({ status: 'skipped', reason: 'status mismatch' }, 200);
 
     // CLAIM FIRST (unique(order_id,status) + send_status lifecycle):
     //  - fresh transition → INSERT 'processing' wins the claim;
@@ -509,7 +526,9 @@ Deno.serve(async (req: Request) => {
     // `delivered` is the other one (F-X08-004): a pickup customer collected it.
     // Keyed on 'pickup' rather than "not delivery" so an unexpected order type
     // keeps the copy it has always had.
-    const copy = status === 'ready' && order.order_type === 'delivery'
+    const copy = paymentReceived
+      ? PAYMENT_RECEIVED_COPY
+      : status === 'ready' && order.order_type === 'delivery'
       ? READY_DELIVERY_COPY
       : status === 'delivered' && order.order_type === 'pickup'
         ? DELIVERED_PICKUP_COPY

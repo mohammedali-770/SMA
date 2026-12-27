@@ -22,6 +22,16 @@ import { syncLogOutcome } from '../_shared/syncLog.ts';
  * cannot close or reopen the wrong size. A failed request answers 500, because a
  * retry is harmless here and the timer is the fallback (docs/LAZYWAIT.md).
  *
+ * ORDER.PAID (2026-12-27) only asks for a payment check
+ * (request_pos_payment_check). The payload supplies the order reference and
+ * nothing else: whether the order is paid is read back from Lazywait with our own
+ * key. It arrives for every order of every branch and channel, so one that is not
+ * a waiting cash order of ours is accepted and leaves no log row.
+ *
+ * TWO SECRETS: each webhook created in Lazywait has its own, and the Orders
+ * module's webhook is a different one from the snooze webhook. A signature made
+ * with either is accepted.
+ *
  * verify_jwt = false (config.toml): the caller is Lazywait, authenticated by the
  * signature, not a Supabase user JWT.
  *
@@ -57,12 +67,14 @@ Deno.serve(async (req: Request) => {
 
   const admin = adminClient();
   const cfg = await getProviderConfig(admin, 'lazywait');
-  const secret = cfg ? String((cfg.secretConfig as Record<string, unknown>).webhook_secret ?? '') : '';
+  const secrets = ['webhook_secret', 'webhook_secret_orders']
+    .map((key) => String(cfg?.secretConfig[key] ?? ''))
+    .filter((value) => value !== '');
   const rawBody = await req.text();
   const signature = req.headers.get('x-lazywait-signature');
   const event = req.headers.get('x-lazywait-event') ?? 'unknown';
 
-  if (!secret) {
+  if (secrets.length === 0) {
     // Can't verify without the secret — do not trust the payload, and do NOT
     // acknowledge it either. 503 keeps the event in Lazywait's retry queue so a
     // fixed configuration recovers it; the old 200 threw it away.
@@ -72,7 +84,10 @@ Deno.serve(async (req: Request) => {
   // Verify against the raw body AND the re-serialized JSON (proxy whitespace).
   const candidates = [rawBody];
   try { candidates.push(JSON.stringify(JSON.parse(rawBody))); } catch { /* not JSON */ }
-  const valid = await verifyWebhookSignature(candidates, signature, secret);
+  let valid = false;
+  for (const secret of secrets) {
+    if (await verifyWebhookSignature(candidates, signature, secret)) { valid = true; break; }
+  }
   if (!valid) {
     // Lengths only, so a wrong secret can be told from an unexpected format.
     console.warn(`lazywait-webhook: refused, signature length ${signature?.length ?? 0} (64 expected)`);
@@ -98,6 +113,22 @@ Deno.serve(async (req: Request) => {
 
   let payload: Record<string, unknown> = {};
   try { payload = JSON.parse(rawBody) as Record<string, unknown>; } catch { payload = {}; }
+
+  if (event === 'order.paid') {
+    const ref = paidOrderRef(payload);
+    if (!ref) {
+      // Lazywait does not document this event's shape. Names only, never values.
+      console.warn(`lazywait-webhook: order.paid without an order_ref, keys: ${Object.keys(payload).join(',')}`);
+      return json({ status: 'accepted', event, matched: false }, 200);
+    }
+    const { data: matched, error: requestError } = await admin.rpc('request_pos_payment_check', { p_ref: ref });
+    if (requestError) {
+      console.error('lazywait-webhook: payment check not requested', syncLogOutcome(requestError).error);
+      return json({ error: 'payment check not requested' }, 500);
+    }
+    return json({ status: 'accepted', event, matched: matched === true }, 200);
+  }
+
   const order = ((payload.order ?? payload) as Record<string, unknown>);
   const orderRef = order.order_ref != null ? String(order.order_ref) : null;
   const posStatus = order.order_status_id != null ? String(order.order_status_id) : null;
@@ -142,3 +173,15 @@ Deno.serve(async (req: Request) => {
   // Known events get status handling above; unknown events are accepted safely.
   return json({ status: 'accepted', event, matched: !!localOrderId }, 200);
 });
+
+/** The reference, wherever this event puts it: on top, or under order / data. */
+function paidOrderRef(payload: unknown): string | null {
+  const at = (value: unknown, key: string): unknown =>
+    value !== null && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined;
+  const data = at(payload, 'data');
+  for (const holder of [payload, at(payload, 'order'), data, at(data, 'order')]) {
+    const ref = at(holder, 'order_ref');
+    if (typeof ref === 'string' && ref.trim() !== '') return ref;
+  }
+  return null;
+}

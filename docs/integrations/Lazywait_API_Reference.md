@@ -245,6 +245,14 @@ On each `prices[]` row of `GET /menu/products/items` and each row of
 Read by `lazywait-snooze-sync` (`../LAZYWAIT.md`, *Snoozed items*). `/menu/addons`
 carries no snooze field.
 
+## `GET /pos/order` — what `lazywait-payment-sync` reads (vendor page, read 2026-12-27)
+
+Query `client_id`, `branch_id`, `order_ref`. The answer is a bare object, with no `data`
+wrapper: `order_ref`, `order_id`, `order_number`, `client_id`, `branch_id`,
+`order_status_id` (text, for example `confirmed`), `total`, `is_paid` (true or false),
+`order_items[]`, `order_payments[]`. Only `order_ref`, `order_status_id` and `is_paid` are
+used. The rate limit is 60 requests a minute per key.
+
 ## `GET /menu/products/items` — the confirmed response shape (observed 2026-08-24)
 
 Not from the contract document: read directly off the **production** host's own
