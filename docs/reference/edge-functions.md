@@ -84,6 +84,8 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/lazywaitCatalog.ts`
 - `_shared/lazywaitCatalogHandler.test.ts`
 - `_shared/lazywaitConnectFailure.test.ts`
+- `_shared/lazywaitCrm.test.ts`
+- `_shared/lazywaitCrm.ts`
 - `_shared/lazywaitGateLogWiring.test.ts`
 - `_shared/lazywaitOrderPayments.test.ts`
 - `_shared/lazywaitPaidLookupDeferral.test.ts`

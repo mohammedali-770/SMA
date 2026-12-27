@@ -4,11 +4,12 @@ import { adminClient } from '../_shared/supabaseClient.ts';
 import { getProviderConfig } from '../_shared/secrets.ts';
 import {
   buildCreateOrderPayload, classifyCreateOrderResult, computePosNextAttempt, lazywaitFetch,
-  mapOrderItemRows, MAX_POS_ATTEMPTS, normalizePhone, ORDER_ITEM_SELECT,
+  mapOrderItemRows, MAX_POS_ATTEMPTS, ORDER_ITEM_SELECT,
   resolveLazywaitBaseUrl, shouldResendCreateOrder, STALE_SYNC_TIMEOUT_MINUTES,
   timingSafeEqual, type LazywaitConfig,
 } from '../_shared/lazywait.ts';
 import { secretKey, serviceCallHeaders } from '../_shared/apiKeys.ts';
+import { findCrmCustomer } from '../_shared/lazywaitCrm.ts';
 import { posIsPaidFlag, posOrderPayments, posPaidLookupMustDefer, posWarnings } from '../_shared/posPaidFlag.ts';
 
 /**
@@ -124,10 +125,6 @@ Deno.serve(async (req: Request) => {
   // Ordering is safe because everything the reaper decides is time-thresholded
   // (STALE_SYNC_TIMEOUT_MINUTES = 10), not event-driven: nothing it would act on
   // can have become stale during this invocation.
-  // CRM link refreshes to run AFTER the response, on the targeted path. See the
-  // note at the search itself for why this is deferred rather than dropped.
-  const crmBackfills: Array<() => Promise<void>> = [];
-
   let reaped: Record<string, unknown> = {
     recovered_synced: 0, requeued: 0, dead_lettered: 0, confirmation_required: 0, deadline_failed: 0,
   };
@@ -155,9 +152,8 @@ Deno.serve(async (req: Request) => {
   // than whenever the integration is next switched on. It forwards committed
   // rows to push-dispatch and never contacts the POS.
   let notified: unknown = { found: 0, dispatched: 0 };
-  const drainNotifications = (after?: () => Promise<void>) => runOffPath(async () => {
+  const drainNotifications = () => runOffPath(async () => {
     notified = await dispatchPendingPosSync(admin);
-    if (after) await after();
   });
 
   // ---- Disabled: sweeps have run, nothing is claimed or sent ----------------
@@ -279,13 +275,17 @@ Deno.serve(async (req: Request) => {
       //
       // Issued CONCURRENTLY, including the profile read below: the three are
       // independent (branch -> branchId, items -> mappedItems, profile -> the
-      // CRM fallback) and were costing ~0.69 s serially for no reason. All three
+      // stored CRM link) and were costing ~0.69 s serially for no reason. All three
       // run before the pre-send gate, so a rejection still lands on the
       // proven-not-sent path.
       // The fourth read is the captured-payment check behind `is_paid`
       // (posPaidFlag.ts). It runs only for an online order the row says is
       // paid, so a cash order costs nothing extra.
-      const [{ data: branch }, { data: items }, profileRow, capturedPaymentRead] = await Promise.all([
+      // The fifth finds the customer in Lazywait by phone number, so the ticket
+      // can carry their registered name. It runs beside the reads, is bounded,
+      // and never throws, so it can delay an order but not stop one.
+      const crmStartedAt = Date.now();
+      const [{ data: branch }, { data: items }, profileRow, capturedPaymentRead, crm] = await Promise.all([
         admin.from('branches').select('lazywait_branch_id').eq('id', order.branch_id).maybeSingle(),
         admin.from('order_items').select(ORDER_ITEM_SELECT).eq('order_id', orderId),
         order.customer_id
@@ -296,7 +296,12 @@ Deno.serve(async (req: Request) => {
             .eq('order_id', orderId).eq('status', 'paid')
             .order('confirmed_at', { ascending: false }).limit(1)
           : Promise.resolve({ data: [] as unknown[], error: null }),
+        findCrmCustomer(lw, order.customer_phone as string | null, targeted ? CRM_TIMEOUT_MS : CRM_TIMEOUT_CRON_MS)
+          .then((found) => ({ ...found, ms: Date.now() - crmStartedAt })),
       ]);
+      console.log(JSON.stringify({
+        at: 'lazywait-sync.crm', order_id: orderId, outcome: crm.outcome, ms: crm.ms,
+      }));
       // A FAILED payment lookup for a card order the row says is paid does not
       // go out as "unpaid" (audit F-D2-001). Create Order has no idempotency key
       // and the update-online-payment call is gone, so a ticket sent without the
@@ -344,70 +349,16 @@ Deno.serve(async (req: Request) => {
       // mapping is unit-tested against this select in `lazywait.test.ts`.
       const mappedItems = mapOrderItemRows((items ?? []) as unknown as Array<Record<string, unknown>>);
 
-      // ---- CRM customer link (best-effort, never blocks) -------------------
-      // Read the stored link first so a CRM outage does not drop `customer_id`
-      // from the ticket; a fresh match supersedes it.
-      let crmCustomerId: string | null =
+      // ---- The customer in Lazywait ----------------------------------------
+      // A fresh match supersedes the stored link; with no match the stored link
+      // is kept, so a CRM outage does not drop `customer_id` from the ticket.
+      const storedCrmId =
         (profileRow?.data as { lazywait_customer_id?: string | null } | null)?.lazywait_customer_id ?? null;
-      const phone = normalizePhone(order.customer_phone as string | null);
-      const customerId = order.customer_id as string | null;
-      if (phone && customerId) {
-        // ---- The CRM search is DEFERRED on the kick path, not dropped ------
-        //
-        // It is the single most expensive thing the customer was waiting for:
-        // 3.47 s on SM-2026-000065, 3.68 s on -000064, and after being capped
-        // at 1.5 s it spent the ENTIRE cap and still returned nothing on -067.
-        // It has never once succeeded — `profiles.lazywait_customer_id` is null
-        // for all 10 profiles — so on today's data it is 1.5 s of guaranteed
-        // waiting for a value that is guaranteed not to arrive.
-        //
-        // WHY NOT SIMPLY MOVE IT TO THE CRON PATH. Because the cron never
-        // claims anything: the kick now syncs every order the moment it is
-        // placed, and every observed tick reports `claimed: 0`. A search that
-        // only runs on the cron path would therefore never run at all, and the
-        // link would stay null for ever — turning a latency fix into a silent
-        // feature removal.
-        //
-        // Deferring keeps both properties. THIS ticket uses whatever link is
-        // already stored (none, today), and the refresh runs after the response
-        // so the NEXT order for the same customer can carry `customer_id`. The
-        // link is a nice-to-have on the ticket; the customer's order number is
-        // not.
-        //
-        // It also sits before `begin_lazywait_create_attempt`, so every
-        // millisecond it burned was deadline budget spent before that gate
-        // re-checks `pos_sync_deadline_at`. Taking it off the path is
-        // safety-positive as well as faster.
-        const refreshCrmLink = async () => {
-          try {
-            const crm = await lazywaitFetch<Array<{ id?: string }>>(lw, {
-              method: 'GET', path: '/crm/customers/search', query: { query: phone },
-              timeoutMs: 8000,
-            });
-            const match = Array.isArray(crm.data) ? crm.data[0] : null;
-            if (crm.ok && match?.id) {
-              await admin.from('profiles').update({ lazywait_customer_id: match.id }).eq('id', customerId);
-            }
-          } catch { /* CRM match is optional; ignore */ }
-        };
-
-        if (targeted) {
-          crmBackfills.push(refreshCrmLink);
-        } else {
-          // Cron path: nothing is waiting, so keep the original inline search
-          // AND let a fresh match supersede the stored link on this ticket.
-          try {
-            const crm = await lazywaitFetch<Array<{ id?: string }>>(lw, {
-              method: 'GET', path: '/crm/customers/search', query: { query: phone },
-              timeoutMs: 8000,
-            });
-            const match = Array.isArray(crm.data) ? crm.data[0] : null;
-            if (crm.ok && match?.id) {
-              crmCustomerId = String(match.id);
-              await admin.from('profiles').update({ lazywait_customer_id: match.id }).eq('id', customerId);
-            }
-          } catch { /* CRM match is optional; ignore */ }
-        }
+      const crmCustomerId = crm.customer?.id ?? storedCrmId;
+      if (crm.customer && order.customer_id && crm.customer.id !== storedCrmId) {
+        const { error: linkErr } = await admin.from('profiles')
+          .update({ lazywait_customer_id: crm.customer.id }).eq('id', order.customer_id);
+        if (linkErr) console.error('lazywait-sync: CRM link not saved (non-fatal):', safeErr(linkErr.message));
       }
 
       // ---- Build the confirmed Create Order payload ------------------------
@@ -424,7 +375,10 @@ Deno.serve(async (req: Request) => {
         clientId: lw.clientId,
         branchId: (branch as { lazywait_branch_id?: string } | null)?.lazywait_branch_id ?? null,
         orderType: String(order.order_type),
-        customerName: String(order.customer_name ?? 'Guest'),
+        // The name Lazywait already holds for this phone number, else the name from
+        // the app (owner, 2026-12-27). Only the ticket: the order row keeps the
+        // app's name.
+        customerName: crm.customer?.name ?? String(order.customer_name ?? 'Guest'),
         items: mappedItems,
         orderDetails: (order.notes as string | null) ?? null,
         // What tells the branch, in words, that this ticket is free. The lines
@@ -834,11 +788,7 @@ Deno.serve(async (req: Request) => {
   // claim, so a deferred drain racing the cron's cannot double-send. And if the
   // isolate is torn down before the claim commits, the row is still 'pending'
   // and the next cron tick takes it — delayed, never dropped.
-  await drainNotifications(async () => {
-    // After the push, because a customer waiting to hear their order reached
-    // the kitchen matters more than a CRM link nobody sees.
-    for (const backfill of crmBackfills) await backfill();
-  });
+  await drainNotifications();
 
   return json({ status: 'ok', ...summary, reaped, notified, targeted }, 200);
 });
@@ -857,6 +807,14 @@ const POS_NOTIFY_DRAIN_LIMIT = 20;
  * bounds the retries.
  */
 const PAYMENT_LOOKUP_RETRY_MS = 30_000;
+
+/**
+ * How long an order waits for the customer search. On the checkout path the
+ * customer is waiting too, inside order-intake's 11 s, and the search runs
+ * beside the database reads. On the cron path nobody is waiting.
+ */
+const CRM_TIMEOUT_MS = 4_000;
+const CRM_TIMEOUT_CRON_MS = 8_000;
 
 /**
  * Send the queued customer messages about what happened at the POS.

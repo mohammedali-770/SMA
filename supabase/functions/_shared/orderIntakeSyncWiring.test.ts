@@ -190,35 +190,28 @@ describe('targeted kick and deferred off-path work', () => {
     expect(c).toContain('await p;');
   });
 
-  it('DEFERS the CRM lookup on the kick path, and does not drop it', () => {
+  it('looks the customer up BEFORE the ticket is built, bounded, beside the reads', () => {
     const c = code('lazywait-sync');
-    // Capping it at 1.5 s was not enough: on SM-2026-000067 it spent the whole
-    // cap and still returned nothing. It is now off the awaited path entirely.
-    expect(c).not.toContain('CRM_SEARCH_TIMEOUT_MS_TARGETED');
-    expect(c).toContain('crmBackfills');
-    expect(c).toMatch(/if \(targeted\) \{\s*crmBackfills\.push\(refreshCrmLink\);/);
+    // It has to be on the path: the name on the ticket comes from it. A slow
+    // CRM is bounded well inside order-intake's 11 s.
+    expect(c).toContain('const CRM_TIMEOUT_MS = 4_000;');
+    expect(c).toMatch(/await Promise\.all\(\[[\s\S]*?findCrmCustomer\(lw, [\s\S]*?targeted \? CRM_TIMEOUT_MS : CRM_TIMEOUT_CRON_MS\)[\s\S]*?\]\);/);
+    expect(c.indexOf('findCrmCustomer(lw')).toBeLessThan(c.indexOf('buildCreateOrderPayload({'));
+    // And before the pre-send gate, which re-checks the deadline.
+    expect(c.indexOf('findCrmCustomer(lw')).toBeLessThan(c.indexOf("'begin_lazywait_create_attempt'"));
   });
 
-  it('still RUNS the CRM refresh, because the cron would never run it', () => {
+  it('puts the registered Lazywait name on the ticket, else the app name', () => {
     const c = code('lazywait-sync');
-    // The cron claims nothing now that the kick syncs every order on placement
-    // (every observed tick reports claimed: 0), so a search moved to the cron
-    // path would never execute and profiles.lazywait_customer_id would stay
-    // null for ever. The deferred call is what keeps the feature alive.
-    expect(c).toContain('/crm/customers/search');
-    const drain = c.indexOf('dispatchPendingPosSync(admin)');
-    const loop = c.indexOf('for (const backfill of crmBackfills)');
-    expect(loop).toBeGreaterThan(-1);
-    // Runs after the push, inside the same deferred block.
-    expect(loop).toBeGreaterThan(drain);
+    expect(c).toContain("customerName: crm.customer?.name ?? String(order.customer_name ?? 'Guest')");
+    expect(c).toContain('const crmCustomerId = crm.customer?.id ?? storedCrmId;');
   });
 
-  it('keeps the full 8 s inline search on the untargeted (cron) path', () => {
+  it('logs the lookup outcome without the name, the number or the id', () => {
     const c = code('lazywait-sync');
-    // Where nothing is waiting, a fresh match should still supersede the stored
-    // link on the ticket being built.
-    expect(c).toMatch(/crmCustomerId = String\(match\.id\);/);
-    expect(c).not.toContain('timeoutMs: targeted');
+    const at = c.indexOf("at: 'lazywait-sync.crm'");
+    expect(at).toBeGreaterThan(-1);
+    expect(c.slice(at, c.indexOf('}', at))).not.toMatch(/phone|name|customer/);
   });
 
   it('gives the ticket builder the VAT rate, so lines go out without VAT', () => {

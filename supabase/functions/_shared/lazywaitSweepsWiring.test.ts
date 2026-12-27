@@ -96,7 +96,7 @@ describe('lazywait-sync sweeps run when the integration is off or misconfigured'
       'claim_lazywait_sync_one',
       'begin_lazywait_create_attempt',
       "'/pos/orders/create'",
-      "'/crm/customers/search'",
+      'findCrmCustomer(lw',
     ]) {
       const i = at(poster);
       expect(i, poster).toBeGreaterThan(-1);

@@ -1171,16 +1171,42 @@ a `lazywait_ref` (`shouldResendCreateOrder` → false), it finalizes as `synced`
 > limitations*.
 
 ## CRM matching
-Before create, if the order has a phone, `GET /crm/customers/search` with a
-normalized (E.164) phone; on match save `profiles.lazywait_customer_id`. Never
-blocks the order (no match → continue). No Create-Customer endpoint is confirmed
-— we don't create Lazywait customers. **`customer_id` (the stored CRM link, when
+Before the ticket is built, `lazywait-sync` searches Lazywait for the customer
+(`GET /crm/customers/search`, `_shared/lazywaitCrm.ts`), and the ticket carries
+**the name registered there** (owner, 2026-12-27). With no match it carries the
+name from the app, as before.
+
+- **The search uses the local number** (`541234567`). Lazywait stores Saudi
+  numbers that way, and the +966 form used until 2026-12-27 found nothing, so no
+  profile was ever linked.
+- **Only an exact number counts.** The first row whose whole phone number is the
+  customer's is used; a partial match, or the same digits under another country
+  code, is not. Before, the first row was taken unchecked (audit F-EFL-05-007).
+- **It cannot stop an order.** It runs beside the database reads, for at most 4 s
+  at checkout and 8 s on the cron path. A timeout, a refusal or an answer it
+  cannot read means "no match". The cost is that a slow Lazywait can delay the
+  branch number by up to 4 s, inside `order-intake`'s 11 s.
+- **The response format is not documented to us.** A bare list and the usual
+  wrappers are accepted. The log line `lazywait-sync.crm` carries the outcome
+  (`matched`, `no_match`, `timeout`, `http_403`, `unexpected_response`) and the
+  time taken, never the name, the number or the id.
+- **The registered name goes on the ticket only.** The order row and the profile
+  keep the app's name; the profile gets `lazywait_customer_id`.
+- **We don't create Lazywait customers.** No create endpoint is documented, and
+  the owner decided it is not needed for now (2026-12-27). The key needs the
+  Customers module for the search.
+
+**`customer_id` (the stored CRM link, when
 one is matched) and `customer_cell` + `country_code` (the customer's phone, split
 into the local number and the dialling prefix) ARE sent to Create Order**, on
 every order that carries them (`buildCreateOrderPayload`,
 `_shared/lazywait.ts`; the earlier "not sent" statement is superseded in the
 *Known limitations* below). The customer's phone number therefore reaches
 the POS vendor on every such order.
+
+*Superseded 2026-12-27, kept for its measurements: from here to the end of this
+section describes the search while it returned nothing. It is back on the path
+because the name on the ticket depends on it.*
 
 **DEFERRED off the checkout kick entirely (2026-08-27, second revision).**
 Capping it at 1.5 s was not enough: on SM-2026-000067 the search spent the
@@ -1229,7 +1255,7 @@ the id filter and the ordering; `20261012120000` added the same
 | Claim | `claim_lazywait_sync_one` | `claim_lazywait_sync_batch` |
 | `reap_stale_lazywait_syncs` | runs, **deferred** past the response | runs, awaited |
 | Notification drain | runs, **deferred** past the response | runs, awaited |
-| CRM search | **deferred past the response** (8 s there) | 8 s, inline |
+| CRM search | inline, at most 4 s, beside the database reads | the same, at most 8 s |
 
 Untargeted is byte-for-byte the old behaviour. Targeted exists because the kick
 used to send `{limit: 5}`, and `claim_lazywait_sync_batch` orders by `created_at`
@@ -1624,7 +1650,7 @@ psql -h 127.0.0.1 -p 5433 -U postgres -d postgres -v ON_ERROR_STOP=1 \
   an add-on with no mapping is written into the item's kitchen note rather than
   dropped. The builder's own code comments (`_shared/lazywait.ts`) are a
   separate, no-runtime-effect cleanup and were not touched here.
-- No Create-Customer CRM endpoint → we never create Lazywait customers.
+- No documented Create-Customer endpoint → we never create Lazywait customers (owner, 2026-12-27: not needed for now).
 - No documented sandbox → live end-to-end waits on a test env/creds from Lazywait.
 - **No stock/86/snooze endpoint exists.** Corrected 2026-08-20: this line
   previously said stock auto-sync was "prepared (webhook + endpoint)", which

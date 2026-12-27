@@ -375,7 +375,7 @@ Four changes, and the reasoning matters more than the numbers:
   `dead_letter`.)*
 - **The CRM lookup is capped at 1.5 s on the kick path** *(superseded: on the
   targeted path `lazywait-sync` no longer awaits it inline: it is queued in
-  `crmBackfills` and run in the deferred drain after the push; see below)* and keeps its 8 s on the cron path. It returned nothing on both measured orders, and it cannot do
+  `crmBackfills` and run in the deferred drain after the push; see below. Superseded again 2026-12-27: inline, at most 4 s)* and keeps its 8 s on the cron path. It returned nothing on both measured orders, and it cannot do
   otherwise yet: `profiles.lazywait_customer_id` has never been populated for
   anybody. It also sits *before* `begin_lazywait_create_attempt`, so every
   millisecond it burns is deadline budget spent before that gate re-checks
@@ -842,8 +842,10 @@ Three things on that path look redundant and are **not**:
   already stored and the reaper recovers the row to `synced` instead of
   re-POSTing. Create Order has no idempotency key, so collapsing these two writes
   would risk a duplicate kitchen ticket;
-- **the reaper and the CRM lookup** are already off the awaited path in targeted
-  mode (deferred, not skipped — the kick is one of only two reaping drivers).
+- **the reaper** is already off the awaited path in targeted
+  mode (deferred, not skipped — the kick is one of only two reaping drivers). The
+  CRM lookup was too, until 2026-12-27: the ticket now carries the name it finds,
+  so it runs beside the reads, for at most 4 s (`LAZYWAIT.md`, *CRM matching*).
 
 The remaining lever inside our control is a migration that merges
 `claim_lazywait_sync_one` with the three catalog reads into one round trip. That
