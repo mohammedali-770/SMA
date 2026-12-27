@@ -2,7 +2,7 @@
  * Map deep links for delivery addresses.
  *
  * Delivery orders DO reach the POS as of 2026-08-27, and the ticket carries the
- * address twice (`delivery_address` plus a DELIVER TO line in the note). There
+ * address twice (`delivery_address` plus a «عنوان التوصيل» line in the note). There
  * is still no driver or dispatch feature, so the last leg is coordinated by a
  * human reading the address off this console and phoning or driving it — and
  * coordinates are still not sent to the POS at all, because the contract has no

@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**370 TypeScript test files declaring 5290 test blocks, plus 127 SQL suites.**
+**370 TypeScript test files declaring 5292 test blocks, plus 127 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -317,7 +317,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-164 files, 2179 declared test blocks.
+164 files, 2181 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -371,7 +371,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/view/integrity/IntegritySummary.test.tsx` | 4 | IntegritySummary stranded orders |
 | `src/components/admin/view/integrity/integrityView.test.ts` | 21 | ageLabel |
 | `src/components/admin/view/NumericCommitField.test.tsx` | 14 | NumericCommitField |
-| `src/components/admin/view/orders/OrderReceiptModal.test.tsx` | 7 | OrderReceiptModal — customer note |
+| `src/components/admin/view/orders/OrderReceiptModal.test.tsx` | 9 | OrderReceiptModal — customer note |
 | `src/components/admin/view/orders/OrdersRequiringVerificationCard.test.tsx` | 4 | OrdersRequiringVerificationCard |
 | `src/components/admin/view/orders/ordersView.test.ts` | 28 | needsPaymentConfirm — the money contract |
 | `src/components/admin/view/orders/PaymentDetails.test.tsx` | 8 | a Moyasar payment |

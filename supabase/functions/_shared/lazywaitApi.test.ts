@@ -300,7 +300,7 @@ describe('serializeCreateOrder — GATED delivery assumptions (allowAssumedField
     expect('delivery_notes' in p).toBe(false);
     // The destination is repeated into the note on purpose — the POS may not
     // render `delivery_address` (Q8), and a ticket without it is unusable.
-    expect(String(p.order_details)).toContain('DELIVER TO: King Fahd Rd, Riyadh');
+    expect(String(p.order_details)).toContain('عنوان التوصيل: King Fahd Rd, Riyadh');
     expect(String(p.order_details)).toContain('Gate 3');
     // Still an invention — the contract has no coordinate field at all.
     expect(p.latitude).toBe(24.7136);

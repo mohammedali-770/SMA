@@ -113,7 +113,8 @@ order is still never marked `synced` unless the POS actually accepts it.
    The owner read a real delivery ticket: it shows `Order Type: Delivery` but
    **no address row at all**. The POS does **not** render the confirmed
    top-level `delivery_address`. The destination reaches the kitchen only
-   through the `التوصيل إلى / DELIVER TO:` line inside `order_details`.
+   through the `التوصيل إلى / DELIVER TO:` line inside `order_details`
+   (`عنوان التوصيل:` since 2026-12-27, `docs/LAZYWAIT.md`).
 
    So the duplication that existed "precisely because this is unverified" is
    what is actually doing the work, and dropping it would put a delivery ticket

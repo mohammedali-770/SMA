@@ -35,6 +35,15 @@ import { PaymentDetails } from './PaymentDetails';
 import { paymentTone, syncStateOf, syncTone } from './ordersView';
 import { cancelOrderConfirmMessage } from '../../../../lib/confirmCopy';
 
+/**
+ * The saved address as one line. A customer who types the same text as the
+ * address name and its description gets it once, not "X • X".
+ */
+export function addressLine(label: string | null | undefined, description: string | null | undefined): string {
+  const parts = [label, description].map((p) => (p ?? '').trim()).filter(Boolean);
+  return parts.filter((p, i) => parts.indexOf(p) === i).join(' • ');
+}
+
 // Cancellation is deliberately NOT one of the normal select choices. It has
 // financial side effects (loyalty/coupon compensation) and deserves a distinct,
 // destructive confirmation instead of being one stray select movement away.
@@ -213,7 +222,7 @@ export function OrderReceiptModal({
                   {isRTL ? 'العنوان الوطني المختصر:' : 'Delivery Short Address:'}
                 </Text>
                 <Text variant="label" as="p" className="mt-1">
-                  {order.address.label} • {order.address.description}
+                  {addressLine(order.address.label, order.address.description)}
                 </Text>
                 <Text variant="label" tone="ember" numeric as="p">
                   {order.address.nationalShortAddress}
