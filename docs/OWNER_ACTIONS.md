@@ -7785,10 +7785,19 @@ section). Only Al Jesh is open in the app until this is done.
    **Done the same day:** v34 deployed about 06:27 UTC from `dac129f` (#642) on
    the owner's approval, with the registered-name lookup (`LAZYWAIT.md`, *CRM
    matching*); its 9 files read back byte-identical, `verify_jwt` false.
-2. **Place one order at Al Jesh** with a priced add-on, and check that the printed
-   line prices match the menu, the total matches the app and the name is the one
-   registered in Lazywait.
-3. **Then open the other branches**, each on the owner's word.
+2. **Tested 2026-12-27 at the test branch "###"**, opened for pickup on the owner's
+   word (08:10 UTC; close it when the testing ends). SM-2026-000121, a 20.00 item with
+   1.00 and 3.00 add-ons, reached Lazywait as 17.39 + 0.87 + 2.61, VAT 3.13, total
+   24.00. Its name was the app's, because Lazywait's Customers module was off, so the
+   search was refused (`http_403`). The owner turned it on, and SM-2026-000122, three
+   minutes later, carried the registered name.
+   **"###" has no VAT in Lazywait** (`vat_rate` 0 in its `ORDER_TOTAL_MISMATCH`
+   warning, "Non-Taxable" on the receipt), so its till works out the total without VAT.
+3. **Place one order at Al Jesh**, whose till does add VAT, and check that the printed
+   line prices match the menu.
+4. **Redeploy `lazywait-sync`** so the customer search may take 6 s instead of 4
+   (`LAZYWAIT.md`, *CRM matching*): your word.
+5. **Then open the other branches**, each on the owner's word.
 
 ## 90. Follow Lazywait's snoozed items in the app (2026-12-27)
 
@@ -7821,7 +7830,7 @@ requests a month. Each step is its own approval (§5), in this order:
 | 5 | Save the webhook's signing secret as **Webhook Secret** in the console (Settings, Integrations, Lazywait). Never in chat. Lazywait shows it once, in a banner at the top of the page | done by the owner, 08:02:41 UTC |
 | 6 | Snooze and unsnooze one item, and check that each event arrived | done, all 11 sizes of Coral at Al Jesh |
 | 7 | Slow the timer: `check_every` from 2 to 30 minutes | done 08:06:40 UTC, on the owner's card choice "Do both" |
-| 8 | Redeploy `lazywait-snooze-sync` with the QR-channel fix (`LAZYWAIT.md`, *Channel*) | approved on the same card; after the merge |
+| 8 | Redeploy `lazywait-snooze-sync` with the QR-channel fix (`LAZYWAIT.md`, *Channel*) | done 08:16:03 UTC from `5a20503` (#646), on the same card: version 2, `verify_jwt` false, ezbr `474e0aac…c837`; 8 files read back byte-identical; an unsigned `POST` answers 401 |
 
 The 30-minute check stays on purpose: it catches an event that never arrives.
 

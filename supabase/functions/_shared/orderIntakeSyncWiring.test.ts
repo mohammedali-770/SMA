@@ -194,7 +194,7 @@ describe('targeted kick and deferred off-path work', () => {
     const c = code('lazywait-sync');
     // It has to be on the path: the name on the ticket comes from it. A slow
     // CRM is bounded well inside order-intake's 11 s.
-    expect(c).toContain('const CRM_TIMEOUT_MS = 4_000;');
+    expect(c).toContain('const CRM_TIMEOUT_MS = 6_000;');
     expect(c).toMatch(/await Promise\.all\(\[[\s\S]*?findCrmCustomer\(lw, [\s\S]*?targeted \? CRM_TIMEOUT_MS : CRM_TIMEOUT_CRON_MS\)[\s\S]*?\]\);/);
     expect(c.indexOf('findCrmCustomer(lw')).toBeLessThan(c.indexOf('buildCreateOrderPayload({'));
     // And before the pre-send gate, which re-checks the deadline.
