@@ -16,6 +16,9 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-27 (working hours): ONE unapplied, `20261219120000_branch_hours_open_close`**
+>   (row 149, §96), written, validated and awaiting approval. 188 repository files /
+>   193 live history rows. The bullet below is the earlier position.
 > - **Current position 2026-12-27 (later), AFTER the apply: 187 repository files / 193
 >   live history rows / 0 unapplied.** `20261218120000` applied 07:44:19 UTC (live
 >   `20261227074419`, row 148, §95), then `lazywait-webhook` deployed as version 15.
@@ -2160,6 +2163,7 @@ production.
 | 146 | 20261216120000 | erasure_and_retention | `99a9bf9cb12c` | — | — | — | **B** | — | APPLIED 2026-12-20 ~05:32 UTC (SQL editor); history row `20261216120000` added 05:59 UTC | none | high if `db push` | **APPLIED 2026-12-20 by the owner in the SQL editor; bodies verified (CRLF), job 14 active, no row written; history row added by hand on the owner's choice (version = filename, no statements).** Audit item 22 (F-X06-003, F-X06-004, F-X06-008, F-X15-001), owner decision 2026-12-16. Redefines `anonymize_account_data` (POS free-text error → `cleared_on_account_erasure`; comp audit reason → `cleared on account erasure`; two summary keys), `operations_health_snapshot_internal` and `operations_alerts_derive_pre_stranded` (database size against `operations_alert_settings.database_size_cap_bytes`, default 8 GB, warning at 80%); adds `checkout_sessions.personal_data_cleared_at`, `checkout_snapshot_without_personal_data`, `prune_checkout_session_personal_data` and the cron job `checkout-personal-data-prune` (`25 1 * * *`). Applying it writes no row. Pre-images (normalized) `629070db…`, `3366078f…`, `4eeb1253…`; post-images `493f8a8f…`, `ee153344…`, `d182a29e…`. Money path asserted. No deploy. §93. |
 | 147 | 20261217120000 | lazywait_snooze_sync | `67b45748249b` | 20261227065909 | lazywait_snooze_sync | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 06:59:09 UTC on the owner's card choice naming it by version; stored statement and both bodies equal the merged file; job 15 switched on 07:04 UTC after the deploy.** Owner request 2026-12-27. Adds `apply_lazywait_snoozes(jsonb, text[])` and `invoke_lazywait_snooze_sync()` (both `service_role` only) and the cron job `lazywait-snooze-sync` (`*/2 * * * *`), created INACTIVE. Redefines nothing; six functions asserted unmoved, the money path among them. §94. |
 | 148 | 20261218120000 | lazywait_snooze_webhook | `88ac0f37ba08` | 20261227074419 | lazywait_snooze_webhook | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 07:44:19 UTC on the owner's card choice naming it by version; stored statement and both bodies equal the merged file; job 15 kept active, now every minute.** Owner request 2026-12-27. Adds the closed one-row table `lazywait_snooze_sync_state`, `run_lazywait_snooze_sync_if_due()` and `request_lazywait_snooze_sync()` (both `service_role` only), and re-points the cron job `lazywait-snooze-sync` at the first, every minute. Redefines nothing; four functions asserted unmoved, the money path among them. §95. |
+| 149 | 20261219120000 | branch_hours_open_close | `144e6d804c5c` | — | — | — | **B** | — | NOT APPLIED | apply on approval, by version | high if `db push` | Owner request 2026-12-27. Adds the closed table `branch_schedule_state`, `branch_is_within_hours(uuid, timestamptz)` and `apply_branch_schedule(timestamptz)` (both `service_role` only), the trigger `branches_manual_open_close` and the cron job `branch-hours-open-close` (every minute). Rewrites the comment on `branch_working_hours`. **Moves `branches.is_active` as it applies.** Redefines no function; the money path is asserted unmoved. §96. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13137,3 +13141,37 @@ two minutes apart, each `status ok` with nothing closed or reopened.
 `lazywait-webhook` was then deployed as version 15 (`docs/OWNER_ACTIONS.md` §91). No
 webhook event had arrived when this was written, so the event path has run only on the
 local chain and in the file's own verification call.
+
+## 96. Branches open and close at their working hours — NOT APPLIED (ledger row 149)
+
+`20261219120000_branch_hours_open_close`, sha256 `144e6d804c5c3a7656e987be375372f56b3d3c5c6cbc8131e26ded7b8f7d4d5f`.
+Owner request 2026-12-27. The rules staff see: `docs/BRANCH_ONBOARDING.md` §5.
+
+**It adds** the table `branch_schedule_state` (closed to client roles);
+`branch_is_within_hours()`, which reads `branch_working_hours` in Riyadh time;
+`apply_branch_schedule()`, which the cron job `branch-hours-open-close` calls every
+minute; and a trigger on `branches` that notices when a person opens or closes one.
+
+**How it works.** The job moves `branches.is_active`, which `place_order` and the
+released apps already obey, so no app update or deploy is needed. It acts when a
+branch's hours start or end. It reopens only a branch it closed itself.
+
+**Applying it changes who is open, at once.** Every branch that has saved hours
+follows them from the apply, whatever state it is in: closed and inside its hours, it
+opens; open and outside them, it closes. The file refuses to land if any branch does
+not match its hours afterwards. A branch with no saved hours (the test branch "###") is
+not touched. Read `is_active` and the hours before applying.
+
+**No existing function is redefined;** `place_order` and `compute_order_snapshot` are
+asserted unmoved. An order already placed, or a card checkout already started, is
+treated as it is when a person closes a branch.
+
+**Not covered:** Operations Health does not list this job, so a job that stopped would
+raise no alert. The audit log records each automatic opening and closing with no actor.
+
+**Validation:** `supabase/tests/branch_hours_open_close_test.sql`, 10 cases, on the full
+local chain: 188 migrations, 127 suites, 0 failures. Seven mutants of the functions were
+each caught by the suite. The file was also applied to a copy holding branches that were
+open and closed, inside and outside their hours, and with no hours; each ended as described.
+
+**Rollback** is in the file's header. Branches keep the state they have at that moment.

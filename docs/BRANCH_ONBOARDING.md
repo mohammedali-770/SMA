@@ -64,8 +64,18 @@ Set each order type deliberately.
 
 *(Corrected 2026-11-26: this said the repository "has historically not had a full automatic branch-hours model". Branch working hours and delivery areas exist — `branch_working_hours`, section 7b below — though the live tables were empty on 2026-09-13.)* Verify the current schema/admin behavior before onboarding and document who owns daily open/close/temporary-delivery-closure operations.
 
-- [ ] named person/role owns opening state;
-- [ ] named person/role owns closing state;
+**Since migration `20261219120000` (written 2026-12-27; `MIGRATIONS.md` §96 says whether it is applied), saved working hours open and close the branch by themselves**, in Riyadh time, within a minute:
+
+- A branch with saved hours closes when they end and opens when they start.
+- A branch a person closes stays closed until a person opens it. The hours then take over again.
+- To keep a branch closed that has already closed for the night, open it and close it again.
+- A branch a person opens outside its hours stays open until its next closing time.
+- A branch with no saved hours is opened and closed by hand. A new branch starts closed: save its hours, then open it once.
+
+Checklist:
+
+- [ ] working hours are saved for all seven days;
+- [ ] named person/role owns closing the branch by hand when it cannot trade, and opening it again;
 - [ ] temporary closure procedure is understood;
 - [ ] in-flight orders are checked before closing/deactivating.
 

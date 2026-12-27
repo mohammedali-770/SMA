@@ -69,7 +69,7 @@ describe('admin.deleteBranch', () => {
     await expect(admin.deleteBranch('b1')).resolves.toBeUndefined();
     expect(del).toHaveBeenCalledTimes(1);
     expect(deleteEq).toHaveBeenCalledWith('id', 'b1');
-    // The pre-check consults ONLY the two FK-blocking tables. The fourteen
+    // The pre-check consults ONLY the two FK-blocking tables. The fifteen
     // cascade tables (BRANCH_CASCADE_TABLES) are deliberately not counted, so a
     // branch holding only those stays deletable; the console prompt is what
     // tells the admin they go with it.

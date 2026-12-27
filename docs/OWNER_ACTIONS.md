@@ -7844,6 +7844,22 @@ per 15 seconds). **A close started by an event has not been seen yet.**
 
 The address for step 4 is `https://wxfmmnihidsdyemasstf.supabase.co/functions/v1/lazywait-webhook`.
 
+## 92. Open and close branches at their working hours (2026-12-27)
+
+Owner request: "the system shall open/close branches based on their working hours
+automatically". Rules: `BRANCH_ONBOARDING.md` §5. Each step is its own approval (§5):
+
+| # | Step | Needs |
+| --- | --- | --- |
+| 1 | Merge the pull request | open |
+| 2 | Apply `20261219120000`. It opens and closes branches as it lands | open |
+| 3 | Check the next opening and closing times | open |
+
+The console's new Arabic line under *Working hours* has not had a native read (§35).
+
+To stop it: `select cron.unschedule('branch-hours-open-close');`. Branches then stay as
+they are until somebody opens or closes them.
+
 ## Owner-action closeout rule
 
 When an item is completed:

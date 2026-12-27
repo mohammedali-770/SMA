@@ -76,7 +76,7 @@ describe('BRANCH_CASCADE_TABLES', () => {
 
   it('is exactly the set of tables whose foreign key to branches cascades', () => {
     expect([...found].sort()).toEqual([...BRANCH_CASCADE_TABLES].sort());
-    expect(BRANCH_CASCADE_TABLES).toHaveLength(14);
+    expect(BRANCH_CASCADE_TABLES).toHaveLength(15);
   });
 });
 

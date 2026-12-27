@@ -1133,7 +1133,7 @@ export const admin = {
   /**
    * Admin-only branch delete with a friendly dependent-data guard.
    *
-   * The delete CASCADES to fourteen tables (`BRANCH_CASCADE_TABLES`, in
+   * The delete CASCADES to fifteen tables (`BRANCH_CASCADE_TABLES`, in
    * `branchDeletion.ts`), three of them append-only audit tables, and leaves any
    * Vault secret behind; only `orders.branch_id` (ON DELETE RESTRICT) and
    * `checkout_sessions.branch_id` (NO ACTION) HARD-BLOCK deleting a branch that

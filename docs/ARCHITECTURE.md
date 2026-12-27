@@ -255,13 +255,17 @@ disabling are **`is_admin() OR is_call_center()`**, deliberately not
 split is: the branch owns what is sellable, the call centre owns where it can
 go, and an admin can do both.
 
-`branch_delivery_areas` and `branch_working_hours` are **advisory and enforce
-nothing**. Delivery eligibility is decided solely by
+`branch_delivery_areas` is **advisory and enforces nothing**. Delivery eligibility is decided solely by
 `point_in_active_delivery_zone` against the branch polygon, and branch
 open/closed for ordering remains `is_active`. Disabling a named area does not
 stop the app accepting orders from it — the names exist for call-centre staff
-taking phone orders. Both tables carry that in a `comment on table`, and the SQL
+taking phone orders. The table carries that in a `comment on table`, and the SQL
 suite asserts it by placing a real order with an area disabled.
+
+`branch_working_hours` was advisory too until migration `20261219120000`
+(`MIGRATIONS.md` §96). No order path reads it even now: `apply_branch_schedule`, a
+cron job every minute, moves `is_active` when a branch's hours start or end, and
+reopens only a branch it closed itself (`branch_schedule_state`).
 
 Working hours are one window per weekday; a `closes_at` at or before `opens_at`
 means the window **crosses midnight** (12:00 → 02:00), which is normal for a
