@@ -15,9 +15,9 @@ import { WEEKDAYS, crossesMidnight } from './workingHours';
  * Seven fixed weekday rows over a single draft, following `SettingsPanel`'s
  * channel-rows shape rather than seven sets of `useState`.
  *
- * These hours are ENFORCED on the server: a job every minute moves `is_active`
- * when they start and end (migration 20261219120000). It reopens only what it
- * closed itself, so a branch closed by hand stays closed. The hint says both.
+ * These hours are ADVISORY: nothing closes the branch at closing time. Branch
+ * open/closed for ordering is still `is_active`. The hint says so, because a
+ * screen full of times invites the opposite assumption.
  */
 export const WorkingHoursEditor: React.FC<{
   week: WorkingHoursDay[];
@@ -36,8 +36,8 @@ export const WorkingHoursEditor: React.FC<{
       <Text variant="label" as="p">{label('Working hours', 'ساعات العمل')}</Text>
       <Text variant="caption" tone="tertiary" as="p">
         {label(
-          'The branch opens and closes by itself at these times. If you close it yourself, it stays closed until you open it.',
-          'يفتح الفرع ويغلق تلقائيًا في هذه الأوقات. إذا أغلقته بنفسك، يبقى مغلقًا حتى تفتحه.',
+          'Shown to staff for reference. Orders are not blocked outside these hours — use Open/Closed for that.',
+          'للعرض والمرجع فقط. لا يتم إيقاف الطلبات خارج هذه الأوقات — استخدم مفتاح مفتوح/مغلق لذلك.',
         )}
       </Text>
 
