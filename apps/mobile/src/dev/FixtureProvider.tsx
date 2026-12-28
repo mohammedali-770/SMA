@@ -172,6 +172,7 @@ function FixtureProviderInner({
     return {
       ready: true,
       valid: !options.invalidContext,
+      browseOnly: false,
       context: options.invalidContext ? null : context,
       setContext: noop,
       clear: noop,

@@ -54,6 +54,8 @@ export const STRINGS = {
     deliveryFee: 'Delivery Fee',
     minOrder: 'Min. order',
     branchClosedNotice: 'This branch is currently closed. You can browse, but ordering is disabled.',
+    allBranchesClosed: 'All branches are closed now',
+    allBranchesClosedNotice: 'All branches are closed now. Browse the menu, and order when a branch opens.',
 
     // menu / home
     searchPlaceholder: 'Search burgers, sides…',
@@ -486,6 +488,8 @@ export const STRINGS = {
     deliveryFee: 'رسوم التوصيل',
     minOrder: 'الحد الأدنى',
     branchClosedNotice: 'هذا الفرع مغلق حالياً. يمكنك التصفح، لكن الطلب غير متاح.',
+    allBranchesClosed: 'جميع الفروع مغلقة الآن',
+    allBranchesClosedNotice: 'جميع الفروع مغلقة الآن. تصفّح القائمة، واطلب عند فتح أحد الفروع.',
 
     searchPlaceholder: 'ابحث عن برجر، مقبلات…',
     categories: 'التصنيفات',

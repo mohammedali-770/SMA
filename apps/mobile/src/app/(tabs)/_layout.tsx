@@ -52,10 +52,11 @@ export default function TabsLayout() {
   // is the visible route. It used to be hidden on /select alone; with guests in
   // here it would otherwise cover the login screen a guest is sent to, and any
   // legal page opened from it. If the customer returns to the tabs without a
-  // valid context, the popup appears again.
+  // valid context, the popup appears again. It never appears while no branch is
+  // open: there would be nothing to choose behind it (nothingOpen).
   const onTabRoute = pathname === '/' || pathname === '/orders' || pathname === '/profile';
   const requireOrderChoice =
-    status !== 'loading' && orderCtx.ready && !catalogLoading && !catalogError && !orderCtx.valid && onTabRoute;
+    status !== 'loading' && orderCtx.ready && !catalogLoading && !catalogError && !orderCtx.valid && !orderCtx.browseOnly && onTabRoute;
   const chooseOrderType = (type: 'delivery' | 'pickup') => {
     if (type === 'delivery' && status !== 'signed_in') {
       router.push(loginHref('/select?type=delivery'));

@@ -89,19 +89,36 @@ export function isOrderContextValid(
 }
 
 /**
+ * True when no branch takes any order right now, so there is nothing to choose
+ * on /select. The customer then browses the menu without an order context,
+ * instead of being held on a pop-up and an empty branch list they cannot leave
+ * (every night since branches close at their working hours, 2026-12-27).
+ *
+ * An EMPTY list counts: row security hides a closed branch from customers, so
+ * "every branch is closed" reaches the app as no branches at all.
+ */
+export function nothingOpen(branches: Branch[]): boolean {
+  return !branches.some((b) => isBranchOpen(b)
+    && ((b.pickupEnabled ?? true)
+      || ((b.deliveryEnabled ?? true) && !(b.deliveryTemporarilyClosed ?? false))));
+}
+
+/**
  * Launch/menu gate decision: true → the customer must be sent to the blocking
  * /select screen. Only fires once the persisted context has been hydrated and
  * the catalog finished loading without error, so the gate can never bounce the
  * customer during startup, on a slow network, or on a load failure (those show
- * their own states). A missing OR no-longer-valid context both force selection.
+ * their own states). A missing OR no-longer-valid context both force selection,
+ * unless nothing is open: then there is no valid choice to force.
  */
 export function shouldForceSelection(s: {
   ready: boolean;        // persisted context hydrated
   loading: boolean;      // catalog still loading
   error: string | null;  // catalog load failed (ErrorView owns the screen)
   valid: boolean;        // context valid against the live catalog
+  browseOnly: boolean;   // no branch is open (nothingOpen)
 }): boolean {
-  return s.ready && !s.loading && !s.error && !s.valid;
+  return s.ready && !s.loading && !s.error && !s.valid && !s.browseOnly;
 }
 
 /** Build a fresh pickup context from a chosen branch. */
