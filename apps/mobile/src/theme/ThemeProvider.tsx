@@ -23,6 +23,11 @@ export function resolveTheme(preference: ThemePreference, deviceScheme: ColorSch
 interface ThemeValue {
   preference: ThemePreference;
   resolved: ResolvedTheme;
+  /**
+   * False until the saved preference has been read. Before that `resolved` is
+   * only the phone's setting, so the launch screen waits for it.
+   */
+  loaded: boolean;
   colors: AppPalette;
   setPreference: (preference: ThemePreference) => void;
 }
@@ -32,6 +37,7 @@ const ThemeContext = createContext<ThemeValue | null>(null);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const deviceScheme = useColorScheme();
   const [preference, setPreferenceState] = useState<ThemePreference>('system');
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -39,7 +45,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       .then((stored) => {
         if (alive) setPreferenceState(parseThemePreference(stored));
       })
-      .catch(() => {});
+      .catch(() => {})
+      // A failed read must not hold the launch screen: the phone's setting stands.
+      .finally(() => {
+        if (alive) setLoaded(true);
+      });
     return () => { alive = false; };
   }, []);
 
@@ -52,8 +62,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const colors = resolved === 'dark' ? darkPalette : lightPalette;
 
   const value = useMemo<ThemeValue>(
-    () => ({ preference, resolved, colors, setPreference }),
-    [preference, resolved, colors],
+    () => ({ preference, resolved, loaded, colors, setPreference }),
+    [preference, resolved, loaded, colors],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
@@ -65,6 +75,7 @@ export function useTheme(): ThemeValue {
     return {
       preference: 'system',
       resolved: 'light',
+      loaded: true,
       colors: lightPalette,
       setPreference: () => {},
     };

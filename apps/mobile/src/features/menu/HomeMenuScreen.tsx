@@ -9,13 +9,16 @@ import {
   TextInput,
   View,
   type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   type SectionListData,
   type ListViewToken,
   type ScrollViewInstance,
+  type ViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BannerCarousel, useHomeBanners } from './BannerCarousel';
-import { categoryFocusReducer, INITIAL_CATEGORY_FOCUS } from './categoryFocus';
+import { categoryArrivalVerdict, categoryFocusReducer, INITIAL_CATEGORY_FOCUS } from './categoryFocus';
 import {
   buildMenuSections,
   buildSearchIndex,
@@ -46,11 +49,31 @@ const SECTION_HEADER_OFFSET = 40;
  * How long a tapped chip outranks the scroll spy when no momentum event
  * arrives. `scrollToLocation` has no completion callback, and fires no momentum
  * event at all when the target is already on screen — without this the spy
- * would stay muted for good. Comfortably longer than the animation plus the
- * 120 ms `onScrollToIndexFailed` retry, and short enough that a dropped
- * momentum event costs at most this much spy latency.
+ * would stay muted for good. Comfortably longer than the animation, and short
+ * enough that a dropped momentum event costs at most this much spy latency.
  */
 const CATEGORY_SETTLE_MS = 700;
+/**
+ * How long the list gets to draw rows after a raw jump to an estimate, before
+ * the tap looks again. No animation is running then, so there is nothing to
+ * wait for but the rows.
+ */
+const CATEGORY_RETRY_MS = 120;
+/**
+ * How long after the title is seen in place the tap looks once more. Rows
+ * above the target can still be drawn after the scroll, at their real height
+ * instead of the estimated one, and that moves everything below them.
+ */
+const CATEGORY_CONFIRM_MS = 250;
+
+/** One chip tap, from the press until its section title is seen in place. */
+interface PendingCategoryScroll {
+  catId: string;
+  /** Scrolls made for this tap so far. */
+  attempts: number;
+  /** The title was already seen in place once; one more look confirms it. */
+  seenInPlace: boolean;
+}
 /**
  * How long after the finger lifts the chip strip waits to see whether a glide
  * follows. Long enough for `onMomentumScrollBegin` to arrive on a flick, short
@@ -139,7 +162,11 @@ export function HomeMenuScreen({
   // fetch owned by it would start only then, and the header would expand late
   // and shove the visible rows down. Review caught that on PR #280.
   const banners = useHomeBanners();
-  const pendingScroll = useRef<{ sectionIndex: number; retried: boolean } | null>(null);
+  const pendingScroll = useRef<PendingCategoryScroll | null>(null);
+  const sectionsRef = useRef(sections);
+  useEffect(() => {
+    sectionsRef.current = sections;
+  }, [sections]);
   // The banner is the list header, so every row sits that much further down.
   // scrollToLocation already accounts for it (VirtualizedList tracks the header
   // in its frame offsets); the onScrollToIndexFailed FALLBACK below does not,
@@ -148,95 +175,151 @@ export function HomeMenuScreen({
   // are no active banners.
   const headerHeight = useRef(0);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // True between `onScrollToIndexFailed` and the scroll it re-issues 120 ms
-  // later. A momentum event from the raw jump in between must NOT be read as
-  // "the list has arrived" — a second animated scroll is still coming.
-  const reissuePending = useRef(false);
-  // The retry's own handle, so a newer intention can cancel it. Without this,
-  // a drag or a second chip tap inside the 120 ms window still had the old
-  // retry fire underneath it and scroll to the PREVIOUS category.
-  const reissueTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cancelReissue = useCallback(() => {
-    if (reissueTimer.current) {
-      clearTimeout(reissueTimer.current);
-      reissueTimer.current = null;
-    }
-    reissuePending.current = false;
+  // What the arrival check measures: the box the list scrolls in, and the
+  // section titles that are drawn right now. A title leaves this map when the
+  // list recycles its row, so a missing entry means "not on screen".
+  const listBoxRef = useRef<ViewInstance>(null);
+  const sectionTitleRefs = useRef<Record<string, ViewInstance>>({});
+  // Where the list is, to tell "cannot scroll further" from "landed short".
+  const scrollMetrics = useRef({ y: 0, viewport: 0, content: 0 });
+  const onListScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
+    scrollMetrics.current = { y: contentOffset.y, viewport: layoutMeasurement.height, content: contentSize.height };
   }, []);
-  const settleNow = useCallback(() => {
-    if (reissuePending.current) return;
+  const clearSettleTimer = useCallback(() => {
     if (settleTimer.current) {
       clearTimeout(settleTimer.current);
       settleTimer.current = null;
     }
-    dispatchCatFocus({ kind: 'settled' });
   }, []);
+  // Set by `onScrollToIndexFailed`, which the list calls INSIDE
+  // `scrollToLocation`. It tells the caller the scroll was only a raw jump.
+  const scrollFailed = useRef(false);
+  const arrivalCheck = useRef(0);
+  /**
+   * The list stopped: is the tapped section where the tap should have put it?
+   *
+   * `scrollToLocation` is exact only for a section the list has measured. The
+   * first tap after the menu opens aims at one it has not, lands on an
+   * estimate, and used to stay there, so "Sauces" opened "Sides" and the second
+   * tap was needed (1.1.0 test build, 2026-12-28). This is that second tap,
+   * made by the app: look at the title, and scroll again while it is not in
+   * place. The spy stays muted until this says the tap is over.
+   *
+   * `settleRef` rather than a dependency: the two functions call each other.
+   */
+  const settleRef = useRef<() => void>(() => {});
+  const scrollPending = useCallback(
+    (pending: PendingCategoryScroll) => {
+      // Looked up at each scroll, not once at the tap: a search typed in the
+      // meantime changes the sections, and a stale index is out of range.
+      const sectionIndex = sectionsRef.current.findIndex((s) => s.category.id === pending.catId);
+      if (sectionIndex < 0) {
+        pendingScroll.current = null;
+        clearSettleTimer();
+        dispatchCatFocus({ kind: 'settled' });
+        return;
+      }
+      pending.attempts += 1;
+      scrollFailed.current = false;
+      listRef.current?.scrollToLocation({
+        sectionIndex,
+        itemIndex: 0,
+        viewOffset: SECTION_HEADER_OFFSET,
+        animated: true,
+      });
+      clearSettleTimer();
+      settleTimer.current = setTimeout(
+        () => settleRef.current(),
+        scrollFailed.current ? CATEGORY_RETRY_MS : CATEGORY_SETTLE_MS,
+      );
+    },
+    [clearSettleTimer],
+  );
+  const settleNow = useCallback(() => {
+    clearSettleTimer();
+    const pending = pendingScroll.current;
+    if (!pending) {
+      dispatchCatFocus({ kind: 'settled' });
+      return;
+    }
+    // One answer per look, and only for the newest look: the list can stop
+    // again (a momentum event) while a measurement is still on its way.
+    arrivalCheck.current += 1;
+    const check = arrivalCheck.current;
+    const decide = (gap: number | null) => {
+      if (check !== arrivalCheck.current) return;
+      arrivalCheck.current += 1;
+      // A newer tap or the customer's finger replaced this one while the
+      // measurement was on its way.
+      if (pendingScroll.current !== pending) return;
+      clearSettleTimer();
+      const { y, viewport, content } = scrollMetrics.current;
+      const verdict = categoryArrivalVerdict({
+        gap,
+        attempts: pending.attempts,
+        atStart: y <= 1,
+        atEnd: viewport > 0 && y + viewport >= content - 1,
+      });
+      if (verdict === 'scroll-again') {
+        pending.seenInPlace = false;
+        // Still the same tap, so the spy stays muted through this scroll too.
+        dispatchCatFocus({ kind: 'rescroll' });
+        scrollPending(pending);
+        return;
+      }
+      if (verdict === 'arrived' && !pending.seenInPlace) {
+        pending.seenInPlace = true;
+        settleTimer.current = setTimeout(() => settleRef.current(), CATEGORY_CONFIRM_MS);
+        return;
+      }
+      pendingScroll.current = null;
+      dispatchCatFocus({ kind: 'settled' });
+    };
+    const box = listBoxRef.current;
+    const title = sectionTitleRefs.current[pending.catId];
+    if (!box || !title) {
+      decide(null);
+      return;
+    }
+    // A view that left the screen after the lookup never answers. Without this
+    // the tap would wait for it for good, with the spy muted.
+    settleTimer.current = setTimeout(() => decide(null), CATEGORY_CONFIRM_MS);
+    box.measureInWindow((_x: number, boxY: number) => {
+      title.measureInWindow((_tx: number, titleY: number, _w: number, height: number) => {
+        // A recycled row can still answer, with zeros.
+        decide(height > 0 ? titleY - boxY - SECTION_HEADER_OFFSET : null);
+      });
+    });
+  }, [clearSettleTimer, scrollPending]);
+  useEffect(() => {
+    settleRef.current = settleNow;
+  }, [settleNow]);
   // The user putting a finger down outranks their last tap. `onScrollBeginDrag`
   // fires ONLY for real drags — a programmatic `scrollToLocation` never emits
   // it — so releasing the hold here cannot reintroduce the lag this fixes.
   const dragBegan = useCallback(() => {
-    // The finger outranks a pending retry too, or the guard above would keep
-    // the hold alive through the user's own scroll — and the retry itself must
-    // not land mid-gesture.
-    cancelReissue();
-    if (settleTimer.current) {
-      clearTimeout(settleTimer.current);
-      settleTimer.current = null;
-    }
+    // The finger outranks a tap that is still being checked too: no further
+    // scroll may land mid-gesture.
+    pendingScroll.current = null;
+    clearSettleTimer();
     dispatchCatFocus({ kind: 'drag' });
-  }, []);
+  }, [clearSettleTimer]);
   const scrollToCategory = (catId: string) => {
-    // A newer tap retires any retry still queued for the previous one.
-    cancelReissue();
     dispatchCatFocus({ kind: 'tap', catId });
-    if (settleTimer.current) clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(settleNow, CATEGORY_SETTLE_MS);
-    const sectionIndex = sections.findIndex((s) => s.category.id === catId);
-    if (sectionIndex < 0) return;
-    pendingScroll.current = { sectionIndex, retried: false };
-    listRef.current?.scrollToLocation({
-      sectionIndex,
-      itemIndex: 0,
-      viewOffset: SECTION_HEADER_OFFSET,
-      animated: true,
-    });
+    // A newer tap retires the previous one: its checks see a different object
+    // in `pendingScroll` and stop.
+    const pending: PendingCategoryScroll = { catId, attempts: 0, seenInPlace: false };
+    pendingScroll.current = pending;
+    scrollPending(pending);
   };
   const onScrollToIndexFailed = (info: { index: number; averageItemLength: number }) => {
+    // The target is not measured yet. Go to an estimate so its rows get drawn;
+    // the arrival check then scrolls again, exactly, once they are.
+    scrollFailed.current = true;
     listRef.current
       ?.getScrollResponder()
       ?.scrollTo({ y: headerHeight.current + info.averageItemLength * info.index, animated: false });
-    const pending = pendingScroll.current;
-    if (pending && !pending.retried) {
-      pending.retried = true;
-      // THE SECOND SCROLL NEEDS THE SAME PROTECTION AS THE FIRST. Without this
-      // the retry travelled with no hold — its in-flight reports moved the chip,
-      // which is why the very FIRST tap after opening the menu did not
-      // highlight while every later one did: `scrollToLocation` only fails
-      // while the target section is still unmeasured.
-      reissuePending.current = true;
-      dispatchCatFocus({ kind: 'rescroll' });
-      reissueTimer.current = setTimeout(() => {
-        reissueTimer.current = null;
-        // Belt to the cancel's braces: if a newer tap has replaced the request
-        // since this was scheduled, scrolling to the old one would fight the
-        // customer rather than help them.
-        if (pendingScroll.current !== pending) {
-          reissuePending.current = false;
-          return;
-        }
-        listRef.current?.scrollToLocation({
-          sectionIndex: pending.sectionIndex,
-          itemIndex: 0,
-          viewOffset: SECTION_HEADER_OFFSET,
-          animated: true,
-        });
-        reissuePending.current = false;
-        // The retry has its own animation, so the fallback timer starts again
-        // from here rather than from the tap that is now 120 ms old.
-        if (settleTimer.current) clearTimeout(settleTimer.current);
-        settleTimer.current = setTimeout(settleNow, CATEGORY_SETTLE_MS);
-      }, 120);
-    }
   };
   const activeCatIdResolved = activeCatId ?? sections[0]?.category.id ?? null;
   /**
@@ -280,7 +363,7 @@ export function HomeMenuScreen({
   /**
    * Every timer this screen owns, cleared together.
    *
-   * Placed AFTER all three refs rather than beside the first one: a cleanup
+   * Placed AFTER the refs it names rather than beside the first one: a cleanup
    * that names a ref declared eighty lines below it works — the closure runs at
    * unmount — but it reads like a mistake and invites one.
    *
@@ -289,8 +372,9 @@ export function HomeMenuScreen({
    */
   useEffect(
     () => () => {
+      // Also stops a measurement that answers after the screen has gone.
+      pendingScroll.current = null;
       if (settleTimer.current) clearTimeout(settleTimer.current);
-      if (reissueTimer.current) clearTimeout(reissueTimer.current);
       if (chipReleaseTimer.current) clearTimeout(chipReleaseTimer.current);
     },
     [],
@@ -478,43 +562,58 @@ export function HomeMenuScreen({
               <EmptyView icon={<DishIcon />} title={t('noProducts')} />
             </>
           ) : (
-            <SectionList
-              ref={listRef}
-              sections={sections}
-              keyExtractor={menuItemKey}
-              renderItem={renderItem}
-              renderSectionHeader={({
-                section,
-              }: {
-                section: SectionListData<MenuSectionItem, MenuSection>;
-              }) => (
-                <Text variant="title" heading={2} style={styles.sectionTitle}>
-                  {pick(section.category.nameEn, section.category.nameAr)}
-                </Text>
-              )}
-              renderSectionFooter={SectionFooter}
-              ItemSeparatorComponent={ItemSeparator}
-              ListHeaderComponent={
-                <View
-                  onLayout={(e: LayoutChangeEvent) => {
-                    headerHeight.current = e.nativeEvent.layout.height;
-                  }}
-                >
-                  <BannerCarousel banners={banners} inset={false} />
-                </View>
-              }
-              stickySectionHeadersEnabled={false}
-              onViewableItemsChanged={onViewableItemsChanged}
-              viewabilityConfig={VIEWABILITY_CONFIG}
-              onMomentumScrollEnd={settleNow}
-              onScrollBeginDrag={dragBegan}
-              onScrollToIndexFailed={onScrollToIndexFailed}
-              initialNumToRender={8}
-              maxToRenderPerBatch={8}
-              windowSize={9}
-              contentContainerStyle={[styles.listContent, cart.count > 0 && styles.listContentWithCart]}
-              showsVerticalScrollIndicator={false}
-            />
+            <View ref={listBoxRef} collapsable={false} style={styles.listBox}>
+              <SectionList
+                ref={listRef}
+                sections={sections}
+                keyExtractor={menuItemKey}
+                renderItem={renderItem}
+                renderSectionHeader={({
+                  section,
+                }: {
+                  section: SectionListData<MenuSectionItem, MenuSection>;
+                }) => (
+                  // Kept as a real view so the arrival check can measure it.
+                  <View
+                    collapsable={false}
+                    ref={(node: ViewInstance | null) => {
+                      if (node) sectionTitleRefs.current[section.category.id] = node;
+                      else delete sectionTitleRefs.current[section.category.id];
+                    }}
+                  >
+                    <Text variant="title" heading={2} style={styles.sectionTitle}>
+                      {pick(section.category.nameEn, section.category.nameAr)}
+                    </Text>
+                  </View>
+                )}
+                renderSectionFooter={SectionFooter}
+                ItemSeparatorComponent={ItemSeparator}
+                ListHeaderComponent={
+                  <View
+                    onLayout={(e: LayoutChangeEvent) => {
+                      headerHeight.current = e.nativeEvent.layout.height;
+                    }}
+                  >
+                    <BannerCarousel banners={banners} inset={false} />
+                  </View>
+                }
+                stickySectionHeadersEnabled={false}
+                onViewableItemsChanged={onViewableItemsChanged}
+                viewabilityConfig={VIEWABILITY_CONFIG}
+                onMomentumScrollEnd={settleNow}
+                onScrollBeginDrag={dragBegan}
+                onScroll={onListScroll}
+                onContentSizeChange={(_w: number, h: number) => {
+                  scrollMetrics.current.content = h;
+                }}
+                onScrollToIndexFailed={onScrollToIndexFailed}
+                initialNumToRender={8}
+                maxToRenderPerBatch={8}
+                windowSize={9}
+                contentContainerStyle={[styles.listContent, cart.count > 0 && styles.listContentWithCart]}
+                showsVerticalScrollIndicator={false}
+              />
+            </View>
           )}
         </>
       )}
@@ -663,6 +762,7 @@ const useStyles = makeStyles((color) => ({
   // chips; `listContent` gives the same amount back at the top so the resting
   // position does not drift down.
   chipsWrap: { marginTop: space.s3, marginBottom: space.s3 },
+  listBox: { flex: 1 },
   listContent: { paddingHorizontal: space.s4, paddingTop: space.s1, paddingBottom: space.s6 },
   // Clears the cart bar (58) and leaves a gap above it.
   listContentWithCart: { paddingBottom: 58 + space.s4 },

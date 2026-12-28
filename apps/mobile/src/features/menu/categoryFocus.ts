@@ -105,3 +105,56 @@ export function categoryFocusReducer(state: CategoryFocus, event: CategoryFocusE
       return state;
   }
 }
+
+/**
+ * Whether a tapped category has really ARRIVED, and what to do when it has not.
+ *
+ * `scrollToLocation` is only exact for a section the list has already measured.
+ * The first tap after the menu opens usually aims at one it has not: the list
+ * then goes to an estimate (rows times an average height) and stops there.
+ * Reported on the 1.1.0 test build, 2026-12-28: the first tap on "Sauces" landed
+ * in "Sides", and the second tap was right, because by then the rows around the
+ * target had been drawn and measured.
+ *
+ * So the screen does what that second tap did. When the list stops it looks at
+ * where the section title actually is, and scrolls again while it is not where
+ * the tap should have put it. This function is that decision, kept pure because
+ * the bug is about order and timing and is otherwise only seen on a phone.
+ */
+export interface CategoryArrival {
+  /**
+   * How far the section title sits from where the tap should have put it, in
+   * points. Positive means lower on the screen. Null when the title is not
+   * drawn at all, which is the plain case of an estimate that fell short.
+   */
+  gap: number | null;
+  /** Scrolls already made for this tap, the first one included. */
+  attempts: number;
+  /** The list is at its very top, so a title that sits too high cannot move. */
+  atStart: boolean;
+  /** The list is at its very end, so a title that sits too low cannot move. */
+  atEnd: boolean;
+}
+
+/** A title this close to its place has arrived. */
+export const CATEGORY_ARRIVAL_TOLERANCE = 3;
+/**
+ * The most scrolls one tap may make. Each one draws the rows around a better
+ * estimate, so a real menu needs two or three; the cap only stops a list that
+ * can never get there (data changing under it) from scrolling for ever.
+ */
+export const CATEGORY_SCROLL_MAX_ATTEMPTS = 6;
+
+export type CategoryArrivalVerdict = 'arrived' | 'scroll-again' | 'give-up';
+
+export function categoryArrivalVerdict(arrival: CategoryArrival): CategoryArrivalVerdict {
+  const { gap, attempts, atStart, atEnd } = arrival;
+  if (gap !== null) {
+    if (Math.abs(gap) <= CATEGORY_ARRIVAL_TOLERANCE) return 'arrived';
+    // The last sections cannot reach the top of the screen, and the first one
+    // cannot go lower than the top of the list. Both are as close as they get.
+    if (gap > 0 && atEnd) return 'arrived';
+    if (gap < 0 && atStart) return 'arrived';
+  }
+  return attempts >= CATEGORY_SCROLL_MAX_ATTEMPTS ? 'give-up' : 'scroll-again';
+}
