@@ -35,9 +35,11 @@ import { ProductCard } from '../../design-system/ui/ProductCard';
 import { Text } from '../../design-system/ui/Text';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useNavigationLatch } from '../../lib/useNavigationLatch';
+import { useFirstOrderOffer } from '../checkout/useFirstOrderOffer';
+import { FirstOrderGiftCard } from '../checkout/view/FirstOrderGiftCard';
 import { PaymentStatusNotice } from '../checkout/view/PaymentStatusNotice';
 import { shouldForceSelection } from '../order/orderContext';
-import { useCart, useCatalog, useOrderContext } from '../../store';
+import { useAuth, useCart, useCatalog, useOrderContext } from '../../store';
 import { makeStyles } from '../../theme/makeStyles';
 import { useThemeColors } from '../../theme/ThemeProvider';
 import { formatSAR } from '../../utils/format';
@@ -104,6 +106,7 @@ export function HomeMenuScreen({
     groupsForProduct,
   } = useCatalog();
   const cart = useCart();
+  const { userId } = useAuth();
   const { addItem } = cart;
   // Choose, Change and the cart bar each pushed a duplicate screen on a double
   // press. Only the navigation is latched: a one-tap Add stays unthrottled.
@@ -162,6 +165,9 @@ export function HomeMenuScreen({
   // fetch owned by it would start only then, and the header would expand late
   // and shove the visible rows down. Review caught that on PR #280.
   const banners = useHomeBanners();
+  // Read again each time the menu is shown, so it goes once the order is placed.
+  const { offer: giftOffer, refresh: refreshGift } = useFirstOrderOffer(userId);
+  useFocusEffect(useCallback(() => { void refreshGift(); }, [refreshGift]));
   const pendingScroll = useRef<PendingCategoryScroll | null>(null);
   const sectionsRef = useRef(sections);
   useEffect(() => {
@@ -595,6 +601,7 @@ export function HomeMenuScreen({
                     }}
                   >
                     <BannerCarousel banners={banners} inset={false} />
+                    {giftOffer ? <FirstOrderGiftCard offer={giftOffer} style={styles.gift} /> : null}
                   </View>
                 }
                 stickySectionHeadersEnabled={false}
@@ -763,6 +770,7 @@ const useStyles = makeStyles((color) => ({
   // position does not drift down.
   chipsWrap: { marginTop: space.s3, marginBottom: space.s3 },
   listBox: { flex: 1 },
+  gift: { marginBottom: space.s4 },
   listContent: { paddingHorizontal: space.s4, paddingTop: space.s1, paddingBottom: space.s6 },
   // Clears the cart bar (58) and leaves a gap above it.
   listContentWithCart: { paddingBottom: 58 + space.s4 },

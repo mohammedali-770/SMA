@@ -1,0 +1,192 @@
+-- ============================================================================
+-- The first-order gift (migration 20261227120000).
+--
+-- Runs against a throwaway Postgres with the whole chain and seed applied
+-- (`.github/sql-ci/run.sh`). Every case raises 'CASE n FAILED: ...'; a clean
+-- run commits nothing. The amounts here are test figures, not the offer.
+--
+--   CASE 1  with no gift coupon there is no offer, for a guest or a customer.
+--   CASE 2  the bounds: never a free order, one active gift at a time.
+--   CASE 3  a guest and a new customer see the offer; client roles can read
+--           neither closed table.
+--   CASE 4  below the minimum the code is refused; at it, the cash order carries
+--           the discount and the code, and the phone is claimed.
+--   CASE 5  the second order is refused, and nothing is offered any more.
+--   CASE 6  cancelling the only order gives the gift back, claim included.
+--   CASE 7  a new account with the same phone, after the old one is erased,
+--           gets no second gift; another phone does.
+--   CASE 8  an ordinary code is unchanged for a customer who has ordered.
+--   CASE 9  card: one open checkout does not block a second try or cash, two
+--           do; a paid checkout becomes the discounted order and claims.
+--   CASE 10 an order the system gives up on releases the gift.
+--   CASE 11 a comped customer is not offered it; an account with no phone is
+--           refused it.
+-- ============================================================================
+begin;
+
+update public.app_settings
+   set loyalty_enabled = false, cash_payment_enabled = true, online_payment_enabled = true
+ where id = true;
+
+create or replace function pg_temp.mk(p_n int, p_phone text) returns uuid language plpgsql as $$
+declare v uuid := ('0f1c0000-0000-0000-0000-' || lpad(p_n::text, 12, '0'))::uuid;
+begin
+  insert into auth.users (id, email) values (v, 'fod-' || p_n || '@x');
+  insert into public.profiles (id, role, full_name, phone_number, phone_verified)
+  values (v, 'customer', 'FOD ' || p_n, p_phone, true)
+  on conflict (id) do update set phone_verified = true, phone_number = excluded.phone_number;
+  return v;
+end $$;
+
+create or replace function pg_temp.as_c(p uuid) returns void language sql as $$
+  select set_config('test.auth_uid', coalesce(p::text, ''), true), set_config('test.is_admin', 'false', true),
+         set_config('test.is_staff', 'false', true);
+$$;
+
+-- p_qty x 12.00, pickup, cash. The outcome as a value.
+create or replace function pg_temp.cash(p uuid, p_code text, p_qty int default 5) returns text language plpgsql as $$
+declare v jsonb;
+begin
+  perform pg_temp.as_c(p);
+  v := public.place_customer_order('b0000000-0000-0000-0000-000000000001', 'pickup',
+    jsonb_build_array(jsonb_build_object('product_id', 'a0000000-0000-0000-0000-000000000003', 'quantity', p_qty)),
+    null, p_code, null, 0, gen_random_uuid(), 'cash');
+  return v ->> 'id';
+exception when others then return sqlerrm;
+end $$;
+
+create or replace function pg_temp.card(p uuid, p_code text) returns text language plpgsql as $$
+declare v public.checkout_sessions;
+begin
+  perform pg_temp.as_c(p);
+  v := public.begin_checkout_session('b0000000-0000-0000-0000-000000000001', 'pickup',
+    '[{"product_id":"a0000000-0000-0000-0000-000000000003","quantity":5}]'::jsonb,
+    null, p_code, null, 0, gen_random_uuid());
+  return v.id::text;
+exception when others then return sqlerrm;
+end $$;
+
+create or replace function pg_temp.offer(p uuid) returns jsonb language plpgsql as $$
+begin
+  perform pg_temp.as_c(p);
+  return public.first_order_offer();
+end $$;
+
+create or replace function pg_temp.must(p_ok boolean, p_msg text) returns void language plpgsql as $$
+begin
+  if p_ok is distinct from true then raise exception '%', p_msg; end if;
+end $$;
+
+do $$
+declare
+  a uuid := pg_temp.mk(1, '+966500000201');
+  b uuid := pg_temp.mk(2, '0500000202');
+  c uuid := pg_temp.mk(3, '+966500000203');
+  d uuid := pg_temp.mk(4, '+966500000204');
+  e uuid := pg_temp.mk(5, '+966500000205');
+  f uuid := pg_temp.mk(6, null);
+  g uuid := pg_temp.mk(7, '+966500000207');
+  a2 uuid;
+  r  text;
+  s1 text;
+  o  public.orders;
+  j  jsonb;
+begin
+  perform pg_temp.must(pg_temp.offer(null) is null and pg_temp.offer(a) is null,
+    'CASE 1 FAILED: an offer exists without a gift coupon');
+
+  begin
+    insert into public.coupons (code, type, value, min_order_amount, first_order_only) values ('FODFREE', 'fixed', 10, 10, true);
+    raise exception 'CASE 2 FAILED: a gift that makes an order free was accepted';
+  exception when check_violation then null; end;
+  begin
+    insert into public.coupons (code, type, value, first_order_only) values ('FODFREE', 'percentage', 100, true);
+    raise exception 'CASE 2 FAILED: a 100 percent gift was accepted';
+  exception when check_violation then null; end;
+  insert into public.coupons (code, type, value, min_order_amount, first_order_only) values ('FODGIFT', 'fixed', 7, 30, true);
+  begin
+    insert into public.coupons (code, type, value, min_order_amount, first_order_only) values ('FODTWO', 'fixed', 7, 30, true);
+    raise exception 'CASE 2 FAILED: two active gifts were accepted';
+  exception when unique_violation then null; end;
+  -- A stopped gift does not block the next one.
+  insert into public.coupons (code, type, value, min_order_amount, first_order_only, is_active)
+  values ('FODOLD1', 'fixed', 5, 30, true, false), ('FODOLD2', 'fixed', 5, 30, true, false);
+  perform pg_temp.must(has_function_privilege('anon', 'public.first_order_offer()', 'execute')
+    and has_function_privilege('authenticated', 'public.first_order_offer()', 'execute')
+    and not has_function_privilege('authenticated', 'public.first_order_refusal(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.first_order_phone_key(uuid)', 'execute'),
+    'CASE 3 FAILED: the offer must be readable by the app, and nothing else');
+
+  j := pg_temp.offer(null);
+  perform pg_temp.must((j ->> 'available')::boolean and j ->> 'code' = 'FODGIFT' and (j ->> 'min_order')::numeric = 30
+    and pg_temp.offer(a) = j, 'CASE 3 FAILED: the offer is ' || coalesce(j::text, 'null'));
+  begin
+    set local role authenticated;
+    perform 1 from public.first_order_claims;
+    reset role;
+    raise exception 'CASE 3 FAILED: authenticated can read the claims';
+  exception when insufficient_privilege then reset role; end;
+
+  r := pg_temp.cash(a, 'FODGIFT', 2);
+  perform pg_temp.must(r like 'Coupon rejected: Order is below%', 'CASE 4 FAILED: below the minimum gave ' || r);
+  r := pg_temp.cash(a, 'FODGIFT');
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$', 'CASE 4 FAILED: ' || r);
+  select * into o from public.orders where id = r::uuid;
+  perform pg_temp.must(o.subtotal = 60 and o.discount_amount = 7 and o.total = 53 and o.coupon_code = 'FODGIFT',
+    format('CASE 4 FAILED: %s - %s = %s', o.subtotal, o.discount_amount, o.total));
+  perform pg_temp.must((select count(*) from public.first_order_claims where order_id = o.id) = 1
+    and not exists (select 1 from public.first_order_claims where phone_key like '%500000201%'),
+    'CASE 4 FAILED: the phone was not claimed as a hash');
+
+  r := pg_temp.cash(a, 'FODGIFT');
+  perform pg_temp.must(r = 'Coupon rejected: This offer is for your first order only', 'CASE 5 FAILED: ' || r);
+  perform pg_temp.must(pg_temp.offer(a) = '{"available": false, "reason": "used"}'::jsonb, 'CASE 5 FAILED: still offered');
+
+  update public.orders set status = 'cancelled' where id = o.id;
+  perform pg_temp.must(not exists (select 1 from public.first_order_claims)
+    and (pg_temp.offer(a) ->> 'available')::boolean, 'CASE 6 FAILED: the gift did not come back');
+  r := pg_temp.cash(a, 'fodgift ');
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$', 'CASE 6 FAILED: ' || r);
+
+  -- The phone is written in its local shape on the new account.
+  update public.profiles set phone_number = null where id = a;
+  a2 := pg_temp.mk(11, '0500000201');
+  r := pg_temp.cash(a2, 'FODGIFT');
+  perform pg_temp.must(r = 'Coupon rejected: This offer is for your first order only'
+    and pg_temp.offer(a2) ->> 'reason' = 'used', 'CASE 7 FAILED: the same phone got it twice: ' || r);
+  r := pg_temp.cash(b, 'FODGIFT');
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$', 'CASE 7 FAILED: another phone: ' || r);
+
+  r := pg_temp.cash(b, 'SEEDFIX10');
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$', 'CASE 8 FAILED: ' || r);
+
+  s1 := pg_temp.card(c, 'FODGIFT');
+  perform pg_temp.must((select total = 53 from public.checkout_sessions where id = s1::uuid), 'CASE 9 FAILED: ' || s1);
+  r := pg_temp.card(c, 'FODGIFT');
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$', 'CASE 9 FAILED: the second try: ' || r);
+  r := pg_temp.cash(c, 'FODGIFT');
+  perform pg_temp.must(r like 'Coupon rejected: This offer is held%' and pg_temp.offer(c) ->> 'reason' = 'held',
+    'CASE 9 FAILED: two open checkouts did not hold it: ' || r);
+  perform attempt_id from public.begin_session_attempt(s1::uuid, 'moyasar', 'test', 30);
+  perform public.finalize_checkout_session(s1::uuid, 'moyasar', 'pay_fod_1',
+    (select total from public.checkout_sessions where id = s1::uuid), 'SAR', '{}'::jsonb, null, null);
+  select * into o from public.orders where customer_id = c;
+  perform pg_temp.must(o.discount_amount = 7 and o.total = 53 and o.payment_status = 'paid'
+    and exists (select 1 from public.first_order_claims where order_id = o.id)
+    and pg_temp.offer(c) ->> 'reason' = 'used', 'CASE 9 FAILED: the paid order');
+  s1 := pg_temp.card(d, 'FODGIFT');
+  r := pg_temp.cash(d, 'FODGIFT');
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$', 'CASE 9 FAILED: switching to cash: ' || r);
+
+  r := pg_temp.cash(g, 'FODGIFT');
+  update public.orders set give_up_returned_at = now() where id = r::uuid;
+  perform pg_temp.must((pg_temp.offer(g) ->> 'available')::boolean
+    and not exists (select 1 from public.first_order_claims where order_id = r::uuid), 'CASE 10 FAILED');
+
+  insert into public.comp_members (profile_id, is_active) values (e, true);
+  perform pg_temp.must(pg_temp.offer(e) ->> 'reason' = 'comped' and pg_temp.offer(f) ->> 'reason' = 'no_phone',
+    'CASE 11 FAILED');
+  raise notice 'first_order_discount: 11 cases passed';
+end $$;
+
+rollback;

@@ -391,3 +391,27 @@ describe('a failed load never produces a false all-clear', () => {
     expect(screen.queryByText(/can be redeemed right now/i)).toBeNull();
   });
 });
+
+describe('the first-order gift', () => {
+  it('is created only when the box is ticked, and marked on its row', async () => {
+    api.list.mockResolvedValue([coupon({ first_order_only: true })]);
+    renderPanel();
+    await waitFor(() => expect(screen.getAllByText('First-order gift')).toHaveLength(2));
+    fireEvent.change(screen.getByLabelText('Code'), { target: { value: 'gift' } });
+    fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'fixed' } });
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText('Minimum spend'), { target: { value: '30' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create code' }));
+    await waitFor(() => expect(api.create).toHaveBeenCalledWith(
+      expect.objectContaining({ code: 'GIFT', value: '7', minOrderAmount: '30', firstOrderOnly: true })));
+  });
+
+  it('explains a second active gift instead of naming a database index', async () => {
+    api.list.mockResolvedValue([coupon({ is_active: false, first_order_only: true })]);
+    api.setActive.mockRejectedValue(new Error('duplicate key value violates unique constraint "coupons_one_active_first_order_idx"'));
+    renderPanel();
+    fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
+    expect(await screen.findByText(/Another first-order gift is active/)).toBeTruthy();
+  });
+});

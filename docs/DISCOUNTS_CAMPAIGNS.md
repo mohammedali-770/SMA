@@ -862,3 +862,39 @@ Usage counts now come from `admin_coupon_usage_counts()` — `SECURITY DEFINER`,
 gated on `is_admin()` (role **and** AAL2), returning `{CODE: count}`. No new
 column exposure, and the aggregate is computed in the database rather than by
 shipping every order's coupon code to the browser to be counted there.
+
+## The first-order gift (2026-12-28, NOT LIVE)
+
+Owner request 2026-12-28: a discount on a new customer's first order, by itself, once per
+phone number, with no wallet. **Written and unapplied; the amount is not decided.** Steps:
+`OWNER_ACTIONS.md` §108. Migration: `MIGRATIONS.md` §104.
+
+**It is a promo code with a box ticked.** In Promo Codes, *First-order gift* marks a code.
+Its amount, minimum spend, end date and usage limit are the ordinary fields. The database
+adds two rules: the minimum spend is above the discount, so it never makes an order free,
+and only one gift is active at a time. **It starts as soon as the code is created**, and
+Stop ends it.
+
+**Who gets it.** A signed-in customer with a phone number and no order that still counts.
+- A cancelled order, or one the system gave up on, does not count, and gives the gift back.
+- The phone number is remembered as a keyed hash, so deleting the account and signing up
+  again with the same number does not give a second gift. The number itself is not kept.
+- A comped customer is not offered it.
+
+**What the customer sees.** A card on the menu, for a guest too, and a card at checkout.
+At checkout the discount is in the total with no code typed. Under the minimum the card says
+how much is missing. A promo code replaces the gift for that order; they never add up.
+
+**What the app sends.** The gift's code, in the order's coupon field, for cash and card.
+Before sending, the app reads the gift again. If it changed or ended, the customer sees the
+new total and confirms again. A gift the server refuses stops the order with a message; the
+customer is never charged more than the screen showed.
+
+**Version 1.0 does not apply it.** It does not know the gift, and its orders are unchanged.
+
+**A tolerated gap.** One open unpaid card checkout does not block a second try, so a failed
+card payment can be followed by cash. Two card payments opened and paid at the same time can
+therefore both carry the gift.
+
+**Before it starts:** the offer's terms in the offers and loyalty terms, and a line in the
+privacy policy about the kept trace of the phone number (`OWNER_ACTIONS.md` §108).

@@ -8232,3 +8232,26 @@ section). The app's own "Complimentary" line at checkout is unchanged.
 3. **Look at the next free order's printed invoice:** no such line above the QR code, a
    discount equal to the subtotal, and a total of 0.00. The till lists it as unpaid with
    nothing to collect, as it did before.
+
+## 108. A discount on the first order (2026-12-28, waiting for the amount)
+
+Your request: a discount on a new customer's first order, once per phone number, no wallet.
+The code is written and switched off. **The amount and the minimum are yours to name**;
+nothing below is done. How it works: `DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*.
+
+1. **Name the amount and the minimum order.**
+2. **Merge the pull request.** The console gets the *First-order gift* box. It refuses to
+   save until step 3 is done.
+3. **Apply `20261227120000_first_order_discount`,** named by version (`MIGRATIONS.md` §104).
+   It offers nothing by itself.
+4. **Publish the offer's terms and the privacy line** (the phone number is remembered as a
+   hash so the gift is given once), in both languages, after you read them.
+5. **Build the app again for both stores.** Version 1.0 and the earlier 1.1.0 builds do not
+   apply the gift.
+6. **Create the code yourself** in Promo Codes, with *First-order gift* ticked, when the new
+   version is in both stores. **It starts at that moment**, for every phone that has the new
+   version. Give it an end date or a usage limit if the offer is temporary.
+7. **Try it:** a new account sees the card on the menu and the discount at checkout; a
+   second order does not get it.
+
+To stop it: Stop on the code. The Arabic of the new strings joins the native read in §35.

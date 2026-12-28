@@ -2083,6 +2083,12 @@ Staff-facing, changed 2026-12-16 (audit F-X14-011, Western digits): the
 Moyasar panel's sandbox button reads «دفعة تجريبية بقيمة 1 ريال», where it had
 an Arabic-Indic one. Listed in `OWNER_ACTIONS.md` §35.
 
+First-order gift, added 2026-12-28 (not live; `DISCOUNTS_CAMPAIGNS.md`): the gift's code
+rides in `couponCode` of the card checkout exactly as a typed code does, so the amount
+Moyasar is asked for is the server's total with the gift. New customer strings, Arabic
+engineering-drafted: `giftOfferSar`, `giftOfferPercent`, `giftMinimum`, `giftApplied`,
+`giftMissing`, `giftReplaced`, `giftTitle`, `giftChanged`, `giftEnded`.
+
 Staff-facing, added 2026-11-14: the Live Orders card "Refunds and payments
 needing attention" (37 `payattn_*` strings in
 `src/components/admin/adminLocales.ts`) and the Operations Health line for a

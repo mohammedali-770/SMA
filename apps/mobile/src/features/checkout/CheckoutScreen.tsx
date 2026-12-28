@@ -72,6 +72,7 @@ import { loadLastPaymentMethod, saveLastPaymentMethod } from './lastPaymentMetho
 import { CheckoutFooter } from './view/CheckoutFooter';
 import { CheckoutLines } from './view/CheckoutLines';
 import { CouponRow } from './view/CouponRow';
+import { FirstOrderGiftCard } from './view/FirstOrderGiftCard';
 import { DeliveryLocationSection } from './view/DeliveryLocationSection';
 import { ConfirmDialog } from './view/Dialog';
 import { LoyaltyChannelNote } from './view/LoyaltyChannelNote';
@@ -82,6 +83,8 @@ import { PaymentStatusDialog, type PayReason, type PayState } from './view/Payme
 import { CONTENT_MAX_WIDTH } from './view/layout';
 import { Section } from './view/Section';
 import { TotalsCard } from './view/TotalsCard';
+import { giftForOrder, giftRefused, shouldStopForGift } from './firstOrderGift';
+import { useFirstOrderOffer } from './useFirstOrderOffer';
 import { makeStyles } from '../../theme/makeStyles';
 
 const LEGAL_DOCS = [
@@ -527,7 +530,14 @@ export function CheckoutScreen() {
   // or a minimum raised above the balance, mid-checkout cannot leave points in
   // either.
   const redeemingPoints = redeemPoints && loyaltyEnabled && loyaltyChannelOk ? availablePoints : 0;
-  const couponDiscount = couponResult?.ok ? couponResult.discount : 0;
+  // THE FIRST-ORDER GIFT. A promo code the app sends by itself for a customer
+  // who has never ordered (first_order_offer, 20261227120000). It goes in the
+  // order's one code slot, so a promo code the customer applied replaces it.
+  const { offer: giftOffer, refresh: refreshGift } = useFirstOrderOffer(profile?.id ?? null);
+  const promoApplied = couponResult?.ok === true;
+  const gift = giftForOrder(giftOffer, cart.subtotal, { promoApplied, comped });
+  const couponDiscount = promoApplied ? couponResult.discount : gift.discount;
+  const orderCode = promoApplied ? couponCode.trim() : gift.code;
 
   // The input is kept, not only the result, so submission can recompute the
   // same summary with the settings it re-reads (decideLoyaltyRedemptionChange).
@@ -583,13 +593,13 @@ export function CheckoutScreen() {
       orderType,
       items: cart.toOrderItems(),
       addressId: orderType === 'delivery' ? addressId : null,
-      couponCode: couponResult?.ok ? couponCode.trim() : null,
+      couponCode: orderCode,
       loyaltyPoints: redeemingPoints,
     }).then((r) => { if (alive) setPointsEarned(r ? r.earned : null); });
     return () => { alive = false; };
     // `comped` is in the list because a comped order earns nothing and the
     // figure must disappear when the re-check flips it.
-  }, [selectedBranch, orderType, cart.items, addressId, couponResult, couponCode, redeemingPoints, comped]);
+  }, [selectedBranch, orderType, cart.items, addressId, orderCode, redeemingPoints, comped]);
 
   // The confirmed location, and the landmark that travels WITH it.
   //
@@ -869,6 +879,21 @@ export function CheckoutScreen() {
         return;
       }
 
+      // The first-order gift, read again. The server applies whatever the gift is
+      // worth NOW, and a gift not yet read is a discount the customer was
+      // promised on the menu and would lose with this order. Either way the new
+      // total goes on screen and this submission stops. A gift that has ENDED is
+      // left to the server, which refuses the order (see the catch below), so a
+      // retry of an order whose response was lost still gets that order back.
+      const freshGift = await refreshGift();
+      if (shouldStopForGift(gift.discount, freshGift, cart.subtotal, {
+        promoApplied,
+        comped: compChange.action === 'none' ? comped : compChange.comped,
+      })) {
+        setError(t('giftChanged'));
+        return;
+      }
+
       // The chosen payment method can be switched off while checkout sits open.
       // Say so and stop, rather than send an order the server refuses with a
       // general error. The fresh settings are on screen by now, so the method is
@@ -891,7 +916,7 @@ export function CheckoutScreen() {
         orderType,
         items: cart.toOrderItems(),
         addressId: orderType === 'delivery' ? addressId : null,
-        couponCode: couponResult?.ok ? couponCode.trim() : null,
+        couponCode: orderCode,
         notes: normalizeOrderNote(notes),
         loyaltyPoints: redeemingPoints,
       });
@@ -981,7 +1006,7 @@ export function CheckoutScreen() {
         orderType,
         items: cart.toOrderItems(),
         addressId: deliveryAddressId,
-        couponCode: couponResult?.ok ? couponCode.trim() : null,
+        couponCode: orderCode,
         notes: normalizeOrderNote(notes),
         loyaltyPoints: redeemingPoints,
         // Cash keeps the cart key: place_order returns the order already placed
@@ -1032,6 +1057,12 @@ export function CheckoutScreen() {
         router.replace(`/receipt/${order.id}`);
       }
     } catch (e) {
+      // The server refused the gift's code: it ended, or was used elsewhere.
+      if (gift.code && giftRefused(e)) {
+        await refreshGift();
+        setError(t('giftEnded'));
+        return;
+      }
       setError(failureMessage(e, t, { subsystem: 'checkout', op: 'place_order' }));
     } finally {
       setPlacing(false);
@@ -1382,6 +1413,10 @@ export function CheckoutScreen() {
             </Section>
           ) : null}
 
+          {gift.state !== 'none' && giftOffer ? (
+            <FirstOrderGiftCard offer={giftOffer} gift={gift} />
+          ) : null}
+
           <Section title={t('couponTitle')}>
             <CouponRow
               code={couponCode}
@@ -1470,7 +1505,7 @@ export function CheckoutScreen() {
             labels={{
               subtotal: t('subtotal'),
               deliveryFee: t('deliveryFee'),
-              discount: t('discount'),
+              discount: gift.code ? t('giftTitle') : t('discount'),
               loyaltyDiscount: t('loyaltyDiscount'),
               compDiscount: t('compDiscount'),
               compNote: t('compNote'),

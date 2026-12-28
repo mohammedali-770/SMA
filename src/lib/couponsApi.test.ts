@@ -13,6 +13,8 @@
  *   - deleting a redeemed code destroys the only record of what it was, since
  *     `orders.coupon_code` is text with no foreign key.
  */
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -20,6 +22,7 @@ import {
   couponRisks,
   couponState,
   couponsApi,
+  firstOrderSaveProblem,
   normaliseCode,
   toIso,
   toLocalInputValue,
@@ -41,6 +44,7 @@ const draft = (over: Partial<CouponDraft> = {}): CouponDraft => ({
   startsAt: '',
   endsAt: '',
   usageLimit: '',
+  firstOrderOnly: false,
   ...over,
 });
 
@@ -455,5 +459,34 @@ describe('a Bounds save writes an untouched expiry back exactly, in every zone',
       expect(boundsEndsAt('2026-10-25T04:30', null)).toBe('2026-10-25T01:30:00.000Z');
       expect(boundsEndsAt('', stored)).toBeNull();
     });
+  });
+});
+
+describe('the first-order gift', () => {
+  const gift = (over: Partial<CouponDraft>) => draft({ type: 'fixed', value: '7', firstOrderOnly: true, ...over });
+
+  it('needs a minimum spend above the discount, so it never makes an order free', () => {
+    expect(validateDraft(gift({ minOrderAmount: '30' }))).toEqual([]);
+    for (const min of ['', '5', '7']) {
+      expect(validateDraft(gift({ minOrderAmount: min }))).toEqual(['first-order-too-large']);
+    }
+    expect(validateDraft(gift({ type: 'percentage', value: '100' }))).toEqual(['first-order-too-large']);
+    expect(validateDraft(gift({ type: 'percentage', value: '20' }))).toEqual([]);
+  });
+
+  it('leaves an ordinary code alone', () => {
+    expect(validateDraft(gift({ firstOrderOnly: false }))).toEqual([]);
+  });
+
+  it('names the two database rules by the constraints the migration creates', () => {
+    const sql = readFileSync('supabase/migrations/20261227120000_first_order_discount.sql', 'utf8');
+    for (const [name, problem] of [
+      ['coupons_first_order_bounded', 'too-large'],
+      ['coupons_one_active_first_order_idx', 'already-active'],
+    ] as const) {
+      expect(sql).toContain(name);
+      expect(firstOrderSaveProblem(`violates constraint "${name}"`)).toBe(problem);
+    }
+    expect(firstOrderSaveProblem('network')).toBeNull();
   });
 });
