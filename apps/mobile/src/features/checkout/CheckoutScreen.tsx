@@ -25,6 +25,10 @@ import { Header } from '../../components/Header';
 import { formatAmount, formatCount } from '../../design-system/generated/money';
 import { color, space } from '../../design-system/generated/tokens';
 import { Field } from '../../design-system/ui/Field';
+import {
+  checkCustomerName, nameCopy, nameMessage, needsCustomerName, saveCustomerName, type NameProblem,
+} from '../profile/customerName';
+import { saveCustomerNameOnly } from '../profile/profileService';
 import { checkDescription } from '../order/locationDescription';
 import {
   ORDER_NOTE_MAX_LENGTH,
@@ -187,6 +191,12 @@ export function CheckoutScreen() {
   const [checkingCoupon, setCheckingCoupon] = useState(false);
   const [redeemPoints, setRedeemPoints] = useState(false);
   const [notes, setNotes] = useState('');
+  // Asked once: only while the account has no name. The order carries the name
+  // the server reads from the profile, so it is saved there before the order is
+  // sent, and the field is gone from every later checkout.
+  const askName = needsCustomerName(profile);
+  const [nameDraft, setNameDraft] = useState('');
+  const [nameProblem, setNameProblem] = useState<NameProblem | null>(null);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Set while a quantity change is settling; blocks submission so the server is
@@ -596,6 +606,8 @@ export function CheckoutScreen() {
   const requiresDescription = orderType === 'delivery';
   const descCheck = checkDescription(selectedAddress?.description);
   const noteCheck = checkOrderNote(notes);
+  const nameCheck = checkCustomerName(nameDraft);
+  const missingName = askName ? nameCheck.problem : null;
 
   // Advisory only — see deliveryLocationWarning. Never feeds a block.
   const gpsWarning = useMemo(
@@ -641,6 +653,7 @@ export function CheckoutScreen() {
       paymentUnselected: !paymentMethod,
       deliveryBlocked: Boolean(deliveryBlockReason),
       needsDescription: requiresDescription && !descCheck.valid,
+      needsName: missingName !== null,
     });
     switch (reason) {
       case 'no-branch':
@@ -685,11 +698,13 @@ export function CheckoutScreen() {
           title: pick('This location needs delivery guidance', 'هذا الموقع يحتاج إرشادات توصيل'),
           action: pick('Open location settings and add a nearby landmark.', 'افتح إعدادات المواقع وأضف أقرب معلم.'),
         };
+      case 'need-name':
+        return { title: nameMessage(missingName, lang) as string, action: nameCopy[lang].checkoutAction };
       default:
         return null;
     }
   }, [selectedBranch, branchOpen, orderType, totals.belowMinimum, lang, t, paymentBlocked, paymentMethod, pick,
-      deliveryBlockReason, totals.missingForMinimum, cart.items.length, requiresDescription, descCheck]);
+      deliveryBlockReason, totals.missingForMinimum, cart.items.length, requiresDescription, descCheck, missingName]);
 
   const canPlace = canSubmitOrder({
     totals,
@@ -944,6 +959,21 @@ export function CheckoutScreen() {
           ));
         }
         deliveryAddressId = saved.id;
+      }
+
+      // The order's name is read from the profile on the server, so a name given
+      // here is saved first. If it does not save, no order is sent: it would
+      // reach the branch without one.
+      if (askName) {
+        const saved = await saveCustomerName(nameDraft, profile?.fullName, {
+          update: saveCustomerNameOnly,
+          refresh: refreshProfile,
+        });
+        if (saved.status === 'invalid') { setNameProblem(saved.problem); return; }
+        if (saved.status === 'failed') {
+          setError(failureMessage(saved.error, t, { subsystem: 'checkout', op: 'save_name' }));
+          return;
+        }
       }
 
       const orderInput = {
@@ -1267,6 +1297,29 @@ export function CheckoutScreen() {
             changeLabel={t('otChange')}
             onChange={() => setShowTypeChange(true)}
           />
+
+          {askName ? (
+            <Section title={nameCopy[lang].label}>
+              <Field
+                id="checkout-name"
+                label={nameCopy[lang].label}
+                labelHidden
+                required
+                value={nameDraft}
+                onChangeText={(v) => { setNameDraft(v); if (nameProblem) setNameProblem(null); }}
+                onBlur={() => setNameProblem(nameDraft ? nameCheck.problem : null)}
+                placeholder={nameCopy[lang].checkoutPlaceholder}
+                hint={nameCopy[lang].checkoutHint}
+                error={nameMessage(nameProblem, lang)}
+                disabled={placing}
+                autoCapitalize="words"
+                autoCorrect={false}
+                autoComplete="name"
+                textContentType="name"
+                returnKeyType="done"
+              />
+            </Section>
+          ) : null}
 
           {/* `cashNote` is order-type aware, because "cash" means two different
               errands: having the money at the door, or having it at the counter.

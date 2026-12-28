@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**378 TypeScript test files declaring 5377 test blocks, plus 133 SQL suites.**
+**379 TypeScript test files declaring 5385 test blocks, plus 133 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -198,7 +198,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-125 files, 1623 declared test blocks.
+126 files, 1631 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -227,8 +227,9 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/cart/suggestedLines.test.ts` | 5 | lines added from the |
 | `apps/mobile/src/features/cart/suggestionScoring.test.ts` | 49 | classifyAddability |
 | `apps/mobile/src/features/cart/suggestionState.test.ts` | 38 | parseSuggestionState |
-| `apps/mobile/src/features/checkout/checkoutGuards.test.ts` | 31 | decideQuantityChange |
+| `apps/mobile/src/features/checkout/checkoutGuards.test.ts` | 32 | decideQuantityChange |
 | `apps/mobile/src/features/checkout/checkoutHandoff.test.ts` | 7 | checkoutHandoff |
+| `apps/mobile/src/features/checkout/checkoutNameWiring.test.ts` | 4 | the name asked once at checkout |
 | `apps/mobile/src/features/checkout/checkoutSessionKey.test.ts` | 9 | checkoutSessionKey |
 | `apps/mobile/src/features/checkout/checkoutSessionKeyWiring.test.ts` | 9 | the card checkout key covers every input sent to begin_checkout_session |
 | `apps/mobile/src/features/checkout/checkoutTimeline.test.ts` | 6 | checkout timeline |
@@ -279,7 +280,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/otp/otpAutofill.test.ts` | 23 | normalizeCode |
 | `apps/mobile/src/features/otp/otpInput.test.ts` | 8 | sanitizeOtpDigits |
 | `apps/mobile/src/features/profile/addressForm.test.ts` | 34 | validateAddressForm — a complete address |
-| `apps/mobile/src/features/profile/customerName.test.ts` | 28 | normalizeCustomerName |
+| `apps/mobile/src/features/profile/customerName.test.ts` | 31 | normalizeCustomerName |
 | `apps/mobile/src/features/profile/dataExport.test.ts` | 22 | shouldStartExport |
 | `apps/mobile/src/features/profile/loyaltyExpiry.test.ts` | 8 | formatExpiryDate |
 | `apps/mobile/src/features/profile/profileEdit.test.ts` | 4 | profile email |

@@ -470,7 +470,7 @@ Both directions are checked above.
 | Apple category | Type | Collected | Linked to You | Why / evidence |
 | --- | --- | --- | --- | --- |
 | Contact Info | Phone Number | Yes, **required** | **Linked** | The account identity — `profiles.phone_number`, `orders.customer_phone`. Sign-in is WhatsApp OTP to a Saudi mobile |
-| Contact Info | Name | Yes, **optional** | **Linked** | `profiles.full_name` is nullable; 3 of 9 live profiles have none |
+| Contact Info | Name | Yes, **optional** | **Linked** | `profiles.full_name` is nullable; 3 of 9 live profiles had none. From the release that holds `OWNER_ACTIONS.md` §106 a name is **required to place an order**, not to sign up or browse. Apple's form has no optional/required answer, so the published label does not change |
 | Contact Info | Email Address | Yes, optional | **Linked** | `profileService.ts:10` writes `email \|\| null`; never required to order |
 | Contact Info | Physical Address | Yes, optional (delivery only) | **Linked** | `addresses.description`, `.national_short_address` |
 | Location | Precise Location | Yes, optional | **Linked** | `addresses.latitude/longitude`; `LocationPickerMap.tsx:226` requests `Accuracy.High` |
