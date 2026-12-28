@@ -8180,9 +8180,11 @@ Owner request, from a printed invoice: remove `*** COMPLIMENTARY / ضيافة **
 comped customer orders. The discount and the 0.00 total stay (`LAZYWAIT.md`, payload
 section). The app's own "Complimentary" line at checkout is unchanged.
 
-1. **Merge the pull request:** your word.
-2. **Deploy `lazywait-sync`:** your word. Nothing changes on the invoice before it. No
-   migration and no app build.
+1. ~~Merge the pull request~~ **Done 2026-12-28** (#680, `b9e146b`).
+2. ~~Deploy `lazywait-sync`~~ **Done 2026-12-28 11:09 UTC** from `b9e146b`, on your card
+   choice: Supabase reports version 39 (38 before, which these documents call v36),
+   `verify_jwt` false, ezbr `b763a913…633e`, all 9 files read back identical to the merged
+   code. No migration and no app build.
 3. **Look at the next free order's printed invoice:** no such line above the QR code, a
    discount equal to the subtotal, and a total of 0.00. The till lists it as unpaid with
    nothing to collect, as it did before.

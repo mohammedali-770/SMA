@@ -417,8 +417,7 @@ instead of the live config row.) Field-by-field state:
   ```
 
   **A comped order adds no line of its own since 2026-12-28 (owner request, from a
-  printed invoice; in force once `lazywait-sync` is deployed, `OWNER_ACTIONS.md`
-  §107).** Before, `*** COMPLIMENTARY / ضيافة ***` stood first. What now tells the
+  printed invoice; live since 11:09 UTC that day, `OWNER_ACTIONS.md` §107).** Before, `*** COMPLIMENTARY / ضيافة ***` stood first. What now tells the
   branch an order is free is its money: the discount equals the subtotal and the
   total is 0.00. The till lists it as **unpaid** with 0.00 to collect, because
   `is_paid` is sent only for a captured card payment (read from Lazywait on

@@ -509,7 +509,7 @@ suite covers the sequential retry and stops there rather than pretending.
 ## What the branch sees
 
 > **Changed 2026-12-28 (owner request).** The `*** COMPLIMENTARY / ضيافة ***` line
-> is no longer sent, once `lazywait-sync` is deployed (`OWNER_ACTIONS.md` §107). A
+> is no longer sent (live since 11:09 UTC that day, `OWNER_ACTIONS.md` §107). A
 > comped ticket shows the discount and `Total 0.00`, and nothing in words. The rest
 > of this section is the history of that line.
 
