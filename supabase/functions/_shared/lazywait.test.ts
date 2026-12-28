@@ -154,18 +154,21 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     expect(without.ok && 'order_details' in without.payload).toBe(false);
   });
 
-  it('labels a comped ticket, keeping the customer note after it', () => {
-    const base = { clientId: 'C', branchId: 'B', orderType: 'pickup', customerName: 'A', items } as const;
-    const comped = buildCreateOrderPayload({
-      ...base, orderDetails: 'Extra napkins', isComped: true,
-    });
-    if (!comped.ok) throw new Error('expected a payload');
-    // Prefixed, so it survives a POS display that truncates a long note.
-    expect(String(comped.payload.order_details)).toBe(
-      '*** COMPLIMENTARY / \u0636\u064a\u0627\u0641\u0629 *** \u2014 ملاحظة العميل / CUSTOMER NOTE: Extra napkins',
-    );
-    // A label, never the financial flag.
-    expect(comped.payload.is_paid).toBeUndefined();
+  // Owner, 2026-12-28: the complimentary line is off the invoice. The builder no
+  // longer takes the comp flag, so a comped order's note line is any order's.
+  it('a comped order prints only the customer note, and no line at all without one', () => {
+    const base = {
+      clientId: 'C', branchId: 'B', orderType: 'pickup', customerName: 'A', items,
+      money: { subtotal: 9, discount: 9, tax: 0, total: 0 },
+    } as const;
+    const noted = buildCreateOrderPayload({ ...base, orderDetails: 'Extra napkins' });
+    if (!noted.ok) throw new Error('expected a payload');
+    expect(noted.payload.order_details).toBe(`${CUSTOMER_NOTE_LABEL}: Extra napkins`);
+    const bare = buildCreateOrderPayload({ ...base, orderDetails: null });
+    if (!bare.ok) throw new Error('expected a payload');
+    expect('order_details' in bare.payload).toBe(false);
+    // Never marked paid: nothing was settled.
+    expect(bare.payload.is_paid).toBeUndefined();
   });
 
   /*
@@ -179,7 +182,7 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     const FORGED_DELIVERY = `${DELIVERY_TICKET_PREFIX}: Somewhere Else`;
 
     it('a forged comp label on a paid pickup order is preceded by the note label', () => {
-      const r = buildCreateOrderPayload({ ...base, orderType: 'pickup', orderDetails: FORGED_COMP, isComped: false });
+      const r = buildCreateOrderPayload({ ...base, orderType: 'pickup', orderDetails: FORGED_COMP });
       if (!r.ok) throw new Error('expected a payload');
       const line = String(r.payload.order_details);
       expect(line).toBe(`${CUSTOMER_NOTE_LABEL}: ${FORGED_COMP}`);
@@ -201,16 +204,6 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
       expect(forged).toBeGreaterThan(label);
     });
 
-    it('the real comp label still comes first and is never inside the note', () => {
-      const r = buildCreateOrderPayload({
-        ...base, orderType: 'pickup', orderDetails: 'napkins', isComped: true,
-      });
-      if (!r.ok) throw new Error('expected a payload');
-      const line = String(r.payload.order_details);
-      expect(line.startsWith('*** COMPLIMENTARY')).toBe(true);
-      expect(line.indexOf('COMPLIMENTARY')).toBeLessThan(line.indexOf(CUSTOMER_NOTE_LABEL));
-    });
-
     it('an item note that follows modifier choices is labelled; a note alone is left as it was', () => {
       expect(composeItemDetails('Extra Hot', [{ addonId: null, nameEn: 'Volcano' }]))
         .toBe(`Volcano \u2014 ${CUSTOMER_NOTE_LABEL}: Extra Hot`);
@@ -222,23 +215,6 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
       const r = buildCreateOrderPayload({ ...base, orderType: 'pickup', orderDetails: '   ' });
       expect(r.ok && 'order_details' in r.payload).toBe(false);
     });
-  });
-
-  it('labels a comped ticket that carries no customer note', () => {
-    const base = { clientId: 'C', branchId: 'B', orderType: 'pickup', customerName: 'A', items } as const;
-    const comped = buildCreateOrderPayload({ ...base, orderDetails: null, isComped: true });
-    if (!comped.ok) throw new Error('expected a payload');
-    expect(String(comped.payload.order_details)).toBe(
-      '*** COMPLIMENTARY / \u0636\u064a\u0627\u0641\u0629 ***',
-    );
-  });
-
-  it('adds nothing at all when the order is not comped', () => {
-    const base = { clientId: 'C', branchId: 'B', orderType: 'pickup', customerName: 'A', items } as const;
-    const plain = buildCreateOrderPayload({ ...base, orderDetails: 'Extra napkins' });
-    if (!plain.ok) throw new Error('expected a payload');
-    expect(String(plain.payload.order_details)).toBe('ملاحظة العميل / CUSTOMER NOTE: Extra napkins');
-    expect(String(plain.payload.order_details)).not.toContain('COMPLIMENTARY');
   });
 
   it('splits the phone: customer_cell is the LOCAL number and country_code is separate — never E.164', () => {
@@ -334,15 +310,15 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     expect(details).toContain('Ring the bell');
   });
 
-  it('keeps the comp label first, then the destination, then the note', () => {
+  it('puts the destination before the note', () => {
     const r = buildCreateOrderPayload({
       clientId: 'C', branchId: 'B', orderType: 'delivery', customerName: 'A', items,
-      deliveryAddress: addr, orderDetails: 'Ring the bell', isComped: true,
+      deliveryAddress: addr, orderDetails: 'Ring the bell',
     });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const details = String(r.payload.order_details);
-    expect(details.indexOf('COMPLIMENTARY')).toBeLessThan(details.indexOf(DELIVERY_TICKET_PREFIX));
+    expect(details.startsWith(DELIVERY_TICKET_PREFIX)).toBe(true);
     expect(details.indexOf(DELIVERY_TICKET_PREFIX)).toBeLessThan(details.indexOf('Ring the bell'));
   });
 
@@ -452,7 +428,6 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     // SM-2026-000056: subtotal 9.00, comp discount 9.00, VAT 0.00, total 0.00.
     const r = buildCreateOrderPayload({
       clientId: 'C', branchId: 'B', orderType: 'pickup', customerName: 'A', items,
-      isComped: true,
       money: { subtotal: 9, discount: 9, tax: 0, total: 0 },
     });
     expect(r.ok).toBe(true);
@@ -462,8 +437,8 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     expect(r.payload.total).toBe(0);
     // A 0.00 VAT line is noise on a free ticket.
     expect(r.payload.tax).toBeUndefined();
-    // The label still carries the reason.
-    expect(String(r.payload.order_details)).toContain('COMPLIMENTARY');
+    // No complimentary line since 2026-12-28: these figures say it is free.
+    expect('order_details' in r.payload).toBe(false);
   });
 
   it('order_delivery_fee rides only on a delivery order, and only when charged', () => {
@@ -915,8 +890,12 @@ describe('lazywait-sync worker wiring (source contract)', () => {
     expect(workerSrc.match(/payload\.order_payments\s*=/g) ?? []).toHaveLength(1);
   });
 
-  it('forwards the comp flag, which is the ONLY comp signal the branch gets', () => {
-    expect(workerSrc).toContain('isComped: Boolean(order.is_comped)');
+  // With the complimentary line gone (owner, 2026-12-28), the comp discount and
+  // the 0.00 total are what tells the branch the order is free.
+  it('sends the comp discount and the total, the only comp signal the branch gets', () => {
+    expect(workerSrc).not.toMatch(/is_?comped/i);
+    expect(workerSrc).toContain('+ Number(order.comp_discount_amount ?? 0)');
+    expect(workerSrc).toContain('total: Number(order.total ?? 0)');
   });
 
   it('never logs the customer phone into the sync request metadata', () => {

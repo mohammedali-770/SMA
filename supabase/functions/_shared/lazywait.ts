@@ -485,25 +485,6 @@ export interface CreateOrderInput {
    */
   isPaid?: boolean;
   /**
-   * `orders.is_comped` — the customer is a comped member and the order total is
-   * 0.00.
-   *
-   * Each line carries its UNDISCOUNTED menu price, so without this the cashier
-   * has no words for why nobody is paying. Since 2026-08-27 the ticket also
-   * prints `Subtotal 9.00 / Discount 9.00 / Total 0.00`, so the numbers
-   * corroborate the label — but before that no order-level money was sent at
-   * all and a comped ticket was byte-for-byte indistinguishable from a
-   * full-price one, which is the hole this was written to close.
-   *
-   * It is a LABEL in the free-text note, deliberately NOT the `is_paid`
-   * contract flag. The distinction is the point: `is_paid` changes the POS's
-   * own payment state, which is the financial signal §6 reserves for a separate
-   * owner decision; this only annotates the note field that already carries the
-   * customer's kitchen instructions. For the same reason the text states what
-   * the order IS rather than instructing the cashier what to collect.
-   */
-  isComped?: boolean;
-  /**
    * `orders.address_snapshot` — the delivery destination. Required for a
    * delivery order and ignored for pickup.
    *
@@ -567,13 +548,6 @@ export type BuildResult =
   | { ok: false; blockedReason: string };
 
 /**
- * What a comped ticket says. Descriptive, not an instruction: it names the kind
- * of order rather than telling the cashier what to collect, which is the line
- * between a label and the `is_paid` financial signal §6 keeps for the owner.
- */
-export const COMP_TICKET_LABEL = '*** COMPLIMENTARY / ضيافة ***';
-
-/**
  * Prefix for the destination inside `order_details`.
  *
  * WHY THE ADDRESS IS WRITTEN TWICE. `delivery_address` is a confirmed contract
@@ -594,10 +568,11 @@ export const DELIVERY_TICKET_PREFIX = 'عنوان التوصيل';
 /**
  * The label in front of the CUSTOMER'S OWN note on the ticket (F-X10-001).
  *
- * `order_details` is one string made of up to three parts joined by an em dash:
- * the system's comp label, the system's delivery line, and the customer's note.
- * Until the note carried its own label, a note of `*** COMPLIMENTARY / ضيافة ***`
- * or `عنوان التوصيل: <somewhere else>` printed exactly like the
+ * `order_details` is one string made of up to two parts joined by an em dash:
+ * the system's delivery line and the customer's note. (A third, the
+ * complimentary line on a comped order, was removed on 2026-12-28 at the owner's
+ * request.) Until the note carried its own label, a note of
+ * `عنوان التوصيل: <somewhere else>` printed exactly like the
  * system's own line, and only the customer's own order is affected, but the cost
  * lands on a branch collecting cash on delivery. A label does not stop a customer
  * typing those words; it makes the line say who wrote them, which is what the
@@ -1014,17 +989,16 @@ export function buildCreateOrderPayload(input: CreateOrderInput): BuildResult {
     source: SOURCE,
   };
 
-  // Order-level kitchen note (orders.notes), with the comp label in front of it.
+  // Order-level kitchen note (orders.notes), after the delivery line if any.
   //
-  // Prefixed rather than appended so it survives a POS display that truncates a
-  // long note, and bilingual because the ticket is read in both languages.
+  // A comped order adds nothing here (owner, 2026-12-28: the complimentary line
+  // is off the invoice). Its discount and its 0.00 total say it is free.
   const orderNote = trimToNull(input.orderDetails);
   const orderDetails = [
-    input.isComped ? COMP_TICKET_LABEL : null,
     // Duplicated from `delivery_address` on purpose — see DELIVERY_TICKET_PREFIX.
     deliveryAddress ? `${DELIVERY_TICKET_PREFIX}: ${deliveryAddress}` : null,
-    // Always labelled, even alone: a note that reads `*** COMPLIMENTARY ***` must
-    // not look like the system's own line on a pickup ticket either (F-X10-001).
+    // Always labelled, even alone: a customer's words must not look like the
+    // system's own line on a pickup ticket either (F-X10-001).
     labelCustomerNote(orderNote),
   ].filter(Boolean).join(' — ');
   if (orderDetails) payload.order_details = orderDetails;
@@ -1085,8 +1059,8 @@ export function buildCreateOrderPayload(input: CreateOrderInput): BuildResult {
   if (input.money) {
     const m = input.money;
     // subtotal and total are ALWAYS sent when money is supplied, including a
-    // 0.00 total: a comped order printing `Total 0.00` next to the
-    // COMPLIMENTARY label is precisely the intended ticket.
+    // 0.00 total: on a comped order the discount and `Total 0.00` are the only
+    // things telling the cashier there is nothing to collect.
     payload.subtotal = netOfVat(Number(m.subtotal ?? 0), input.vatPercentage, 2);
     payload.total = round2(Number(m.total ?? 0));
     // The rest are omitted when zero, matching every other optional field here:

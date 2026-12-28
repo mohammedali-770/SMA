@@ -381,12 +381,6 @@ Deno.serve(async (req: Request) => {
         customerName: crm.customer?.name ?? String(order.customer_name ?? 'Guest'),
         items: mappedItems,
         orderDetails: (order.notes as string | null) ?? null,
-        // What tells the branch, in words, that this ticket is free. The lines
-        // carry undiscounted menu prices, so the label is what explains why
-        // nobody is paying; the totals sent below corroborate it with
-        // `Total 0.00`. It is a note, not the `is_paid` contract flag — see
-        // CreateOrderInput.
-        isComped: Boolean(order.is_comped),
         isPaid: posIsPaid,
         customerId: crmCustomerId,
         customerPhone: (order.customer_phone as string | null) ?? null,

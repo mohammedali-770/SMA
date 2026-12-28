@@ -508,6 +508,11 @@ suite covers the sequential retry and stops there rather than pretending.
 
 ## What the branch sees
 
+> **Changed 2026-12-28 (owner request).** The `*** COMPLIMENTARY / ضيافة ***` line
+> is no longer sent, once `lazywait-sync` is deployed (`OWNER_ACTIONS.md` §107). A
+> comped ticket shows the discount and `Total 0.00`, and nothing in words. The rest
+> of this section is the history of that line.
+
 > **Corrected 2026-11-26.** The next two paragraphs are the reasoning of
 > 2026-08-26, when the payload carried no order-level money. Q9 was answered on
 > 2026-08-27 (`docs/integrations/Lazywait_API_Reference.md`): `buildCreateOrderPayload`
