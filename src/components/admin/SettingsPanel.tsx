@@ -410,17 +410,15 @@ export const SettingsPanel: React.FC = () => {
 
                         {/* DEFAULT method */}
                         <div className="p-3.5 bg-con-surface border border-con-line rounded-2xl space-y-2">
-                          <span className="font-black text-con-text text-[11px] block">{isRTL ? 'الطريقة الاحتياطية' : 'Fallback Method'}</span>
-                          {/* This used to say "preselected in checkout", which stopped being
-                              true on 2026-09-14 when the customer app began requiring an
-                              explicit choice. It is now only what place_order uses for an
-                              order submitted with NO method at all — which the app never
-                              does. A control that describes a behaviour it no longer has is
-                              worse than no control. */}
+                          <span className="font-black text-con-text text-[11px] block">{isRTL ? 'الطريقة الافتراضية' : 'Default Method'}</span>
+                          {/* Online here IS preselected in the customer app again (owner
+                              decision, 2026-12-28, `initialPreselection`), cash never is.
+                              It is also what place_order uses for an order submitted with
+                              no method at all, which the app never does. */}
                           <p className="text-[9.5px] text-con-text-3 font-semibold leading-relaxed">
                             {isRTL
-                              ? 'لا تُختار مسبقاً للعميل — العميل يختار بنفسه. تُستخدم فقط إذا وصل طلب دون تحديد طريقة دفع.'
-                              : 'Not preselected for the customer — they choose. Used only if an order arrives with no method specified.'}
+                              ? '«إلكتروني» يكون محدداً مسبقاً في التطبيق (بعد الإصدار 1.0) إلا لمن دفع نقداً آخر مرة. «نقدي» لا يُحدَّد مسبقاً أبداً.'
+                              : 'Online is preselected in the app (versions after 1.0), except for customers who last paid cash. Cash is never preselected.'}
                           </p>
                           <select
                             value={payForm.defaultMethod ?? ''}

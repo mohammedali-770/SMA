@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**372 TypeScript test files declaring 5316 test blocks, plus 129 SQL suites.**
+**378 TypeScript test files declaring 5377 test blocks, plus 132 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -71,6 +71,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/checkout_session_address_fk_test.sql`
 - `supabase/tests/checkout_session_input_match_test.sql`
 - `supabase/tests/comp_members_test.sql`
+- `supabase/tests/complete_paid_orders_test.sql`
 - `supabase/tests/coupon_code_identity_guard_test.sql`
 - `supabase/tests/customer_push_device_counts_test.sql`
 - `supabase/tests/db_advisor_hardening_test.sql`
@@ -145,6 +146,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/place_order_variants_test.sql`
 - `supabase/tests/platform_rollup_suppression_test.sql`
 - `supabase/tests/pos_failed_never_connected_test.sql`
+- `supabase/tests/pos_order_status_test.sql`
 - `supabase/tests/pos_payment_status_test.sql`
 - `supabase/tests/pos_resend_refund_guards_test.sql`
 - `supabase/tests/product_variants_guest_read_test.sql`
@@ -163,6 +165,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/staff_mfa_aal2_test.sql`
 - `supabase/tests/staff_mfa_pinned_factor_test.sql`
 - `supabase/tests/staff_role_administration_test.sql`
+- `supabase/tests/suggestion_sales_test.sql`
 
 ## Edge Function handler tests (Deno)
 
@@ -194,7 +197,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-119 files, 1569 declared test blocks.
+125 files, 1623 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -220,6 +223,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/auth/signOutFailure.test.ts` | 6 | signOutFailureSurface |
 | `apps/mobile/src/features/cart/quantityLimit.test.ts` | 7 | MAX_LINE_QUANTITY |
 | `apps/mobile/src/features/cart/repriceCart.test.ts` | 24 | repriceCart — the price the cart shows is the price the menu now asks |
+| `apps/mobile/src/features/cart/suggestedLines.test.ts` | 5 | lines added from the |
 | `apps/mobile/src/features/cart/suggestionScoring.test.ts` | 49 | classifyAddability |
 | `apps/mobile/src/features/cart/suggestionState.test.ts` | 38 | parseSuggestionState |
 | `apps/mobile/src/features/checkout/checkoutGuards.test.ts` | 31 | decideQuantityChange |
@@ -229,33 +233,36 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/checkout/checkoutTimeline.test.ts` | 6 | checkout timeline |
 | `apps/mobile/src/features/checkout/deliveryLocationWarning.test.ts` | 14 | mismatchDistanceKm — silence is the default |
 | `apps/mobile/src/features/checkout/loyaltySettingsReread.test.ts` | 25 | mapLoyaltyRedemption — a bad row is never looser than no row |
+| `apps/mobile/src/features/checkout/paymentCallTimeout.test.ts` | 4 | withPaymentTimeout |
+| `apps/mobile/src/features/checkout/paymentMotion.test.ts` | 4 | the payment motion graphic |
 | `apps/mobile/src/features/checkout/paymentTrackerProvider.test.tsx` | 8 | after the app was closed during a payment |
 | `apps/mobile/src/features/checkout/paymentTracking.test.ts` | 12 | trackerStep |
-| `apps/mobile/src/features/checkout/paymentUxWiring.test.ts` | 12 | the customer never reads raw server text after a payment error |
-| `apps/mobile/src/features/checkout/paymentWebViewWiring.test.ts` | 14 | CheckoutScreen opens the hosted page only in the in-app WebView |
+| `apps/mobile/src/features/checkout/paymentUxWiring.test.ts` | 15 | the customer never reads raw server text after a payment error |
+| `apps/mobile/src/features/checkout/paymentWebViewWiring.test.ts` | 15 | CheckoutScreen opens the hosted page only in the in-app WebView |
 | `apps/mobile/src/features/checkout/pendingSession.test.ts` | 48 | parsePendingSession |
 | `apps/mobile/src/features/checkout/pendingSessionPointerWiring.test.ts` | 9 | the client constant is the sentence the server really sends |
 | `apps/mobile/src/features/checkout/pendingSessionStore.test.ts` | 13 | savePendingSession keeps a checkout tied to the cart it was begun for |
 | `apps/mobile/src/features/checkout/previewParity.test.ts` | 8 | checkout preview matches compute_order_snapshot (PG-31) |
 | `apps/mobile/src/features/checkout/previewTotals.test.ts` | 51 | lineTotal |
 | `apps/mobile/src/features/checkout/vatLabel.test.ts` | 8 | the checkout VAT label carries the configured rate |
-| `apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx` | 6 | payment dialog actions |
+| `apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx` | 9 | payment dialog actions |
 | `apps/mobile/src/features/checkout/webviewPolicy.test.ts` | 19 | decideNavigation — allow (Moyasar hosted page and 3-D Secure) |
 | `apps/mobile/src/features/menu/bannerFetchOwnership.test.ts` | 5 | banner fetch ownership |
 | `apps/mobile/src/features/menu/bannerRoute.test.ts` | 5 | bannerHref |
 | `apps/mobile/src/features/menu/categoryFocus.test.ts` | 17 | categoryFocusReducer |
-| `apps/mobile/src/features/menu/menuSections.test.ts` | 27 | menuItemKey (branch-selection crash regression) |
+| `apps/mobile/src/features/menu/menuSections.test.ts` | 28 | menuItemKey (branch-selection crash regression) |
 | `apps/mobile/src/features/notifications/languageSyncWiring.test.ts` | 15 | syncDeviceLang sends the new language through register_push_device with the stored preferences |
-| `apps/mobile/src/features/notifications/notificationPolicy.test.ts` | 37 | resolveNotificationRoute (allow-listed internal routes ONLY) |
+| `apps/mobile/src/features/notifications/notificationPolicy.test.ts` | 44 | resolveNotificationRoute (allow-listed internal routes ONLY) |
 | `apps/mobile/src/features/notifications/pushDeviceOwnership.test.ts` | 8 | cross-account token transfer (Codex P1 scenarios) |
 | `apps/mobile/src/features/notifications/sendLifecycle.test.ts` | 12 | order-status send lifecycle (claim / retry semantics) |
 | `apps/mobile/src/features/onboarding/firstRun.test.ts` | 19 | shouldRequestFirstRunPermissions |
 | `apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts` | 10 | location is asked only where it is used |
 | `apps/mobile/src/features/order/brandMarkPriority.test.ts` | 2 | first-screen brand marks load eagerly at high priority |
+| `apps/mobile/src/features/order/browseWhileClosedWiring.test.ts` | 4 | nothing holds the customer while no branch is open |
 | `apps/mobile/src/features/order/cartValidation.test.ts` | 21 | validateCartForBranch |
 | `apps/mobile/src/features/order/itemNote.test.ts` | 8 | makeCartItemId — the note is part of the identity |
 | `apps/mobile/src/features/order/locationDescription.test.ts` | 26 | checkDescription |
-| `apps/mobile/src/features/order/orderContext.test.ts` | 21 | isBranchOpen |
+| `apps/mobile/src/features/order/orderContext.test.ts` | 26 | isBranchOpen |
 | `apps/mobile/src/features/order/orderNote.test.ts` | 16 | checkOrderNote |
 | `apps/mobile/src/features/order/stackedTabsWiring.test.ts` | 4 | screens opened above another route go back to it |
 | `apps/mobile/src/features/order/variantSelection.test.ts` | 13 | makeCartItemId — the tier is part of the identity |
@@ -267,6 +274,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/orders/ordersRefresh.test.ts` | 14 | isTerminalOrderStatus |
 | `apps/mobile/src/features/orders/receiptGate.test.ts` | 10 | the order page appears only with the branch order number (owner, 2026-11-18) |
 | `apps/mobile/src/features/orders/vatInvoiceNote.test.ts` | 6 | VAT invoice note on the receipt |
+| `apps/mobile/src/features/orders/waitingMotion.test.ts` | 4 | the waiting mascot’s hop |
 | `apps/mobile/src/features/otp/otpAutofill.test.ts` | 23 | normalizeCode |
 | `apps/mobile/src/features/otp/otpInput.test.ts` | 8 | sanitizeOtpDigits |
 | `apps/mobile/src/features/profile/addressForm.test.ts` | 34 | validateAddressForm — a complete address |
@@ -274,6 +282,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/profile/dataExport.test.ts` | 22 | shouldStartExport |
 | `apps/mobile/src/features/profile/loyaltyExpiry.test.ts` | 8 | formatExpiryDate |
 | `apps/mobile/src/features/profile/profileEdit.test.ts` | 4 | profile email |
+| `apps/mobile/src/features/update/updatePolicy.test.ts` | 9 | isNewer |
 | `apps/mobile/src/i18n/documentLang.test.ts` | 6 | applyDocumentLang |
 | `apps/mobile/src/i18n/rtl.test.ts` | 2 | rtlText |
 | `apps/mobile/src/i18n/strings.test.ts` | 11 | STRINGS |
@@ -294,7 +303,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/lib/orderability.test.ts` | 25 | requiredCount |
 | `apps/mobile/src/lib/orderSelect.test.ts` | 13 | customer order select — no internal columns |
 | `apps/mobile/src/lib/orderSelectGrantParity.test.ts` | 6 | customer order select ↔ database grant parity |
-| `apps/mobile/src/lib/payment.test.ts` | 12 | online payment is offered only in the native app |
+| `apps/mobile/src/lib/payment.test.ts` | 16 | online payment is offered only in the native app |
 | `apps/mobile/src/lib/phone.test.ts` | 20 | toSaudiE164 — accepts every Saudi input pattern |
 | `apps/mobile/src/lib/readTimeoutFetch.test.ts` | 17 | isTimedRead — the boundary |
 | `apps/mobile/src/lib/sentryAndroidMapping.test.ts` | 5 | Sentry Android R8 mapping upload |
@@ -320,7 +329,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-164 files, 2181 declared test blocks.
+164 files, 2184 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -354,7 +363,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/OperationsAlertsPanel.test.tsx` | 20 | OperationsAlertsPanel — summary + inbox |
 | `src/components/admin/OperationsHealthPanel.test.tsx` | 7 | OperationsHealthPanel — push failure metrics |
 | `src/components/admin/PushToolsPanel.test.tsx` | 10 | PushToolsPanel device counts |
-| `src/components/admin/ReportsPanel.test.tsx` | 19 | CSV export — the machine contract |
+| `src/components/admin/ReportsPanel.test.tsx` | 21 | CSV export — the machine contract |
 | `src/components/admin/SettingsPanel.brand.test.tsx` | 5 | Settings -> Brand tab |
 | `src/components/admin/SettingsPanel.loyalty.test.tsx` | 11 | the rewards programme switch |
 | `src/components/admin/SettingsPanel.payments.test.tsx` | 8 | the Online Payment caption |
@@ -481,7 +490,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/sessionPersistence.test.ts` | 3 | supabase client session persistence |
 | `src/lib/staleAssetRecovery.test.ts` | 18 | failedAssetUrl |
 | `src/lib/supabaseKey.test.ts` | 18 | publicSupabaseKey |
-| `src/lib/supportContact.test.ts` | 15 | placeholder guard (no placeholder ever reaches a customer) |
+| `src/lib/supportContact.test.ts` | 16 | placeholder guard (no placeholder ever reaches a customer) |
 | `src/lib/vercelConfig.test.ts` | 13 | vercel.json is expressible by this model |
 | `src/lib/vercelIgnoreBuild.test.ts` | 6 | which changes Vercel builds |
 | `src/lib/webBudget.test.ts` | 8 | startupFontNames |
@@ -491,7 +500,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-88 files, 1557 declared test blocks.
+88 files, 1561 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -525,12 +534,12 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/lazywaitGateLogWiring.test.ts` | 6 | lazywait-sync: a gate refusal that writes no row logs the order id |
 | `supabase/functions/_shared/lazywaitOrderPayments.test.ts` | 8 | a card order certain to be paid |
 | `supabase/functions/_shared/lazywaitPaidLookupDeferral.test.ts` | 7 | a card-paid order whose payment lookup fails is deferred, never sent unpaid |
-| `supabase/functions/_shared/lazywaitPaymentSyncHandler.test.ts` | 9 | lazywait-payment-sync |
+| `supabase/functions/_shared/lazywaitPaymentSyncHandler.test.ts` | 11 | lazywait-payment-sync |
 | `supabase/functions/_shared/lazywaitReapWithoutWorkerWiring.test.ts` | 2 | the SQL reap matches the worker |
 | `supabase/functions/_shared/lazywaitSnooze.test.ts` | 7 | readLazywaitSnoozes |
 | `supabase/functions/_shared/lazywaitSnoozeSyncHandler.test.ts` | 7 | lazywait-snooze-sync |
 | `supabase/functions/_shared/lazywaitSweepsWiring.test.ts` | 9 | lazywait-sync sweeps run when the integration is off or misconfigured |
-| `supabase/functions/_shared/lazywaitWebhookHandler.test.ts` | 21 | lazywait-webhook gate |
+| `supabase/functions/_shared/lazywaitWebhookHandler.test.ts` | 23 | lazywait-webhook gate |
 | `supabase/functions/_shared/legacyKeyGuard.test.ts` | 6 | the legacy Supabase API keys stay out of the tree |
 | `supabase/functions/_shared/moyasar.test.ts` | 123 | minor units (halalas) |
 | `supabase/functions/_shared/moyasarBindingMismatch.test.ts` | 5 | a paid Moyasar payment that does not match its attempt (%s flow) |

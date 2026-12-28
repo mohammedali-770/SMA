@@ -46,9 +46,12 @@ export function OrderTypeSelectScreen({ initialType }: { initialType?: OrderType
   const insets = useSafeAreaInsets();
   const { t, pick, lang, rtlRow } = useI18n();
   const styles = useStyles();
-  const { branches, deliveryZones, loading, error, reload, isAvailable } = useCatalog();
+  const { branches, deliveryZones, loading, error, reload, refreshAvailability, isAvailable } = useCatalog();
   const guest = useAuth().status === 'signed_out';
-  const { context, valid, setPickup, setDelivery } = useOrderContext();
+  const { context, valid, browseOnly, setPickup, setDelivery } = useOrderContext();
+  // With no branch open there is nothing to choose, so the way back to the menu
+  // stays open even without a valid context.
+  const canLeave = valid || browseOnly;
   const cart = useCart();
   const addressBook = useAddressBook();
   const savedAddresses = addressBook.addresses;
@@ -83,16 +86,20 @@ export function OrderTypeSelectScreen({ initialType }: { initialType?: OrderType
       active = false;
     };
   }, [tab, location]);
+  // A branch may have opened since the menu was read.
+  useEffect(() => {
+    void refreshAvailability();
+  }, [refreshAvailability]);
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (valid) {
+      if (canLeave) {
         router.dismissTo('/(tabs)');
         return true;
       }
       return true;
     });
     return () => sub.remove();
-  }, [valid]);
+  }, [canLeave]);
 
   // dismissTo, not replace. This screen is usually pushed above the tabs, so
   // replacing it with '/(tabs)' left a second tabs layout underneath, one more
@@ -197,7 +204,7 @@ export function OrderTypeSelectScreen({ initialType }: { initialType?: OrderType
 
   return (
     <View style={styles.root}>
-      <Header title={t('otTitle')} showBack={valid} onBack={done} safeTop />
+      <Header title={t('otTitle')} showBack={canLeave} onBack={done} safeTop />
       <View style={styles.tabsBar}>
         <View style={[columnStyles.column, styles.tabs]}>
           <SelectableChip
@@ -228,6 +235,11 @@ export function OrderTypeSelectScreen({ initialType }: { initialType?: OrderType
         <View style={styles.center}>
           <Notice title={error} tone="blocking" style={columnStyles.column} />
           <Button label={t('retry')} onPress={reload} variant="secondary" />
+        </View>
+      ) : browseOnly ? (
+        <View style={styles.center}>
+          <Notice title={t('allBranchesClosedNotice')} tone="warning" style={columnStyles.column} />
+          <Button label={t('browseMenu')} onPress={done} variant="secondary" />
         </View>
       ) : tab === 'pickup' ? (
         <ScrollView contentContainerStyle={styles.list}>

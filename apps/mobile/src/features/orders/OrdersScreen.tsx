@@ -95,7 +95,8 @@ export function OrdersScreen() {
   const filters: { key: Filter; label: string }[] = [
     { key: 'all', label: pick('All', 'الكل') },
     { key: 'active', label: pick('Active', 'جاري') },
-    { key: 'delivered', label: pick('Delivered', 'تم التوصيل') },
+    // Pickup and delivery both end in `delivered`, so the tab says neither.
+    { key: 'delivered', label: pick('Completed', 'مكتملة') },
     { key: 'cancelled', label: pick('Cancelled', 'ملغي') },
   ];
   return (
@@ -178,7 +179,8 @@ const useStyles = makeStyles(() => ({
     paddingBottom: space.s2,
     alignItems: 'center' as const,
   },
-  filterScroller: { flexGrow: 0, maxHeight: 56 },
+  // A ScrollView shrinks by default: a full list squeezed the chips and cut their tops off.
+  filterScroller: { flexGrow: 0, flexShrink: 0, maxHeight: 56 },
   filters: {
     paddingHorizontal: space.s4,
     paddingBottom: space.s3,

@@ -2,7 +2,9 @@
 -- A cash order paid in Lazywait becomes paid here (migration 20261220120000).
 --
 -- HERMETIC: everything is rolled back; net.http_post is the harness's queue, so
--- "sent" below means one row in it. Orders are inserted without triggers.
+-- "sent" below means one row in it. Orders are inserted without triggers, and
+-- already delivered: since 20261225120000 an open order is also due for its STATUS
+-- (pos_order_status_test.sql), so only a delivered one shows the payment rules alone.
 --   1. Only a waiting, synced, recent CASH order is ever due.
 --   2. The timer: not before 15 minutes, every 15 minutes for 3 hours, then
 --      every 3 hours, and never after 48 hours.
@@ -36,7 +38,7 @@ begin
     (v_id, 'PP-' || p_key, (select id from t_ids where k = 'branch'), 'pickup', 10, 10,
      coalesce(p_patch ->> 'method', 'cash'),
      coalesce(p_patch ->> 'pay', 'pending')::public.payment_status,
-     coalesce(p_patch ->> 'status', 'received')::public.order_status,
+     coalesce(p_patch ->> 'status', 'delivered')::public.order_status,
      coalesce(p_patch ->> 'sync', 'synced'),
      case when p_patch ? 'ref' then p_patch ->> 'ref' else 'ref-' || p_key || '-0000000000' end,
      now() - p_age);

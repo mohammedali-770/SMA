@@ -40,13 +40,14 @@ import {
 import { mismatchWarning, type DeviceFix } from './deliveryLocationWarning';
 import { canSubmitOrder, computePreviewTotals, lineTotal, type PreviewInput } from './previewTotals';
 import { cartFingerprint, checkoutSessionKey, sessionTotalMatchesShown } from './checkoutSessionKey';
+import { suggestedLines } from '../cart/cartOrderBody';
 import { useI18n } from '../../i18n/I18nProvider';
 import { failureMessage } from '../../lib/errors/reportFailure';
-import { catalog as catalogApi, checkout, compMembership, coupons, loyaltyPreview, orders, payments } from '../../services/api';
+import { catalog as catalogApi, checkout, compMembership, coupons, loyaltyPreview, orders, payments, recordOrderSuggestions } from '../../services/api';
 import { preselectAddress } from '../../store/addressBook';
 import { legalTitle } from '../../lib/legal';
 import {
-  availableMethods, checkoutBlocked, clearIfUnavailable, rememberedPreselection,
+  availableMethods, checkoutBlocked, clearIfUnavailable, initialPreselection,
   type PaymentMethod,
 } from '../../lib/payment';
 import { captureMessage } from '../../lib/observability';
@@ -60,6 +61,7 @@ import {
 } from './pendingSession';
 import { pendingSessionStoreFor } from './pendingSessionStore';
 import { nextCheckDelayMs } from './paymentTracking';
+import { withPaymentTimeout } from './paymentCallTimeout';
 import { readCheckoutPageReady, startCheckoutHandoff, type CheckoutHandoffResult } from './checkoutHandoff';
 import { createCheckoutTimeline, type CheckoutOutcome, type CheckoutTimeline } from './checkoutTimeline';
 import { loadLastPaymentMethod, saveLastPaymentMethod } from './lastPaymentMethodStore';
@@ -72,7 +74,7 @@ import { LoyaltyChannelNote } from './view/LoyaltyChannelNote';
 import { LoyaltyToggle } from './view/LoyaltyToggle';
 import { OrderTypeRow } from './view/OrderTypeRow';
 import { PaymentMethodPicker } from './view/PaymentMethodPicker';
-import { PaymentStatusDialog, type PayState } from './view/PaymentStatusDialog';
+import { PaymentStatusDialog, type PayReason, type PayState } from './view/PaymentStatusDialog';
 import { CONTENT_MAX_WIDTH } from './view/layout';
 import { Section } from './view/Section';
 import { TotalsCard } from './view/TotalsCard';
@@ -119,14 +121,18 @@ export function CheckoutScreen() {
   const orderCtx = useOrderContext();
   const orderType: OrderType | null = orderCtx.context?.orderType ?? null;
   const [showTypeChange, setShowTypeChange] = useState(false);
-  // NOTHING IS PRESELECTED (owner decision, 2026-09-14). Paying in cash means
+  // CASH IS NEVER PRESELECTED (owner decision, 2026-09-14). Paying in cash means
   // having the money at the door or at the counter, and that is a decision the
   // customer should make on purpose rather than discover after the fact. The
   // Place Order button stays dead, with its own message, until they choose.
   // Amended 2026-11-19: a returning customer's OWN last choice is preselected
-  // when it was online, never cash (`rememberedPreselection`, lib/payment.ts).
+  // when it was online. Amended 2026-12-28: so is an admin default of online,
+  // for a customer with nothing remembered (`initialPreselection`, lib/payment.ts).
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const [rememberedMethod, setRememberedMethod] = useState<PaymentMethod | null>(null);
+  // Which account's memory has been read. Until it is this one, "nothing
+  // remembered" is not yet known, so the admin default must wait.
+  const [rememberedFor, setRememberedFor] = useState<string | null>(null);
   const rememberAppliedRef = useRef(false);
   // The SHARED address book, not a private copy. This screen stays mounted while
   // the customer edits addresses in Profile, so a local fetched-once list would
@@ -199,7 +205,7 @@ export function CheckoutScreen() {
   // Online-payment flow overlay. null = not paying.
   // sessionId is the checkout-session flow: the order does not exist until
   // payment is verified server-side.
-  const [payFlow, setPayFlow] = useState<{ state: PayState; sessionId?: string; message?: string } | null>(null);
+  const [payFlow, setPayFlow] = useState<{ state: PayState; sessionId?: string; message?: string; reason?: PayReason } | null>(null);
   const [payBusy, setPayBusy] = useState(false);
   // Only ONE payment run may be in flight at a time. Without this, a fast
   // double-tap on Continue, or a slow-network mount-recovery racing a manual
@@ -242,21 +248,25 @@ export function CheckoutScreen() {
   useEffect(() => {
     if (!userId) return;
     let live = true;
-    void loadLastPaymentMethod(userId).then((m) => { if (live) setRememberedMethod(m); });
+    void loadLastPaymentMethod(userId).then((m) => {
+      if (!live) return;
+      setRememberedMethod(m);
+      setRememberedFor(userId);
+    });
     return () => { live = false; };
   }, [userId]);
 
   // Apply it ONCE, and never over a choice the customer has already made on
-  // this screen. Only a remembered ONLINE choice that is offered now is ever
-  // applied (rememberedPreselection); cash is never preselected.
+  // this screen. Only ONLINE, offered now, is ever applied
+  // (initialPreselection); cash is never preselected.
   useEffect(() => {
-    if (rememberAppliedRef.current) return;
-    const preselect = rememberedPreselection(payment, rememberedMethod, Platform.OS);
+    if (rememberAppliedRef.current || !userId || rememberedFor !== userId) return;
+    const preselect = initialPreselection(payment, rememberedMethod, Platform.OS);
     if (!preselect) return;
     rememberAppliedRef.current = true;
     setPaymentMethod((prev) => prev ?? preselect);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rememberedMethod, payment.onlineEnabled, payment.cashEnabled]);
+  }, [userId, rememberedFor, rememberedMethod, payment.onlineEnabled, payment.cashEnabled, payment.defaultMethod]);
 
   // Preselect ONCE, as soon as the shared book has settled. The rule is
   // unchanged — the address carried in the order context wins, then the
@@ -951,6 +961,7 @@ export function CheckoutScreen() {
       };
       const isOnline = paymentMethod === 'online';
       if (userId && paymentMethod) void saveLastPaymentMethod(userId, paymentMethod);
+      recordOrderSuggestions(orderInput.idempotencyKey, suggestedLines(cart.items));
       if (isOnline) {
         // Any interrupted charge was already resolved at the top of placeOrder,
         // so beginning a new session here is safe.
@@ -1020,7 +1031,9 @@ export function CheckoutScreen() {
       const cartPrint = cartKey ? cartFingerprint(JSON.stringify(cart.toOrderItems())) : undefined;
       await pending.save(sessionId, Date.now(), cartKey, checkoutKey, cartPrint);
       setPayFlow({ state: 'opening', sessionId });
-      const init = await payments.initiateSession(sessionId, lang === 'ar' ? 'ar' : 'en');
+      const init = await withPaymentTimeout(
+        payments.initiateSession(sessionId, lang === 'ar' ? 'ar' : 'en'),
+      );
       if (init.status === 'already_paid' && init.orderId) { reportTimeline('paid'); void pending.clear(); cart.clear(); setPayFlow(null); router.replace(`/receipt/${init.orderId}`); return; }
       if (init.status === 'disabled' || (!init.checkoutUrl && !init.needsVerify)) {
         if (refusalDropsSession(init)) {
@@ -1035,7 +1048,7 @@ export function CheckoutScreen() {
           return;
         }
         reportTimeline('refused');
-        setPayFlow({ state: 'error', sessionId, message: t('payUnavailable') });
+        setPayFlow({ state: 'error', sessionId, message: t('payUnavailable'), reason: 'unavailable' });
         // NOT dropped blindly. This refusal is made before THIS call opens an
         // attempt, but the session may already hold an earlier one whose invoice
         // the customer paid, and with the gateway switched off the webhook
@@ -1110,7 +1123,7 @@ export function CheckoutScreen() {
     setPayFlow({ state: 'verifying', sessionId });
     setPayBusy(true);
     try {
-      const res = await payments.verifySession(sessionId);
+      const res = await withPaymentTimeout(payments.verifySession(sessionId));
       timelineRef.current?.mark('verified');
       if (res.status === 'paid' && res.orderId) { reportTimeline('paid'); void pending.clear(); cart.clear(); setPayFlow(null); router.replace(`/receipt/${res.orderId}`); return; }
       // Only an EXPLICITLY terminal outcome (failed/cancelled/expired/refunded)
@@ -1127,7 +1140,7 @@ export function CheckoutScreen() {
       const shown = describeVerifyResult(res, { dismissed: opts?.dismissed });
       reportTimeline(shown.state);
       if (shown.terminal) void pending.clear();
-      setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey) });
+      setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey), reason: shown.messageKey === 'payNotCompleted' ? 'left' : undefined });
     } catch (e) {
       // Transient verify error — KEEP the persisted session so recovery can
       // resolve it on the next launch / checkout entry (never a new charge).
@@ -1174,7 +1187,7 @@ export function CheckoutScreen() {
         if (!res) { setPayFlow({ ...payFlow }); return; }
         const shown = describeVerifyResult(res, { dismissed: true });
         if (shown.terminal) void pending.clear();
-        setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey) });
+        setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey), reason: shown.messageKey === 'payNotCompleted' ? 'left' : undefined });
       })();
     }, nextCheckDelayMs(processingChecks.current));
     return () => { live = false; clearTimeout(timer); };
@@ -1454,7 +1467,8 @@ export function CheckoutScreen() {
         onCancel={() => setConfirmRemove(null)}
       />
 
-      {/* Online-payment overlay. Dismissing (including Android back) never
+      {/* Online-payment overlay. It cannot be dismissed while opening or
+          verifying. Dismissing it later (including Android back) never
           touches the persisted session, so recovery still resolves an in-flight
           charge; it never confirms or creates anything. */}
       <PaymentStatusDialog
@@ -1462,12 +1476,12 @@ export function CheckoutScreen() {
         // `?? t('payFailed')` preserves the original fallback: a state that
         // somehow arrives without a message must not render an empty dialog.
         message={payFlow ? (payFlow.message ?? t('payFailed')) : null}
+        reason={payFlow?.reason}
         busy={payBusy}
         labels={{
           title: t('payTitle'),
           opening: t('payOpening'),
           verifying: t('payVerifying'),
-          cancel: t('cancel'),
           close: t('close'),
           continuePayment: t('payContinue'),
           verifyAgain: t('payVerifyAgain'),
@@ -1476,11 +1490,13 @@ export function CheckoutScreen() {
           statusFailed: t('payStatusFailed'),
           statusCancelled: t('payStatusCancelled'),
           statusExpired: t('payStatusExpired'),
+          statusUnavailable: t('payStatusUnavailable'),
+          statusUnverified: t('payStatusUnverified'),
           useCash: t('payUseCash'),
           getHelp: t('payGetHelp'),
         }}
         onContinue={() => payFlow?.sessionId && void runOnlinePayment(payFlow.sessionId)}
-        onVerifyAgain={() => payFlow?.sessionId && void verifyPaymentSession(payFlow.sessionId)}
+        onVerifyAgain={() => payFlow?.sessionId && void verifyPaymentSession(payFlow.sessionId, { dismissed: payFlow.reason === 'left' })}
         onResume={() => payFlow?.sessionId && void runOnlinePayment(payFlow.sessionId)}
         onRetryFresh={() => void retryFresh()}
         onClose={dismissPayFlow}

@@ -54,6 +54,8 @@ export const STRINGS = {
     deliveryFee: 'Delivery Fee',
     minOrder: 'Min. order',
     branchClosedNotice: 'This branch is currently closed. You can browse, but ordering is disabled.',
+    allBranchesClosed: 'All branches are closed now',
+    allBranchesClosedNotice: 'All branches are closed now. Browse the menu, and order when a branch opens.',
 
     // menu / home
     searchPlaceholder: 'Search burgers, sides…',
@@ -113,21 +115,33 @@ export const STRINGS = {
     notifOrderUpdatesSub: 'Status of your orders (preparing, ready, delivered…)',
     notifPromos: 'Offers & promotions',
     // Offers are opt-IN since 2026-11-18 (CLAUDE.md §7): a new device registers
-    // with them off, and this toggle is the only way to turn them on. Between
+    // with them off. The customer turns them on here, or by saying yes when
+    // the consent screen asks (2026-12-28). Between
     // 2026-08-20 and that date it read "On by default — turn off anytime".
-    notifPromosSub: 'Occasional deals. Off unless you turn them on.',
+    notifPromosSub: 'Occasional deals. Turn them on or off anytime.',
     notifPermissionDenied: 'Notifications are blocked for this app. Enable them in your device settings, then try again.',
     // Consent screen (NotificationConsentModal). PROMPT mode comes before the OS
-    // prompt, and since offers became opt-IN (2026-11-18) it asks for order
-    // updates only and says where offers can be turned on. NOTICE mode is shown
+    // prompt and asks which the customer wants: orders and offers, or orders
+    // only (owner request 2026-12-28; offers stay opt-IN). OFFERS mode asks a
+    // customer already registered who was never asked. NOTICE mode is shown
     // once, and only for a device whose row really has offers on (see
     // shouldShowConsentNotice), so its text says they are on and where to turn
     // them off — true for exactly the devices that see it.
-    notifConsentTitle: 'Order updates',
-    notifConsentBody: 'We’ll let you know when your order is being prepared, is ready, or is on its way. Offers are off unless you turn them on in Profile › Notifications.',
+    // update message (features/update)
+    updateTitle: 'A new version is available',
+    updateBody: 'Update the app to get the latest improvements.',
+    updateNow: 'Update',
+    updateLater: 'Later',
+    notifConsentTitle: 'What should we notify you about?',
+    notifConsentBody: 'We can tell you when your order is being prepared, is ready, or is on its way. If you like, we can also send you our offers. You can change this anytime in Profile › Notifications.',
     notifConsentNoticeTitle: 'Order updates and offers',
     notifConsentNoticeBody: 'Notifications are on for this device: we’ll let you know when your order is being prepared, is ready, or is on its way, and send occasional offers. You can turn offers off anytime in Profile › Notifications.',
-    notifConsentAllow: 'Allow notifications',
+    notifConsentAll: 'My orders and offers',
+    notifConsentOrdersOnly: 'My orders only',
+    notifConsentOffersTitle: 'Would you like our offers?',
+    notifConsentOffersBody: 'We can send you Spicy Meal offers as notifications. You can turn them off anytime in Profile › Notifications.',
+    notifConsentOffersYes: 'Yes, send me offers',
+    notifConsentOffersNo: 'No, thanks',
     notifConsentNotNow: 'Not now',
     notifConsentOk: 'OK',
     notifConsentSettings: 'Notification settings',
@@ -181,7 +195,7 @@ export const STRINGS = {
     applyCoupon: 'Apply',
     couponApplied: 'Discount applied!',
     orderNotes: 'Notes for the kitchen',
-    notesPlaceholder: 'Add a note (e.g. extra spicy, no onions)',
+    notesPlaceholder: 'Add a note',
     useLoyalty: 'Redeem loyalty points',
     pointsAvailable: 'points available',
     loyaltyPickupOnly: 'Points are earned and redeemed on pickup orders only.',
@@ -250,12 +264,17 @@ export const STRINGS = {
     payStatusFailed: 'Failed',
     payStatusCancelled: 'Not completed',
     payStatusExpired: 'Expired',
+    payStatusUnavailable: 'Unavailable',
+    payStatusUnverified: 'Could not check',
     // In-app secure-payment WebView screen
     payScreenTitle: 'Secure Payment',
     payScreenLoading: 'Loading secure payment…',
     payScreenError: 'We couldn’t load the secure payment page. Please check your connection and try again.',
     payNotCompleted: 'Payment was not completed. You can continue or try again.',
     payContinue: 'Continue payment',
+    payLeaveTitle: 'Leave before the payment is complete?',
+    payLeaveBody: 'Your order is not sent until you pay. If you have already paid, stay here for a moment.',
+    payLeave: 'Leave',
     branchClosedError: 'This branch is closed. Please choose an open branch.',
     // receipt
     // 'orderPlaced' / 'orderPlacedSub' / 'orderRef' were REMOVED with Issue #94.
@@ -379,11 +398,13 @@ export const STRINGS = {
     delNoNotice: 'You won’t receive a separate confirmation message. You can contact support anytime to check the status of your request.',
 
     // status
-    status_received: 'Received',
+    // `received` is ours (we have the order) and `delivered` ends a pickup too, so
+    // neither may read as "collected" or "delivered" (owner request 2026-12-28).
+    status_received: 'We have your order',
     status_preparing: 'Preparing',
     status_ready: 'Ready',
     status_out_for_delivery: 'Out for delivery',
-    status_delivered: 'Delivered',
+    status_delivered: 'Completed',
     status_cancelled: 'Cancelled',
 
     // ---- Order-confirmation state machine (Issue #94) ----------------------
@@ -486,6 +507,8 @@ export const STRINGS = {
     deliveryFee: 'رسوم التوصيل',
     minOrder: 'الحد الأدنى',
     branchClosedNotice: 'هذا الفرع مغلق حالياً. يمكنك التصفح، لكن الطلب غير متاح.',
+    allBranchesClosed: 'جميع الفروع مغلقة الآن',
+    allBranchesClosedNotice: 'جميع الفروع مغلقة الآن. تصفّح القائمة، واطلب عند فتح أحد الفروع.',
 
     searchPlaceholder: 'ابحث عن برجر، مقبلات…',
     categories: 'التصنيفات',
@@ -537,13 +560,22 @@ export const STRINGS = {
     notifOrderUpdates: 'تحديثات الطلب',
     notifOrderUpdatesSub: 'حالة طلباتك (قيد التحضير، جاهز، تم التوصيل…)',
     notifPromos: 'العروض والترويجات',
-    notifPromosSub: 'عروض من حين لآخر. متوقفة ما لم تفعّلها بنفسك.',
+    notifPromosSub: 'عروض من حين لآخر. تقدر تشغلها أو توقفها متى ما حبيت.',
     notifPermissionDenied: 'الإشعارات محظورة لهذا التطبيق. فعّلها من إعدادات جهازك ثم حاول مرة أخرى.',
-    notifConsentTitle: 'تحديثات الطلبات',
-    notifConsentBody: 'سنُعلمك عندما يكون طلبك قيد التحضير أو جاهزاً أو في الطريق إليك. أما العروض فتبقى متوقفة ما لم تفعّلها من الملف الشخصي ثم الإشعارات.',
+    updateTitle: 'فيه إصدار جديد من التطبيق',
+    updateBody: 'حدّث التطبيق عشان توصلك آخر التحسينات.',
+    updateNow: 'تحديث',
+    updateLater: 'لاحقاً',
+    notifConsentTitle: 'وش تحب نرسل لك؟',
+    notifConsentBody: 'نقدر نبلغك أول ما يكون طلبك قيد التحضير أو جاهزاً أو في الطريق إليك، وإذا حبيت نرسل لك عروضنا أيضاً. تقدر تغيّر اختيارك في أي وقت من الملف الشخصي ثم الإشعارات.',
     notifConsentNoticeTitle: 'تحديثات الطلبات والعروض',
     notifConsentNoticeBody: 'الإشعارات مفعّلة على هذا الجهاز: سنُعلمك عندما يكون طلبك قيد التحضير أو جاهزاً أو في الطريق إليك، وسنرسل لك عروضاً من حين لآخر. ويمكنك إيقاف العروض في أي وقت من الملف الشخصي ثم الإشعارات.',
-    notifConsentAllow: 'السماح بالإشعارات',
+    notifConsentAll: 'طلباتي والعروض',
+    notifConsentOrdersOnly: 'طلباتي فقط',
+    notifConsentOffersTitle: 'تحب توصلك عروضنا؟',
+    notifConsentOffersBody: 'نرسل لك عروض سبايسي ميل كإشعارات على جوالك. وتقدر توقفها في أي وقت من الملف الشخصي ثم الإشعارات.',
+    notifConsentOffersYes: 'نعم، أرسلوا لي العروض',
+    notifConsentOffersNo: 'لا، شكراً',
     notifConsentNotNow: 'ليس الآن',
     notifConsentOk: 'حسناً',
     notifConsentSettings: 'إعدادات الإشعارات',
@@ -595,7 +627,7 @@ export const STRINGS = {
     applyCoupon: 'تطبيق',
     couponApplied: 'تم تطبيق الخصم!',
     orderNotes: 'ملاحظات للمطبخ',
-    notesPlaceholder: 'أضف ملاحظة (مثال: حار إضافي، بدون بصل)',
+    notesPlaceholder: 'أضف ملاحظة',
     useLoyalty: 'استبدال نقاط الولاء',
     pointsAvailable: 'نقطة متاحة',
     loyaltyPickupOnly: 'تُكتسب النقاط وتُستبدل في طلبات الاستلام فقط.',
@@ -649,12 +681,17 @@ export const STRINGS = {
     payStatusFailed: 'فشل',
     payStatusCancelled: 'لم يكتمل',
     payStatusExpired: 'منتهية',
+    payStatusUnavailable: 'غير متاح',
+    payStatusUnverified: 'تعذّر التحقق',
     // شاشة الدفع الآمن داخل التطبيق (WebView)
     payScreenTitle: 'الدفع الآمن',
     payScreenLoading: 'جارٍ تحميل صفحة الدفع الآمنة…',
     payScreenError: 'تعذّر تحميل صفحة الدفع الآمنة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.',
     payNotCompleted: 'لم يكتمل الدفع. يمكنك المتابعة أو المحاولة مرة أخرى.',
     payContinue: 'متابعة الدفع',
+    payLeaveTitle: 'هل تريد الخروج قبل إتمام الدفع؟',
+    payLeaveBody: 'لن يُرسل طلبك قبل إتمام الدفع. إذا كنت قد دفعت بالفعل، فانتظر هنا لحظات.',
+    payLeave: 'خروج',
     branchClosedError: 'هذا الفرع مغلق. الرجاء اختيار فرع مفتوح.',
     orderNumber: 'رقم الطلب',
     paymentStatus: 'الدفع',
@@ -766,11 +803,11 @@ export const STRINGS = {
     delUnavailable: 'حذف الحساب غير متاح في التطبيق حاليًا. يرجى التواصل مع الدعم لطلب الحذف.',
     delNoNotice: 'لن تصلك رسالة تأكيد منفصلة. يمكنك التواصل مع الدعم في أي وقت للاطلاع على حالة طلبك.',
 
-    status_received: 'تم الاستلام',
+    status_received: 'استلمنا طلبك',
     status_preparing: 'قيد التحضير',
     status_ready: 'جاهز',
     status_out_for_delivery: 'قيد التوصيل',
-    status_delivered: 'تم التوصيل',
+    status_delivered: 'مكتمل',
     status_cancelled: 'ملغي',
 
     // POS confirmation lifecycle (customer-facing). Short label + full message.

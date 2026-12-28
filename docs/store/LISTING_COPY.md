@@ -10,6 +10,18 @@ text and nothing else.
 >
 > **Flagged 2026-11-26: do not paste the "Payment" lines (full descriptions, both languages, and the release notes) while online payment is on.** The file's own reading (below) is that card payment is on, and read live 2026-11-24 `app_settings.online_payment_enabled` is `true`, so C-CASH is false. The text blocks are unchanged and are the owner's to rewrite; other claims the text makes that no longer match the app are listed, per sentence, in [`../legal/DRAFTS_STATE_REVIEW_20261126.md`](../legal/DRAFTS_STATE_REVIEW_20261126.md).
 >
+> **2026-12-28: the text on Google Play is not the text below.** Play holds a
+> shorter, Arabic-only listing (861 characters before this change), read from the
+> console that day. Two changes to it were sent for review on the owner's word,
+> after they read the Arabic; nothing else in it changed:
+>
+> - short description: «اطلب وجبتك من سبايسي ميل: استلام أو توصيل، وادفع نقدًا أو بالبطاقة.»
+>   (it ended «ودفع نقدي عند الاستلام.»);
+> - a second bullet under «الدفع»: «أو إلكترونيًا داخل التطبيق ببطاقة مدى أو Visa أو Mastercard، عبر صفحة Moyasar الآمنة.»
+>
+> If card payment is switched off again, take both out. Read the console before
+> pasting anything from this file over it.
+>
 > **The Arabic is engineering-drafted and has not had a native read.** The default
 > listing language is Arabic, so it is the version most customers see. Read it
 > before pasting.
@@ -31,7 +43,7 @@ against the Data Safety form and the privacy policy it links.
 | ID | Appears in | The claim | What must be true | Decided by |
 | --- | --- | --- | --- | --- |
 | **C-PICKUP** | short ar/en · full ar/en · release notes | points are earned on **pickup** orders | `app_settings.loyalty_pickup_only` is true | `place_order` / `compute_order_snapshot`; [`../LOYALTY.md`](../LOYALTY.md) §2 |
-| **C-CASH** | full ar/en · release notes | payment is **cash**, on pickup or delivery | `app_settings.online_payment_enabled` is false. **Flagged 2026-11-24: read live, it is `true`, so this claim's condition now fails; whether and how the listing text changes is the owner's decision (`OWNER_ACTIONS.md` §65), not decided here.** *Changed 2026-11-11: this column said "no payment provider is selected; the freeze holds". The owner chose Moyasar that day, so only the switch keeps this claim true* | CLAUDE.md §6 · PR #377 · [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) §47 |
+| **C-CASH** | full ar/en · release notes | payment is **cash**, on pickup or delivery | `app_settings.online_payment_enabled` is false. **Flagged 2026-11-24: read live, it is `true`, so this claim's condition now fails; whether and how the listing text changes is the owner's decision (`OWNER_ACTIONS.md` §65), not decided here.** **2026-12-28: card payment is live and stays on (`OWNER_ACTIONS.md` §103), and the next app build preselects it when the console default is Online, so the cash-only lines must change; replacement text is in `CARD_PAYMENTS_STORE_ANSWERS_DRAFT.md` §1.** *Changed 2026-11-11: this column said "no payment provider is selected; the freeze holds". The owner chose Moyasar that day, so only the switch keeps this claim true* | CLAUDE.md §6 · PR #377 · [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) §47 |
 | **C-VAT** | full ar/en | displayed prices **include VAT** | prices are VAT-inclusive as rendered | `previewTotals.ts` · `TotalsCard.tsx` |
 | **C-REDEEM** | full ar/en · release notes | points are redeemed **as a discount at checkout** | checkout offers the points switch on pickup, and the server uses points once at least `min_points_to_redeem` whole points fit the order (100 at 0.10 on 2026-11-14, so SAR 10.00 or more before points) | `place_order` / `compute_order_snapshot`; `previewTotals.ts`; [`../LOYALTY.md`](../LOYALTY.md) §1 |
 | **C-DELIVERY** | short ar/en · full ar/en | delivery is offered | delivery orders reach the POS | [`../LAZYWAIT.md`](../LAZYWAIT.md); live since 2026-08-27 |

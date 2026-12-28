@@ -1,17 +1,19 @@
 /** Profile hub: personal info, loyalty, preferences, social links and support. */
+import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import React from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
 import { AwardIcon, SignOutIcon } from '../../components/Icons';
 import { InstagramIcon, SnapchatIcon, TikTokIcon, WhatsAppIcon } from '../../components/SocialIcons';
 import { Screen } from '../../components/Screen';
-import { radius, space } from '../../design-system/generated/tokens';
+import { hitTarget, radius, space } from '../../design-system/generated/tokens';
 import { SelectableChip } from '../../design-system/ui/Chip';
 import { columnStyles } from '../../design-system/ui/ContentColumn';
 import { Notice } from '../../design-system/ui/Notice';
 import { RowChevron } from '../../design-system/ui/RowChevron';
 import { Text } from '../../design-system/ui/Text';
 import { useI18n } from '../../i18n/I18nProvider';
+import { whatsappLink } from '../../lib/supportContact';
 import { catalog as catalogApi } from '../../services/api';
 import { useAddressBook, useAuth, useCatalog } from '../../store';
 import { SignInPrompt } from '../auth/SignInPrompt';
@@ -21,9 +23,12 @@ import { useTheme, type ThemePreference } from '../../theme/ThemeProvider';
 import { makeStyles } from '../../theme/makeStyles';
 import { EditableName } from './EditableName';
 import { formatCount } from '../../design-system/generated/money';
+/** The installed build's own number, so it is right after every release. */
+const APP_VERSION = Constants.expoConfig?.version ?? '';
 const APPEARANCE: ThemePreference[] = ['system', 'light', 'dark'];
-// Official brand marks and the brand's own profiles. WhatsApp points at the
-// broadcast channel — the support number lives on the Legal & support screen.
+// Official brand marks and the brand's own profiles. WhatsApp opens a chat with
+// the number saved in the console's support settings (owner request 2026-12-28);
+// this link, the broadcast channel, is used only while no usable number is saved.
 const SOCIALS = [
   { key: 'instagram', label: 'Instagram', Icon: InstagramIcon, url: 'https://www.instagram.com/spicymeal/' },
   { key: 'snapchat', label: 'Snapchat', Icon: SnapchatIcon, url: 'https://snapchat.com/t/6I9ziooc' },
@@ -48,7 +53,8 @@ export function ProfileScreen() {
   const s = useStyles();
   const { profile, status, signOut } = useAuth();
   const addressBook = useAddressBook();
-  const { loyalty } = useCatalog();
+  const { loyalty, support } = useCatalog();
+  const whatsappChat = support?.whatsappEnabled ? whatsappLink(support.whatsapp) : null;
   // THE MOUNT-TIME SNAPSHOT IS NOT GOOD ENOUGH FOR THIS ONE.
   //
   // `CatalogProvider` loads settings once and its foreground refresh covers
@@ -183,7 +189,7 @@ export function ProfileScreen() {
           </Text>
           <View style={[s.socialRow, rtlRow]}>
             {SOCIALS.map((x) => (
-              <SocialButton key={x.key} label={x.label} icon={<x.Icon />} onPress={() => openUrl(x.url)} />
+              <SocialButton key={x.key} label={x.label} icon={<x.Icon />} onPress={() => openUrl(x.key === 'whatsapp' ? (whatsappChat ?? x.url) : x.url)} />
             ))}
           </View>
           <Text variant="title" heading={2} style={s.sectionTitle}>
@@ -224,7 +230,24 @@ export function ProfileScreen() {
             label={pick('Policies, privacy & contact', 'السياسات والخصوصية والتواصل')}
             onPress={() => router.push('/legal')}
           />
+          {signedIn ? (
+            <Pressable
+              onPress={onSignOut}
+              accessibilityRole="button"
+              accessibilityLabel={t('signOut')}
+              style={({ pressed }) => [s.signOut, rtlRow, pressed && s.pressed]}
+            >
+              <SignOutIcon size={16} color={colors.dangerInk} />
+              <Text variant="label" tone="danger">
+                {t('signOut')}
+              </Text>
+            </Pressable>
+          ) : null}
           {/*
+            Quiet since 2026-12-28 (owner request): a text link under sign-out, not
+            a full card. It stays on this screen, in plain words, with a full-size
+            touch target; do not move it deeper or hide it.
+
             Apple 5.1.1(v) requires account deletion to be EASILY FOUND. Until this
             row existed the only route was Profile -> "Policies, privacy & contact"
             -> a network-fetched list of nine legal documents -> "Account & privacy"
@@ -247,22 +270,13 @@ export function ProfileScreen() {
             exists to fix.
           */}
           {status === 'signed_in' ? (
-            <MenuRow
-              label={t('delAccount')}
-              subtitle={pick('Permanently delete your account', 'احذف حسابك نهائياً')}
-              onPress={() => router.push('/account/delete')}
-            />
-          ) : null}
-          {signedIn ? (
             <Pressable
-              onPress={onSignOut}
+              onPress={() => router.push('/account/delete')}
               accessibilityRole="button"
-              accessibilityLabel={t('signOut')}
-              style={({ pressed }) => [s.signOut, rtlRow, pressed && s.pressed]}
+              style={({ pressed }) => [s.deleteAccount, pressed && s.pressed]}
             >
-              <SignOutIcon size={18} color={colors.onEmber} />
-              <Text variant="button" tone="onEmber">
-                {t('signOut')}
+              <Text variant="caption" tone="secondary" style={s.deleteLabel}>
+                {t('delAccount')}
               </Text>
             </Pressable>
           ) : null}
@@ -273,7 +287,7 @@ export function ProfileScreen() {
             />
           ) : null}
           <Text variant="caption" tone="tertiary" align="center" style={s.version}>
-            {pick('Spicy Meal · v1.0.0', 'سبايسي ميل · الإصدار 1.0.0')}
+            {pick(`Spicy Meal · v${APP_VERSION}`, `سبايسي ميل · الإصدار ${APP_VERSION}`)}
           </Text>
         </View>
       </ScrollView>
@@ -376,14 +390,23 @@ const useStyles = makeStyles((c) => ({
   appearanceChip: { flex: 1, minHeight: 44, paddingHorizontal: space.s2 },
   signOut: {
     flexDirection: 'row' as const,
+    alignSelf: 'center' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     gap: space.s2,
-    backgroundColor: c.danger,
-    borderRadius: radius.md,
-    minHeight: 52,
-    paddingHorizontal: space.s4,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: c.appLine,
+    minHeight: hitTarget,
+    paddingHorizontal: space.s5,
     marginTop: space.s4,
   },
-  version: { marginTop: space.s5 },
+  deleteAccount: {
+    alignSelf: 'center' as const,
+    justifyContent: 'center' as const,
+    minHeight: hitTarget,
+    paddingHorizontal: space.s4,
+  },
+  deleteLabel: { textDecorationLine: 'underline' as const },
+  version: { marginTop: space.s2 },
 }));

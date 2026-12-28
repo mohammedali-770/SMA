@@ -648,8 +648,8 @@ published document wrong; update the document in the same action.
 
 - **OWNER DECISION** — support working hours. The line was omitted from `contact_support` rather than
   publishing a visible placeholder; it needs to be added once the hours are fixed.
-- **OWNER DECISION** — whether the support number 9200 31495 also accepts WhatsApp. Currently published as
-  a phone number only.
+- **DECIDED 2026-12-28** — the support number 9200 31495 is also the customers' WhatsApp number. The team
+  answers them in its own system (§100, step 5). The published documents still name it as a phone number only.
 - **OWNER DECISION** — `requires_acceptance` is `false` on all nine rows, so nothing is presented for
   acceptance at sign-up. A customer can order without ever being shown the terms or the privacy policy.
   Turning it on is a product change, not a content change.
@@ -3264,10 +3264,12 @@ customer-facing and two on staff tickets.** Read them in the same pass.
 
 - **The pickup `delivered` push title** (`push-dispatch`, `DELIVERED_PICKUP_COPY`):
   «تم الاستلام 🎉» ("Collected"), shown to a customer whose order was a pickup.
-  The body below it is the existing «بالهناء والشفاء! شكراً لطلبك من سبايسي ميل.»,
-  unchanged. A delivery customer keeps «تم التوصيل 🎉». This is live customer
-  messaging, so it shipped only with the `push-dispatch` deploy in §64 — **that
-  deploy is DONE (v15, 2026-11-24), so this title is live and its read is now overdue**;
+  The body below it is «بالعافية عليك! شكراً لطلبك من سبايسي ميل.» since the
+  `push-dispatch` deploy of §102, step 3, on 2026-12-28 (the owner chose the
+  phrase and named the message «تم الاستلام» himself on 2026-12-28, so this read is
+  **done**). A delivery customer keeps «تم التوصيل 🎉». This is live customer
+  messaging, so it shipped only with the `push-dispatch` deploy in §64 —
+  done as v15, 2026-11-24;
 - **`ملاحظة العميل / CUSTOMER NOTE`**, the label in front of a customer's own
   note on the kitchen ticket (`CUSTOMER_NOTE_LABEL`, `_shared/lazywait.ts`).
   Staff read it, not customers; check it reads as "the customer's note" and not
@@ -7925,20 +7927,220 @@ the webhook are live.
 4. **Done 2026-12-27 16:26:03 UTC:** its secret saved in our console. Events signed with it
    were refused (401) before that and accepted from 16:26:11 UTC on; those were till
    orders, not app orders, so none was marked paid.
-5. **See the first app order paid through the webhook.** The owner chose to watch real
-   orders instead of placing a test (2026-12-27). Expect the order to show paid within
-   seconds and the phone to get "Payment received".
-6. **Native read of the new Arabic message:** «تم استلام الدفع ✅» / «تم استلام دفعة طلبك.
-   شكراً لاختيارك سبايسي ميل.» It joins the list in §35.
+5. **Done 2026-12-27 18:40 UTC:** SM-2026-000126 was the first app order paid through the
+   webhook, marked paid here about 3 seconds after the event.
+6. **Done 2026-12-27:** the owner read the Arabic message and kept it: «تم استلام الدفع ✅» /
+   «تم استلام دفعة طلبك. شكراً لاختيارك سبايسي ميل.»
+
+## 96. Complete a paid order by itself after 45 or 90 minutes (2026-12-27)
+
+Owner decision, in the project chat: a pickup order completes 45 minutes after payment
+and a delivery order an hour and a half after it (2026-12-28).
+What it does and its rules: `LAZYWAIT.md`, *Completing a paid order*.
+
+1. **Done 2026-12-28:** #659 merged as `8f55376`.
+2. **Done 2026-12-28 05:03:36 UTC, on the owner's card choice naming it by version:**
+   `20261221120000` applied (live `20261228050336`). No deploy and no app update.
+3. **Done:** the job's first run (05:05 UTC) completed SM-2026-000123 to -000126, with no
+   message to their customers.
+
+To stop it: `select cron.unschedule('complete-paid-orders');`. Orders then wait for staff
+again. No rating, survey or thank-you message follows: the owner rejected that change
+(PR #660) on 2026-12-28.
 
 ## 98. No snooze checks while every branch is closed (2026-12-28)
 
 Owner request. What it does: `LAZYWAIT.md`, *Snoozed items*.
 
-1. ✅ **Merge the pull request:** #661, merged 2026-12-28 as `d976a93`.
-2. ✅ **Apply `20261223120000_lazywait_snooze_closed_pause`:** applied 2026-12-28 04:43:06 UTC
-   on your card choice. No deploy and no app update followed.
-3. **Check:** no `lazywait-snooze-sync` run between the last closing and 5 minutes before
-   the first opening, and one at that point (11:55 with the hours of 2026-12-28).
+1. **Done 2026-12-28:** merged.
+2. **Done 2026-12-28 04:43:06 UTC:** `20261223120000` applied (live `20261228044306`). No
+   deploy and no app update follow.
+3. **Done 2026-12-28, checked in the function log:** with every branch closed, no
+   `lazywait-snooze-sync` run started, and the first came at 11:55, 5 minutes before the first
+   opening. Five earlier runs (07:52, 08:22, 08:52, 09:22, 11:21) fall in the two periods when
+   the test branch "###" was open (07:51 to 09:41 and 11:20 to 11:31). Any open branch counts,
+   the test branch included.
 
 The saving is requests, not money: about 1,000 a month of the plan's 100,000.
+
+## 99. Browse the menu while every branch is closed (2026-12-28)
+
+Owner report: with no branch open, a customer could not see the menu or use the app.
+What changed: `ORDER_CONFIRMATION_FLOW.md`, the order-type gate. App code only: no
+migration and no deploy of a function.
+
+1. **Merge the pull request:** your word. The web build at `/app` updates with it.
+2. **EAS build and store release:** your word, separately. Phones on version 1.0 keep the
+   old behaviour until they update; no server change can remove that pop-up from them.
+3. **Native read of the new Arabic:** «جميع الفروع مغلقة الآن» and «جميع الفروع مغلقة الآن.
+   تصفّح القائمة، واطلب عند فتح أحد الفروع.»
+
+## 100. App notes for the release after 1.0 (2026-12-28)
+
+Five owner notes on version 1.0, in one pull request. Customers get the app half only in
+the next EAS build.
+
+- **My addresses:** two equal buttons on every card; "Make default" moved to the header.
+- **Profile:** Snapchat's logo has its black outline; WhatsApp opens a chat with
+  the console's support WhatsApp number instead of the broadcast channel; sign-out is a small button and account
+  deletion a text link under it. Apple requires deletion to be easy to find, so it stays on
+  this screen (`APP_STORE_SUBMISSION.md`). The version line reads the build's own number.
+- **Offers are asked about, not assumed** (CLAUDE.md §7). Offers stay off until the
+  customer says yes.
+- **My Orders:** the third tab is **Completed**, for pickup and delivery alike. The labels
+  "Received" and "Delivered" became "We have your order" and "Completed". What moves an
+  order there is §96.
+- **"A new version is available":** Update, or Later, which is quiet for a day. The app
+  reads `https://app.spicymeal.com.sa/app-version.json` (`public/app-version.json`) once per
+  launch. **Version 1.0 has no such check**, so its customers are never asked; the message
+  works from the next version on.
+
+1. **Merge the pull request:** your word. The web build at `/app` updates with it.
+2. **EAS build and store release:** your word, separately. Raise `version` in
+   `apps/mobile/app.json` first; the build is refused by the App Store otherwise.
+3. **After each store shows the new release,** raise that platform's number in
+   `public/app-version.json` and merge it. Never before, or customers are sent to a store
+   that still has the old version.
+4. **Check on a phone:** the offers question on a new install and on an upgrade from 1.0,
+   and both store links.
+5. **WhatsApp messages sent to 9200 31495: the owner confirmed on 2026-12-28 that the team has a
+   system that receives and answers them.** The owner chose this number for
+   the button on 2026-12-28. It is already the live support WhatsApp setting, and it is
+   registered on the WhatsApp Business Platform under the Spicy Meal name, so nothing has to
+   be saved in the console. The link rule accepted mobiles only; it now accepts a Saudi 9200
+   number too (`normalizeSaudiWhatsApp`). **A platform number has no phone behind it:** the
+   only app seen subscribed to its events is `SpicyMealWA`, which has a callback address
+   that was not readable. It does not appear to be ours: `whatsapp-webhook` logged no call in
+   24 hours in which 17 sign-in codes were sent (it would ignore customer messages anyway).
+   **Still to check:** after the merge, tap the button on a phone, send a message, and see it
+   arrive in that system. The link could not be opened from the build environment.
+6. **Native read of the new Arabic** (it joins §35): keys `notifConsent*`, `update*`,
+   `status_received` and `status_delivered` in `apps/mobile/src/i18n/strings.ts`.
+
+## 101. Sales from "You might also like" (2026-12-28)
+
+Owner request: how many riyals the cart's suggestion strip brings in. **Orders placed before
+the new app version cannot be counted**, because nothing recorded where an item came from.
+
+The console's Reports page has a seventh report, *Sales from "You might also like"*: the
+total, the number of orders and items, and each item, by period and branch, with the CSV
+export. It counts completed orders at the line price, VAT included, before coupon and points
+discounts. An item counts when the customer added it from the strip, directly or through the
+product page the strip opened.
+
+1. **Done 2026-12-28:** the database file, #666, merged as `715d456`.
+2. **Done 2026-12-28 05:33:46 UTC, on the owner's card choice naming it by version:**
+   `20261224120000` applied (live `20261228053346`). No deploy follows.
+3. **Done 2026-12-28:** the app and console change, #665, merged as `00b4227` after step 2.
+4. **EAS build:** phones start recording with the next app release.
+5. **Check:** order an item from the strip in the new version, complete the order, and see it
+   in the report.
+
+## 102. Order messages follow Lazywait (2026-12-28)
+
+Owner request. What each message waits for, and the rules: `LAZYWAIT.md`, *Order status from
+Lazywait*. The owner chose «بالعافية عليك» in place of the old phrase in the delivered and
+collected messages, on a card, the same day.
+
+Steps 1 to 3 were done on one card choice naming all of them.
+
+1. **Done 2026-12-28:** #668 merged as `84e54e6`.
+2. **Done 2026-12-28 05:50:35 UTC:** `20261225120000_pos_order_status` applied. It changed no
+   order and sent nothing.
+3. **Done 2026-12-28:** `push-dispatch` v22 (05:53 UTC, the new phrase),
+   `lazywait-payment-sync` v2 (05:57 UTC, the steps are live from here) and
+   `lazywait-webhook` v17 (06:01 UTC) deployed, `verify_jwt` false on all three, every file
+   read back byte-identical. No order had come in yet, so no step has been seen on a real
+   order: that is step 6.
+4. **In Lazywait, *Modules & Webhooks*, *Orders*:** add `order.updated` and `order.completed`
+   beside `order.paid`, after step 3. Before it, each till order would leave a log row here. The
+   link works without them, up to about 2 minutes later.
+5. **In Lazywait, *Modules & Webhooks*, *Driver App*:** add a webhook with both events and the
+   same callback URL as the *Orders* one, authentication "None (signature only)". Then save the
+   secret it shows, once, in our console: *Integrations*, *Lazywait*, *Driver App Webhook
+   Secret*. Only after step 3. It makes "Delivered" arrive in seconds instead of up to about
+   2 minutes.
+6. **Check with one pickup and one delivery order.** Mark them ready, and pick up and deliver the
+   second in the drivers' app.
+7. **Tell the branches and drivers.** A step nobody marks in Lazywait sends no message.
+
+**Two effects to know.** A pickup order paid at the branch completes at
+the payment, even when the food is not ready yet, and can no longer be cancelled in the
+console. And an order leaves "received" about 30 seconds after it is placed: check the published
+cancellation policy, if it still lets customers ask to cancel only while an order is
+"Received", against that.
+
+To stop the steps: deploy the previous `lazywait-payment-sync`. Payments keep working.
+
+## 103. Moyasar live: what is done and what is left (2026-12-28)
+
+This continues §47 and replaces its open steps 47.10 to 47.15.
+
+| # | Step | Who | State |
+| --- | --- | --- | --- |
+| 1 | Live keys saved, payment row in `live` mode and enabled | owner | done 2026-12-28 06:05 UTC; Test connection answered "Connection OK" |
+| 2 | Fixed-IP proxy (47.10 to 47.12) | nobody | not bought: the live key was accepted, and the owner reports the account needs no Allowed IPs list. Whether `MOYASAR_PROXY_URL` is set was not read |
+| 3 | Live webhook, with its password saved in the console | owner | done; first event accepted 06:09:38 UTC. Replaced at 06:28 UTC by a new webhook with a new password, which accepted a real payment at 06:30:44. The refusals logged that morning came from an older webhook pointing here, not from the live one (`PAYMENTS.md` §1). The owner deleted the old ones at 06:36 UTC; not yet confirmed by a later event |
+| 4 | Publish `payment_policy` 2.1, `cancellation_refund_policy` 2.1, `terms_conditions` 2.1 and `privacy_policy` 2.4, both languages, effective 2026-12-28 | Claude, on the owner's choice "Publish as written" | done; each row reads back identical to the approved text, the other five rows unchanged |
+| 5 | Rebuild the public legal page: merge this record with the line `Vercel-Build: force` | owner's word | done 2026-12-28 (#672); `/privacy` shows the 28 December 2026 text |
+| 6 | Delete `PAYMENT_ALLOW_TEST_CHECKOUT` and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` in Supabase, Edge Functions, Secrets | owner | done, by the owner's word 06:17 UTC; not readable from here |
+| 7 | Turn Online Payment on at a quiet time | owner, in the console | done; read back on at 06:20:27 UTC. On the owner's card choice "Keep it on" (06:36 UTC) it stays on when branches open; the store answers (step 10) follow right after instead of before |
+| 8 | One small real payment from the owner's phone: order paid, on the kitchen ticket, one `payment_records` row | owner pays, Claude checks | done: `SM-2026-000127` (06:21 UTC) and `SM-2026-000128` (06:30 UTC), 1 SAR each by mada at the test branch, both paid and synced to Lazywait. How the printed ticket shows the payment was not checked |
+| 9 | Cancel that order in the console and see the automatic refund reach Refunded. Do not also refund it by hand | owner cancels, Claude checks | done: both refunded in full on the first attempt, at 06:25:04 and 06:35:03 UTC |
+| 10 | App Store and Play payment answers, then the listing's cash-only text | Claude in the owner's browser, on their word | App Store privacy answer published 2026-12-28. Play Data safety and the Play listing text (short line and payment bullet, `store/LISTING_COPY.md`) sent for Google's review the same day; after approval they need a Publish click. Open: that click, and the App Store description, which Apple unlocks only with the next version |
+
+If the refund in step 9 does not finish, turn Online Payment off and use the
+fallback wording in decision D7 of
+`legal/CANCELLATION_REFUND_POLICY_CARD_PAYMENTS_DRAFT.md`.
+
+**How the open wording decisions in the drafts were settled.** The owner read
+the final text, in both languages, and approved it:
+
+- Methods: mada, Visa and Mastercard, with Apple Pay and Samsung Pay "where the
+  payment page shows them". STC Pay, SADAD and American Express were not seen on
+  the account and are not ruled out: look at the payment page in step 8.
+- Refunds of card payments go to the card only (D4). A paid pickup order nobody
+  collects is not refunded (D5). Contact us if a refund is not finished 2 days
+  after it appears (D8). No time limit is promised for refunds made by hand (D3).
+- Points spent on an online order shown as "Order not placed" come back
+  automatically (D9), which has been true since `20261208120000`.
+- Versions are minor ones: 2.1, and 2.4 for the privacy policy (D6).
+- The privacy policy says that deleting an account does not delete Moyasar's own
+  record. Counsel has not reviewed the retention wording.
+
+## 104. App version 1.1.0: test build, then the stores (2026-12-28)
+
+Owner decision, 2026-12-28, on a card: start the test build today; nothing is sent
+for store review until the owner has tried the build on phones and approved it.
+
+**What 1.1.0 holds, all merged:** the menu while every branch is closed (§99), the
+Android navigation fix and live payment methods (§94), the release notes of §100,
+suggestion sales recording (§101), the support WhatsApp button, the menu spacing,
+cart bar, header and launch intro (#653), and the order-confirming and payment
+screens (#674, `PAYMENTS.md`).
+
+1. **Version raised to 1.1.0** in `apps/mobile/app.json`: this pull request. Your
+   word to merge.
+2. **Test build:** started from the Actions tab, *EAS Build (mobile)*, after step 1.
+   Each start is its own approval. A `production` iOS build is uploaded to
+   TestFlight by the workflow, where internal testers install it; Apple does not
+   review an internal TestFlight build. An Android `preview` build is an APK
+   installed from its link; it is not the bundle Play receives.
+3. **Try it on an iPhone and an Android phone.** The list:
+   - Android, with *Don't keep activities* on in Developer options: leave the app,
+     return, and press **Sign in** (§94 step 3).
+   - A new install and an upgrade over 1.0: the offers question (§100 step 4).
+   - The WhatsApp button in Profile: send a message and see it arrive (§100 step 5).
+   - With every branch closed: the menu opens (§99).
+   - A card payment: the loading picture, the question before leaving the payment
+     page, and the order-confirming screen. A real payment is a §5 action.
+   - An item from "You might also like", then the console report (§101 step 5).
+   - The launch intro after the system splash, in light and dark.
+4. **Arabic still without a native read:** the two closed-branches lines (§99 step
+   3) and the keys in §100 step 6, plus `payLeaveTitle`, `payLeaveBody`, `payLeave`,
+   `payStatusUnavailable` and `payStatusUnverified`.
+5. **Send to the stores:** your word, per store. The App Store description still
+   says cash only and can change only with a new version; Play's approved text and
+   Data safety form wait unpublished in Play Console (§103 step 10).
+6. **After each store shows 1.1.0,** raise that platform's number in
+   `public/app-version.json` (§100 step 3).

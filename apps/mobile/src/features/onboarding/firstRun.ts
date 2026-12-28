@@ -6,9 +6,9 @@
  *
  *  1. NOTIFICATIONS — once, on the first run after sign-in, the in-app consent
  *     screen is offered, and the OS notification prompt follows only if the
- *     customer taps Allow there (`firstRunNotificationStep`). The screen says
- *     what the grant is for — order updates — and that offers stay off unless
- *     turned on in Profile, which the OS dialog cannot say.
+ *     customer allows them there (`firstRunNotificationStep`). The screen
+ *     asks what they want, orders and offers or orders only, which the OS
+ *     dialog cannot.
  *     Location is NOT asked here: it is asked where it is used, on the pickup
  *     tab and at "Use my location" on the delivery map.
  *
@@ -49,9 +49,9 @@ export function shouldRequestFirstRunPermissions(state: FirstRunState, signedIn:
  * What the first run does about notifications.
  *
  * `offer_consent`: show the in-app consent screen. The OS prompt is raised only
- * from its Allow button, so the one ask iOS allows is never spent on someone
- * who has not read what they are allowing — order updates, with offers off
- * unless turned on in Profile (opt-IN since 2026-11-18, CLAUDE.md §7).
+ * from its two Allow buttons, so the one ask iOS allows is never spent on
+ * someone who has not read what they are allowing. Offers are on only behind the
+ * button that names them (opt-IN since 2026-11-18, CLAUDE.md §7).
  *
  * `nothing`, whenever there is nothing honest to ask:
  *  - not signed in, already spent on this device, or the push kill switch off;

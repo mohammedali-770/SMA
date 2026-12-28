@@ -1,5 +1,9 @@
 # Cancellation & Refund Policy: refunds of online card payments (draft)
 
+> **PUBLISHED 2026-12-28** with the open decisions settled as recorded in
+> [`OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) §103. The live row is the current
+> text; this file is kept as the record of how it was drafted.
+
 > **State note, 2026-12-16 (audit item 21, finding HB4; it supersedes the
 > 2026-11-26 note below and the publishing plan wherever they disagree.
 > Nothing in this file has been published).**

@@ -19,7 +19,7 @@
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { color, space } from '../../design-system/generated/tokens';
 import { Button } from '../../design-system/ui/Button';
@@ -30,9 +30,9 @@ import {
   recoverPendingSession,
 } from '../../features/checkout/pendingSession';
 import { pendingSessionStoreFor } from '../../features/checkout/pendingSessionStore';
+import { PaymentMotion } from '../../features/checkout/view/PaymentMotion';
 import { useAuth, useCart } from '../../store';
 import { makeStyles } from '../../theme/makeStyles';
-import { useThemeColors } from '../../theme/ThemeProvider';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -44,7 +44,6 @@ function uuidParam(v: string | string[] | undefined): string {
 
 export default function PaymentReturnRoute() {
   const styles = useStyles();
-  const colors = useThemeColors();
   const params = useLocalSearchParams<{ session?: string; order?: string }>();
   const { pick } = useI18n();
   const cart = useCart();
@@ -100,7 +99,8 @@ export default function PaymentReturnRoute() {
 
   return (
     <View style={styles.root}>
-      <ActivityIndicator size="large" color={colors.ember} />
+      {/* The same motion as the payment page's loader (owner, 2026-12-28). */}
+      <PaymentMotion size={1.25} />
       <Text variant="heading" align="center">
         {pick('Confirming your payment…', 'جارٍ تأكيد الدفع…')}
       </Text>

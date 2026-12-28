@@ -59,7 +59,20 @@ describe('the payment page never leaves the customer on a spinner', () => {
   });
 
   it('shows Try again / Close on a timeout as on a load error', () => {
-    expect(page).toContain('{failed || timedOut ? (');
+    expect(page).toContain('const stuck = failed || timedOut;');
+    expect(page).toContain('{stuck ? (');
+  });
+
+  it('Close and Android back ask before leaving, except when the page did not load', () => {
+    const close = page.match(/const requestClose = \(\) => \{([\s\S]*?)\n  \};/)?.[1] ?? '';
+    expect(close).toContain("if (stuck) finish('dismissed');");
+    expect(close).toContain('else setAsking(true);');
+    expect(page).toContain('onPress={requestClose}');
+    const back = page.match(/addEventListener\('hardwareBackPress', \(\) => \{([\s\S]*?)\n    \}\);/)?.[1] ?? '';
+    expect(back).toContain('requestCloseRef.current()');
+    expect(back).not.toContain('finish(');
+    // In the question itself, Android back means stay.
+    expect(page).toContain('onRequestClose={() => setAsking(false)}');
   });
 
   it('a page that paints late replaces the message, and Try again re-arms the wait', () => {
@@ -71,10 +84,14 @@ describe('the payment page never leaves the customer on a spinner', () => {
 });
 
 describe('remembered payment method', () => {
-  it('is applied once, through rememberedPreselection, never over a choice already made', () => {
-    expect(screen).toContain('rememberedPreselection(payment, rememberedMethod, Platform.OS)');
+  it('is applied once, through initialPreselection, never over a choice already made', () => {
+    expect(screen).toContain('initialPreselection(payment, rememberedMethod, Platform.OS)');
     expect(screen).toContain('setPaymentMethod((prev) => prev ?? preselect)');
     expect(screen).toContain('rememberAppliedRef.current = true');
+  });
+
+  it('waits until this account\'s memory has been read, so a cash customer is not moved to online', () => {
+    expect(screen).toContain('if (rememberAppliedRef.current || !userId || rememberedFor !== userId) return;');
   });
 
   it('is saved per account when the customer places an order', () => {
@@ -98,4 +115,15 @@ describe('checkout timeline report', () => {
   it('reports at most once per checkout', () => {
     expect(screen).toContain('if (!tl || !tl.claimReport()) return;');
   });
+});
+
+describe('every payment wait shows the same picture', () => {
+  it.each(['app/payment/checkout.tsx', 'app/payment/return.tsx', 'features/checkout/view/PaymentStatusDialog.tsx'])(
+    '%s draws PaymentMotion and no bare spinner',
+    (rel) => {
+      const src = code(rel);
+      expect(src).toContain('<PaymentMotion');
+      expect(src).not.toContain('ActivityIndicator');
+    },
+  );
 });

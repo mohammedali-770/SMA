@@ -39,6 +39,26 @@ Other documents:
 
 ## 1. Live state, read-only, 2026-11-11
 
+> **Updated 2026-12-28, the newest read: Moyasar is connected in LIVE mode and
+> online payment is ON (read 06:20 UTC).** The owner saved the live keys (06:05 UTC) and
+> Test connection answered "Moyasar accepted the live key. Connection OK." So
+> no fixed-IP proxy service was bought (the owner reports the account needs no
+> Allowed IPs list; whether `MOYASAR_PROXY_URL` is set was not read). Two
+> live 1 SAR mada payments were confirmed and each was refunded automatically
+> after the order was cancelled. The live webhook is Active in
+> Moyasar and its first event was accepted (06:09 UTC). The four customer
+> documents now name Moyasar and card payment. The live account is shared with
+> the Lazywait App: do not regenerate its key, and do not save an Allowed IPs
+> list, without telling Lazywait first. The owner's screenshots show mada, Visa,
+> Mastercard, Apple Pay and Samsung Pay payments on it. What remains is
+> in `OWNER_ACTIONS.md` §103.
+>
+> **Reading webhook refusals.** Moyasar sends every event to every webhook on the
+> account. A `secret token mismatch` row in `integration_sync_logs` can come from
+> an old webhook that also points here, and an accepted payment event writes no
+> row there. Read the status codes in `function_edge_logs` before concluding
+> that the live webhook is broken.
+>
 > **Updated 2026-12-16, read live 04:52 UTC (read-only): `app_settings.online_payment_enabled`
 > is `true`, and the four customer documents are unchanged and say cash
 > only:** `payment_policy` v2.0 (effective 2026-08-18, last updated
@@ -634,7 +654,7 @@ twice.
 | `payment-verify` answers | App shows | Session |
 | --- | --- | --- |
 | `paid` (with order id) | the receipt | cleared |
-| `pending` | "Payment is still pending." (or "Payment was not completed. You can continue or try again." after the customer closed the page) | kept |
+| `pending` | "Payment is still pending." (or "Payment was not completed. You can continue or try again.", labelled "Not completed", after the customer closed the page; Check again keeps that wording) | kept |
 | `pending` with `processing: true`, or `paid` without an order id yet | "Your payment is being processed. Please don't pay again…", checked again by itself; no way to pay | kept |
 | `failed` | the server's message, for example "Your payment was declined…" | cleared |
 | `cancelled` | "Payment was not completed." | cleared |
@@ -712,8 +732,18 @@ field.
 
 ### After a failed payment, and choosing the method (2026-11-19)
 
+An error is not labelled "Failed" (owner, 2026-12-28): it reads "Unavailable"
+when card payment is off, and "Could not check" otherwise.
+
 The dialog's actions depend on the state:
 
+- **Opening or verifying:** none, and Android back does nothing (owner,
+  2026-12-28: a Cancel there invites leaving in the middle of a payment). Before
+  that a customer who cancelled while the page was being prepared could still
+  have it open over them a moment later. The app waits 30 s for each call
+  (`PAYMENT_CALL_TIMEOUT_MS`, `paymentCallTimeout.ts`), then shows the error state
+  with Try again, Contact support and Close. It keeps the saved checkout, so Try
+  again reuses the same invoice, and a late answer is dropped.
 - **`failed`, `cancelled` or `expired`:** Try again, **Pay in cash instead**
   (only while cash is offered), Contact support and Close.
 - **`processing`:** Check again, Contact support and Close. Nothing that pays.
@@ -745,7 +775,12 @@ localized copy (offline, timeout, or the fallback) and the detail goes to Sentry
   2026-09-14 reason for "nothing preselected": cash is a promise to have money
   ready, while a preselected card commits the customer to nothing, because
   Moyasar's page still needs them.
-- An admin default is still never a preselection.
+- **An admin default of Online is preselected** for a customer with nothing
+  remembered (owner decision 2026-12-28, `initialPreselection`). A customer who
+  last chose cash still gets nothing preselected, and a default of Cash or Auto
+  preselects nothing. The app waits until the remembered choice has been read.
+  It reaches customers in the next EAS build; version 1.0 ignores the setting.
+  The setting itself is the owner's, in the console under Settings, Payments.
 - The memory is applied once, and never over a choice made on the screen.
 
 **Step timings.**
@@ -975,6 +1010,14 @@ rotates the key, so the old lookup never sees changed inputs under one key, and
 its total check catches a resumed checkout; against an unmigrated server it
 behaves as today otherwise. No Edge Function changes.
 
+### The suggestion list sent beside a checkout (2026-12-28)
+
+Just before checkout opens a session or places a cash order, the app sends
+`record_order_suggestions` the lines added from "You might also like", under the same
+idempotency key. **It is not a payment step.** The call is not awaited, its failure is
+ignored, and nothing in the session, the charge, the total or the key depends on it. A card
+order is later matched to its list through its checkout session (`MIGRATIONS.md` §101).
+
 ## 5. The app's payment WebView
 
 One transport. The hosted page always opens in the in-app WebView
@@ -1005,6 +1048,19 @@ JavaScript, and keeps `setSupportMultipleWindows={false}`.
 the screen shows the load-error message with Try again and Close. Measured first
 paints take about 1–2 s. A page that paints after the timeout replaces the
 message. Try again restarts the wait.
+
+**Leaving asks first (owner, 2026-12-28).** Close and Android back open a
+question, "Leave before the payment is complete?", with Continue payment and
+Leave. The page keeps running behind it, so a payment that completes meanwhile
+still hands back to checkout. Leave settles as before: the server verify decides.
+When the page did not load, Close leaves at once.
+
+**The loading picture (owner, 2026-12-28).** While the page is prepared, loads,
+or the payment is verified, `PaymentMotion` shows the mascot tapping a bank card
+whose padlock snaps shut. It never shows a tick or a success colour, because
+nothing is known to be paid yet. With Reduce Motion on it is still. The
+screen a customer lands on when the return link is opened from outside the app
+(`app/payment/return.tsx`) shows the same picture.
 
 **The amount is not repeated in our header.** `payment-initiate` does not
 return it, and the checkout screen's figure is a preview. Moyasar's page shows

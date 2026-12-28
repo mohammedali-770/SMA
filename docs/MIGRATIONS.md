@@ -16,9 +16,29 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
-> - **Current position 2026-12-28, AFTER the apply: 190 repository files / 196 live
->   history rows / 0 unapplied on the default branch.** `20261223120000` applied
->   04:43:06 UTC (live `20261228044306`, row 153, §100). No deploy. The bullet below is
+> - **Current position 2026-12-28 (latest), AFTER the apply: 193 repository files / 199
+>   live history rows / 0 unapplied.** `20261225120000` applied 05:50:35 UTC (live
+>   `20261228055035`, row 155, §102). Three deploys followed. The bullet below is the
+>   earlier position.
+> - **Amended 2026-12-28 (order status from Lazywait): one more unapplied,
+>   `20261225120000_pos_order_status`** (row 155, §102), written, validated and awaiting
+>   approval. 193 repository files / 198 live history rows, read live 2026-12-28. The
+>   bullet below is the earlier position.
+> - **Current position 2026-12-28 (later), AFTER the apply: 192 repository files / 198
+>   live history rows / 0 unapplied.** `20261224120000` applied 05:33:46 UTC (live
+>   `20261228053346`, row 154, §101). No deploy. The bullet below is the earlier position.
+> - **Amended 2026-12-28 (suggestion sales): ONE unapplied,
+>   `20261224120000_suggestion_sales`** (row 154, §101), written, validated and awaiting
+>   approval. 192 repository files / 197 live history rows, read live 2026-12-28:
+>   `20261221120000` is applied (live `20261228050336`). The bullet below is the earlier
+>   position.
+> - **Current position 2026-12-28, AFTER the apply: 191 repository files / 197 live
+>   history rows / 0 unapplied.** `20261221120000` applied 05:03:36 UTC (live
+>   `20261228050336`, row 151, §98). No deploy. The bullet below is the earlier position.
+> - **Amended 2026-12-28 (completing paid orders): ONE unapplied,
+>   `20261221120000_complete_paid_orders`** (row 151, §98), written, validated and
+>   awaiting approval. 191 repository files / 196 live history rows, read live
+>   2026-12-28: `20261223120000` is applied (live `20261228044306`). The bullet below is
 >   the earlier position.
 > - **Amended 2026-12-28 (snooze checks while closed): ONE unapplied,
 >   `20261223120000_lazywait_snooze_closed_pause`** (row 153, §100), written, validated
@@ -2178,7 +2198,10 @@ production.
 | 148 | 20261218120000 | lazywait_snooze_webhook | `88ac0f37ba08` | 20261227074419 | lazywait_snooze_webhook | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 07:44:19 UTC on the owner's card choice naming it by version; stored statement and both bodies equal the merged file; job 15 kept active, now every minute.** Owner request 2026-12-27. Adds the closed one-row table `lazywait_snooze_sync_state`, `run_lazywait_snooze_sync_if_due()` and `request_lazywait_snooze_sync()` (both `service_role` only), and re-points the cron job `lazywait-snooze-sync` at the first, every minute. Redefines nothing; four functions asserted unmoved, the money path among them. §95. |
 | 149 | 20261219120000 | branch_hours_open_close | `951c693e39f1` | 20261227104645 | branch_hours_open_close | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 10:46:45 UTC on the owner's card choice naming it by version; stored statement equals the merged file; job 16 active, every minute; no branch changed at the apply.** Owner request 2026-12-27. Adds the closed table `branch_schedule_state`, `branch_is_within_hours(uuid, timestamptz)` and `apply_branch_schedule(timestamptz)` (both `service_role` only), the trigger `branches_manual_open_close` and the cron job `branch-hours-open-close` (every minute). Rewrites the comment on `branch_working_hours`. **Moves `branches.is_active` as it applies.** Redefines no function; the money path is asserted unmoved. §96. |
 | 150 | 20261220120000 | pos_payment_status | `19137d2dcde2` | 20261227150505 | pos_payment_status | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 15:05:05 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply; job 17 switched on at 15:16:55 UTC.** Owner request 2026-12-27. Adds the closed table `pos_payment_checks`, `pos_payment_checks_due()`, `claim_pos_payment_checks(integer)`, `record_pos_payment(uuid)`, `run_pos_payment_sync_if_due()` and `request_pos_payment_check(text)` (all `service_role` only), and the cron job `lazywait-payment-sync` (every minute), created INACTIVE. Redefines nothing; four functions asserted unmoved, the money path among them. §97. |
-| 153 | 20261223120000 | lazywait_snooze_closed_pause | `cd505ad70b76` | 20261228044306 | lazywait_snooze_closed_pause | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 04:43:06 UTC on the owner's card choice naming it by version; stored statement equals the merged file.** Owner request 2026-12-28. Adds `lazywait_snooze_checks_wanted(timestamptz)` (`service_role` only) and redefines `run_lazywait_snooze_sync_if_due()` to start nothing while it is false. Pre-image `md5(prosrc)` `ec7ba7be…`. Four functions asserted unmoved, the money path among them. No deploy. §100. |
+| 151 | 20261221120000 | complete_paid_orders | `c4bc30ba625f` | 20261228050336 | complete_paid_orders | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 05:03:36 UTC on the owner's card choice naming it by version; stored statement equals the merged file; the job's first run (05:05 UTC) completed four orders.** Owner decision 2026-12-27. Adds `complete_paid_orders()` (`service_role` only) and the cron job `complete-paid-orders` (every 5 minutes), created ACTIVE: its first run completes the paid orders already waiting. Redefines nothing; four functions asserted unmoved, the money path among them. No deploy. §98. |
+| 153 | 20261223120000 | lazywait_snooze_closed_pause | `cd505ad70b76` | 20261228044306 | lazywait_snooze_closed_pause | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 04:43:06 UTC; stored statement equals the merged file.** Owner request 2026-12-28. Adds `lazywait_snooze_checks_wanted(timestamptz)` (`service_role` only) and redefines `run_lazywait_snooze_sync_if_due()` to start nothing while it is false. Pre-image `md5(prosrc)` `ec7ba7be…`. Four functions asserted unmoved, the money path among them. No deploy. §100. |
+| 154 | 20261224120000 | suggestion_sales | `3a4247bcff95` | 20261228053346 | suggestion_sales | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 05:33:46 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no row written.** Owner request 2026-12-28. Adds the closed table `order_suggestion_lines`, `record_order_suggestions(uuid, jsonb)` (the signed-in customer's own list) and `admin_suggestion_sales(timestamptz, timestamptz, uuid)` (`is_staff()` inside). Redefines nothing; four functions asserted unmoved, the money path among them. No deploy. §101. |
+| 155 | 20261225120000 | pos_order_status | `8e45b5a7d364` | 20261228055035 | pos_order_status | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 05:50:35 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply.** Owner request 2026-12-28: the order status follows Lazywait. Redefines `pos_payment_checks_due()` and `request_pos_payment_check(text)`, adds `record_pos_order_state(uuid, text, boolean)`, and the cron job `lazywait-payment-sync` ticks every 30 seconds. Changes no order and sends nothing by itself. Seven functions asserted unmoved, the money path among them. Three deploys followed the same day. §102. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13226,7 +13249,40 @@ chain (189 migrations, 128 suites). Ten mutants of the functions were each caugh
 
 **Rollback** is in the file's header. Orders already marked paid stay paid.
 
+## 98. A paid order completes itself after payment, pickup 45 minutes and delivery 90 — APPLIED 2026-12-28 (ledger row 151)
+
+`20261221120000_complete_paid_orders`, sha256 `c4bc30ba625f5a7d47a79576fa7824bda8e147c9b443c1942ef92565f8a79c39`.
+Owner decision 2026-12-27. What it does and its rules: `docs/LAZYWAIT.md`, *Completing a
+paid order*. Steps: `docs/OWNER_ACTIONS.md` §96.
+
+**Applied at 05:03:36 UTC** (live `20261228050336`), in one call; history 196 to 197. The
+stored statement hashes to the merged file. Job id 18 first ran at 05:05:00 UTC and
+completed SM-2026-000123 to -000126, each audited as `automatic`. No message was sent, no
+points were due and no refund exists. The two unpaid orders did not move.
+
+**It adds** `complete_paid_orders()` (`service_role` only) and the cron job
+`complete-paid-orders`, every 5 minutes, **active from the apply**. No table, no deploy.
+
+**It writes** `orders.status` and `updated_at`, and, for an order with pending points, the
+customer's balance and one `earn` ledger row. The existing trigger writes the
+`order_status_audit` row (`automatic`, no actor).
+
+**The file itself changes no order; its job does, within 5 minutes.** On 2026-12-27 four
+paid orders were waiting (SM-2026-000123 to -000126). `place_order`,
+`compute_order_snapshot`, `admin_set_order_status` and `record_pos_payment` are asserted
+unmoved.
+
+**Validation:** `supabase/tests/complete_paid_orders_test.sql`, 5 cases, on the full local
+chain (190 migrations, 129 suites). Eight of nine mutants of the function were caught. The
+ninth drops the given-up condition, which changes nothing: the refund guard trigger
+refuses that move anyway.
+
+**Rollback** is in the file's header. Completed orders stay completed.
+
 ## 100. No snooze check while every branch is closed — APPLIED 2026-12-28 (ledger row 153)
+
+**Applied at 04:43:06 UTC** (live `20261228044306`). The stored statement hashes to the merged
+file, read 2026-12-28.
 
 `20261223120000_lazywait_snooze_closed_pause`, sha256 `cd505ad70b76b2ca091bbba011435e843449c6769c834affe36c05ad0e3a8ac8`.
 Owner request 2026-12-28. Behaviour: `docs/LAZYWAIT.md`, *Snoozed items*. Steps:
@@ -13241,14 +13297,78 @@ No table, row, job or grant changes. `place_order`, `compute_order_snapshot`,
 **It needs `20261219120000`** (applied) and refuses without it. It is independent of
 `20261221120000` and `20261222120000`.
 
-**Applied** 2026-12-28 04:43:06 UTC (live version `20261228044306`), one call, on the owner's
-card choice naming it by version, after #661 merged as `d976a93`. History 195 → 196. The
-stored statement (md5 `22bcd580…`, 8 059 bytes) equals the merged file, and both bodies equal
-hashes computed from it (`72e4704a…`, `8313f499…`). Neither client role can execute either
-function. Money path unmoved. All branches were closed, and the function answered false.
-
 **Validation:** `supabase/tests/lazywait_snooze_closed_pause_test.sql`, 8 cases, on the
 full local chain (190 migrations, 129 suites); the existing-data stage changed no row. Six
 mutants of the two functions were each caught by it.
 
 **Rollback** is in the file's header.
+
+## 101. What "You might also like" sold — APPLIED 2026-12-28 (ledger row 154)
+
+**Applied at 05:33:46 UTC** (live `20261228053346`), in one call; history 197 to 198. An
+earlier call timed out at the connector's confirmation, and a read showed nothing had
+landed before it was sent again. The stored statement hashes to the merged file. Read
+afterwards: the table is empty, `anon` can execute neither function and `authenticated`
+both, and `place_order`, `compute_order_snapshot` and `insert_order_from_snapshot` did not
+move.
+
+`20261224120000_suggestion_sales`, sha256 `3a4247bcff9589d603f80d0a60462d14f6b3619f36ca40e5d410009aa80b23a3`.
+Owner request 2026-12-28. Steps: `docs/OWNER_ACTIONS.md` §101.
+
+**It adds** the closed table `order_suggestion_lines` (customer, order key, product, size
+and quantity of each line added from the strip), `record_order_suggestions(uuid, jsonb)` for
+the app, and `admin_suggestion_sales(from, to, branch)` for the console. It writes no row.
+
+**The list is a hint, never an amount.** Money and quantity come from `order_items` and are
+capped by what was ordered. The app sends the list beside the order and never waits for it,
+so losing one costs the report one order and the customer nothing.
+
+**How a list finds its order.** A cash order carries the key the app sent. A card order does
+not (`finalize_checkout_session` passes none), so it is found through its checkout session.
+A test on the real card path guards this: joining on the order alone would leave out every
+card sale.
+
+**Retention:** a list whose order was never placed is deleted after 30 days, at the same
+customer's next order. Lists contain no name, phone or note.
+
+**Validation:** `supabase/tests/suggestion_sales_test.sql`, 8 cases, on the full local chain
+(192 migrations, 131 suites). Five mutants of the two functions were each caught.
+
+**Rollback** is in the file's header.
+
+## 102. The order status follows Lazywait — APPLIED 2026-12-28 (ledger row 155)
+
+**Applied 2026-12-28 05:50:35 UTC**, live version `20261228055035`, on the owner's card choice
+naming it by version, after #668 merged as `84e54e6`. One `apply_migration` call; history
+198 → 199. The stored statement hashes to the merged file (18 767 bytes), and the three stored
+bodies equal hashes computed from it before sending: `pos_payment_checks_due` `a475d016…`,
+`request_pos_payment_check` `4959eb3c…`, `record_pos_order_state` `4d1c5629…`. The money path
+did not move (`389fede5…` / `22e2d429…`), the self-check left no order behind, and no order was
+due. The first 23 runs at the new 30-second pace all succeeded (to 06:01:36 UTC). The three
+deploys: `docs/OWNER_ACTIONS.md` §102.
+
+`20261225120000_pos_order_status`, sha256 `8e45b5a7d3641fe8f6e416be0f3f50a28812a62cdc668a2f9545526a5f585391`.
+Owner request 2026-12-28. Behaviour: `docs/LAZYWAIT.md`, *Order status from Lazywait*. Steps:
+`docs/OWNER_ACTIONS.md` §102.
+
+**It redefines** `pos_payment_checks_due()` (open orders are due for their status, not only
+cash orders for their payment) and `request_pos_payment_check(text)` (an event may name any
+waiting order), **adds** `record_pos_order_state(uuid, text, boolean)` and makes the cron job
+`lazywait-payment-sync` tick every 30 seconds instead of every minute. No table, row or grant
+of an existing object changes. `place_order`, `compute_order_snapshot`,
+`admin_set_order_status`, `record_pos_payment`, `claim_pos_payment_checks`,
+`run_pos_payment_sync_if_due` and `complete_paid_orders` are asserted unmoved.
+
+**It needs `20261220120000` and `20261221120000`** (both applied) and refuses without them.
+
+**Applied alone it only adds requests:** the `lazywait-payment-sync` live before it (v1) is handed open
+orders too, and still records payments only, through `record_pos_payment`. Statuses move once
+the new version is deployed. Deployed before this file, the new version would fail on every
+order it reads, so the order is apply first.
+
+**Validation:** `supabase/tests/pos_order_status_test.sql`, 9 cases, on the full local chain
+(193 migrations, 132 suites). Twenty-one mutants of the three functions were each caught by it.
+`pos_payment_status_test.sql` now uses delivered orders, so that it still shows the payment
+timer alone.
+
+**Rollback** is in the file's header. Orders already moved stay moved.

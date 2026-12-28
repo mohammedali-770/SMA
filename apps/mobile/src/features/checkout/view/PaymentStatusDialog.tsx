@@ -15,8 +15,11 @@
  * The action set per state is deliberately NOT uniform, and mirrors the rule in
  * CheckoutScreen exactly:
  *
- *   opening/verifying  in flight. Cancel only — dismissing keeps the session,
- *                      so a still-open charge is resolved by recovery.
+ *   opening/verifying  in flight. No action, and Android back does nothing
+ *                      (owner, 2026-12-28): leaving here is leaving in the
+ *                      middle of a payment. CheckoutScreen limits both calls
+ *                      (paymentCallTimeout.ts), so a stalled one becomes
+ *                      `error`, which offers a way on.
  *   processing         paid or being paid. Check again only: no way to pay a
  *                      second time is offered, and the screen keeps checking.
  *   pending            the charge may still settle. Continue reopens the SAME
@@ -31,24 +34,26 @@
  * opens the screen holding the support contacts the console configures.
  */
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { color, space } from '../../../design-system/generated/tokens';
 import { Button } from '../../../design-system/ui/Button';
 import { StatusPill } from '../../../design-system/ui/Chip';
 import { Text } from '../../../design-system/ui/Text';
 import { Dialog } from './Dialog';
+import { PaymentMotion } from './PaymentMotion';
 import { makeStyles } from '../../../theme/makeStyles';
-import { useThemeColors } from '../../../theme/ThemeProvider';
 
 /** Mirrors the PayState union in CheckoutScreen. */
 export type PayState = 'opening' | 'verifying' | 'processing' | 'pending' | 'failed' | 'cancelled' | 'expired' | 'error';
+
+/** `left`: `pending` after leaving the page unpaid. `unavailable`: `error` because card payment is off. */
+export type PayReason = 'left' | 'unavailable';
 
 export interface PaymentStatusLabels {
   title: string;
   opening: string;
   verifying: string;
-  cancel: string;
   close: string;
   continuePayment: string;
   verifyAgain: string;
@@ -58,11 +63,17 @@ export interface PaymentStatusLabels {
   statusFailed: string;
   statusCancelled: string;
   statusExpired: string;
+  /** Card payment is off right now. */
+  statusUnavailable: string;
+  /** Any other error: the outcome could not be checked. */
+  statusUnverified: string;
   /** "Pay in cash instead" — shown only with onUseCash, on terminal states. */
   useCash: string;
   /** "Help & support". */
   getHelp: string;
 }
+
+const ignoreClose = () => {};
 
 const IN_FLIGHT: PayState[] = ['opening', 'verifying'];
 
@@ -72,6 +83,7 @@ const TERMINAL: PayState[] = ['failed', 'cancelled', 'expired'];
 export function PaymentStatusDialog({
   state,
   message,
+  reason,
   busy,
   labels,
   onContinue,
@@ -85,6 +97,8 @@ export function PaymentStatusDialog({
   /** null closes the dialog. */
   state: PayState | null;
   message: string | null;
+  /** Why the state was reached, where the pill can say more than the state does. */
+  reason?: PayReason;
   busy: boolean;
   labels: PaymentStatusLabels;
   onContinue: () => void;
@@ -97,31 +111,21 @@ export function PaymentStatusDialog({
   onGetHelp: () => void;
 }) {
   const styles = useStyles();
-  const colors = useThemeColors();
   const inFlight = state != null && IN_FLIGHT.includes(state);
 
   return (
-    <Dialog visible={state !== null} onRequestClose={onClose} title={labels.title}>
+    <Dialog visible={state !== null} onRequestClose={inFlight ? ignoreClose : onClose} title={labels.title}>
       {state == null ? null : inFlight ? (
-        <View style={styles.progress}>
-          <ActivityIndicator size="large" color={colors.ember} />
+        <View style={styles.progress} accessibilityLiveRegion="polite">
+          <PaymentMotion />
           <Text variant="body" tone="secondary" align="center">
             {state === 'opening' ? labels.opening : labels.verifying}
           </Text>
-          {/* Escape hatch if initiate/verify stalls. Dismissing KEEPS the
-              session, so a still-open charge is resolved by recovery on the
-              next entry — it never abandons money. */}
-          <Button
-            label={labels.cancel}
-            onPress={onClose}
-            variant="secondary"
-            style={styles.stretch}
-          />
         </View>
       ) : (
         <>
           <View style={styles.pillRow}>
-            <StatusPill label={pillLabel(state, labels)} tone={pillTone(state)} />
+            <StatusPill label={pillLabel(state, labels, reason)} tone={pillTone(state)} />
           </View>
           <Text variant="body" align="center">{message ?? ''}</Text>
           <View style={styles.actions}>
@@ -162,12 +166,17 @@ function pillTone(state: PayState) {
   return 'neutral' as const;
 }
 
-function pillLabel(state: PayState, l: PaymentStatusLabels): string {
+function pillLabel(state: PayState, l: PaymentStatusLabels, reason?: PayReason): string {
   switch (state) {
-    case 'processing':
-    case 'pending': return l.statusPending;
+    case 'processing': return l.statusPending;
+    // Left without paying (owner, 2026-12-28): "Pending" above "was not
+    // completed" read as money on its way.
+    case 'pending': return reason === 'left' ? l.statusCancelled : l.statusPending;
     case 'cancelled': return l.statusCancelled;
     case 'expired': return l.statusExpired;
+    // Never "Failed" (owner, 2026-12-28): no card was refused here. Either card
+    // payment is off, or we could not reach the server to find out.
+    case 'error': return reason === 'unavailable' ? l.statusUnavailable : l.statusUnverified;
     default: return l.statusFailed;
   }
 }
@@ -176,5 +185,4 @@ const useStyles = makeStyles((colors) => ({
   progress: { alignItems: 'center', gap: space.s4, paddingVertical: space.s5 },
   pillRow: { alignItems: 'center', marginBottom: space.s1 },
   actions: { gap: space.s2, marginTop: space.s3, alignSelf: 'stretch' },
-  stretch: { alignSelf: 'stretch' },
 }));

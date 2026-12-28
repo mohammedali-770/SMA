@@ -13,6 +13,15 @@
 
 ---
 
+## Version 1.1.0 (2026-12-28)
+
+`apps/mobile/app.json` `version` is **1.1.0** (it was 1.0.0, live on the App Store
+since 2026-12-27). App Store Connect refuses a build whose version is not above
+the released one. No other declaration in `app.json` changed: bundle identifier,
+encryption answer and purpose strings are as they were. The build number comes
+from EAS (`appVersionSource: remote`, `autoIncrement`). What the release holds
+and its steps: `OWNER_ACTIONS.md` §104.
+
 ## 0. Moving to a new App Store Connect account (2026-12-21)
 
 **Owner decision, 2026-12-21:** the iOS app moves to a different App Store
@@ -137,6 +146,10 @@ start only when the customer switches **Offers & promotions** on in Profile ›
 Notifications. That switch is the explicit consent and the same switch is the
 opt-out. The first-run consent screen (since 2026-11-10) now asks for order
 updates and says offers stay off unless turned on there.
+**From the build after 1.0 (2026-12-28)** the screen asks: orders and offers, or
+orders only. Offers are on only behind the button that names them, and a customer
+registered earlier who was never asked is asked once. Account deletion is a text
+link under the sign-out button on Profile, one tap from the tab.
 
 That closes the residual 4.5.4 risk **only for a binary built after the
 change**. Every build already uploaded predates it and registers with offers on
@@ -477,7 +490,16 @@ Card payment was read on 2026-11-24, so this answer is due for the owner's
 re-decision in the section below (audit item 21, `OWNER_ACTIONS.md` §65); it is not
 decided here.**
 
-### Card payment through Moyasar — OWNER DECISION DUE (online payment was read on 2026-11-24)
+### Card payment through Moyasar — DECIDED and PUBLISHED 2026-12-28
+
+**Published in App Store Connect on 2026-12-28, at the owner's request:
+Financial Info → Payment Info: yes**, used for App Functionality only, linked to
+the user's identity, not used for tracking. The twelve data types declared before
+are unchanged, so the label now has thirteen. This replaces "Financial Info: NO"
+above. The version 1.0 description is locked, so its payment wording changes with
+the next app version.
+
+The text below is the reasoning from before the decision, kept as history.
 
 **Added 2026-11-12. The answers above are not changed here.** They were true while
 online payment was off, which it was on 2026-11-11 (read-only). **Read live 2026-11-24 it is on (`online_payment_enabled` is `true`), so the condition now fails and the re-decision below is due (`OWNER_ACTIONS.md` §65).** On 2026-11-11 the

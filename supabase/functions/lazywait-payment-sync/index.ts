@@ -11,25 +11,27 @@ import {
 } from '../_shared/lazywait.ts';
 
 /**
- * lazywait-payment-sync — a cash order that staff marked paid in Lazywait is
- * marked paid here, and the customer is told (docs/LAZYWAIT.md, "Payments taken
- * at the till").
+ * lazywait-payment-sync — what the branch and the driver do in Lazywait shows in
+ * the app, and the customer is told (docs/LAZYWAIT.md, "Payments taken at the
+ * till" and "Order status from Lazywait").
  *
- * ONE WAY, Lazywait to app. One GET per order that is due, at most five a run.
- * Nothing is ever written to Lazywait.
+ * ONE WAY, Lazywait to app. One GET per order that is due, at most fifteen a run
+ * (the key's limit is 60 requests a minute). Nothing is ever written to Lazywait.
  *
- * ONLY A CLEAR "PAID" CHANGES ANYTHING: a good answer, for the very order that
- * was asked about, with `is_paid` exactly true and a status that is not
- * cancelled, void or refunded. Anything else means "unknown" and the order is
- * looked up again later. Which orders may be recorded at all is the database's
- * rule (record_pos_payment): never an online order.
+ * ONLY AN ANSWER FOR THE VERY ORDER ASKED ABOUT COUNTS, and paid means `is_paid`
+ * exactly true on an order that is not cancelled, void or refunded. What an answer
+ * changes, and which single message follows, is the database's rule
+ * (record_pos_order_state): forward steps only, never a payment on an online order.
+ *
+ * The name dates from 2026-12-27, when it read payments only. The cron job and the
+ * claim carry it too, so it was kept.
  *
  * verify_jwt = false (config.toml): the caller is Postgres
  * (run_pos_payment_sync_if_due), gated by the same shared secret as
  * lazywait-sync, compared in constant time, failing CLOSED.
  */
 const TIMEOUT_MS = 20_000;
-const BATCH = 5;
+const BATCH = 15;
 
 type Due = { order_id: string; lazywait_ref: string; lazywait_branch_id: string };
 
@@ -61,7 +63,7 @@ Deno.serve(async (req: Request) => {
   if (error) return stopped(`claim_failed_${error.code ?? 'unknown'}`);
   const due = (data ?? []) as Due[];
 
-  const summary = { status: 'ok', checked: due.length, paid: 0, notified: 0, failed: 0 };
+  const summary = { status: 'ok', checked: due.length, paid: 0, moved: 0, notified: 0, failed: 0 };
   await Promise.all(
     due.map(async (row) => {
       const answer = await lazywaitFetch<unknown>(lw, {
@@ -76,20 +78,23 @@ Deno.serve(async (req: Request) => {
         summary.failed += 1;
         return;
       }
-      if (!isPaid(answer.data, row.lazywait_ref)) return;
+      const order = readOrder(answer.data, row.lazywait_ref);
+      if (!order) return;
 
-      const { data: result, error: recordError } = await admin.rpc('record_pos_payment', {
+      const { data: result, error: recordError } = await admin.rpc('record_pos_order_state', {
         p_order_id: row.order_id,
+        p_pos_status: order.status,
+        p_paid: order.paid,
       });
       if (recordError) {
         console.error(`lazywait-payment-sync: record failed ${recordError.code ?? 'unknown'}`);
         summary.failed += 1;
         return;
       }
-      const outcome = result as { recorded?: boolean; notify?: boolean } | null;
-      if (outcome?.recorded !== true) return;
-      summary.paid += 1;
-      if (outcome.notify === true && (await tellCustomer(row.order_id))) summary.notified += 1;
+      const outcome = result as { paid?: boolean; status?: string; notify?: string } | null;
+      if (outcome?.paid === true) summary.paid += 1;
+      if (outcome?.status) summary.moved += 1;
+      if (outcome?.notify && (await tellCustomer(row.order_id, outcome.notify))) summary.notified += 1;
     }),
   );
 
@@ -97,19 +102,18 @@ Deno.serve(async (req: Request) => {
   return json(summary, 200);
 });
 
-function isPaid(data: unknown, ref: string): boolean {
+/** The status word and the payment, or null when this is not the order asked about. */
+function readOrder(data: unknown, ref: string): { status: string | null; paid: boolean } | null {
   // Documented as a bare object; a `data` wrapper is what other endpoints send.
   const body = (data ?? {}) as Record<string, unknown>;
   const order = (body.data ?? body) as Record<string, unknown>;
-  return (
-    order.is_paid === true &&
-    order.order_ref === ref &&
-    !/cancel|void|refund/i.test(String(order.order_status_id ?? ''))
-  );
+  if (order.order_ref !== ref) return null;
+  const status = typeof order.order_status_id === 'string' ? order.order_status_id.slice(0, 40) : null;
+  return { status, paid: order.is_paid === true && !/cancel|void|refund/i.test(status ?? '') };
 }
 
-/** Best effort: the payment is already recorded, and a lost push must not undo it. */
-async function tellCustomer(orderId: string): Promise<boolean> {
+/** Best effort: the step is already recorded, and a lost push must not undo it. */
+async function tellCustomer(orderId: string, status: string): Promise<boolean> {
   const url = Deno.env.get('SUPABASE_URL') ?? '';
   const key = secretKey();
   if (!url || !key) return false;
@@ -117,13 +121,13 @@ async function tellCustomer(orderId: string): Promise<boolean> {
     const res = await fetch(internalFunctionUrl(url, 'push-dispatch'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...serviceCallHeaders(key) },
-      body: JSON.stringify({ action: 'order_status', orderId, status: 'payment_received' }),
+      body: JSON.stringify({ action: 'order_status', orderId, status }),
       signal: AbortSignal.timeout(20_000),
     });
     const answer = (await res.json().catch(() => null)) as { send_status?: string } | null;
     return res.ok && answer?.send_status === 'sent';
   } catch {
-    console.error('lazywait-payment-sync: the payment message was not sent');
+    console.error('lazywait-payment-sync: the message was not sent');
     return false;
   }
 }

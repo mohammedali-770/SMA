@@ -14,6 +14,7 @@
  * payment / SMS / Lazywait call. Those stay server-side behind Edge Functions.
  */
 import { readLoginFlag, type WhatsAppLoginAvailability } from '../features/auth/loginAvailability';
+import type { SuggestedLine } from '../features/cart/cartOrderBody';
 import {
   APP_SETTINGS_SELECT, BRANCH_SELECT, CATEGORY_SELECT, MODIFIER_GROUP_SELECT, MODIFIER_SELECT,
   PRODUCT_SELECT, PRODUCT_VARIANT_SELECT,
@@ -455,6 +456,25 @@ export interface DbCheckoutSession {
   currency: string;
   status: string;
   order_id: string | null;
+}
+
+/**
+ * Tell the console's report which lines came from the "You might also like"
+ * strip, under the key the order is about to be placed with. Never awaited and
+ * never throws: a lost report row must not touch an order.
+ */
+export function recordOrderSuggestions(idempotencyKey: string, lines: SuggestedLine[]): void {
+  if (lines.length === 0) return;
+  void (async () => {
+    try {
+      await supabase.rpc('record_order_suggestions', {
+        p_idempotency_key: idempotencyKey,
+        p_lines: lines,
+      });
+    } catch {
+      /* the report misses one order */
+    }
+  })();
 }
 
 export const checkout = {

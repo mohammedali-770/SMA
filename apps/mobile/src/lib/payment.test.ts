@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  availableMethods, checkoutBlocked, clearIfUnavailable, parseRememberedMethod, rememberedPreselection,
+  availableMethods, checkoutBlocked, clearIfUnavailable, initialPreselection, parseRememberedMethod,
+  rememberedPreselection,
   type PaymentMethodSettings,
 } from './payment';
 
@@ -54,6 +55,29 @@ describe('availability follows the admin settings', () => {
     expect(clearIfUnavailable(cashOnly, 'online', 'ios')).toBeNull();
     expect(clearIfUnavailable(both, null, 'ios')).toBeNull();
     expect(clearIfUnavailable(cashOnly, 'cash', 'ios')).toBe('cash');
+  });
+});
+
+describe('an online admin default is preselected (owner decision, 2026-12-28)', () => {
+  const onlineDefault = { ...both, defaultMethod: 'online' as const };
+
+  it('for a customer with nothing remembered, or who last paid online', () => {
+    expect(initialPreselection(onlineDefault, null, 'ios')).toBe('online');
+    expect(initialPreselection(onlineDefault, 'online', 'android')).toBe('online');
+  });
+
+  it('never overrides a customer who last chose cash', () => {
+    expect(initialPreselection(onlineDefault, 'cash', 'ios')).toBeNull();
+  });
+
+  it('a cash or automatic default preselects nothing', () => {
+    expect(initialPreselection({ ...both, defaultMethod: 'cash' }, null, 'ios')).toBeNull();
+    expect(initialPreselection({ ...both, defaultMethod: null }, null, 'ios')).toBeNull();
+  });
+
+  it('only while online is offered here', () => {
+    expect(initialPreselection({ ...cashOnly, defaultMethod: 'online' }, null, 'ios')).toBeNull();
+    expect(initialPreselection(onlineDefault, null, 'web')).toBeNull();
   });
 });
 

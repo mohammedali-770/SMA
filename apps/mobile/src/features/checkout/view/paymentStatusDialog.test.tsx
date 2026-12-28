@@ -7,7 +7,6 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-native', () => ({
-  ActivityIndicator: () => React.createElement('div', { 'data-testid': 'spinner' }),
   StyleSheet: { create: (s: unknown) => s },
   View: ({ children }: { children?: React.ReactNode }) => React.createElement('div', null, children),
 }));
@@ -26,19 +25,19 @@ vi.mock('../../../design-system/ui/Text', () => ({
   Text: ({ children }: { children?: React.ReactNode }) => React.createElement('p', null, children),
 }));
 vi.mock('./Dialog', () => ({
-  Dialog: ({ visible, children }: { visible: boolean; children?: React.ReactNode }) =>
-    visible ? React.createElement('div', { role: 'dialog' }, children) : null,
+  // Any key stands for Android back.
+  Dialog: ({ visible, onRequestClose, children }: { visible: boolean; onRequestClose: () => void; children?: React.ReactNode }) =>
+    visible ? React.createElement('div', { role: 'dialog', onKeyDown: onRequestClose }, children) : null,
 }));
 vi.mock('../../../theme/makeStyles', () => ({ makeStyles: () => () => ({}) }));
-vi.mock('../../../theme/ThemeProvider', () => ({ useThemeColors: () => ({ ember: '#000' }) }));
+vi.mock('./PaymentMotion', () => ({ PaymentMotion: () => null }));
 
-import { PaymentStatusDialog, type PayState } from './PaymentStatusDialog';
+import { PaymentStatusDialog, type PayReason, type PayState } from './PaymentStatusDialog';
 
 const labels = {
   title: 'Payment',
   opening: 'Opening',
   verifying: 'Verifying',
-  cancel: 'Cancel',
   close: 'Close',
   continuePayment: 'Continue payment',
   verifyAgain: 'Check again',
@@ -47,11 +46,13 @@ const labels = {
   statusFailed: 'Declined',
   statusCancelled: 'Cancelled',
   statusExpired: 'Expired',
+  statusUnavailable: 'Unavailable',
+  statusUnverified: 'Could not check',
   useCash: 'Pay in cash instead',
   getHelp: 'Contact support',
 };
 
-function show(state: PayState, opts: { cash?: boolean } = {}) {
+function show(state: PayState, opts: { cash?: boolean; reason?: PayReason } = {}) {
   const handlers = {
     onContinue: vi.fn(),
     onVerifyAgain: vi.fn(),
@@ -65,6 +66,7 @@ function show(state: PayState, opts: { cash?: boolean } = {}) {
     <PaymentStatusDialog
       state={state}
       message="msg"
+      reason={opts.reason}
       busy={false}
       labels={labels}
       onContinue={handlers.onContinue}
@@ -103,6 +105,29 @@ describe('payment dialog actions', () => {
     expect(buttons()).toEqual(['Try again', 'Contact support', 'Close']);
   });
 
+  it('says "not completed" only for a customer who left without paying', () => {
+    show('pending', { reason: 'left' });
+    expect(screen.queryByText(labels.statusCancelled)).not.toBeNull();
+    expect(screen.queryByText(labels.statusPending)).toBeNull();
+    cleanup();
+    // The page finished, or money is on its way: never "not completed".
+    show('pending');
+    expect(screen.queryByText(labels.statusPending)).not.toBeNull();
+    cleanup();
+    show('processing', { reason: 'left' });
+    expect(screen.queryByText(labels.statusPending)).not.toBeNull();
+  });
+
+  it('an error is never called a failed payment', () => {
+    show('error', { reason: 'unavailable' });
+    expect(screen.queryByText(labels.statusUnavailable)).not.toBeNull();
+    expect(screen.queryByText(labels.statusFailed)).toBeNull();
+    cleanup();
+    show('error');
+    expect(screen.queryByText(labels.statusUnverified)).not.toBeNull();
+    expect(screen.queryByText(labels.statusFailed)).toBeNull();
+  });
+
   it('a payment that may still settle never offers cash', () => {
     // Paying cash beside a still-open card charge could mean paying twice.
     show('pending');
@@ -122,8 +147,16 @@ describe('payment dialog actions', () => {
     expect(buttons()).toEqual(['Try again', 'Contact support', 'Close']);
   });
 
-  it.each(['opening', 'verifying'] as const)('%s shows only Cancel', (state) => {
-    show(state);
-    expect(buttons()).toEqual(['Cancel']);
+  it.each(['opening', 'verifying'] as const)('%s offers no way to leave, Android back included', (state) => {
+    const h = show(state);
+    expect(buttons()).toEqual([]);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(h.onClose).not.toHaveBeenCalled();
+  });
+
+  it('Android back closes a settled dialog', () => {
+    const h = show('error');
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(h.onClose).toHaveBeenCalledTimes(1);
   });
 });

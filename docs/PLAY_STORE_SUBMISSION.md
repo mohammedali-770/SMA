@@ -1,5 +1,10 @@
 # Google Play submission — the record, and the route to production
 
+> **Version 1.1.0 (2026-12-28).** `apps/mobile/app.json` `version` is 1.1.0 (it
+> was 1.0.0, live on Play since 2026-12-27). Package name, permissions and every
+> other declaration are unchanged; the versionCode comes from EAS. Steps:
+> `OWNER_ACTIONS.md` §104.
+>
 > **Read the dates.** This document mixes two kinds of fact and they age
 > differently.
 >
@@ -526,7 +531,7 @@ if anything changes.
 | Crash logs | Yes, **REQUIRED** | Sentry | Analytics | `Sentry.init` at `apps/mobile/src/lib/observability/index.ts:94`. **Required, not optional: there is no user opt-out** — `config.ts`'s `isSentryEnabled` returns `true` for every non-development environment that has a DSN, and `eas.json` sets `EXPO_PUBLIC_SENTRY_ENV=production`, so it is on for every customer |
 | Diagnostics | Yes, **REQUIRED** | Sentry | Analytics | same, with `tracesSampleRate` sampled; same absence of an opt-out |
 | Device or other IDs | Yes, **REQUIRED** | Expo, then FCM/APNs | App functionality **and Advertising or marketing** | `push_devices.expo_push_token`. **The marketing purpose is still declared:** the same token carries offers to any device whose customer has them on. Since the owner's 2026-11-18 opt-in decision `DEFAULT_DEVICE_PREFS` sets `promosEnabled: false`, so a NEW registration joins the promotional audience only when the customer switches offers on in Profile (§7) — that reaches customers in the next build. Under the superseded 2026-08-20 opt-out decision (`promosEnabled: true`) every granting device was enrolled, and devices registered then keep their setting. Declaring only "App functionality" would understate it either way |
-| **Payment info** | **NO — conditional, and the condition now fails** | — | — | Launch is cash-only; no card number, expiry or CVV is ever collected or stored. `payment_method` records *how*, not an instrument. **The "NO" was true only while online payment was off. Read live 2026-11-24, `app_settings.online_payment_enabled` is `true`, so the condition no longer holds.** The replacement answer is the owner's decision and is not written here: see §6b and `OWNER_ACTIONS.md` §65 |
+| **User payment info** | **YES, required, not shared — since 2026-12-28 (§6b).** The rest of this row is the earlier answer. Before: NO, conditional | — | — | Launch is cash-only; no card number, expiry or CVV is ever collected or stored. `payment_method` records *how*, not an instrument. **The "NO" was true only while online payment was off. Read live 2026-11-24, `app_settings.online_payment_enabled` is `true`, so the condition no longer holds.** The replacement answer is the owner's decision and is not written here: see §6b and `OWNER_ACTIONS.md` §65 |
 | **Advertising ID** | **NO** | — | — | No `AD_ID` permission and no ads SDK in the AAB |
 
 **Permissions are requested in context — changed 2026-11-10, no form answer
@@ -549,7 +554,11 @@ granted at install, and expo-notifications reports it as granted — so before
 text. No Android device had registered when this was measured, so no customer
 was affected; the gap would have opened with the first Android release.
 
-**Changed again 2026-11-18 — offers are opt-in** (CLAUDE.md §7). The screen now
+**Changed again 2026-12-28, from the build after 1.0:** the screen asks for orders
+and offers, or orders only, and an Android 12-and-older customer, who never sees
+that screen, is asked about offers once in the app. Offers stay off without a yes.
+
+**Changed 2026-11-18 — offers are opt-in** (CLAUDE.md §7). The screen now
 asks for order updates and says offers stay off unless turned on in Profile.
 An Android 12-and-older device is registered at sign-in with order updates on
 and offers **off**, so it receives no marketing without the customer's own
@@ -606,7 +615,22 @@ other deletion answers are in
 `docs/store/ACCOUNT_DELETION_RETENTION_STORE_ANSWERS_DRAFT.md`.
 
 
-### 6b. Card payment through Moyasar — OWNER DECISION OVERDUE (online payment was read on 2026-11-24)
+### 6b. Card payment through Moyasar — DECIDED 2026-12-28
+
+**Entered in the Play Console and sent for review on 2026-12-28**, on the
+owner's card choice "Yes, not shared, send it": Financial info → **User payment
+info**: collected **yes**, shared **no**, processed ephemerally **no**,
+**required**, purpose **App functionality**. Every other answer, Purchase history
+included, is unchanged. Managed publishing is on, so after Google approves it the
+change still needs a Publish click.
+
+"Not shared" treats Lazywait and Moyasar as service providers working for us,
+which is how the live form already answers for names, phone numbers, addresses
+and orders (its preview reads "No data shared with third parties"). The till
+ticket does carry the card brand and last four digits, so if Lazywait ever uses
+that data for its own purposes, this answer and Purchase history both change.
+
+The text below is the reasoning from before the decision, kept as history.
 
 **Added 2026-11-12. No answer in §6 is changed here.** They were true while online
 payment was off, which it was on 2026-11-11 (read-only). **Read live 2026-11-24 it is

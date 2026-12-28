@@ -131,7 +131,7 @@ const STATUS_COPY: Record<OrderStatus, { en: { title: string; body: string }; ar
   },
   delivered: {
     en: { title: 'Delivered 🎉', body: 'Enjoy your meal! Thanks for ordering Spicy Meal.' },
-    ar: { title: 'تم التوصيل 🎉', body: 'بالهناء والشفاء! شكراً لطلبك من سبايسي ميل.' },
+    ar: { title: 'تم التوصيل 🎉', body: 'بالعافية عليك! شكراً لطلبك من سبايسي ميل.' },
   },
   cancelled: {
     en: { title: 'Order cancelled', body: 'Your order was cancelled. Contact support if this is unexpected.' },
@@ -176,9 +176,9 @@ const READY_DELIVERY_COPY = {
  *
  * ONLY THE TITLE CHANGES. The bodies are byte-identical to STATUS_COPY.delivered,
  * which is the copy delivery customers keep receiving unchanged — the English
- * thanks and the Arabic «بالهناء والشفاء!» are not about the handover. The new
- * Arabic is the two words «تم الاستلام» ("collected"), engineering-drafted and
- * not yet read by a native speaker (docs/OWNER_ACTIONS.md §35).
+ * thanks and the Arabic «بالعافية عليك!» are not about the handover. The owner chose
+ * that phrase on 2026-12-28 in place of the one before it, and wrote «تم الاستلام»
+ * as this message's name himself (docs/OWNER_ACTIONS.md §102).
  */
 const DELIVERED_PICKUP_COPY = {
   en: { title: 'Collected 🎉', body: STATUS_COPY.delivered.en.body },
@@ -189,8 +189,9 @@ const DELIVERED_PICKUP_COPY = {
  * A cash order was paid at the till or to the driver (lazywait-payment-sync,
  * 2026-12-27). Not an order status: it is announced once, whatever step the order
  * is at, and only the server may ask for it. No amount and no method, because the
- * customer may have paid by card at the counter. The Arabic is engineering-drafted
- * and has not had a native read (docs/OWNER_ACTIONS.md §35).
+ * customer may have paid by card at the counter. The owner read the Arabic on
+ * 2026-12-27 and kept it. A PICKUP order paid at the branch gets `delivered`
+ * instead of this (record_pos_order_state, 2026-12-28), so never both.
  */
 const PAYMENT_RECEIVED = 'payment_received';
 const PAYMENT_RECEIVED_COPY = {

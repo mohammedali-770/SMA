@@ -140,6 +140,14 @@ happened, because the customer must not resend while it is uncertain.
 On the receipt itself this state is now covered by the waiting window below;
 "Order received" remains what the My Orders list shows for it.
 
+**My Orders tabs and status labels (owner, 2026-12-28).** The tabs are All, Active,
+Completed and Cancelled. `delivered` ends a pickup as well as a delivery, so its tab and
+its pill say "Completed" / «مكتمل» for both; until then a collected order read "Delivered".
+`received` means we have the order, so its pill says "We have your order" / «استلمنا طلبك»:
+«تم الاستلام» read as if the customer had already collected it. Everything that is neither
+`delivered` nor `cancelled` is Active. What completes a paid order by itself is
+`LAZYWAIT.md`, *Completing a paid order*.
+
 **And the customer waits in a WAITING WINDOW until the number exists (owner,
 2026-11-18, on build 31).** The owner's instruction: "It should show a window
 asking the customer to not close the app, and an interactive counter or loader,
@@ -148,9 +156,12 @@ So while the order is `sending_to_branch`, the receipt route shows
 `OrderWaitingView` (`features/orders/view/OrderWaitingView.tsx`) instead of the
 page:
 
-- the logo, and for a paid card order a green **"Payment received" / «تم
-  استلام الدفع»** pill;
-- a turning ring with a live **seconds counter**;
+- the brand mark, large, hopping on a disc inside a turning ring while six foods
+  of the menu circle it (`WaitingMascot`; owner, 2026-12-28: "the logo is too
+  small / make a motion graphic here"). With Reduce Motion on it is the same
+  picture, still;
+- a live **seconds counter** on the foot of the ring;
+- for a paid card order a green **"Payment received" / «تم استلام الدفع»** pill;
 - **"Confirming your order…" / «جارٍ تأكيد طلبك…»** and **"Please keep the app
   open. Your order number will appear here in a few seconds." / «فضلاً لا تُغلق
   التطبيق. سيظهر رقم طلبك هنا خلال ثوانٍ.»**
@@ -163,8 +174,8 @@ shown without the number while the order is in flight. This supersedes the
 fallback is what the owner saw on build 31 and rejected.
 
 **If the branch is slow** (`WAITING_SLOW_AFTER_MS`, 30 s,
-`features/orders/receiptGate.ts`), the window stays but changes: the ring and
-counter go, the copy becomes **"This is taking longer than usual" / «يستغرق
+`features/orders/receiptGate.ts`), the window stays but changes: the ring,
+the foods, the motion and the counter go, the copy becomes **"This is taking longer than usual" / «يستغرق
 الأمر أطول من المعتاد»** with "Your order is safe…", it stops asking the
 customer to keep the app open, and a **My Orders** button appears. A customer is
 therefore never held on a counter with no way forward. Error states
@@ -2549,6 +2560,16 @@ location, and `confirmNewAddress` there always persists the chosen point through
 `addressBook.create`. So by the time Checkout renders, a saved address always
 exists behind the order context.
 
+**Except while no branch is open (2026-12-28).** Branches close at their working
+hours, and row security hides a closed branch from customers, so at night the app
+receives no branches. The gate then held every customer on a pop-up with an empty
+branch list behind it. `nothingOpen` (`features/order/orderContext.ts`) now sets
+`browseOnly`: no pop-up, the whole menu with a notice that all branches are closed,
+a usable cart, and no checkout button. When a branch opens and the app re-reads the
+branches (returning to the app, to the menu or to the branch screen), the gate
+applies again and the cart is checked against the chosen branch. App version 1.0
+does not have this.
+
 Checkout used to re-present the entire picker anyway — a draggable map, the
 mandatory guidance field, an optional building line and the saved list — asking
 the customer to redo a decision they had already made. Worse, it made Checkout a
@@ -2734,7 +2755,9 @@ nothing is auto-selected. Full reasoning: `docs/PAYMENT_POSTPONEMENT.md` §11.
 
 What this changes on the checkout screen:
 
-- **The picker starts empty** *(for a first-time customer; corrected
+- **The picker starts empty** *(amended 2026-12-28: when the admin default is
+  Online, online is preselected unless the customer last chose cash,
+  `initialPreselection`; for a first-time customer; corrected
   2026-11-26: a returning customer's own last choice is preselected when it was
   ONLINE and online is offered, `rememberedPreselection` in
   `apps/mobile/src/lib/payment.ts`; cash is never preselected, see
@@ -2886,3 +2909,13 @@ will not submit until a method is chosen.
 - **`payment-refund` has no integration test against a Moyasar sandbox** (until
   2026-11-11 this said Tap). The pure
   classifier is unit-tested; the transport path is not exercised.
+
+---
+
+## Lines added from "You might also like" (2026-12-28)
+
+Just before checkout places an order, the app sends `record_order_suggestions` the lines the
+customer added from the cart's suggestion strip, under the key the order is placed with. The
+call is not awaited and its failure is ignored. The mark (`CartItem.suggested`) is not in the
+order body, the line id or the idempotency key, so it cannot change, delay or duplicate an
+order. The console report that reads it: `OWNER_ACTIONS.md` §101, `MIGRATIONS.md` §101.

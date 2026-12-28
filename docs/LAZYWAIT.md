@@ -1427,10 +1427,11 @@ Verifies `X-LazyWait-Signature` = HMAC-SHA256 **hex** of the body with the
 webhook secret (checked against the raw body AND re-serialized JSON). Invalid →
 401. Reads `X-LazyWait-Event`; maps `order_ref`→local order and records
 `lazywait_status` (does NOT auto-flip the customer-facing local status). A snooze event
-only asks for a snooze check (*Snoozed items*). `order.paid` only asks for a payment
-check (*Payments taken at the till*). Each webhook created in Lazywait has its own
-secret, so two are accepted: `webhook_secret` (snoozes) and `webhook_secret_orders`
-(orders). Unknown
+only asks for a snooze check (*Snoozed items*). `order.paid`, `order.updated`,
+`order.completed`, `driver.order.accepted` and `driver.order.delivered` only ask for a check of that order (*Payments taken at the till*,
+*Order status from Lazywait*). Each webhook created in Lazywait has its own
+secret, so three are accepted: `webhook_secret` (snoozes), `webhook_secret_orders`
+(orders) and `webhook_secret_driver` (the drivers' app). Unknown
 events are verified, logged, and accepted (200) — never throw.
 
 ### Two silent failure modes, fixed 2026-09-02 (source only — see Deployment)
@@ -1727,18 +1728,19 @@ Lazywait and still "cash payment required" here. **Live since
 
 1. Lazywait's *Orders* webhook sends `order.paid` to `lazywait-webhook`, which takes the
    order reference from it and nothing else.
-2. `request_pos_payment_check` ignores a reference that is not a waiting cash order of
+2. `request_pos_payment_check` ignores a reference that is not a waiting order of
    ours (the event comes for every till order), or starts `lazywait-payment-sync`.
 3. That function reads the order from Lazywait (`GET /pos/order`). Only `is_paid` exactly
    true, for the same reference, on an order that is not cancelled, void or refunded,
    counts as paid.
-4. `record_pos_payment` sets `payment_status` to `paid` and `paid_at`. The method stays
+4. `record_pos_order_state` (before 2026-12-28 `record_pos_payment`) sets `payment_status` to `paid` and `paid_at`. The method stays
    "cash", even if the customer paid by card at the till.
 5. `push-dispatch` sends `payment_received` once per order, to devices with order updates on.
 
 **If the event does not come**, a timer looks: every 15 minutes for the order's first 3
 hours, then every 3 hours until 48 hours. That is at most 27 requests for an order nobody
-ever pays, and none once it is paid.
+ever pays, and none once it is paid. While the order is open it is also read for its status,
+more often (*Order status from Lazywait*).
 
 **Rules.**
 
@@ -1747,12 +1749,93 @@ ever pays, and none once it is paid.
 - A payment found more than 3 hours after the order was placed is recorded without a message.
 - **One way, and never undone.** A payment reversed or refunded in Lazywait later leaves
   the app's order paid.
-- Loyalty points do not move with this. They are credited on delivery, as before.
+- Loyalty points do not move with this. They are credited on delivery: by staff, or by the
+  automatic completion below.
 - A lost message is not sent again; the order still shows as paid.
 - No alert is raised if this stops: the job is not on the Operations Health list.
 - The shape of the `order.paid` payload is not documented. The reference is looked for on
   top and under `order`, `data` and `data.order`; if it is in none, the function's log
   names the top-level keys, and the timer still finds the payment.
+
+## Order status from Lazywait
+
+The branch and the driver work in Lazywait. Each step they mark there now moves the app's
+order and tells the customer. Owner request 2026-12-28. **Not live yet**: steps in
+`OWNER_ACTIONS.md` §102.
+
+| When | App status | Message |
+|---|---|---|
+| The POS accepts the order | `received` | "Order confirmed" (as before) |
+| About 30 seconds later (20 to 50), unless Lazywait shows it cancelled | `preparing` | "Preparing your order" |
+| The cashier marks it ready (`ready`) | `ready` | "Order ready" |
+| The driver picks it up in the drivers' app (`driver-pickup`, or `driver-at-door`), delivery only | `out_for_delivery` | "On the way" |
+| The driver or the cashier marks it delivered (`delivered`) | `delivered` | Delivery "Delivered", pickup "Collected" |
+| A **pickup cash** order is paid at the branch | `delivered`, at once | "Collected" (and no "Payment received") |
+| A **delivery cash** order is paid | unchanged | "Payment received" |
+
+**How it works.** The payment check above does it, with the same request: `GET /pos/order`
+returns `order_status_id` beside `is_paid`. The job ticks every 30 seconds. An
+open order in its first 3 hours is read 20 seconds after the POS accepted it, then about every
+2 minutes for 90 minutes, then every 10. That is at most about 55 requests for one order.
+Lazywait's `order.updated` and `order.completed` events, if added to the *Orders* webhook,
+and `driver.order.accepted` and `driver.order.delivered` from a *Driver App* webhook, ask for
+the check at once. An event is only a hint: the status is always read back with our
+key. `record_pos_order_state` applies the rules and names the one message to send.
+
+**Rules.**
+
+- Forward only, never backwards. A skipped step sends no message of its own.
+- Nothing moves on a cancelled, refunded or given-up order, or on an online order that is
+  not paid. **A cancellation in Lazywait does not cancel the app's order.**
+- One message a look. When a step and a payment are found together, the step wins, except
+  that "Payment received" wins over "Preparing".
+- A step found more than 3 hours after the order was placed is recorded without a message.
+- `delivered` adds the pending loyalty points and is final, as below. For a pickup order
+  paid at the branch that is now the moment of payment, **even if the food is still being
+  prepared**: a "ready" message can then no longer follow, and staff can no longer cancel it.
+- A pickup order already paid online gets "Collected" only if staff mark it delivered in
+  Lazywait. Otherwise it completes silently (*Completing a paid order*).
+- "Preparing" is a clock, not a kitchen signal: Lazywait leaves an accepted, unpaid order at
+  `new-order` (read 2026-12-28 on SM-2026-000122).
+
+**It depends on staff using the buttons.** Read from Lazywait on 2026-12-28: most December
+orders stay `confirmed` and are never marked ready, and the drivers' app held 9 deliveries
+from 18 November to 28 December. An order nobody marks gets the first two messages, the
+payment one, and the silent completion below.
+
+**Status words seen on real orders** (2026-12-28): `new-order`, `confirmed`, `ready`,
+`driver-pickup`, `driver-at-door`, `delivered`, `canceled`. They were read through
+Lazywait's own reporting tool, which is assumed to show the same field as
+`order_status_id`. A word not in the table moves an order no further than `preparing`.
+
+## Completing a paid order
+
+**Live since 2026-12-28 05:05 UTC** (`OWNER_ACTIONS.md` §96). The app marks a paid order
+`delivered` by itself: a pickup order 45 minutes after payment (it shows as collected), a
+delivery order 90. Owner decisions 2026-12-27 and 2026-12-28: branches work in Lazywait and nobody moved the status in our console.
+
+**Why the payment, and not Lazywait's own status.** Lazywait seldom records completion. Of
+30 orders from online integrations read 2026-12-27 (25 to 27 December), 28 were still
+`confirmed`, one `ready` and one `delivered`. When its `order.completed` event is sent was
+not established. Since `OWNER_ACTIONS.md` §102 a status staff do mark is followed too; this
+timer stays for the orders nobody marks.
+
+**Rules.**
+
+- Cash and online, pickup and delivery. The clock is `orders.paid_at`. The job runs every
+  5 minutes, so an order completes up to 5 minutes after its time.
+  Delivery waits longer because a card order is paid before it is driven.
+- The order must be accepted by the POS, not cancelled, with no refund opened. A paid
+  order the POS never took stays open for the watchdog and the staff.
+- An unpaid order never completes by itself.
+- **The customer gets no message for this move.** Status pushes are sent by the console
+  when staff move an order, not by the database.
+- Pending loyalty points are added, as when staff mark an order delivered.
+- **`delivered` is final.** Staff cannot cancel the order afterwards, so an automatic card
+  refund, which starts from a cancellation, is no longer possible. Cancel a card order
+  before that: 45 minutes after payment for pickup, 90 for delivery.
+- `order_status_audit` holds the time, with `source = 'automatic'` and no actor.
+- No alert is raised if the job stops: it is not on the Operations Health list.
 
 ## Known limitations (confirm with Lazywait)
 - ~~Delivery Create Order schema, addons/modifiers, `price_id`, and
@@ -1786,8 +1869,13 @@ ever pays, and none once it is paid.
 - Webhooks are added per module in Lazywait (*Modules & Webhooks*). The snooze module's
   events were read on 2026-12-27 (*Snoozed items*); the *Orders* module's were read the same day:
   `order.created`, `order.updated`, `order.paid`, `order.completed`, `order.cancelled` and
-  `order.refunded`. Only `order.paid` is used (*Payments taken at the till*), and no real one
-  has been received yet.
+  `order.refunded`. `order.paid` is in use. `order.updated` and `order.completed` are
+  understood and not subscribed yet; whether `order.updated` is sent when only the status
+  changes is not known, so the timer does not depend on it. The *Driver App* module has two events, `driver.order.accepted` and
+  `driver.order.delivered` (owner's screenshot, 2026-12-28; an earlier line here said it had
+  none). It has **no event for the driver picking the food up**, and accepting can come
+  before that, so "On the way" still waits for `driver-pickup` on the order. Their payload is
+  not documented: an event without an `order_ref` logs its key names, and the timer covers it.
 
 ## Recommended next task
 The single-branch pilot is **done**: catalog mapping, pickup, add-ons, variant
