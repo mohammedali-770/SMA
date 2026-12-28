@@ -248,7 +248,7 @@ describe('lazywait-webhook on a snooze event', () => {
   });
 });
 
-describe('lazywait-webhook on order.paid', () => {
+describe('lazywait-webhook on an order event', () => {
   const REF = 'LW-1001';
   const ask = () => db.rpcLog.filter((c) => c.name === 'request_pos_payment_check');
   beforeEach(() => {
@@ -260,13 +260,23 @@ describe('lazywait-webhook on order.paid', () => {
     ['under order', { order: { order_ref: REF } }],
     ['under data', { event: 'order.paid', data: { order_ref: REF } }],
     ['under data.order', { data: { order: { order_ref: REF } } }],
-  ])('asks for one payment check with the reference %s, and writes nothing itself', async (_n, payload) => {
+  ])('asks for one check with the reference %s, and writes nothing itself', async (_n, payload) => {
     const res = await signed(JSON.stringify({ ...payload, is_paid: true }), SECRET, 'order.paid');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: 'accepted', event: 'order.paid', matched: true });
     expect(db.rpcLog).toEqual([{ name: 'request_pos_payment_check', args: { p_ref: REF } }]);
     expectUntouched();
   });
+
+  it.each(['order.paid', 'order.updated', 'order.completed'])(
+    '%s only asks, and never writes the status the payload claims',
+    async (event) => {
+      const res = await signed(JSON.stringify({ order_ref: REF, order_status_id: 'delivered' }), SECRET, event);
+      expect(await res.json()).toEqual({ status: 'accepted', event, matched: true });
+      expect(ask()).toHaveLength(1);
+      expectUntouched();
+    },
+  );
 
   it('accepts an order that is not ours and leaves no log row', async () => {
     const res = await signed(JSON.stringify({ order_ref: 'TILL-7' }), SECRET, 'order.paid');

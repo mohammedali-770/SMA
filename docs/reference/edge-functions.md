@@ -23,7 +23,7 @@ Every Deno Edge Function in the repository, what it does, how it reaches product
 | `auth-send-sms-whatsapp` | Supabase Auth **Send SMS Hook** (verify_jwt=false) | by hand | service role |
 | `email-test-config` | ADMIN-only (verify_jwt=true + is_admin check) | by hand | service role |
 | `lazywait-catalog` | admin-initiated, SERVER-SIDE catalog pull | by hand | service role |
-| `lazywait-payment-sync` | a cash order that staff marked paid in Lazywait is marked paid here, and the customer is told (docs/LAZYWAIT.md, "Payments taken at the till") | by hand | service role |
+| `lazywait-payment-sync` | what the branch and the driver do in Lazywait shows in the app, and the customer is told (docs/LAZYWAIT.md, "Payments taken at the till" and "Order… | by hand | service role |
 | `lazywait-snooze-sync` | a size snoozed in Lazywait stops selling in the app at that branch, and comes back when the snooze ends (docs/LAZYWAIT.md, "Snoozed items") | by hand | service role |
 | `lazywait-sync` | server-side POS sync worker (invoked by a schedule/cron, NOT by the app). Claims due orders (FOR UPDATE SKIP LOCKED), pushes each to the confirmed… | by hand | service role |
 | `lazywait-webhook` | inbound receiver for Lazywait POS callbacks | by hand | service role |

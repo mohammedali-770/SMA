@@ -364,7 +364,7 @@ describe('order_status delivered: a pickup customer is told "Collected"', () => 
     await call({ action: 'order_status', orderId, status: 'delivered' }, 'service');
     expect(expo[0]).toMatchObject({
       title: 'تم الاستلام 🎉',
-      body: 'بالهناء والشفاء! شكراً لطلبك من سبايسي ميل.',
+      body: 'بالعافية عليك! شكراً لطلبك من سبايسي ميل.',
     });
   });
 
@@ -375,7 +375,7 @@ describe('order_status delivered: a pickup customer is told "Collected"', () => 
     await call({ action: 'order_status', orderId: ar, status: 'delivered' }, 'service');
     expect(expo.map((m) => [m.title, m.body])).toEqual([
       ['Delivered 🎉', 'Enjoy your meal! Thanks for ordering Spicy Meal.'],
-      ['تم التوصيل 🎉', 'بالهناء والشفاء! شكراً لطلبك من سبايسي ميل.'],
+      ['تم التوصيل 🎉', 'بالعافية عليك! شكراً لطلبك من سبايسي ميل.'],
     ]);
   });
 
