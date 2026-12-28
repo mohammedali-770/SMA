@@ -1697,7 +1697,7 @@ about 44,000.
 - **On a timer**, `lazywait_snooze_sync_state.check_every`, 30 minutes (2 until
   2026-12-27 08:06 UTC). It covers an event that never arrives.
 - **Not while every branch is closed** (owner request 2026-12-28; `20261223120000`,
-  **written, not live yet**, `OWNER_ACTIONS.md` §98). Neither the timer nor an event starts a
+  live since 04:43 UTC that day, `OWNER_ACTIONS.md` §98). Neither the timer nor an event starts a
   check then. Checks resume 5 minutes before the schedule opens the first branch, so its
   menu is right at opening, and within a minute when a person opens one. Open branches and
   their working hours are read every minute, so changed hours need nothing else. An event

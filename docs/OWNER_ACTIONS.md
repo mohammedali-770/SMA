@@ -7955,8 +7955,11 @@ Owner request. What it does: `LAZYWAIT.md`, *Snoozed items*.
 1. **Done 2026-12-28:** merged.
 2. **Done 2026-12-28 04:43:06 UTC:** `20261223120000` applied (live `20261228044306`). No
    deploy and no app update follow.
-3. **Check:** no `lazywait-snooze-sync` run between the last closing and 5 minutes before
-   the first opening, and one at that point (11:55 with the hours of 2026-12-28).
+3. **Done 2026-12-28, checked in the function log:** with every branch closed, no
+   `lazywait-snooze-sync` run started, and the first came at 11:55, 5 minutes before the first
+   opening. Five earlier runs (07:52, 08:22, 08:52, 09:22, 11:21) fall in the two periods when
+   the test branch "###" was open (07:51 to 09:41 and 11:20 to 11:31). Any open branch counts,
+   the test branch included.
 
 The saving is requests, not money: about 1,000 a month of the plan's 100,000.
 
