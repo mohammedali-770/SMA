@@ -86,6 +86,8 @@ Approval for one action is not blanket approval for later actions.
 - the web build (`/app`) never offers online payment;
 - payment history is data: the `tap` rows stay and are shown read-only.
 
+**Live state 2026-12-28, newer than every read below:** the payment row is Moyasar, enabled, in `live` mode, the live webhook is connected, and the four customer documents name card payment. **Online payment is still OFF.** The live Moyasar account is shared with the Lazywait App, so never regenerate its key or save an Allowed IPs list without the owner arranging it with Lazywait. No proxy service was bought; the live key was accepted. The two test-checkout secrets were not confirmed deleted. Steps left: `docs/OWNER_ACTIONS.md` §103; each is still its own §5 approval.
+
 **Live state, read-only 2026-11-24 (about 12:15 UTC) — the newest read. It supersedes every "card payments are still OFF" and "refund job inactive" statement in the dated reads below, which describe 2026-11-11 to 2026-11-13:**
 - `app_settings.online_payment_enabled` is **TRUE**. (`docs/PAYMENTS.md` §1 had already recorded a first read of `true` at 07:14 UTC on 2026-11-22.)
 - the `payment-refund-worker` cron job is **ACTIVE**. It was switched on 2026-11-19 at 04:47 UTC on the owner's approval ("do the auto refund", `docs/OWNER_ACTIONS.md` §47.16). A cancelled paid card order is therefore refunded automatically, and staff must not also refund it by hand (`docs/PAYMENTS.md` §6).
