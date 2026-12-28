@@ -21,18 +21,25 @@ void SplashScreen.preventAutoHideAsync();
 
 function SplashGate({ children }: { children: React.ReactNode }) {
   const { ready: fontsReady } = useDesignSystemFonts();
-  useEffect(() => { if (fontsReady) void SplashScreen.hideAsync(); }, [fontsReady]);
+  // The intro behind the splash takes the app's theme, so the splash stays up
+  // until the saved theme has been read as well.
+  const { loaded: themeLoaded } = useTheme();
+  useEffect(() => { if (fontsReady && themeLoaded) void SplashScreen.hideAsync(); }, [fontsReady, themeLoaded]);
   return <>{children}</>;
 }
 
 function ThemedNavigation() {
   const { resolved } = useTheme();
   const colors = useThemeColors();
+  const barStyle = resolved === 'dark' ? 'light' : 'dark';
   return (
     <>
-      <StatusBar style={resolved === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style={barStyle} />
       <NotificationTapBridge />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.appBg } }}>
+      {/* statusBarStyle as well as <StatusBar>: on iOS a native-stack screen
+          answers for the status bar itself, and with no style of its own it
+          follows the PHONE's appearance, not the theme chosen in Profile. */}
+      <Stack screenOptions={{ headerShown: false, statusBarStyle: barStyle, contentStyle: { backgroundColor: colors.appBg } }}>
         <Stack.Screen name="index" /><Stack.Screen name="(auth)" />
         {/* Fade: the launch intro has already turned into this ground colour. */}
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
