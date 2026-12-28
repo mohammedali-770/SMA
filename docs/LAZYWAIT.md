@@ -1747,12 +1747,41 @@ ever pays, and none once it is paid.
 - A payment found more than 3 hours after the order was placed is recorded without a message.
 - **One way, and never undone.** A payment reversed or refunded in Lazywait later leaves
   the app's order paid.
-- Loyalty points do not move with this. They are credited on delivery, as before.
+- Loyalty points do not move with this. They are credited on delivery: by staff, or by the
+  automatic completion below.
 - A lost message is not sent again; the order still shows as paid.
 - No alert is raised if this stops: the job is not on the Operations Health list.
 - The shape of the `order.paid` payload is not documented. The reference is looked for on
   top and under `order`, `data` and `data.order`; if it is in none, the function's log
   names the top-level keys, and the timer still finds the payment.
+
+## Completing a paid order
+
+**Written, not live yet** (`OWNER_ACTIONS.md` §96). The app marks a paid order
+`delivered` by itself: a pickup order 45 minutes after payment (it shows as collected), a
+delivery order 90. Owner decisions 2026-12-27 and 2026-12-28: branches work in Lazywait and nobody moved the status in our console.
+
+**Why the payment, and not Lazywait's own status.** Lazywait seldom records completion. Of
+30 orders from online integrations read 2026-12-27 (25 to 27 December), 28 were still
+`confirmed`, one `ready` and one `delivered`. When its `order.completed` event is sent was
+not established; it is not used.
+
+**Rules.**
+
+- Cash and online, pickup and delivery. The clock is `orders.paid_at`. The job runs every
+  5 minutes, so an order completes up to 5 minutes after its time.
+  Delivery waits longer because a card order is paid before it is driven.
+- The order must be accepted by the POS, not cancelled, with no refund opened. A paid
+  order the POS never took stays open for the watchdog and the staff.
+- An unpaid order never completes by itself.
+- **The customer gets no message for this move.** Status pushes are sent by the console
+  when staff move an order, not by the database.
+- Pending loyalty points are added, as when staff mark an order delivered.
+- **`delivered` is final.** Staff cannot cancel the order afterwards, so an automatic card
+  refund, which starts from a cancellation, is no longer possible. Cancel a card order
+  before that: 45 minutes after payment for pickup, 90 for delivery.
+- `order_status_audit` holds the time, with `source = 'automatic'` and no actor.
+- No alert is raised if the job stops: it is not on the Operations Health list.
 
 ## Known limitations (confirm with Lazywait)
 - ~~Delivery Create Order schema, addons/modifiers, `price_id`, and
