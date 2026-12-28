@@ -16,6 +16,10 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-28 (free orders sent at once): ONE unapplied file,
+>   `20261226120000_free_order_instant_pos_send`** (written, validated, awaiting
+>   approval; row 156, §103). 194 repository files / 199 live history rows, read live
+>   2026-12-28. The bullet below is the earlier position.
 > - **Current position 2026-12-28 (latest), AFTER the apply: 193 repository files / 199
 >   live history rows / 0 unapplied.** `20261225120000` applied 05:50:35 UTC (live
 >   `20261228055035`, row 155, §102). Three deploys followed. The bullet below is the
@@ -2202,6 +2206,7 @@ production.
 | 153 | 20261223120000 | lazywait_snooze_closed_pause | `cd505ad70b76` | 20261228044306 | lazywait_snooze_closed_pause | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 04:43:06 UTC; stored statement equals the merged file.** Owner request 2026-12-28. Adds `lazywait_snooze_checks_wanted(timestamptz)` (`service_role` only) and redefines `run_lazywait_snooze_sync_if_due()` to start nothing while it is false. Pre-image `md5(prosrc)` `ec7ba7be…`. Four functions asserted unmoved, the money path among them. No deploy. §100. |
 | 154 | 20261224120000 | suggestion_sales | `3a4247bcff95` | 20261228053346 | suggestion_sales | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 05:33:46 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no row written.** Owner request 2026-12-28. Adds the closed table `order_suggestion_lines`, `record_order_suggestions(uuid, jsonb)` (the signed-in customer's own list) and `admin_suggestion_sales(timestamptz, timestamptz, uuid)` (`is_staff()` inside). Redefines nothing; four functions asserted unmoved, the money path among them. No deploy. §101. |
 | 155 | 20261225120000 | pos_order_status | `8e45b5a7d364` | 20261228055035 | pos_order_status | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 05:50:35 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply.** Owner request 2026-12-28: the order status follows Lazywait. Redefines `pos_payment_checks_due()` and `request_pos_payment_check(text)`, adds `record_pos_order_state(uuid, text, boolean)`, and the cron job `lazywait-payment-sync` ticks every 30 seconds. Changes no order and sends nothing by itself. Seven functions asserted unmoved, the money path among them. Three deploys followed the same day. §102. |
+| 156 | 20261226120000 | free_order_instant_pos_send | `73e695fa4bd6` | — | — | — | **C** | validated on the local chain | — | none | high if `db push` | **NOT APPLIED: written, validated, awaiting approval by version.** Owner request 2026-12-28. A free card order (total 0, paid, online) asks `lazywait-sync` to send it at once, through a new AFTER INSERT trigger on `orders`. Adds two functions; redefines nothing. Six functions asserted unmoved, the money path among them. No deploy. §103. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13372,3 +13377,28 @@ order it reads, so the order is apply first.
 timer alone.
 
 **Rollback** is in the file's header. Orders already moved stay moved.
+
+## 103. A free card order is sent to the POS at once — NOT APPLIED (ledger row 156)
+
+`20261226120000_free_order_instant_pos_send`, sha256 `73e695fa4bd6166b246876f90e054a4b40ec279fee11a5ea408b1860e23b3bd1`.
+Owner request 2026-12-28. Behaviour: `docs/LAZYWAIT.md`, *How fast an order reaches the
+branch*. Steps: `docs/OWNER_ACTIONS.md` §105.
+
+**It adds** `kick_lazywait_sync_for_order(uuid)` (`service_role` only),
+`kick_free_order_pos_send()` (the trigger function, no client grant) and the trigger
+`orders_kick_free_order_pos_send`: AFTER INSERT on `orders`, only when the order is online,
+paid, has a total of 0 and is pending for the POS. It redefines nothing and writes no row.
+`place_order`, `compute_order_snapshot`, `insert_order_from_snapshot`,
+`begin_checkout_session`, `claim_lazywait_sync_batch` and `invoke_lazywait_sync_processor`
+are asserted unmoved.
+
+**A failure in it never fails the order.** A missing integration, secret or address, or a
+`pg_net` error, leaves the order to the once-a-minute job, as before.
+
+**Validation:** `supabase/tests/free_order_instant_pos_send_test.sql`, 5 cases, on the full
+local chain (194 migrations, 133 suites). Eight mutants were each caught by it. Two more were
+not, because the trigger's "paid" and "pending" conditions overlap: an unpaid online order is
+`awaiting_payment`, so either one alone excludes it.
+What no local test shows is `pg_net` sending the request: that is step 3 of §105.
+
+**Rollback** is in the file's header.
