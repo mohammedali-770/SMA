@@ -39,6 +39,19 @@ Other documents:
 
 ## 1. Live state, read-only, 2026-11-11
 
+> **Updated 2026-12-28, the newest read: Moyasar is connected in LIVE mode and
+> online payment is still OFF.** The owner saved the live keys (06:05 UTC) and
+> Test connection answered "Moyasar accepted the live key. Connection OK." So
+> no fixed-IP proxy service was bought (the owner reports the account needs no
+> Allowed IPs list; whether `MOYASAR_PROXY_URL` is set was not read). A live
+> refund is not proven yet. The live webhook is Active in
+> Moyasar and its first event was accepted (06:09 UTC). The four customer
+> documents now name Moyasar and card payment. The live account is shared with
+> the Lazywait App: do not regenerate its key, and do not save an Allowed IPs
+> list, without telling Lazywait first. The owner's screenshots show mada, Visa,
+> Mastercard, Apple Pay and Samsung Pay payments on it. What remains before
+> customers can pay by card is `OWNER_ACTIONS.md` §103.
+>
 > **Updated 2026-12-16, read live 04:52 UTC (read-only): `app_settings.online_payment_enabled`
 > is `true`, and the four customer documents are unchanged and say cash
 > only:** `payment_policy` v2.0 (effective 2026-08-18, last updated

@@ -23,6 +23,13 @@ other document got the same treatment.
 > repository** — the owner-side list is `OWNER_ACTIONS.md` §47.15 and gaps PG-08,
 > PG-15 and PG-22 in `readiness/20261113-card-payments-gaps.md`.
 >
+> **Updated 2026-12-28 — the four documents that said "cash only" are
+> republished with card payment:** `payment_policy` 2.1,
+> `cancellation_refund_policy` 2.1, `terms_conditions` 2.1 and `privacy_policy`
+> 2.4, all naming Moyasar where they describe the provider. The changed lines
+> were spliced into the live text, and each result was checked against the
+> approved text's hash before the write (`OWNER_ACTIONS.md` §103).
+>
 > **Updated 2026-09-09 — `offers_loyalty_terms` is now version 2.2.** On
 > 2026-09-09 the other eight rows were recorded as unchanged at 2.1 (a version
 > label that was not re-checked per row: `OWNER_ACTIONS.md` reads live

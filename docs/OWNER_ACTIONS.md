@@ -8064,3 +8064,39 @@ cancellation policy, if it still lets customers ask to cancel only while an orde
 "Received", against that.
 
 To stop the steps: deploy the previous `lazywait-payment-sync`. Payments keep working.
+
+## 103. Moyasar live: what is done and what is left (2026-12-28)
+
+This continues §47 and replaces its open steps 47.10 to 47.15.
+
+| # | Step | Who | State |
+| --- | --- | --- | --- |
+| 1 | Live keys saved, payment row in `live` mode and enabled | owner | done 2026-12-28 06:05 UTC; Test connection answered "Connection OK" |
+| 2 | Fixed-IP proxy (47.10 to 47.12) | nobody | not bought: the live key was accepted, and the owner reports the account needs no Allowed IPs list. Whether `MOYASAR_PROXY_URL` is set was not read |
+| 3 | Live webhook, with its password saved in the console | owner | done; Active in Moyasar, first event accepted 06:09:38 UTC |
+| 4 | Publish `payment_policy` 2.1, `cancellation_refund_policy` 2.1, `terms_conditions` 2.1 and `privacy_policy` 2.4, both languages, effective 2026-12-28 | Claude, on the owner's choice "Publish as written" | done; each row reads back identical to the approved text, the other five rows unchanged |
+| 5 | Rebuild the public legal page: merge this record with the line `Vercel-Build: force` | owner's word | open; check `/privacy` with scripts removed |
+| 6 | Delete `PAYMENT_ALLOW_TEST_CHECKOUT` and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` in Supabase, Edge Functions, Secrets | owner | open; must be done before step 7 |
+| 7 | Turn Online Payment on at a quiet time | owner, in the console | open |
+| 8 | One small real payment from the owner's phone: order paid, on the kitchen ticket, one `payment_records` row | owner pays, Claude checks | open |
+| 9 | Cancel that order in the console and see the automatic refund reach Refunded. Do not also refund it by hand | owner cancels, Claude checks | open; do it before the order completes itself, 45 minutes after payment for pickup |
+| 10 | App Store and Play payment answers, then the listing's cash-only text | owner | open |
+
+If the refund in step 9 does not finish, turn Online Payment off and use the
+fallback wording in decision D7 of
+`legal/CANCELLATION_REFUND_POLICY_CARD_PAYMENTS_DRAFT.md`.
+
+**How the open wording decisions in the drafts were settled.** The owner read
+the final text, in both languages, and approved it:
+
+- Methods: mada, Visa and Mastercard, with Apple Pay and Samsung Pay "where the
+  payment page shows them". STC Pay, SADAD and American Express were not seen on
+  the account and are not ruled out: look at the payment page in step 8.
+- Refunds of card payments go to the card only (D4). A paid pickup order nobody
+  collects is not refunded (D5). Contact us if a refund is not finished 2 days
+  after it appears (D8). No time limit is promised for refunds made by hand (D3).
+- Points spent on an online order shown as "Order not placed" come back
+  automatically (D9), which has been true since `20261208120000`.
+- Versions are minor ones: 2.1, and 2.4 for the privacy policy (D6).
+- The privacy policy says that deleting an account does not delete Moyasar's own
+  record. Counsel has not reviewed the retention wording.
