@@ -7855,8 +7855,8 @@ automatically". Rules: `BRANCH_ONBOARDING.md` §5. Each step is its own approval
 | --- | --- | --- |
 | 1 | Merge the pull request | done: #648, `aeabbc0` |
 | 2 | Apply `20261219120000`. It opens and closes branches as it lands | done 2026-12-27 10:46:45 UTC; no branch needed changing |
-| 3 | Check the next opening and closing times | open |
-| 4 | Merge the console's new hint under *Working hours* (it says orders are not blocked outside these hours). A merge deploys the console, so it follows step 2 | open |
+| 3 | Check the next opening and closing times | done 2026-12-27: 14:00 and 17:00 openings, 23:30 and 00:30 closings; Safwa closed at 03:00 on 2026-12-28 |
+| 4 | Merge the console's new hint under *Working hours* (it says orders are not blocked outside these hours). A merge deploys the console, so it follows step 2 | done: #649, `d681ff7` |
 
 To stop it: `select cron.unschedule('branch-hours-open-close');`. Branches then stay as
 they are until somebody opens or closes them.
@@ -7947,3 +7947,15 @@ What it does and its rules: `ORDER_FOLLOW_UPS.md`. Each step below is its own ap
    updates on (as built), or only customers who switched offers on.
 7. **Read the new Arabic messages** in `ORDER_FOLLOW_UPS.md`. Messages 3 and 4 are the
    owner's own words; 1, 2 and the survey screen are engineering-drafted.
+
+## 98. No snooze checks while every branch is closed (2026-12-28)
+
+Owner request. What it does: `LAZYWAIT.md`, *Snoozed items*.
+
+1. **Merge the pull request:** your word.
+2. **Apply `20261223120000_lazywait_snooze_closed_pause`:** your word, naming it by version.
+   No deploy and no app update follow.
+3. **Check:** no `lazywait-snooze-sync` run between the last closing and 5 minutes before
+   the first opening, and one at that point (11:55 with the hours of 2026-12-28).
+
+The saving is requests, not money: about 1,000 a month of the plan's 100,000.

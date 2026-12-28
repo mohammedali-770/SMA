@@ -1674,9 +1674,11 @@ carry none, so a snoozed add-on is not followed.
 - **A category snooze closes every size in it**; the later end time wins.
 
 **When it runs.** On Lazywait's webhook, and every 30 minutes, live since 2026-12-27
-(`OWNER_ACTIONS.md` §91). Each check is 2 Lazywait requests, so the timer uses about
-2,900 a month of the plan's 100,000 (60 a minute, shared with order sending). Every two
-minutes, as before the webhook, used about 44,000.
+(`OWNER_ACTIONS.md` §91). Each check is 2 Lazywait requests. The timer alone is about
+2,900 a month of the plan's 100,000 (60 a minute, shared with order sending). **Events add
+far more:** measured over the first busy day (2026-12-27, 12:00 to 03:00 Riyadh), 327 checks,
+some 20,000 requests a month at that pace. Every two minutes, as before the webhook, used
+about 44,000.
 
 - **On an event.** Lazywait's *Snooze & Availability* webhook sends `product.snoozed`,
   `product.unsnoozed`, `category.snoozed` and `category.unsnoozed` to `lazywait-webhook`.
@@ -1685,6 +1687,13 @@ minutes, as before the webhook, used about 44,000.
 - **At most one check per 15 seconds**, however many events arrive.
 - **On a timer**, `lazywait_snooze_sync_state.check_every`, 30 minutes (2 until
   2026-12-27 08:06 UTC). It covers an event that never arrives.
+- **Not while every branch is closed** (owner request 2026-12-28; `20261223120000`,
+  **written, not live yet**, `OWNER_ACTIONS.md` §98). Neither the timer nor an event starts a
+  check then. Checks resume 5 minutes before the schedule opens the first branch, so its
+  menu is right at opening, and within a minute when a person opens one. Open branches and
+  their working hours are read every minute, so changed hours need nothing else. An event
+  that arrives while all are closed is remembered and answered by the first check. With the
+  hours of 2026-12-28 (all closed 03:00 to 12:00) this saves about 1,000 requests a month.
 - `branch.paused` and `branch.resumed` also exist and are **not** followed: a branch
   paused in Lazywait stays open in the app.
 
