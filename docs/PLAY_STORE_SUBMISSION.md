@@ -11,6 +11,10 @@
 > **required**. Managed publishing is on: after approval it needs the Publish
 > click.
 >
+> **Approved and published 2026-12-28**, about 18:53 UTC, on the owner's card
+> choice: release 1.1.0 at full rollout with the listing and Data safety changes.
+> The production track read *Active, latest release 1.1.0* afterwards.
+>
 > **Read the dates.** This document mixes two kinds of fact and they age
 > differently.
 >

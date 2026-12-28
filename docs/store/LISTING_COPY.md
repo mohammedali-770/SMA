@@ -29,7 +29,9 @@ text and nothing else.
 > removed from the phone and 7-inch sets. Loyalty is switched off
 > (`app_settings.loyalty_enabled` read `false` that day), so C-PICKUP and
 > C-REDEEM make no claim in the text sent. Put the section back if loyalty is
-> switched on again (`OWNER_ACTIONS.md` §104 step 5).
+> switched on again (`OWNER_ACTIONS.md` §104 step 5). **That change was
+> approved and published the same day, about 18:53 UTC**, so the text on Google
+> Play is now the text below without the «نقاط الولاء» section.
 >
 > **The Arabic is engineering-drafted and has not had a native read.** The default
 > listing language is Arabic, so it is the version most customers see. Read it
