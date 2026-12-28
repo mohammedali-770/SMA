@@ -32,7 +32,9 @@ select json_build_object(
   'app_settings',                 (select coalesce(json_agg(t), '[]') from public.app_settings t),
   -- Read-only RPCs a guest calls, keyed by name, holding what anon gets back.
   'rpc', json_build_object(
-    'whatsapp_login_enabled',     to_json(public.whatsapp_login_enabled())
+    'whatsapp_login_enabled',     to_json(public.whatsapp_login_enabled()),
+    -- A guest reads the first-order gift (20261227120000). The seed has none.
+    'first_order_offer',          coalesce(to_json(public.first_order_offer()), 'null'::json)
   )
 );
 rollback;
