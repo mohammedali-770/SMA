@@ -223,7 +223,7 @@ export function ProductDetailScreen({ productId, cartItemId }: { productId: stri
               label={pick('Note for this item (optional)', 'ملاحظة لهذا الصنف (اختياري)')}
               value={note}
               onChangeText={(v) => setNote(v.slice(0, ITEM_NOTE_MAX_LENGTH))}
-              placeholder={pick('Example: no onion', 'مثال: بدون بصل')}
+              placeholder={t('notesPlaceholder')}
               multiline
               inputStyle={styles.noteInput}
             />
