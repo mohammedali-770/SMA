@@ -249,7 +249,7 @@ carries no snooze field.
 
 Query `client_id`, `branch_id`, `order_ref`. The answer is a bare object, with no `data`
 wrapper: `order_ref`, `order_id`, `order_number`, `client_id`, `branch_id`,
-`order_status_id` (text, for example `confirmed`), `total`, `is_paid` (true or false),
+`order_status_id` (text; words seen: `../LAZYWAIT.md`, *Order status from Lazywait*), `total`, `is_paid` (true or false),
 `order_items[]`, `order_payments[]`. Only `order_ref`, `order_status_id` and `is_paid` are
 used. The rate limit is 60 requests a minute per key.
 

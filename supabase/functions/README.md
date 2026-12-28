@@ -24,8 +24,8 @@ Functions fall into three invocation models:
 | `lazywait-sync` | false | active | POS synchronization worker with claim/fencing/retry/confirmation-required handling |
 | `lazywait-snooze-sync` | false | active (v1, 2026-12-27) | Closes in the app the sizes Lazywait has snoozed, every 2 minutes (`docs/LAZYWAIT.md`, *Snoozed items*). Fails closed without `x-sync-secret`; reads from Lazywait only |
 | `lazywait-catalog` | true | active | Admin-only Lazywait catalog pull/mapping support |
-| `lazywait-webhook` | false | active | Lazywait callback receiver with signature validation and sanitized handling; a snooze event asks for a snooze check, `order.paid` for a payment check |
-| `lazywait-payment-sync` | false | active (v1, 2026-12-27) | Marks a cash order paid once Lazywait says it is, and asks `push-dispatch` to tell the customer (`docs/LAZYWAIT.md`, *Payments taken at the till*). Fails closed without `x-sync-secret`; reads from Lazywait only |
+| `lazywait-webhook` | false | active | Lazywait callback receiver with signature validation and sanitized handling; a snooze event asks for a snooze check, `order.paid`, `order.updated`, `order.completed` and the drivers' app events for a check of that order |
+| `lazywait-payment-sync` | false | active (v1, 2026-12-27) | Marks a cash order paid and moves an order's status as Lazywait says, and asks `push-dispatch` to tell the customer (`docs/LAZYWAIT.md`, *Payments taken at the till*, *Order status from Lazywait*). Fails closed without `x-sync-secret`; reads from Lazywait only |
 
 Lazywait is the active operational POS integration. Ambiguous Create Order outcomes must not be blindly re-sent; the database/worker lifecycle can route them to `confirmation_required` for human verification.
 

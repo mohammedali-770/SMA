@@ -5,8 +5,8 @@ import { freshDb, loadHandler, type FakeDb } from './__fixtures__/handlerFakes.t
 
 /**
  * lazywait-payment-sync, driven through the REAL handler. What matters: only the
- * scheduler may call it, it only READS from Lazywait, and nothing but a clear
- * "paid" for the very order asked about reaches record_pos_payment.
+ * scheduler may call it, it only READS from Lazywait, only an answer for the very
+ * order asked about is recorded, and "paid" is passed on only when it is clear.
  */
 vi.mock('./supabaseClient.ts', async () =>
   (await import('./__fixtures__/callerFakes.ts')).supabaseClientMock(),
@@ -36,7 +36,7 @@ beforeEach(() => {
   db.rpcs.claim_pos_payment_checks = () => [
     { order_id: ORDER_ID, lazywait_ref: REF, lazywait_branch_id: 'b1' },
   ];
-  db.rpcs.record_pos_payment = () => ({ recorded: true, notify: true });
+  db.rpcs.record_pos_order_state = () => ({ paid: true, status: null, notify: 'payment_received' });
   order = () => jsonResponse({ order_ref: REF, order_status_id: 'confirmed', is_paid: true, total: 26 });
   push = () => jsonResponse({ status: 'ok', send_status: 'sent', sent: 1 });
   stubFetch((c) => {
@@ -57,14 +57,16 @@ async function call(secret: string | null = SECRET) {
     headers: secret === null ? {} : { 'x-sync-secret': secret },
   });
 }
-const recorded = () => db.rpcLog.filter((c) => c.name === 'record_pos_payment');
+const recorded = () => db.rpcLog.filter((c) => c.name === 'record_pos_order_state');
 
 describe('lazywait-payment-sync', () => {
   it('records a paid order and tells the customer once', async () => {
     const res = await call();
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'ok', checked: 1, paid: 1, notified: 1, failed: 0 });
-    expect(recorded()).toEqual([{ name: 'record_pos_payment', args: { p_order_id: ORDER_ID } }]);
+    expect(res.body).toEqual({ status: 'ok', checked: 1, paid: 1, moved: 0, notified: 1, failed: 0 });
+    expect(recorded()).toEqual([
+      { name: 'record_pos_order_state', args: { p_order_id: ORDER_ID, p_pos_status: 'confirmed', p_paid: true } },
+    ]);
 
     expect(fetchLog.map((c) => c.method)).toEqual(['GET', 'POST']);
     const asked = new URL(fetchLog[0].url).searchParams;
@@ -87,21 +89,40 @@ describe('lazywait-payment-sync', () => {
   });
 
   it.each([
-    ['not paid', { order_ref: REF, is_paid: false }],
-    ['the flag is missing', { order_ref: REF, received_amount: 26 }],
-    ['the flag is text', { order_ref: REF, is_paid: 'true' }],
-    ['another order', { order_ref: 'OTHER', is_paid: true }],
-    ['cancelled', { order_ref: REF, is_paid: true, order_status_id: 'cancelled' }],
-    ['refunded', { order_ref: REF, is_paid: true, order_status_id: 'refunded' }],
-    ['voided', { order_ref: REF, is_paid: true, order_status_id: 'void' }],
+    ['not paid', { is_paid: false, order_status_id: 'ready' }, 'ready'],
+    ['the flag is missing', { received_amount: 26, order_status_id: 'ready' }, 'ready'],
+    ['the flag is text', { is_paid: 'true', order_status_id: 'ready' }, 'ready'],
+    ['cancelled', { is_paid: true, order_status_id: 'canceled' }, 'canceled'],
+    ['refunded', { is_paid: true, order_status_id: 'refunded' }, 'refunded'],
+    ['voided', { is_paid: true, order_status_id: 'void' }, 'void'],
+    ['without a status', { is_paid: false }, null],
+  ])('passes the status on, and never "paid", when the answer is %s', async (_name, body, word) => {
+    order = () => jsonResponse({ order_ref: REF, ...body });
+    await call();
+    expect(recorded().map((c) => c.args)).toEqual([
+      { p_order_id: ORDER_ID, p_pos_status: word, p_paid: false },
+    ]);
+  });
+
+  it.each([
+    ['another order', { order_ref: 'OTHER', is_paid: true, order_status_id: 'ready' }],
     ['empty', null],
   ])('records nothing when the answer is %s', async (_name, body) => {
     order = () => jsonResponse(body);
-    const res = await call();
-    expect(res.body).toMatchObject({ status: 'ok', paid: 0, notified: 0 });
+    expect((await call()).body).toMatchObject({ status: 'ok', paid: 0, moved: 0, notified: 0 });
     expect(recorded()).toEqual([]);
     expect(fetchLog).toHaveLength(1);
   });
+
+  it.each(['preparing', 'ready', 'out_for_delivery', 'delivered'])(
+    'sends the one message the database names: %s',
+    async (step) => {
+      db.rpcs.record_pos_order_state = () => ({ paid: false, status: step, notify: step });
+      expect((await call()).body).toMatchObject({ paid: 0, moved: 1, notified: 1 });
+      const sent = fetchLog.filter((c) => c.method === 'POST').map((c) => JSON.parse(c.body!));
+      expect(sent).toEqual([{ action: 'order_status', orderId: ORDER_ID, status: step }]);
+    },
+  );
 
   it('counts a failed lookup and records nothing', async () => {
     order = () => jsonResponse({ is_paid: true, order_ref: REF }, 500);
@@ -109,11 +130,11 @@ describe('lazywait-payment-sync', () => {
     expect(recorded()).toEqual([]);
   });
 
-  it('sends no message when the database did not record it, or says the payment is old', async () => {
-    db.rpcs.record_pos_payment = () => ({ recorded: false, notify: false });
-    expect((await call()).body).toMatchObject({ paid: 0, notified: 0 });
-    db.rpcs.record_pos_payment = () => ({ recorded: true, notify: false });
-    expect((await call()).body).toMatchObject({ paid: 1, notified: 0 });
+  it('sends no message when nothing changed, or the news is old', async () => {
+    db.rpcs.record_pos_order_state = () => ({ paid: false, status: null, notify: null });
+    expect((await call()).body).toMatchObject({ paid: 0, moved: 0, notified: 0 });
+    db.rpcs.record_pos_order_state = () => ({ paid: true, status: 'delivered', notify: null });
+    expect((await call()).body).toMatchObject({ paid: 1, moved: 1, notified: 0 });
     expect(fetchLog.filter((c) => c.method === 'POST')).toEqual([]);
   });
 

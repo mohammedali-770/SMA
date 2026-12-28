@@ -3264,10 +3264,12 @@ customer-facing and two on staff tickets.** Read them in the same pass.
 
 - **The pickup `delivered` push title** (`push-dispatch`, `DELIVERED_PICKUP_COPY`):
   «تم الاستلام 🎉» ("Collected"), shown to a customer whose order was a pickup.
-  The body below it is the existing «بالهناء والشفاء! شكراً لطلبك من سبايسي ميل.»,
-  unchanged. A delivery customer keeps «تم التوصيل 🎉». This is live customer
-  messaging, so it shipped only with the `push-dispatch` deploy in §64 — **that
-  deploy is DONE (v15, 2026-11-24), so this title is live and its read is now overdue**;
+  The body below it becomes «بالعافية عليك! شكراً لطلبك من سبايسي ميل.» with the
+  `push-dispatch` deploy of §102, step 3, which is pending (the owner chose the
+  phrase and named the message «تم الاستلام» himself on 2026-12-28, so this read is
+  **done**). A delivery customer keeps «تم التوصيل 🎉». This is live customer
+  messaging, so it shipped only with the `push-dispatch` deploy in §64 —
+  done as v15, 2026-11-24;
 - **`ملاحظة العميل / CUSTOMER NOTE`**, the label in front of a customer's own
   note on the kitchen ticket (`CUSTOMER_NOTE_LABEL`, `_shared/lazywait.ts`).
   Staff read it, not customers; check it reads as "the customer's note" and not
@@ -8031,3 +8033,35 @@ product page the strip opened.
 4. **EAS build:** phones start recording with the next app release.
 5. **Check:** order an item from the strip in the new version, complete the order, and see it
    in the report.
+
+## 102. Order messages follow Lazywait (2026-12-28)
+
+Owner request. What each message waits for, and the rules: `LAZYWAIT.md`, *Order status from
+Lazywait*. The owner chose «بالعافية عليك» in place of the old phrase in the delivered and
+collected messages, on a card, the same day.
+
+1. **Merge the pull request:** your word. Nothing reaches a customer from it.
+2. **Apply `20261225120000_pos_order_status`:** your word, naming it by version. It changes no
+   order and sends nothing.
+3. **Deploy, in this order:** `push-dispatch` (the new phrase), `lazywait-payment-sync` (the
+   steps go live here), `lazywait-webhook`. Your word for each. Never `lazywait-payment-sync`
+   before step 2.
+4. **In Lazywait, *Modules & Webhooks*, *Orders*:** add `order.updated` and `order.completed`
+   beside `order.paid`, after step 3. Before it, each till order would leave a log row here. The
+   link works without them, up to about 2 minutes later.
+5. **In Lazywait, *Modules & Webhooks*, *Driver App*:** add a webhook with both events and the
+   same callback URL as the *Orders* one, authentication "None (signature only)". Then save the
+   secret it shows, once, in our console: *Integrations*, *Lazywait*, *Driver App Webhook
+   Secret*. Only after step 3. It makes "Delivered" arrive in seconds instead of up to about
+   2 minutes.
+6. **Check with one pickup and one delivery order.** Mark them ready, and pick up and deliver the
+   second in the drivers' app.
+7. **Tell the branches and drivers.** A step nobody marks in Lazywait sends no message.
+
+**Before you say yes, two effects to know.** A pickup order paid at the branch completes at
+the payment, even when the food is not ready yet, and can no longer be cancelled in the
+console. And an order leaves "received" about 30 seconds after it is placed: check the published
+cancellation policy, if it still lets customers ask to cancel only while an order is
+"Received", against that.
+
+To stop the steps: deploy the previous `lazywait-payment-sync`. Payments keep working.
