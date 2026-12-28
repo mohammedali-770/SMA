@@ -15,6 +15,7 @@
  */
 import { readLoginFlag, type WhatsAppLoginAvailability } from '../features/auth/loginAvailability';
 import type { SuggestedLine } from '../features/cart/cartOrderBody';
+import { mapFirstOrderOffer, type FirstOrderOffer } from '../features/checkout/firstOrderGift';
 import {
   APP_SETTINGS_SELECT, BRANCH_SELECT, CATEGORY_SELECT, MODIFIER_GROUP_SELECT, MODIFIER_SELECT,
   PRODUCT_SELECT, PRODUCT_VARIANT_SELECT,
@@ -664,6 +665,24 @@ export const coupons = {
       await supabase.rpc('validate_coupon', { p_code: code, p_subtotal: subtotal }),
     );
     return rows[0];
+  },
+};
+
+// ---------------------------------------------------------------------------
+// The first-order gift (first_order_offer, 20261227120000)
+// ---------------------------------------------------------------------------
+export const firstOrderGift = {
+  /**
+   * The gift this customer may use now. `null` = there is none for them;
+   * `undefined` = it could not be read, which must never be taken for "none".
+   */
+  async offer(): Promise<FirstOrderOffer | null | undefined> {
+    try {
+      const { data, error } = await supabase.rpc('first_order_offer');
+      return error ? undefined : mapFirstOrderOffer(data);
+    } catch {
+      return undefined;
+    }
   },
 };
 

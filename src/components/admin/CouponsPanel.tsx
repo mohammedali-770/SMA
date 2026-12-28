@@ -46,6 +46,7 @@ import {
   couponRisks,
   couponState,
   couponsApi,
+  firstOrderSaveProblem,
   normaliseCode,
   toLocalInputValue,
   validateDraft,
@@ -78,6 +79,7 @@ const EMPTY_DRAFT: CouponDraft = {
   startsAt: '',
   endsAt: '',
   usageLimit: '',
+  firstOrderOnly: false,
 };
 
 /** One sentence per problem, in the operator's language. */
@@ -110,7 +112,27 @@ const PROBLEM_TEXT: Record<DraftProblem, { en: string; ar: string }> = {
     en: 'The end date must come after the start date.',
     ar: 'تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية.',
   },
+  'first-order-too-large': {
+    en: 'For the first-order gift, the minimum spend must be more than the discount.',
+    ar: 'في هدية أول طلب يجب أن يكون أقل مبلغ للطلب أكبر من الخصم.',
+  },
 };
+
+/** The first-order rules only the database can check at save time. */
+function saveMessage(e: unknown, isRTL: boolean): string {
+  const raw = e instanceof Error ? e.message : String(e);
+  const problem = firstOrderSaveProblem(raw);
+  if (problem === 'too-large') {
+    const t = PROBLEM_TEXT['first-order-too-large'];
+    return isRTL ? t.ar : t.en;
+  }
+  if (problem === 'already-active') {
+    return isRTL
+      ? 'هناك هدية أول طلب فعّالة. أوقفها قبل تفعيل غيرها.'
+      : 'Another first-order gift is active. Stop it before starting this one.';
+  }
+  return raw;
+}
 
 const RISK_TEXT: Record<CouponRisk, { en: string; ar: string }> = {
   'no-expiry': { en: 'Never expires', ar: 'بلا تاريخ انتهاء' },
@@ -216,7 +238,7 @@ export function CouponsPanel({ lang }: { lang: 'en' | 'ar' }) {
       setDraft(EMPTY_DRAFT);
       await refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(saveMessage(e, isRTL));
     } finally {
       setBusy(false);
     }
@@ -229,7 +251,7 @@ export function CouponsPanel({ lang }: { lang: 'en' | 'ar' }) {
       setError(null);
       await refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(saveMessage(e, isRTL));
     } finally {
       setBusy(false);
     }
@@ -425,6 +447,25 @@ export function CouponsPanel({ lang }: { lang: 'en' | 'ar' }) {
           </div>
         </div>
 
+        <label className="flex items-start gap-2 text-[12px] text-con-text" htmlFor="cp-first">
+          <input
+            id="cp-first"
+            type="checkbox"
+            className="mt-0.5"
+            checked={draft.firstOrderOnly}
+            onChange={(e) => set('firstOrderOnly', e.target.checked)}
+            disabled={busy}
+          />
+          <span>
+            <span className="font-bold">{isRTL ? 'هدية أول طلب' : 'First-order gift'}</span>
+            <span className="block text-con-text-3">
+              {isRTL
+                ? 'التطبيق يطبّقها تلقائياً لمن لم يطلب من قبل، مرة واحدة لكل رقم جوال. تبدأ فور إنشاء الرمز.'
+                : 'The app applies it by itself for a customer who has never ordered, once per phone number. It starts as soon as the code is created.'}
+            </span>
+          </span>
+        </label>
+
         {problems.length > 0 && draftStarted ? (
           <Notice tone="blocking" title={isRTL ? 'راجع الحقول' : 'Check the fields'}>
             <ul className="list-disc ps-4 space-y-0.5">
@@ -487,6 +528,11 @@ export function CouponsPanel({ lang }: { lang: 'en' | 'ar' }) {
                       <Text variant="body" as="span" className="font-ds-num">
                         {c.code}
                       </Text>
+                      {c.first_order_only ? (
+                        <span className="block mt-1">
+                          <StatusPill label={isRTL ? 'هدية أول طلب' : 'First-order gift'} tone="neutral" />
+                        </span>
+                      ) : null}
                     </td>
                     <td className={TD}>
                       {c.type === 'percentage' ? (

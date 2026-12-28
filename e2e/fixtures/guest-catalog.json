@@ -269,5 +269,5 @@
       "order_limit_per_hour": 10
     }
   ],
-  "rpc": { "whatsapp_login_enabled": false }
+  "rpc": { "whatsapp_login_enabled": false, "first_order_offer": null }
 }

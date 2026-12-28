@@ -2937,3 +2937,16 @@ editor (`features/profile/customerName.ts`).
   order; that order carries whatever the server holds, as before.
 - **The server does not require a name.** Version 1.0 cannot ask for one, so a server rule
   would refuse its orders. The POS still shows `Guest` for those.
+
+## The first-order gift at checkout (2026-12-28, not live)
+
+Checkout reads `first_order_offer()` and, when the gift applies, sends its code as the
+order's coupon (`firstOrderGift.ts`, `useFirstOrderOffer.ts`). The preview, the checkout key
+and the order all use the same code, so the three cannot disagree.
+- **Read again before sending.** *Confirm* reads the gift once more. A changed or ended gift
+  stops the tap, the total updates, and the customer confirms again.
+- **A refused gift** (`This offer is for your first order only`, or held by an open card
+  payment) shows `giftEnded` and reads the gift again. Nothing is sent without it silently.
+- **A read that fails** keeps what the screen shows; the server still decides.
+
+Rules and console: `DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*.

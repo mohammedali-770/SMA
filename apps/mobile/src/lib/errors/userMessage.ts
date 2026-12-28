@@ -53,6 +53,8 @@ export type FailureKind =
    * (place_order and the points-covered checkout, 20261019120000).
    */
   | 'order_points_reserved'
+  /** The first-order gift can no longer be used (validate_coupon, 20261227120000). */
+  | 'order_gift_refused'
   /** Anything we have not taught this module to recognise. */
   | 'unknown';
 
@@ -77,6 +79,7 @@ const MESSAGE_KEY: Record<FailureKind, StringKey> = {
   checkout_session_open: 'checkoutEarlierPaymentOpen',
   checkout_session_placed: 'checkoutAlreadyPlaced',
   order_points_reserved: 'errOrderPointsReserved',
+  order_gift_refused: 'giftEnded',
   unknown: 'somethingWentWrong',
 };
 
@@ -121,6 +124,8 @@ export function describeFailure(err: unknown): Failure {
               ? 'checkout_session_placed'
               : /loyalty points are held by a card payment that is still open/.test(s)
                 ? 'order_points_reserved'
+                : /coupon rejected: this offer is (for your first order only|held by a card payment)/.test(s)
+                ? 'order_gift_refused'
                 : /\btls\b|\bssl\b|certificate|secure connection|sslhandshake|cert_authority/.test(s)
                   ? 'network_blocked'
                   : /rate.?limit|too many (requests|attempts|verification codes)|\b429\b|you can only request this after/.test(s)

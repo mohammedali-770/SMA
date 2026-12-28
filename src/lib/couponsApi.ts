@@ -56,6 +56,12 @@ export interface Coupon {
   usage_limit: number | null;
   usage_count: number;
   created_at: string;
+  /**
+   * The first-order gift (20261227120000): only a customer with no earlier
+   * order may use it, once per phone number, and the app applies it by itself.
+   * Absent until that migration is applied.
+   */
+  first_order_only?: boolean;
 }
 
 /** The four columns an existing code may be re-bounded by. */
@@ -75,6 +81,7 @@ export interface CouponDraft {
   startsAt: string;
   endsAt: string;
   usageLimit: string;
+  firstOrderOnly: boolean;
 }
 
 /**
@@ -153,7 +160,8 @@ export type DraftProblem =
   | 'minimum-negative'
   | 'cap-negative'
   | 'usage-limit-negative'
-  | 'window-backwards';
+  | 'window-backwards'
+  | 'first-order-too-large';
 
 /**
  * Everything wrong with a draft, in one pass.
@@ -197,6 +205,15 @@ export function validateDraft(draft: CouponDraft): DraftProblem[] {
 
   if (draft.startsAt && draft.endsAt && new Date(draft.startsAt) >= new Date(draft.endsAt)) {
     problems.push('window-backwards');
+  }
+
+  // Mirrors `coupons_first_order_bounded`: the gift never makes an order free.
+  if (
+    draft.firstOrderOnly &&
+    Number.isFinite(value) &&
+    (draft.type === 'percentage' ? value >= 100 : (min ?? 0) <= value)
+  ) {
+    problems.push('first-order-too-large');
   }
 
   return problems;
@@ -249,19 +266,33 @@ export function couponRisks(
   return risks;
 }
 
+/**
+ * The two database rules of the first-order gift, recognised in a save error so
+ * the panel can explain them. The bounds editor can meet the first one: a
+ * minimum lowered to the discount or under it is refused by the CHECK.
+ */
+export function firstOrderSaveProblem(message: string): 'too-large' | 'already-active' | null {
+  if (message.includes('coupons_first_order_bounded')) return 'too-large';
+  if (message.includes('coupons_one_active_first_order_idx')) return 'already-active';
+  return null;
+}
+
 function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
   return res.data as T;
 }
 
-const COLUMNS =
-  'id, code, type, value, is_active, min_order_amount, max_discount_amount, starts_at, ends_at, usage_limit, usage_count, created_at';
-
 export const couponsApi = {
-  /** Newest first — an operator is nearly always looking for what they just made. */
+  /**
+   * Newest first — an operator is nearly always looking for what they just made.
+   *
+   * `*` rather than a column list, so this screen keeps working whether or not
+   * the migration that adds `first_order_only` has been applied yet: a merge
+   * deploys the console, an apply is a separate step. The table is admin-only.
+   */
   async list(): Promise<Coupon[]> {
     return unwrap<Coupon[]>(
-      await supabase.from('coupons').select(COLUMNS).order('created_at', { ascending: false }),
+      await supabase.from('coupons').select('*').order('created_at', { ascending: false }),
     );
   },
 
@@ -284,6 +315,8 @@ export const couponsApi = {
       starts_at: toIso(draft.startsAt),
       ends_at: toIso(draft.endsAt),
       is_active: true,
+      // Sent only when chosen, so an ordinary code does not depend on the column.
+      ...(draft.firstOrderOnly ? { first_order_only: true } : {}),
     };
     const { error } = await supabase.from('coupons').insert(row);
     if (error) throw new Error(error.message);

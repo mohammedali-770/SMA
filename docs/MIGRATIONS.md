@@ -16,6 +16,10 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-28 (first-order gift): ONE unapplied file,
+>   `20261227120000_first_order_discount`** (written, validated, awaiting approval; row 157,
+>   §104). 195 repository files / 200 live history rows. The bullet below is the earlier
+>   position.
 > - **Current position 2026-12-28 (final), AFTER the apply: 194 repository files / 200
 >   live history rows / 0 unapplied.** `20261226120000` applied 10:22:07 UTC (live
 >   `20261228102207`, row 156, §103). No deploy. The bullet below is the earlier position.
@@ -2206,6 +2210,7 @@ production.
 | 154 | 20261224120000 | suggestion_sales | `3a4247bcff95` | 20261228053346 | suggestion_sales | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 05:33:46 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no row written.** Owner request 2026-12-28. Adds the closed table `order_suggestion_lines`, `record_order_suggestions(uuid, jsonb)` (the signed-in customer's own list) and `admin_suggestion_sales(timestamptz, timestamptz, uuid)` (`is_staff()` inside). Redefines nothing; four functions asserted unmoved, the money path among them. No deploy. §101. |
 | 155 | 20261225120000 | pos_order_status | `8e45b5a7d364` | 20261228055035 | pos_order_status | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 05:50:35 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply.** Owner request 2026-12-28: the order status follows Lazywait. Redefines `pos_payment_checks_due()` and `request_pos_payment_check(text)`, adds `record_pos_order_state(uuid, text, boolean)`, and the cron job `lazywait-payment-sync` ticks every 30 seconds. Changes no order and sends nothing by itself. Seven functions asserted unmoved, the money path among them. Three deploys followed the same day. §102. |
 | 156 | 20261226120000 | free_order_instant_pos_send | `73e695fa4bd6` | 20261228102207 | free_order_instant_pos_send | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 10:22:07 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply.** Owner request 2026-12-28. A free card order (total 0, paid, online) asks `lazywait-sync` to send it at once, through a new AFTER INSERT trigger on `orders`. Adds two functions; redefines nothing. Six functions asserted unmoved, the money path among them. No deploy. §103. |
+| 157 | 20261227120000 | first_order_discount | `e6a4b5bc86f7` | n/a | n/a | n/a | **B** | ✔ local chain | NOT APPLIED | none | high if `db push` | **WRITTEN, validated, awaiting approval. Name it by version.** Owner request 2026-12-28: a discount on a new customer's first order, once per phone number. The gift is a promo code with the new flag `coupons.first_order_only`; the app sends it by itself. Adds two closed tables, four functions and two triggers on `orders`; redefines `validate_coupon` only (`e2769a9f…` → `b93b7e9f…`). Six functions asserted unmoved, the money path among them. Creates no coupon, so nothing is offered at the apply. No deploy. §104. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13409,5 +13414,52 @@ card choice naming it by version, after #676 merged as `68e85be`. Read back live
 One call with an order id that does not exist then went through `pg_net` to `lazywait-sync`
 and was answered 200 with nothing claimed, so the address and the secret work. The first
 real free card order, SM-2026-000131, reached Lazywait in 5.8 seconds at 10:37 UTC.
+
+**Rollback** is in the file's header.
+
+## 104. A discount on the first order — WRITTEN, NOT APPLIED (ledger row 157)
+
+`20261227120000_first_order_discount`, sha256 `e6a4b5bc86f746e876020b4d5443a14cdea5f4678d38ea727314cfb5bb1d4e77`,
+416 lines / 19 382 bytes. Owner request 2026-12-28. Behaviour:
+`docs/DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*. Steps: `docs/OWNER_ACTIONS.md` §108.
+
+**The shape.** The gift is a promo code with a flag, `coupons.first_order_only`. The app
+reads it with `first_order_offer()` and sends its code in the order's one coupon slot. The
+server prices it as any other code, so neither money-path function is redefined, and app
+version 1.0, which never sends the code, is unaffected.
+
+**It adds:**
+- `coupons.first_order_only` (default false), the CHECK `coupons_first_order_bounded` (the
+  minimum spend is above a fixed discount; a percentage is under 100) and the unique partial
+  index `coupons_one_active_first_order_idx` (one active gift at a time);
+- `first_order_claim_key` (one row, a key generated inside Postgres) and
+  `first_order_claims` (a keyed hash of the phone number and the order id). Both are closed
+  to every client role: row security on, no policy, grants revoked;
+- `first_order_phone_key(uuid)` and `first_order_refusal(uuid)`, `service_role` only;
+- `first_order_offer()`, for `anon` and `authenticated`. It takes no argument: the customer
+  is `auth.uid()`;
+- `track_first_order_claim()` and the triggers `orders_first_order_claim` (insert) and
+  `orders_first_order_release` (cancel or give-up).
+
+**It redefines `validate_coupon` only,** by one anchored insertion, pre-image
+`e2769a9f44b3d02527ff9e4d2129f3c8`, post-image `b93b7e9fbdf9da2430221e644d98acd6`
+(`md5(prosrc)`), both asserted by the file. `place_order`, `compute_order_snapshot`,
+`insert_order_from_snapshot`, `begin_checkout_session`, `place_customer_order` and
+`admin_set_order_status` are asserted unmoved.
+
+**Applying it offers nothing.** It creates no coupon. The gift starts when an administrator
+creates a code with the box ticked, and that is live at once for app versions that hold the
+app half.
+
+**Validation:** `supabase/tests/first_order_discount_test.sql`, 11 cases, on the full local
+chain (195 migrations, 134 suites, 0 failures). Eight mutants: six were caught by the suite;
+one showed that a stopped gift blocking the next one was untested, and a case was added; one
+(removing the explicit grant on `first_order_offer`) changes nothing, because this project's
+default privileges already grant it.
+
+**A tolerated gap, by design:** one other open unpaid card checkout that holds the gift does
+not block a second try, so that a failed card payment can be followed by cash. A customer
+who completes two card payments opened at the same time can therefore use the gift twice.
+Two open checkouts refuse a third.
 
 **Rollback** is in the file's header.

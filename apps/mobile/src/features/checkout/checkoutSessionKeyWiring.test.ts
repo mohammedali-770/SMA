@@ -27,7 +27,7 @@ describe('the card checkout key covers every input sent to begin_checkout_sessio
       'orderType,',
       'items: cart.toOrderItems(),',
       "addressId: orderType === 'delivery' ? addressId : null,",
-      'couponCode: couponResult?.ok ? couponCode.trim() : null,',
+      'couponCode: orderCode,',
       'notes: normalizeOrderNote(notes),',
       'loyaltyPoints: redeemingPoints,',
     ]) {
@@ -38,7 +38,7 @@ describe('the card checkout key covers every input sent to begin_checkout_sessio
       'branchId: selectedBranch.id,',
       'items: cart.toOrderItems(),',
       'addressId: deliveryAddressId,',
-      'couponCode: couponResult?.ok ? couponCode.trim() : null,',
+      'couponCode: orderCode,',
       'notes: normalizeOrderNote(notes),',
       'loyaltyPoints: redeemingPoints,',
     ]) {
