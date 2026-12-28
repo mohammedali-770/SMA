@@ -8084,7 +8084,7 @@ This continues §47 and replaces its open steps 47.10 to 47.15.
 | 7 | Turn Online Payment on at a quiet time | owner, in the console | done; read back on at 06:20:27 UTC. On the owner's card choice "Keep it on" (06:36 UTC) it stays on when branches open; the store answers (step 10) follow right after instead of before |
 | 8 | One small real payment from the owner's phone: order paid, on the kitchen ticket, one `payment_records` row | owner pays, Claude checks | done: `SM-2026-000127` (06:21 UTC) and `SM-2026-000128` (06:30 UTC), 1 SAR each by mada at the test branch, both paid and synced to Lazywait. How the printed ticket shows the payment was not checked |
 | 9 | Cancel that order in the console and see the automatic refund reach Refunded. Do not also refund it by hand | owner cancels, Claude checks | done: both refunded in full on the first attempt, at 06:25:04 and 06:35:03 UTC |
-| 10 | App Store and Play payment answers, then the listing's cash-only text | owner | open |
+| 10 | App Store and Play payment answers, then the listing's cash-only text | Claude in the owner's browser, on their word | App Store privacy answer published 2026-12-28. Play Data safety sent for Google's review the same day; after approval it needs a Publish click. Listing text open: Play on the owner's word, the App Store with the next version |
 
 If the refund in step 9 does not finish, turn Online Payment off and use the
 fallback wording in decision D7 of
