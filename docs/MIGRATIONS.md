@@ -13407,7 +13407,7 @@ card choice naming it by version, after #676 merged as `68e85be`. Read back live
 - 11 orders before and after.
 
 One call with an order id that does not exist then went through `pg_net` to `lazywait-sync`
-and was answered 200 with nothing claimed, so the address and the secret work. A real free
-order is still to be seen (§105 step 3).
+and was answered 200 with nothing claimed, so the address and the secret work. The first
+real free card order, SM-2026-000131, reached Lazywait in 5.8 seconds at 10:37 UTC.
 
 **Rollback** is in the file's header.

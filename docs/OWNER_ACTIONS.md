@@ -8154,8 +8154,8 @@ Owner's card choice, 2026-12-28: "Yes, fix both", after two free orders took 21 
    order) reaches phones with the next app build.
 2. ~~Apply `20261226120000_free_order_instant_pos_send`~~ **Done 2026-12-28 10:22 UTC**
    (ledger row 156). No deploy. It works with the app customers have now.
-3. **Check with the next free order placed with card chosen:** it should reach
-   Lazywait in about 5 seconds (`synced_at` minus `created_at`).
+3. ~~Check the next free order placed with card chosen~~ **Done 2026-12-28 10:37 UTC:**
+   SM-2026-000131 reached Lazywait in 5.8 seconds.
 
 ## 106. The customer's name, asked once at checkout (2026-12-28)
 
@@ -8173,3 +8173,16 @@ and no deploy.
    linked, and has no optional or required answer.
 5. **Native read of the new Arabic** (it joins §35): `checkoutPlaceholder`, `checkoutHint`
    and `checkoutAction` in `apps/mobile/src/features/profile/customerName.ts`.
+
+## 107. The "complimentary" line comes off the invoice (2026-12-28)
+
+Owner request, from a printed invoice: remove `*** COMPLIMENTARY / ضيافة ***` when a
+comped customer orders. The discount and the 0.00 total stay (`LAZYWAIT.md`, payload
+section). The app's own "Complimentary" line at checkout is unchanged.
+
+1. **Merge the pull request:** your word.
+2. **Deploy `lazywait-sync`:** your word. Nothing changes on the invoice before it. No
+   migration and no app build.
+3. **Look at the next free order's printed invoice:** no such line above the QR code, a
+   discount equal to the subtotal, and a total of 0.00. The till lists it as unpaid with
+   nothing to collect, as it did before.

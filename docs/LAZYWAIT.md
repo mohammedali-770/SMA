@@ -408,16 +408,24 @@ instead of the live config row.) Field-by-field state:
   "customer_cell": "541234567", "country_code": "+966",
   "order_details": "<orders.notes>", "source": "LWAPI" }
 ```
-- `order_details` carries the customer's own kitchen note, and — for a **comped**
-  order — a label in front of it. **Since 2026-11-24 the customer's note is
-  itself labelled** (F-X10-001), so it cannot pass for a system marker:
+- `order_details` carries the delivery address line (delivery only) and the
+  customer's own kitchen note. **Since 2026-11-24 the customer's note is itself
+  labelled** (F-X10-001), so it cannot pass for a system line:
 
   ```
-  *** COMPLIMENTARY / ضيافة *** — ملاحظة العميل / CUSTOMER NOTE: No onions
+  ملاحظة العميل / CUSTOMER NOTE: No onions
   ```
 
-  The line is up to three parts joined by an em dash — the comp label, the
-  delivery address line (delivery only) and the note — and until then the note was
+  **A comped order adds no line of its own since 2026-12-28 (owner request, from a
+  printed invoice; in force once `lazywait-sync` is deployed, `OWNER_ACTIONS.md`
+  §107).** Before, `*** COMPLIMENTARY / ضيافة ***` stood first. What now tells the
+  branch an order is free is its money: the discount equals the subtotal and the
+  total is 0.00. The till lists it as **unpaid** with 0.00 to collect, because
+  `is_paid` is sent only for a captured card payment (read from Lazywait on
+  SM-2026-000131; it was the same with the line).
+
+  The parts are joined by an em dash (three of them while the comp label was
+  sent), and until 2026-11-24 the note was
   last with nothing saying whose words it was, so a note typed as
   `*** COMPLIMENTARY / ضيافة ***` or `التوصيل إلى / DELIVER TO: …` (the delivery
   label of that time; it is `عنوان التوصيل: …` since 2026-12-27) printed exactly
@@ -434,27 +442,12 @@ instead of the live config row.) Field-by-field state:
   checked yet**, and whether the POS prints `order_details` verbatim is not
   verifiable from the repository.
 
-  It is prefixed rather than appended so it survives a POS display that
-  truncates a long note.
-
-  It mattered even more before totals were sent: with no order-level money at
-  all, a free ticket was byte-for-byte indistinguishable from a paid one. Since
-  2026-08-27 a comped ticket also prints `Subtotal 9.00 / Discount 9.00 /
-  Total 0.00`, so the numbers now corroborate the label — but the label stays,
-  because each LINE still carries its undiscounted menu price and "why is nobody
-  paying" is a question the label answers in words.
-
-  It is deliberately **not** the contract's `is_paid` flag. `is_paid` changes the
-  POS's own payment state, which is the financial signal CLAUDE.md §6 reserves
-  for a separate owner decision; this only annotates the field that already
-  carries the customer's instructions, and states what the order **is** rather
-  than instructing the cashier what to collect. `lazywait.test.ts` pins the
-  label. (`is_paid` itself is sent since 2026-11-19, for a card order with a
-  captured payment only; a comped order has none, so it never gets it. See the
-  payment-flag note below.) Comped orders themselves are
+  The comp label's own history, kept for the record: it was added on 2026-08-26,
+  when no order-level money was sent and a free ticket looked like a full-price
+  one. Totals have been sent since 2026-08-27. Comped orders themselves are
   documented in `docs/DISCOUNTS_CAMPAIGNS.md`.
 
-  **LIVE since 2026-08-26 12:46 UTC**, when `lazywait-sync` was redeployed to
+  **The label went live 2026-08-26 12:46 UTC**, when `lazywait-sync` was redeployed to
   **v5** on explicit owner approval (`verify_jwt` unchanged at `false`). All five
   bundle files were read back and hashed byte-identical to the repository; the
   cron ran the new version at 12:47:00 and succeeded. Detail:
@@ -1003,7 +996,7 @@ Two fields stay deliberately unsent:
 
 A comped order then printed `Subtotal 9.00 / Discount 9.00 / Total 0.00` (since
 2026-12-27 the first two are sent without VAT, 7.83 each) beside the
-COMPLIMENTARY label, which explains itself.
+COMPLIMENTARY label. The label was removed on 2026-12-28; the figures stay.
 
 ### Still intentionally NOT sent (do not invent)
 `latitude`/`longitude` (the contract has **no** coordinate field anywhere), the
