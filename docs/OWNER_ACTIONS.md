@@ -8006,3 +8006,23 @@ the next EAS build.
    WhatsApp from it.
 6. **Native read of the new Arabic** (it joins §35): keys `notifConsent*`, `update*`,
    `status_received` and `status_delivered` in `apps/mobile/src/i18n/strings.ts`.
+
+## 101. Sales from "You might also like" (2026-12-28)
+
+Owner request: how many riyals the cart's suggestion strip brings in. **Orders placed before
+the new app version cannot be counted**, because nothing recorded where an item came from.
+
+The console's Reports page has a seventh report, *Sales from "You might also like"*: the
+total, the number of orders and items, and each item, by period and branch, with the CSV
+export. It counts completed orders at the line price, VAT included, before coupon and points
+discounts. An item counts when the customer added it from the strip, directly or through the
+product page the strip opened.
+
+1. **Merge the database file** (its own pull request): your word. Nothing changes yet.
+2. **Apply `20261224120000_suggestion_sales`:** your word, naming it by version. No deploy
+   follows.
+3. **Merge the app and console change** (#665): your word, and only after step 2, because a
+   merge updates the console and the web app at `/app`, and both call what step 2 adds.
+4. **EAS build:** phones start recording with the next app release.
+5. **Check:** order an item from the strip in the new version, complete the order, and see it
+   in the report.
