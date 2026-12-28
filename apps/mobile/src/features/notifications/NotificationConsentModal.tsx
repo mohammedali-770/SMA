@@ -1,20 +1,23 @@
 /**
- * The notification consent screen, in the two modes useNotificationOnboarding
+ * The notification consent screen, in the three modes useNotificationOnboarding
  * decides between:
  *
- *  - PROMPT — before the OS notification prompt, which is raised only if the
- *    customer taps Allow. Apple 4.5.4 asks for consent language in the app's
- *    own UI before marketing push, and the OS dialog cannot carry it.
- *    Offers are not part of this grant: it registers order updates only.
+ *  - PROMPT — before the OS notification prompt, which is raised only from one
+ *    of its two Allow buttons: orders and offers, or orders only. Apple 4.5.4
+ *    asks for consent language in the app's own UI before marketing push, and
+ *    the OS dialog cannot carry it.
+ *  - OFFERS — once, for a customer already registered for order updates whom
+ *    nobody ever asked about offers (`shouldAskAboutOffers`).
  *  - NOTICE — once, where the OS never asks (Android 12 and older, or a second
  *    account on a phone someone else allowed), so offers never reach a customer
  *    who was not told about them. It writes nothing.
  *
- * Since offers became opt-IN (2026-11-18) the two say different things, each
- * true where it is shown. PROMPT asks for order updates only and says offers
- * stay off unless turned on in Profile › Notifications. NOTICE is reached only
- * by a device whose row really has offers on (`shouldShowConsentNotice`), so it
- * says they are on and where to turn them off.
+ * Offers are opt-IN (2026-11-18), so each mode says only what is true where it
+ * is shown. PROMPT and OFFERS turn offers on only through the button that names
+ * them (owner request 2026-12-28: ask the customer the first time). NOTICE is
+ * reached only by a device whose row really has offers on
+ * (`shouldShowConsentNotice`), so it says they are on and where to turn them
+ * off.
  *
  * It appears only on a tab and never over the order-type pop-up
  * (`consentScreenVisible`): both are native modals, and this one must never
@@ -31,6 +34,27 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { makeStyles } from '../../theme/makeStyles';
 import type { ConsentMode, NotificationConsent } from '../onboarding/useNotificationOnboarding';
 import { consentScreenVisible } from './notificationPolicy';
+
+const COPY = {
+  prompt: {
+    title: 'notifConsentTitle',
+    body: 'notifConsentBody',
+    accept: 'notifConsentAll',
+    decline: 'notifConsentNotNow',
+  },
+  offers: {
+    title: 'notifConsentOffersTitle',
+    body: 'notifConsentOffersBody',
+    accept: 'notifConsentOffersYes',
+    decline: 'notifConsentOffersNo',
+  },
+  notice: {
+    title: 'notifConsentNoticeTitle',
+    body: 'notifConsentNoticeBody',
+    accept: 'notifConsentOk',
+    decline: 'notifConsentSettings',
+  },
+} as const;
 
 export function NotificationConsentModal({
   consent,
@@ -61,7 +85,7 @@ export function NotificationConsentModal({
 
   if (!visible || !consent) return null;
 
-  const prompt = consent.mode === 'prompt';
+  const copy = COPY[consent.mode];
   const openSettings = () => {
     consent.onDecline();
     router.push('/profile/notifications');
@@ -72,17 +96,20 @@ export function NotificationConsentModal({
       <View style={styles.backdrop}>
         <View style={styles.card} accessibilityViewIsModal>
           <Text variant="title" align="center" accessibilityRole="header">
-            {t(prompt ? 'notifConsentTitle' : 'notifConsentNoticeTitle')}
+            {t(copy.title)}
           </Text>
           <Text variant="body" tone="secondary">
-            {t(prompt ? 'notifConsentBody' : 'notifConsentNoticeBody')}
+            {t(copy.body)}
           </Text>
           <View style={styles.actions}>
-            <Button label={t(prompt ? 'notifConsentAllow' : 'notifConsentOk')} onPress={consent.onAccept} />
+            <Button label={t(copy.accept)} onPress={consent.onAccept} />
+            {consent.onOrdersOnly ? (
+              <Button variant="secondary" label={t('notifConsentOrdersOnly')} onPress={consent.onOrdersOnly} />
+            ) : null}
             <Button
               variant="ghost"
-              label={t(prompt ? 'notifConsentNotNow' : 'notifConsentSettings')}
-              onPress={prompt ? consent.onDecline : openSettings}
+              label={t(copy.decline)}
+              onPress={consent.mode === 'notice' ? openSettings : consent.onDecline}
             />
           </View>
         </View>
