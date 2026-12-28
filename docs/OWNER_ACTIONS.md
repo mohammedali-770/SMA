@@ -648,8 +648,8 @@ published document wrong; update the document in the same action.
 
 - **OWNER DECISION** — support working hours. The line was omitted from `contact_support` rather than
   publishing a visible placeholder; it needs to be added once the hours are fixed.
-- **OWNER DECISION** — whether the support number 9200 31495 also accepts WhatsApp. Currently published as
-  a phone number only.
+- **DECIDED 2026-12-28** — the support number 9200 31495 is also the customers' WhatsApp number. The team
+  answers them in its own system (§100, step 5). The published documents still name it as a phone number only.
 - **OWNER DECISION** — `requires_acceptance` is `false` on all nine rows, so nothing is presented for
   acceptance at sign-up. A customer can order without ever being shown the terms or the privacy policy.
   Turning it on is a product change, not a content change.
@@ -8000,11 +8000,17 @@ the next EAS build.
    that still has the old version.
 4. **Check on a phone:** the offers question on a new install and on an upgrade from 1.0,
    and both store links.
-5. **Save the WhatsApp number the owner named (2026-12-28) as the support WhatsApp number
-   in the console settings.** Read live that day: it holds the 920 number, which is not a
-   mobile, so the app hides WhatsApp on the contact page and the Profile button would still
-   open the channel. No release is needed for this, and version 1.0's contact page gains
-   WhatsApp from it.
+5. **WhatsApp messages sent to 9200 31495: the owner confirmed on 2026-12-28 that the team has a
+   system that receives and answers them.** The owner chose this number for
+   the button on 2026-12-28. It is already the live support WhatsApp setting, and it is
+   registered on the WhatsApp Business Platform under the Spicy Meal name, so nothing has to
+   be saved in the console. The link rule accepted mobiles only; it now accepts a Saudi 9200
+   number too (`normalizeSaudiWhatsApp`). **A platform number has no phone behind it:** the
+   only app seen subscribed to its events is `SpicyMealWA`, which has a callback address
+   that was not readable. It does not appear to be ours: `whatsapp-webhook` logged no call in
+   24 hours in which 17 sign-in codes were sent (it would ignore customer messages anyway).
+   **Still to check:** after the merge, tap the button on a phone, send a message, and see it
+   arrive in that system. The link could not be opened from the build environment.
 6. **Native read of the new Arabic** (it joins §35): keys `notifConsent*`, `update*`,
    `status_received` and `status_delivered` in `apps/mobile/src/i18n/strings.ts`.
 
