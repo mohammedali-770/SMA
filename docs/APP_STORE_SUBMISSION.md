@@ -137,6 +137,10 @@ start only when the customer switches **Offers & promotions** on in Profile ›
 Notifications. That switch is the explicit consent and the same switch is the
 opt-out. The first-run consent screen (since 2026-11-10) now asks for order
 updates and says offers stay off unless turned on there.
+**From the build after 1.0 (2026-12-28)** the screen asks: orders and offers, or
+orders only. Offers are on only behind the button that names them, and a customer
+registered earlier who was never asked is asked once. Account deletion is a text
+link under the sign-out button on Profile, one tap from the tab.
 
 That closes the residual 4.5.4 risk **only for a binary built after the
 change**. Every build already uploaded predates it and registers with offers on

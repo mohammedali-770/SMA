@@ -21,7 +21,9 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 
 import { pushDevices } from '../../services/api';
-import { DEFAULT_DEVICE_PREFS, deviceLangSyncPrefs, type DevicePrefs } from './notificationPolicy';
+import {
+  DEFAULT_DEVICE_PREFS, deviceLangSyncPrefs, offersAcceptedPrefs, type DevicePrefs,
+} from './notificationPolicy';
 import type { DbPushDevice } from '../../types/db';
 
 /**
@@ -180,6 +182,22 @@ export function syncDeviceLang(lang: 'en' | 'ar'): Promise<DbPushDevice | null> 
     const lookup = await lookupThisDevice();
     if (lookup.status !== 'found') return null;
     const prefs = deviceLangSyncPrefs({ lang, device: lookup.device });
+    if (!prefs) return null;
+    return registerUnserialised(lang, prefs);
+  });
+}
+
+/**
+ * The customer said yes to offers: turn them on for THIS device, keeping its
+ * order-updates choice. Reads and writes inside one queue entry, for the reason
+ * `syncDeviceLang` does. Returns null when nothing was written; throws on a
+ * failed write, so the caller can leave the question open.
+ */
+export function acceptOffersOnThisDevice(lang: 'en' | 'ar'): Promise<DbPushDevice | null> {
+  return serialiseDeviceWrite(async () => {
+    const lookup = await lookupThisDevice();
+    if (lookup.status !== 'found') return null;
+    const prefs = offersAcceptedPrefs(lookup.device);
     if (!prefs) return null;
     return registerUnserialised(lang, prefs);
   });

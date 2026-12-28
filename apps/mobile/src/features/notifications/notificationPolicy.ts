@@ -74,9 +74,12 @@ export interface DevicePrefs {
  *
  * ORDER UPDATES ON, OFFERS OFF (owner decision 2026-11-18). Granting the OS
  * notification permission turns on order-status updates only. Offers are
- * opt-IN: a customer receives them only after switching "Offers & promotions"
- * on in Profile › Notifications, which is a separate, prior consent to
- * marketing (the PDPL reading in docs/OWNER_ACTIONS.md §44 item 6).
+ * opt-IN: a customer receives them only after saying yes to them, which is a
+ * separate, prior consent to marketing (the PDPL reading in
+ * docs/OWNER_ACTIONS.md §44 item 6). They can say yes in two places: the
+ * question asked once after the first sign-in (FIRST_RUN_PREFS and
+ * `shouldAskAboutOffers`, owner request 2026-12-28), and the "Offers &
+ * promotions" switch in Profile › Notifications.
  *
  * This SUPERSEDES the 2026-08-20 opt-out decision, under which both channels
  * defaulted on. That decision is recorded in CLAUDE.md §7, marked superseded.
@@ -87,8 +90,8 @@ export interface DevicePrefs {
  * decision and is not taken here.
  *
  * WHAT THE CUSTOMER IS TOLD. The in-app consent screen in front of the OS
- * prompt (NotificationConsentModal) says notifications are for order updates
- * and that offers stay off unless turned on in Profile. The one-time notice
+ * prompt (NotificationConsentModal) asks which they want: orders and offers,
+ * or orders only. The one-time notice
  * (`shouldShowConsentNotice`) still keys on a row that HAS offers on, so it now
  * fires only where that is actually true — never for a new default device.
  *
@@ -105,6 +108,18 @@ export interface DevicePrefs {
 export const DEFAULT_DEVICE_PREFS: DevicePrefs = {
   orderUpdatesEnabled: true,
   promosEnabled: false,
+};
+
+/** What each answer on the first-run consent screen registers. */
+export type ConsentChoice = 'orders_and_offers' | 'orders_only';
+
+/**
+ * Offers are on only behind the button that names them. The other answer is
+ * exactly the default, so it can never carry offers with it.
+ */
+export const FIRST_RUN_PREFS: Readonly<Record<ConsentChoice, DevicePrefs>> = {
+  orders_and_offers: { orderUpdatesEnabled: true, promosEnabled: true },
+  orders_only: DEFAULT_DEVICE_PREFS,
 };
 
 /**
@@ -239,6 +254,40 @@ export function shouldShowConsentNotice(input: {
 }): boolean {
   if (input.seen || !input.device) return false;
   return input.device.is_active && input.device.promos_enabled;
+}
+
+/**
+ * Whether to ASK this customer about offers, once, on a device that is already
+ * registered for order updates.
+ *
+ * The first-run screen asks it in front of the OS prompt, but some customers
+ * never see that screen: Android 12 and older grant notifications at install, a
+ * second account on a shared phone inherits a grant, and everyone who installed
+ * version 1.0 spent their first run before the question existed. All of them
+ * hold an active row with offers off that nobody ever asked them about.
+ *
+ * `asked` is per customer and per device, and is recorded on an ANSWER, so a
+ * "no" is final and the switch in Profile is the only way back. An inactive row
+ * is left alone: that customer silenced this device on purpose.
+ */
+export function shouldAskAboutOffers(input: {
+  asked: boolean;
+  device: { is_active: boolean; promos_enabled: boolean } | null | undefined;
+}): boolean {
+  if (input.asked || !input.device) return false;
+  return input.device.is_active && !input.device.promos_enabled;
+}
+
+/**
+ * The preferences a "yes" to offers writes: the stored order-updates choice
+ * unchanged, offers on. `null` (write nothing) without an active row, because
+ * registering would reactivate a device its customer silenced.
+ */
+export function offersAcceptedPrefs(
+  device: { is_active: boolean; order_updates_enabled: boolean } | null | undefined,
+): DevicePrefs | null {
+  if (!device || !device.is_active) return null;
+  return { orderUpdatesEnabled: device.order_updates_enabled, promosEnabled: true };
 }
 
 /** The tab routes as `usePathname()` reports them (route groups are dropped). */

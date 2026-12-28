@@ -112,7 +112,7 @@ describe('the OS notification prompt sits behind an explicit tap', () => {
 describe('the consent screen is wired where it can be seen, and nowhere it gets in the way', () => {
   it('the tabs layout renders it, never over the order-type pop-up', () => {
     const tabs = code('app/(tabs)/_layout.tsx');
-    expect(tabs).toContain('<NotificationConsentModal consent={consent} blocked={requireOrderChoice} />');
+    expect(tabs).toContain('<NotificationConsentModal consent={consent} blocked={requireOrderChoice || updateFirst} />');
     expect(tabs).toContain('useNotificationOnboarding(');
   });
 

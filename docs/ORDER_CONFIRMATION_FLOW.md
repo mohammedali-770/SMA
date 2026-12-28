@@ -140,6 +140,14 @@ happened, because the customer must not resend while it is uncertain.
 On the receipt itself this state is now covered by the waiting window below;
 "Order received" remains what the My Orders list shows for it.
 
+**My Orders tabs and status labels (owner, 2026-12-28).** The tabs are All, Active,
+Completed and Cancelled. `delivered` ends a pickup as well as a delivery, so its tab and
+its pill say "Completed" / «مكتمل» for both; until then a collected order read "Delivered".
+`received` means we have the order, so its pill says "We have your order" / «استلمنا طلبك»:
+«تم الاستلام» read as if the customer had already collected it. Everything that is neither
+`delivered` nor `cancelled` is Active. What completes a paid order by itself is
+`LAZYWAIT.md`, *Completing a paid order*.
+
 **And the customer waits in a WAITING WINDOW until the number exists (owner,
 2026-11-18, on build 31).** The owner's instruction: "It should show a window
 asking the customer to not close the app, and an interactive counter or loader,

@@ -1,5 +1,6 @@
 /**
- * One saved address in the profile list, with its three actions.
+ * One saved address in the profile list, with its three actions: edit and
+ * delete as two equal buttons, and "make default" in the header.
  *
  * Deliberately NOT `checkout/view/SavedAddressList` and deliberately not a
  * variant of it. That component is a radio group: its whole job is "which one
@@ -14,15 +15,18 @@
  * so the copy stays with the screen that owns the flow.
  */
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { color, radius, space } from '../../../design-system/generated/tokens';
+import { hitTarget, motion, radius, space } from '../../../design-system/generated/tokens';
 import { Button } from '../../../design-system/ui/Button';
 import { StatusPill } from '../../../design-system/ui/Chip';
 import { Text } from '../../../design-system/ui/Text';
 import { useI18n } from '../../../i18n/I18nProvider';
 import type { SavedAddress } from '../../../types/models';
 import { makeStyles } from '../../../theme/makeStyles';
+
+/** Brings the header control's press area up to the minimum hit target. */
+const HEAD_HIT_SLOP = { top: hitTarget / 4, bottom: hitTarget / 4, left: space.s2, right: space.s2 };
 
 export function AddressCard({
   address,
@@ -56,7 +60,25 @@ export function AddressCard({
     <View style={styles.card}>
       <View style={[styles.head, rtlRow]}>
         <Text variant="label" style={styles.name} numberOfLines={1}>{name}</Text>
-        {address.isDefault ? <StatusPill label={defaultLabel} tone="success" /> : null}
+        {/* One slot, opposite the name, on every card: the default address
+            says so, any other offers the promotion. The default has nowhere to
+            be promoted to, so it gets the pill and no control. */}
+        {address.isDefault ? (
+          <StatusPill label={defaultLabel} tone="success" />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${setDefaultLabel} — ${name}`}
+            aria-disabled={busy}
+            aria-busy={busy}
+            disabled={busy}
+            onPress={onSetDefault}
+            hitSlop={HEAD_HIT_SLOP}
+            style={({ pressed }) => [styles.promote, busy && styles.muted, pressed && styles.pressed]}
+          >
+            <Text variant="caption" tone="ember" numberOfLines={1}>{setDefaultLabel}</Text>
+          </Pressable>
+        )}
       </View>
 
       {/* The mandatory landmark is the thing a driver actually reads, so it is
@@ -80,27 +102,13 @@ export function AddressCard({
           style={styles.action}
           accessibilityLabel={`${editLabel} — ${name}`}
         />
-        {/* The default address has nowhere to be promoted to; showing a
-            disabled "Make default" on it would be a control that can never do
-            anything. */}
-        {address.isDefault ? null : (
-          <Button
-            label={setDefaultLabel}
-            variant="ghost"
-            size="md"
-            onPress={onSetDefault}
-            loading={busy}
-            style={styles.action}
-            accessibilityLabel={`${setDefaultLabel} — ${name}`}
-          />
-        )}
         <Button
           label={deleteLabel}
-          variant="danger"
+          variant="ghost"
           size="md"
           onPress={onDelete}
           disabled={busy}
-          style={styles.action}
+          style={[styles.action, styles.remove]}
           accessibilityLabel={`${deleteLabel} — ${name}`}
         />
       </View>
@@ -118,10 +126,15 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.appLine,
     backgroundColor: colors.appSurface,
   },
-  head: { flexDirection: 'row', alignItems: 'center', gap: space.s2 },
-  name: { flexShrink: 1 },
-  // Wraps rather than squeezing three labels onto one line — Arabic labels are
-  // longer than their English counterparts and would otherwise truncate.
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s2, marginTop: space.s2 },
-  action: { flexGrow: 1, flexBasis: 96 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.s3 },
+  name: { flex: 1 },
+  promote: { paddingVertical: space.s1 },
+  muted: { opacity: 0.5 },
+  pressed: { opacity: motion.pressedOpacity },
+  // Two equal buttons on every card, default or not, so the list lines up.
+  actions: { flexDirection: 'row', gap: space.s2, marginTop: space.s2 },
+  action: { flex: 1 },
+  // Quiet on purpose: this only opens the confirmation, and the red fill belongs
+  // to the confirm button there. A filled red on every card outweighed Edit.
+  remove: { borderWidth: 1.5, borderColor: colors.appLine },
 }));

@@ -60,6 +60,7 @@ Screens are thin. Behaviour lives in feature modules, each of which keeps its pu
 | `otp` | 7 |
 | `product` | 1 |
 | `profile` | 13 |
+| `update` | 3 |
 
 ## Admin console panels
 
