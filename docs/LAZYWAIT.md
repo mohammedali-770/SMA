@@ -1757,7 +1757,7 @@ ever pays, and none once it is paid.
 
 ## Completing a paid order
 
-**Written, not live yet** (`OWNER_ACTIONS.md` §96). Ninety minutes after an order was paid,
+**Written, not live yet** (`OWNER_ACTIONS.md` §96). Forty-five minutes after an order was paid,
 the app marks it `delivered` by itself (a pickup order shows as collected). Owner decision
 2026-12-27: branches work in Lazywait and nobody moved the status in our console.
 
@@ -1769,7 +1769,7 @@ not established; it is not used.
 **Rules.**
 
 - Cash and online, pickup and delivery. The clock is `orders.paid_at`. The job runs every
-  5 minutes, so an order completes 90 to 95 minutes after payment.
+  5 minutes, so an order completes 45 to 50 minutes after payment.
 - The order must be accepted by the POS, not cancelled, with no refund opened. A paid
   order the POS never took stays open for the watchdog and the staff.
 - An unpaid order never completes by itself.
@@ -1778,7 +1778,7 @@ not established; it is not used.
 - Pending loyalty points are added, as when staff mark an order delivered.
 - **`delivered` is final.** Staff cannot cancel the order afterwards, so an automatic card
   refund, which starts from a cancellation, is no longer possible. Cancel a card order
-  within 90 minutes of its payment.
+  within 45 minutes of its payment.
 - `order_status_audit` holds the time, with `source = 'automatic'` and no actor.
 - No alert is raised if the job stops: it is not on the Operations Health list.
 

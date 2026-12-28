@@ -7930,10 +7930,11 @@ the webhook are live.
 6. **Native read of the new Arabic message:** «تم استلام الدفع ✅» / «تم استلام دفعة طلبك.
    شكراً لاختيارك سبايسي ميل.» It joins the list in §35.
 
-## 96. Complete a paid order by itself after 90 minutes (2026-12-27)
+## 96. Complete a paid order by itself after 45 minutes (2026-12-27)
 
-Owner decision 2026-12-27, in the project chat: the order completes an hour and a half
-after payment. What it does and its rules: `LAZYWAIT.md`, *Completing a paid order*.
+Owner decision, in the project chat: the order completes 45 minutes after payment
+(2026-12-28; first an hour and a half, 2026-12-27).
+What it does and its rules: `LAZYWAIT.md`, *Completing a paid order*.
 
 1. **Merge the pull request:** your word.
 2. **Apply `20261221120000_complete_paid_orders`:** your word, naming it by version. It
@@ -7943,7 +7944,8 @@ after payment. What it does and its rules: `LAZYWAIT.md`, *Completing a paid ord
    `complete-paid-orders` reports success.
 
 To stop it: `select cron.unschedule('complete-paid-orders');`. Orders then wait for staff
-again. The rating, survey and thank-you messages that follow completion are separate work.
+again. No rating, survey or thank-you message follows: the owner rejected that change
+(PR #660) on 2026-12-28.
 
 ## 98. No snooze checks while every branch is closed (2026-12-28)
 

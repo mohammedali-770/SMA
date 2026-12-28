@@ -1,6 +1,6 @@
 -- ===========================================================================
--- A paid order completes itself 90 minutes after payment
--- (owner decision 2026-12-27; docs/LAZYWAIT.md, "Completing a paid order")
+-- A paid order completes itself 45 minutes after payment
+-- (owner decision 2026-12-27, 45 minutes since 2026-12-28; docs/LAZYWAIT.md, "Completing a paid order")
 -- ===========================================================================
 --
 -- WHY. An order's status moves only when staff move it in our console, and the
@@ -14,7 +14,7 @@
 --      their pending loyalty points, as a staff move to 'delivered' does.
 --   2. The cron job 'complete-paid-orders', every 5 minutes, ACTIVE.
 --
--- WHICH ORDERS. Paid at least 90 minutes ago, accepted by the POS (synced), not
+-- WHICH ORDERS. Paid at least 45 minutes ago, accepted by the POS (synced), not
 -- yet delivered or cancelled, with no refund opened and not given up. Cash and
 -- online alike. A paid order the POS never took stays open, so the watchdog and
 -- the staff still see it.
@@ -73,7 +73,7 @@ begin
   for v_order in
     select * from public.orders o
      where o.payment_status = 'paid'
-       and o.paid_at <= now() - interval '90 minutes'
+       and o.paid_at <= now() - interval '45 minutes'
        and o.status not in ('delivered', 'cancelled')
        and o.lazywait_sync_state = 'synced'
        and coalesce(o.refund_state, 'none') = 'none'
@@ -123,7 +123,7 @@ $$;
 revoke all on function public.complete_paid_orders() from public, anon, authenticated;
 grant execute on function public.complete_paid_orders() to service_role;
 comment on function public.complete_paid_orders() is
-  'pg_cron, every 5 minutes: moves an order to delivered 90 minutes after it was paid (synced, no refund, not given up) and adds its pending loyalty points. Sends no push. Returns how many moved. service_role only.';
+  'pg_cron, every 5 minutes: moves an order to delivered 45 minutes after it was paid (synced, no refund, not given up) and adds its pending loyalty points. Sends no push. Returns how many moved. service_role only.';
 
 select cron.schedule(
   'complete-paid-orders',
@@ -168,8 +168,8 @@ begin
     values (v_branch, 'VERIFY-20261221120000', 'VERIFY-20261221120000');
     insert into public.orders (id, order_number, branch_id, order_type, subtotal, total,
                                payment_method, payment_status, paid_at)
-    values (v_due,   'VERIFY-20261221120000-due',   v_branch, 'pickup', 1, 1, 'cash', 'paid', now() - interval '91 minutes'),
-           (v_early, 'VERIFY-20261221120000-early', v_branch, 'pickup', 1, 1, 'cash', 'paid', now() - interval '89 minutes');
+    values (v_due,   'VERIFY-20261221120000-due',   v_branch, 'pickup', 1, 1, 'cash', 'paid', now() - interval '46 minutes'),
+           (v_early, 'VERIFY-20261221120000-early', v_branch, 'pickup', 1, 1, 'cash', 'paid', now() - interval '44 minutes');
     update public.orders set lazywait_sync_state = 'synced' where id in (v_due, v_early);
     perform public.complete_paid_orders();
     select string_agg(status::text, ',' order by paid_at) into v_out
