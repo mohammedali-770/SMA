@@ -2557,6 +2557,16 @@ location, and `confirmNewAddress` there always persists the chosen point through
 `addressBook.create`. So by the time Checkout renders, a saved address always
 exists behind the order context.
 
+**Except while no branch is open (2026-12-28).** Branches close at their working
+hours, and row security hides a closed branch from customers, so at night the app
+receives no branches. The gate then held every customer on a pop-up with an empty
+branch list behind it. `nothingOpen` (`features/order/orderContext.ts`) now sets
+`browseOnly`: no pop-up, the whole menu with a notice that all branches are closed,
+a usable cart, and no checkout button. When a branch opens and the app re-reads the
+branches (returning to the app, to the menu or to the branch screen), the gate
+applies again and the cart is checked against the chosen branch. App version 1.0
+does not have this.
+
 Checkout used to re-present the entire picker anyway — a draggable map, the
 mandatory guidance field, an optional building line and the saved list — asking
 the customer to redo a decision they had already made. Worse, it made Checkout a
