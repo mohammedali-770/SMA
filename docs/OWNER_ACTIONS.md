@@ -8233,17 +8233,18 @@ section). The app's own "Complimentary" line at checkout is unchanged.
    discount equal to the subtotal, and a total of 0.00. The till lists it as unpaid with
    nothing to collect, as it did before.
 
-## 108. A discount on the first order (2026-12-28, waiting for the amount)
+## 108. A discount on the first order (2026-12-28, applied and switched off)
 
 Your request: a discount on a new customer's first order, once per phone number, no wallet.
-The code is written and switched off. **The amount and the minimum are yours to name**;
-nothing below is done. How it works: `DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*.
+The code is merged, applied and switched off. **The amount and the minimum are yours to
+name**, in the console, when you create the code (your words 2026-12-28: you will do it
+later yourself). How it works: `DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*.
 
-1. **Name the amount and the minimum order.**
-2. **Merge the pull request.** The console gets the *First-order gift* box. It refuses to
-   save until step 3 is done.
-3. **Apply `20261227120000_first_order_discount`,** named by version (`MIGRATIONS.md` §104).
-   It offers nothing by itself.
+1. **Name the amount and the minimum order.** They are fields of the code in step 6.
+2. ~~Merge the pull request~~ **Done 2026-12-28** (#684, `00bc088`), on your card choice.
+   The console has the *First-order gift* box.
+3. ~~Apply `20261227120000_first_order_discount`~~ **Done 2026-12-28 12:06:35 UTC** (live
+   `20261228120635`, `MIGRATIONS.md` §104), on the same choice. It offers nothing by itself.
 4. **Publish the offer's terms and the privacy line** (the phone number is remembered as a
    hash so the gift is given once), in both languages, after you read them.
 5. **Build the app again for both stores.** Version 1.0 and the earlier 1.1.0 builds do not
