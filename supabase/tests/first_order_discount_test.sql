@@ -81,11 +81,11 @@ do $$
 declare
   a uuid := pg_temp.mk(1, '+966500000201');
   b uuid := pg_temp.mk(2, '0500000202');
-  c uuid := pg_temp.mk(3, '+966500000203');
-  d uuid := pg_temp.mk(4, '+966500000204');
-  e uuid := pg_temp.mk(5, '+966500000205');
+  c uuid := pg_temp.mk(3, '+966555555555');
+  d uuid := pg_temp.mk(4, '+966558124407');
+  e uuid := pg_temp.mk(5, '+966500000971');
   f uuid := pg_temp.mk(6, null);
-  g uuid := pg_temp.mk(7, '+966500000207');
+  g uuid := pg_temp.mk(7, '+966500000972');
   a2 uuid;
   r  text;
   s1 text;
