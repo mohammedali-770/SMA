@@ -7,7 +7,6 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-native', () => ({
-  ActivityIndicator: () => React.createElement('div', { 'data-testid': 'spinner' }),
   StyleSheet: { create: (s: unknown) => s },
   View: ({ children }: { children?: React.ReactNode }) => React.createElement('div', null, children),
 }));
@@ -31,7 +30,7 @@ vi.mock('./Dialog', () => ({
     visible ? React.createElement('div', { role: 'dialog', onKeyDown: onRequestClose }, children) : null,
 }));
 vi.mock('../../../theme/makeStyles', () => ({ makeStyles: () => () => ({}) }));
-vi.mock('../../../theme/ThemeProvider', () => ({ useThemeColors: () => ({ ember: '#000' }) }));
+vi.mock('./PaymentMotion', () => ({ PaymentMotion: () => null }));
 
 import { PaymentStatusDialog, type PayState } from './PaymentStatusDialog';
 

@@ -34,15 +34,15 @@
  * opens the screen holding the support contacts the console configures.
  */
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { color, space } from '../../../design-system/generated/tokens';
 import { Button } from '../../../design-system/ui/Button';
 import { StatusPill } from '../../../design-system/ui/Chip';
 import { Text } from '../../../design-system/ui/Text';
 import { Dialog } from './Dialog';
+import { PaymentMotion } from './PaymentMotion';
 import { makeStyles } from '../../../theme/makeStyles';
-import { useThemeColors } from '../../../theme/ThemeProvider';
 
 /** Mirrors the PayState union in CheckoutScreen. */
 export type PayState = 'opening' | 'verifying' | 'processing' | 'pending' | 'failed' | 'cancelled' | 'expired' | 'error';
@@ -101,14 +101,13 @@ export function PaymentStatusDialog({
   onGetHelp: () => void;
 }) {
   const styles = useStyles();
-  const colors = useThemeColors();
   const inFlight = state != null && IN_FLIGHT.includes(state);
 
   return (
     <Dialog visible={state !== null} onRequestClose={inFlight ? ignoreClose : onClose} title={labels.title}>
       {state == null ? null : inFlight ? (
-        <View style={styles.progress}>
-          <ActivityIndicator size="large" color={colors.ember} />
+        <View style={styles.progress} accessibilityLiveRegion="polite">
+          <PaymentMotion />
           <Text variant="body" tone="secondary" align="center">
             {state === 'opening' ? labels.opening : labels.verifying}
           </Text>

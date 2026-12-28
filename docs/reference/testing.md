@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**377 TypeScript test files declaring 5368 test blocks, plus 132 SQL suites.**
+**378 TypeScript test files declaring 5373 test blocks, plus 132 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -197,7 +197,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-124 files, 1614 declared test blocks.
+125 files, 1619 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -234,9 +234,10 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/checkout/deliveryLocationWarning.test.ts` | 14 | mismatchDistanceKm — silence is the default |
 | `apps/mobile/src/features/checkout/loyaltySettingsReread.test.ts` | 25 | mapLoyaltyRedemption — a bad row is never looser than no row |
 | `apps/mobile/src/features/checkout/paymentCallTimeout.test.ts` | 4 | withPaymentTimeout |
+| `apps/mobile/src/features/checkout/paymentMotion.test.ts` | 4 | the payment motion graphic |
 | `apps/mobile/src/features/checkout/paymentTrackerProvider.test.tsx` | 8 | after the app was closed during a payment |
 | `apps/mobile/src/features/checkout/paymentTracking.test.ts` | 12 | trackerStep |
-| `apps/mobile/src/features/checkout/paymentUxWiring.test.ts` | 13 | the customer never reads raw server text after a payment error |
+| `apps/mobile/src/features/checkout/paymentUxWiring.test.ts` | 14 | the customer never reads raw server text after a payment error |
 | `apps/mobile/src/features/checkout/paymentWebViewWiring.test.ts` | 14 | CheckoutScreen opens the hosted page only in the in-app WebView |
 | `apps/mobile/src/features/checkout/pendingSession.test.ts` | 48 | parsePendingSession |
 | `apps/mobile/src/features/checkout/pendingSessionPointerWiring.test.ts` | 9 | the client constant is the sentence the server really sends |

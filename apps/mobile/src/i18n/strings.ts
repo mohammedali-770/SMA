@@ -270,6 +270,9 @@ export const STRINGS = {
     payScreenError: 'We couldn’t load the secure payment page. Please check your connection and try again.',
     payNotCompleted: 'Payment was not completed. You can continue or try again.',
     payContinue: 'Continue payment',
+    payLeaveTitle: 'Leave before the payment is complete?',
+    payLeaveBody: 'Your order is not sent until you pay. If you have already paid, stay here for a moment.',
+    payLeave: 'Leave',
     branchClosedError: 'This branch is closed. Please choose an open branch.',
     // receipt
     // 'orderPlaced' / 'orderPlacedSub' / 'orderRef' were REMOVED with Issue #94.
@@ -682,6 +685,9 @@ export const STRINGS = {
     payScreenError: 'تعذّر تحميل صفحة الدفع الآمنة. يرجى التحقق من اتصالك والمحاولة مرة أخرى.',
     payNotCompleted: 'لم يكتمل الدفع. يمكنك المتابعة أو المحاولة مرة أخرى.',
     payContinue: 'متابعة الدفع',
+    payLeaveTitle: 'هل تريد الخروج قبل إتمام الدفع؟',
+    payLeaveBody: 'لن يُرسل طلبك قبل إتمام الدفع. إذا كنت قد دفعت بالفعل، فانتظر هنا لحظات.',
+    payLeave: 'خروج',
     branchClosedError: 'هذا الفرع مغلق. الرجاء اختيار فرع مفتوح.',
     orderNumber: 'رقم الطلب',
     paymentStatus: 'الدفع',

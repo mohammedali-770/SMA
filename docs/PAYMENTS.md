@@ -1046,6 +1046,17 @@ the screen shows the load-error message with Try again and Close. Measured first
 paints take about 1–2 s. A page that paints after the timeout replaces the
 message. Try again restarts the wait.
 
+**Leaving asks first (owner, 2026-12-28).** Close and Android back open a
+question, "Leave before the payment is complete?", with Continue payment and
+Leave. The page keeps running behind it, so a payment that completes meanwhile
+still hands back to checkout. Leave settles as before: the server verify decides.
+When the page did not load, Close leaves at once.
+
+**The loading picture (owner, 2026-12-28).** While the page is prepared, loads,
+or the payment is verified, `PaymentMotion` shows the mascot tapping a bank card
+whose padlock snaps shut. It never shows a tick or a success colour, because
+nothing is known to be paid yet. With Reduce Motion on it is still.
+
 **The amount is not repeated in our header.** `payment-initiate` does not
 return it, and the checkout screen's figure is a preview. Moyasar's page shows
 the amount it will charge, which is the authoritative one. Apple Pay inside a

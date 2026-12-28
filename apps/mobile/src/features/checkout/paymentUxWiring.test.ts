@@ -59,7 +59,20 @@ describe('the payment page never leaves the customer on a spinner', () => {
   });
 
   it('shows Try again / Close on a timeout as on a load error', () => {
-    expect(page).toContain('{failed || timedOut ? (');
+    expect(page).toContain('const stuck = failed || timedOut;');
+    expect(page).toContain('{stuck ? (');
+  });
+
+  it('Close and Android back ask before leaving, except when the page did not load', () => {
+    const close = page.match(/const requestClose = \(\) => \{([\s\S]*?)\n  \};/)?.[1] ?? '';
+    expect(close).toContain("if (stuck) finish('dismissed');");
+    expect(close).toContain('else setAsking(true);');
+    expect(page).toContain('onPress={requestClose}');
+    const back = page.match(/addEventListener\('hardwareBackPress', \(\) => \{([\s\S]*?)\n    \}\);/)?.[1] ?? '';
+    expect(back).toContain('requestCloseRef.current()');
+    expect(back).not.toContain('finish(');
+    // In the question itself, Android back means stay.
+    expect(page).toContain('onRequestClose={() => setAsking(false)}');
   });
 
   it('a page that paints late replaces the message, and Try again re-arms the wait', () => {

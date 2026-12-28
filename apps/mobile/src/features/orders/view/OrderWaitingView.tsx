@@ -20,13 +20,14 @@
  * once, and again when it changes, never every second.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
+import { View } from 'react-native';
 
 import { CheckCircleIcon } from '../../../components/Icons';
 import { fontFamily, radius, space } from '../../../design-system/generated/tokens';
 import { Button } from '../../../design-system/ui/Button';
 import { Text } from '../../../design-system/ui/Text';
 import { useI18n } from '../../../i18n/I18nProvider';
+import { useReduceMotion } from '../../../lib/useReduceMotion';
 import { makeStyles } from '../../../theme/makeStyles';
 import { waitingPhase } from '../receiptGate';
 import { TONE_COLOR } from './confirmationTone';
@@ -51,19 +52,7 @@ export function OrderWaitingView({ paid, onViewOrders }: { paid: boolean; onView
     return () => clearInterval(id);
   }, [phase, startedAt]);
 
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(
-      (on) => {
-        if (alive) setReduceMotion(on);
-      },
-      () => {},
-    );
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const reduceMotion = useReduceMotion();
 
   const title = phase === 'slow' ? t('ow_slow_title') : t('ow_title');
   const body = phase === 'slow' ? t('ow_slow_body') : t('ow_body');

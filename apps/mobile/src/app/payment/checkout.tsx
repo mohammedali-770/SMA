@@ -18,7 +18,7 @@
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type WebViewNavigation } from 'react-native-webview';
 // Platform-split: native re-exports react-native-webview verbatim; web renders
@@ -34,8 +34,9 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { SUPABASE_URL } from '../../lib/env';
 import { markCheckoutPageReady, readCheckoutHandoff, settleCheckoutHandoff, type CheckoutHandoffResult } from '../../features/checkout/checkoutHandoff';
 import { decideNavigation, PAYMENT_PAGE_LOAD_TIMEOUT_MS, safeHostForLog, type WebviewNavConfig } from '../../features/checkout/webviewPolicy';
+import { Dialog } from '../../features/checkout/view/Dialog';
+import { PaymentMotion } from '../../features/checkout/view/PaymentMotion';
 import { makeStyles } from '../../theme/makeStyles';
-import { useThemeColors } from '../../theme/ThemeProvider';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -50,7 +51,6 @@ function hostOf(u: string): string {
 
 export default function PaymentCheckoutScreen() {
   const styles = useStyles();
-  const colors = useThemeColors();
   const params = useLocalSearchParams<{ session?: string }>();
   const insets = useSafeAreaInsets();
   const { t, pick } = useI18n();
@@ -71,6 +71,7 @@ export default function PaymentCheckoutScreen() {
   // Separate from `failed`: a page that is merely slow may still paint, and
   // when it does it replaces the message. A real load error does not.
   const [timedOut, setTimedOut] = useState(false);
+  const [asking, setAsking] = useState(false);
   const webRef = useRef<WebView>(null);
   const settledRef = useRef(false);
 
@@ -90,17 +91,29 @@ export default function PaymentCheckoutScreen() {
     else router.replace('/checkout');
   };
 
+  // Close and Android back ask first (owner, 2026-12-28): the customer may be in
+  // the middle of paying. A page that did not load has nothing to interrupt.
+  const stuck = failed || timedOut;
+  const requestClose = () => {
+    if (stuck) finish('dismissed');
+    else setAsking(true);
+  };
+  const requestCloseRef = useRef(requestClose);
+  useEffect(() => {
+    requestCloseRef.current = requestClose;
+  });
+
   // No session / no in-flight url → nothing to render; hand back immediately.
   useEffect(() => {
     if (!sessionId || !checkoutUrl) finish('dismissed');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Android hardware back = dismiss (same as the header Close). Safety-net cleanup
+  // Android hardware back = the header Close. Safety-net cleanup
   // settles the handoff on any other unmount path so CheckoutScreen never hangs.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      finish('dismissed');
+      requestCloseRef.current();
       return true;
     });
     return () => {
@@ -152,7 +165,7 @@ export default function PaymentCheckoutScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={pick('Close', 'إغلاق')}
-            onPress={() => finish('dismissed')}
+            onPress={requestClose}
             hitSlop={8}
             style={({ pressed }) => [styles.close, pressed && styles.pressed]}
           >
@@ -215,7 +228,7 @@ export default function PaymentCheckoutScreen() {
           />
         ) : null}
 
-        {failed || timedOut ? (
+        {stuck ? (
           <View style={styles.overlay}>
             <Text variant="heading" align="center">{t('payScreenError')}</Text>
             <View style={styles.errActions}>
@@ -228,11 +241,20 @@ export default function PaymentCheckoutScreen() {
           // transitions render on the page itself so we don't blank an
           // interactive checkout.
           <View style={styles.overlay} pointerEvents="none">
-            <ActivityIndicator size="large" color={colors.ember} />
+            <PaymentMotion size={1.25} />
             <Text variant="body" tone="secondary" align="center">{t('payScreenLoading')}</Text>
           </View>
         ) : null}
       </View>
+      {/* The page keeps running behind this: a payment that completes meanwhile
+          still hands back to checkout. Android back here means stay. */}
+      <Dialog visible={asking && !stuck} onRequestClose={() => setAsking(false)} title={t('payLeaveTitle')}>
+        <Text variant="body" tone="secondary" align="center">{t('payLeaveBody')}</Text>
+        <View style={styles.errActions}>
+          <Button label={t('payContinue')} onPress={() => setAsking(false)} variant="primary" />
+          <Button label={t('payLeave')} onPress={() => finish('dismissed')} variant="secondary" />
+        </View>
+      </Dialog>
       {/* Reassurance strip: this is a hosted, secure page; we never see card data. */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.s2 }]}>
         <Text variant="caption" tone="tertiary" align="center">
