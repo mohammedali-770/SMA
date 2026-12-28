@@ -115,21 +115,33 @@ export const STRINGS = {
     notifOrderUpdatesSub: 'Status of your orders (preparing, ready, delivered…)',
     notifPromos: 'Offers & promotions',
     // Offers are opt-IN since 2026-11-18 (CLAUDE.md §7): a new device registers
-    // with them off, and this toggle is the only way to turn them on. Between
+    // with them off. The customer turns them on here, or by saying yes when
+    // the consent screen asks (2026-12-28). Between
     // 2026-08-20 and that date it read "On by default — turn off anytime".
-    notifPromosSub: 'Occasional deals. Off unless you turn them on.',
+    notifPromosSub: 'Occasional deals. Turn them on or off anytime.',
     notifPermissionDenied: 'Notifications are blocked for this app. Enable them in your device settings, then try again.',
     // Consent screen (NotificationConsentModal). PROMPT mode comes before the OS
-    // prompt, and since offers became opt-IN (2026-11-18) it asks for order
-    // updates only and says where offers can be turned on. NOTICE mode is shown
+    // prompt and asks which the customer wants: orders and offers, or orders
+    // only (owner request 2026-12-28; offers stay opt-IN). OFFERS mode asks a
+    // customer already registered who was never asked. NOTICE mode is shown
     // once, and only for a device whose row really has offers on (see
     // shouldShowConsentNotice), so its text says they are on and where to turn
     // them off — true for exactly the devices that see it.
-    notifConsentTitle: 'Order updates',
-    notifConsentBody: 'We’ll let you know when your order is being prepared, is ready, or is on its way. Offers are off unless you turn them on in Profile › Notifications.',
+    // update message (features/update)
+    updateTitle: 'A new version is available',
+    updateBody: 'Update the app to get the latest improvements.',
+    updateNow: 'Update',
+    updateLater: 'Later',
+    notifConsentTitle: 'What should we notify you about?',
+    notifConsentBody: 'We can tell you when your order is being prepared, is ready, or is on its way. If you like, we can also send you our offers. You can change this anytime in Profile › Notifications.',
     notifConsentNoticeTitle: 'Order updates and offers',
     notifConsentNoticeBody: 'Notifications are on for this device: we’ll let you know when your order is being prepared, is ready, or is on its way, and send occasional offers. You can turn offers off anytime in Profile › Notifications.',
-    notifConsentAllow: 'Allow notifications',
+    notifConsentAll: 'My orders and offers',
+    notifConsentOrdersOnly: 'My orders only',
+    notifConsentOffersTitle: 'Would you like our offers?',
+    notifConsentOffersBody: 'We can send you Spicy Meal offers as notifications. You can turn them off anytime in Profile › Notifications.',
+    notifConsentOffersYes: 'Yes, send me offers',
+    notifConsentOffersNo: 'No, thanks',
     notifConsentNotNow: 'Not now',
     notifConsentOk: 'OK',
     notifConsentSettings: 'Notification settings',
@@ -381,11 +393,13 @@ export const STRINGS = {
     delNoNotice: 'You won’t receive a separate confirmation message. You can contact support anytime to check the status of your request.',
 
     // status
-    status_received: 'Received',
+    // `received` is ours (we have the order) and `delivered` ends a pickup too, so
+    // neither may read as "collected" or "delivered" (owner request 2026-12-28).
+    status_received: 'We have your order',
     status_preparing: 'Preparing',
     status_ready: 'Ready',
     status_out_for_delivery: 'Out for delivery',
-    status_delivered: 'Delivered',
+    status_delivered: 'Completed',
     status_cancelled: 'Cancelled',
 
     // ---- Order-confirmation state machine (Issue #94) ----------------------
@@ -541,13 +555,22 @@ export const STRINGS = {
     notifOrderUpdates: 'تحديثات الطلب',
     notifOrderUpdatesSub: 'حالة طلباتك (قيد التحضير، جاهز، تم التوصيل…)',
     notifPromos: 'العروض والترويجات',
-    notifPromosSub: 'عروض من حين لآخر. متوقفة ما لم تفعّلها بنفسك.',
+    notifPromosSub: 'عروض من حين لآخر. تقدر تشغلها أو توقفها متى ما حبيت.',
     notifPermissionDenied: 'الإشعارات محظورة لهذا التطبيق. فعّلها من إعدادات جهازك ثم حاول مرة أخرى.',
-    notifConsentTitle: 'تحديثات الطلبات',
-    notifConsentBody: 'سنُعلمك عندما يكون طلبك قيد التحضير أو جاهزاً أو في الطريق إليك. أما العروض فتبقى متوقفة ما لم تفعّلها من الملف الشخصي ثم الإشعارات.',
+    updateTitle: 'فيه إصدار جديد من التطبيق',
+    updateBody: 'حدّث التطبيق عشان توصلك آخر التحسينات.',
+    updateNow: 'تحديث',
+    updateLater: 'لاحقاً',
+    notifConsentTitle: 'وش تحب نرسل لك؟',
+    notifConsentBody: 'نقدر نبلغك أول ما يكون طلبك قيد التحضير أو جاهزاً أو في الطريق إليك، وإذا حبيت نرسل لك عروضنا أيضاً. تقدر تغيّر اختيارك في أي وقت من الملف الشخصي ثم الإشعارات.',
     notifConsentNoticeTitle: 'تحديثات الطلبات والعروض',
     notifConsentNoticeBody: 'الإشعارات مفعّلة على هذا الجهاز: سنُعلمك عندما يكون طلبك قيد التحضير أو جاهزاً أو في الطريق إليك، وسنرسل لك عروضاً من حين لآخر. ويمكنك إيقاف العروض في أي وقت من الملف الشخصي ثم الإشعارات.',
-    notifConsentAllow: 'السماح بالإشعارات',
+    notifConsentAll: 'طلباتي والعروض',
+    notifConsentOrdersOnly: 'طلباتي فقط',
+    notifConsentOffersTitle: 'تحب توصلك عروضنا؟',
+    notifConsentOffersBody: 'نرسل لك عروض سبايسي ميل كإشعارات على جوالك. وتقدر توقفها في أي وقت من الملف الشخصي ثم الإشعارات.',
+    notifConsentOffersYes: 'نعم، أرسلوا لي العروض',
+    notifConsentOffersNo: 'لا، شكراً',
     notifConsentNotNow: 'ليس الآن',
     notifConsentOk: 'حسناً',
     notifConsentSettings: 'إعدادات الإشعارات',
@@ -770,11 +793,11 @@ export const STRINGS = {
     delUnavailable: 'حذف الحساب غير متاح في التطبيق حاليًا. يرجى التواصل مع الدعم لطلب الحذف.',
     delNoNotice: 'لن تصلك رسالة تأكيد منفصلة. يمكنك التواصل مع الدعم في أي وقت للاطلاع على حالة طلبك.',
 
-    status_received: 'تم الاستلام',
+    status_received: 'استلمنا طلبك',
     status_preparing: 'قيد التحضير',
     status_ready: 'جاهز',
     status_out_for_delivery: 'قيد التوصيل',
-    status_delivered: 'تم التوصيل',
+    status_delivered: 'مكتمل',
     status_cancelled: 'ملغي',
 
     // POS confirmation lifecycle (customer-facing). Short label + full message.

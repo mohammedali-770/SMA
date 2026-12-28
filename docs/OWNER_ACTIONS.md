@@ -7927,8 +7927,8 @@ the webhook are live.
    orders, not app orders, so none was marked paid.
 5. **Done 2026-12-27 18:40 UTC:** SM-2026-000126 was the first app order paid through the
    webhook, marked paid here about 3 seconds after the event.
-6. **Native read of the new Arabic message:** «تم استلام الدفع ✅» / «تم استلام دفعة طلبك.
-   شكراً لاختيارك سبايسي ميل.» It joins the list in §35.
+6. **Done 2026-12-27:** the owner read the Arabic message and kept it: «تم استلام الدفع ✅» /
+   «تم استلام دفعة طلبك. شكراً لاختيارك سبايسي ميل.»
 
 ## 96. Complete a paid order by itself after 45 or 90 minutes (2026-12-27)
 
@@ -7970,3 +7970,39 @@ migration and no deploy of a function.
    old behaviour until they update; no server change can remove that pop-up from them.
 3. **Native read of the new Arabic:** «جميع الفروع مغلقة الآن» and «جميع الفروع مغلقة الآن.
    تصفّح القائمة، واطلب عند فتح أحد الفروع.»
+
+## 100. App notes for the release after 1.0 (2026-12-28)
+
+Five owner notes on version 1.0, in one pull request. Customers get the app half only in
+the next EAS build.
+
+- **My addresses:** two equal buttons on every card; "Make default" moved to the header.
+- **Profile:** Snapchat's logo has its black outline; WhatsApp opens a chat with
+  the console's support WhatsApp number instead of the broadcast channel; sign-out is a small button and account
+  deletion a text link under it. Apple requires deletion to be easy to find, so it stays on
+  this screen (`APP_STORE_SUBMISSION.md`). The version line reads the build's own number.
+- **Offers are asked about, not assumed** (CLAUDE.md §7). Offers stay off until the
+  customer says yes.
+- **My Orders:** the third tab is **Completed**, for pickup and delivery alike. The labels
+  "Received" and "Delivered" became "We have your order" and "Completed". What moves an
+  order there is §96.
+- **"A new version is available":** Update, or Later, which is quiet for a day. The app
+  reads `https://app.spicymeal.com.sa/app-version.json` (`public/app-version.json`) once per
+  launch. **Version 1.0 has no such check**, so its customers are never asked; the message
+  works from the next version on.
+
+1. **Merge the pull request:** your word. The web build at `/app` updates with it.
+2. **EAS build and store release:** your word, separately. Raise `version` in
+   `apps/mobile/app.json` first; the build is refused by the App Store otherwise.
+3. **After each store shows the new release,** raise that platform's number in
+   `public/app-version.json` and merge it. Never before, or customers are sent to a store
+   that still has the old version.
+4. **Check on a phone:** the offers question on a new install and on an upgrade from 1.0,
+   and both store links.
+5. **Save the WhatsApp number the owner named (2026-12-28) as the support WhatsApp number
+   in the console settings.** Read live that day: it holds the 920 number, which is not a
+   mobile, so the app hides WhatsApp on the contact page and the Profile button would still
+   open the channel. No release is needed for this, and version 1.0's contact page gains
+   WhatsApp from it.
+6. **Native read of the new Arabic** (it joins §35): keys `notifConsent*`, `update*`,
+   `status_received` and `status_delivered` in `apps/mobile/src/i18n/strings.ts`.
