@@ -832,6 +832,13 @@ now reads the server's sentence out of the error body, so a refusal shows its
 own copy instead of the generic apology. It does not change what a comped order
 costs or shows.
 
+## How fast a free order reaches the branch (2026-12-28)
+
+With card chosen, a free order waited up to a minute for the POS job. Migration
+`20261226120000` sends it at once (`LAZYWAIT.md`, *How fast an order reaches the
+branch*), and the waiting window no longer says "Payment received" on it, from the
+next app build.
+
 ## Coupon usage is read through an admin RPC (2026-09-14)
 
 `couponsApi.listReferencedCodes()` used to select `orders.coupon_code` directly.

@@ -8142,7 +8142,19 @@ screens (#674, `PAYMENTS.md`).
 6. **After each store shows 1.1.0,** raise that platform's number in
    `public/app-version.json` (§100 step 3).
 
-## 105. The customer's name, asked once at checkout (2026-12-28)
+## 105. Free orders reach the branch at once (2026-12-28)
+
+Owner's card choice, 2026-12-28: "Yes, fix both", after two free orders took 21 and
+46 seconds to reach the branch.
+
+1. **Merge** the pull request. The wording fix (no "Payment received" on a free
+   order) reaches phones with the next app build.
+2. **Apply `20261226120000_free_order_instant_pos_send`,** by version, on its own
+   approval. No deploy. It works with the app customers have now.
+3. **Check with the next free order placed with card chosen:** it should reach
+   Lazywait in about 5 seconds (`synced_at` minus `created_at`).
+
+## 106. The customer's name, asked once at checkout (2026-12-28)
 
 Owner request. A customer with no saved name types one before the first order; it is saved
 to the profile and edited there (`ORDER_CONFIRMATION_FLOW.md`, last section). No migration

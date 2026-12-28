@@ -162,6 +162,8 @@ page:
   picture, still;
 - a live **seconds counter** on the foot of the ring;
 - for a paid card order a green **"Payment received" / «تم استلام الدفع»** pill;
+  not for a free order, which is marked paid although nobody paid (since 2026-12-28,
+  in the next app build);
 - **"Confirming your order…" / «جارٍ تأكيد طلبك…»** and **"Please keep the app
   open. Your order number will appear here in a few seconds." / «فضلاً لا تُغلق
   التطبيق. سيظهر رقم طلبك هنا خلال ثوانٍ.»**
