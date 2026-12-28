@@ -765,7 +765,12 @@ localized copy (offline, timeout, or the fallback) and the detail goes to Sentry
   2026-09-14 reason for "nothing preselected": cash is a promise to have money
   ready, while a preselected card commits the customer to nothing, because
   Moyasar's page still needs them.
-- An admin default is still never a preselection.
+- **An admin default of Online is preselected** for a customer with nothing
+  remembered (owner decision 2026-12-28, `initialPreselection`). A customer who
+  last chose cash still gets nothing preselected, and a default of Cash or Auto
+  preselects nothing. The app waits until the remembered choice has been read.
+  It reaches customers in the next EAS build; version 1.0 ignores the setting.
+  The setting itself is the owner's, in the console under Settings, Payments.
 - The memory is applied once, and never over a choice made on the screen.
 
 **Step timings.**

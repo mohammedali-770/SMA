@@ -47,7 +47,7 @@ import { catalog as catalogApi, checkout, compMembership, coupons, loyaltyPrevie
 import { preselectAddress } from '../../store/addressBook';
 import { legalTitle } from '../../lib/legal';
 import {
-  availableMethods, checkoutBlocked, clearIfUnavailable, rememberedPreselection,
+  availableMethods, checkoutBlocked, clearIfUnavailable, initialPreselection,
   type PaymentMethod,
 } from '../../lib/payment';
 import { captureMessage } from '../../lib/observability';
@@ -120,14 +120,18 @@ export function CheckoutScreen() {
   const orderCtx = useOrderContext();
   const orderType: OrderType | null = orderCtx.context?.orderType ?? null;
   const [showTypeChange, setShowTypeChange] = useState(false);
-  // NOTHING IS PRESELECTED (owner decision, 2026-09-14). Paying in cash means
+  // CASH IS NEVER PRESELECTED (owner decision, 2026-09-14). Paying in cash means
   // having the money at the door or at the counter, and that is a decision the
   // customer should make on purpose rather than discover after the fact. The
   // Place Order button stays dead, with its own message, until they choose.
   // Amended 2026-11-19: a returning customer's OWN last choice is preselected
-  // when it was online, never cash (`rememberedPreselection`, lib/payment.ts).
+  // when it was online. Amended 2026-12-28: so is an admin default of online,
+  // for a customer with nothing remembered (`initialPreselection`, lib/payment.ts).
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const [rememberedMethod, setRememberedMethod] = useState<PaymentMethod | null>(null);
+  // Which account's memory has been read. Until it is this one, "nothing
+  // remembered" is not yet known, so the admin default must wait.
+  const [rememberedFor, setRememberedFor] = useState<string | null>(null);
   const rememberAppliedRef = useRef(false);
   // The SHARED address book, not a private copy. This screen stays mounted while
   // the customer edits addresses in Profile, so a local fetched-once list would
@@ -243,21 +247,25 @@ export function CheckoutScreen() {
   useEffect(() => {
     if (!userId) return;
     let live = true;
-    void loadLastPaymentMethod(userId).then((m) => { if (live) setRememberedMethod(m); });
+    void loadLastPaymentMethod(userId).then((m) => {
+      if (!live) return;
+      setRememberedMethod(m);
+      setRememberedFor(userId);
+    });
     return () => { live = false; };
   }, [userId]);
 
   // Apply it ONCE, and never over a choice the customer has already made on
-  // this screen. Only a remembered ONLINE choice that is offered now is ever
-  // applied (rememberedPreselection); cash is never preselected.
+  // this screen. Only ONLINE, offered now, is ever applied
+  // (initialPreselection); cash is never preselected.
   useEffect(() => {
-    if (rememberAppliedRef.current) return;
-    const preselect = rememberedPreselection(payment, rememberedMethod, Platform.OS);
+    if (rememberAppliedRef.current || !userId || rememberedFor !== userId) return;
+    const preselect = initialPreselection(payment, rememberedMethod, Platform.OS);
     if (!preselect) return;
     rememberAppliedRef.current = true;
     setPaymentMethod((prev) => prev ?? preselect);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rememberedMethod, payment.onlineEnabled, payment.cashEnabled]);
+  }, [userId, rememberedFor, rememberedMethod, payment.onlineEnabled, payment.cashEnabled, payment.defaultMethod]);
 
   // Preselect ONCE, as soon as the shared book has settled. The rule is
   // unchanged — the address carried in the order context wins, then the

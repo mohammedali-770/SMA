@@ -137,7 +137,8 @@ invoice page.
    Nothing is preselected for a first-time customer (owner decision,
    2026-09-14). **Corrected 2026-11-26:** since 2026-11-19 the app remembers each
    account's last method and preselects it when it was **online** and online is
-   offered; cash is never preselected (`rememberedPreselection` in
+   offered; cash is never preselected. Since 2026-12-28 an admin default of Online is
+   preselected for a first-time customer too (`initialPreselection` in
    `apps/mobile/src/lib/payment.ts`, `PAYMENTS.md` §4, "A returning customer's
    last method"). How a remembered "saved card" choice would be stored in and
    restored from that memory is not designed here.

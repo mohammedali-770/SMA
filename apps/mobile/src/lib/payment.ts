@@ -21,8 +21,13 @@
  * keeps the reason above intact. A preselected online method commits the
  * customer to nothing -- Moyasar's page still needs them to enter a card or
  * confirm Apple Pay -- whereas cash is a promise to have money at the door, so
- * cash is never preselected, not even when it was last used. An admin default
- * is still never a preselection. See `rememberedPreselection`.
+ * cash is never preselected, not even when it was last used.
+ *
+ * AMENDED 2026-12-28 (owner: "make online payment also the default"): when the
+ * admin default is ONLINE, a customer with nothing remembered gets online
+ * preselected too. A customer who last chose cash still gets nothing
+ * preselected, and an admin default of cash still preselects nothing. See
+ * `initialPreselection`.
  *
  * Note what did NOT change: `app_settings.default_payment_method` still exists
  * and `place_order` still falls back to it when a caller supplies no method at
@@ -37,7 +42,7 @@ export interface PaymentMethodSettings {
   /**
    * The admin-configured default. Kept because it mirrors
    * `app_settings.default_payment_method`, which `place_order` reads when a
-   * caller submits no method. NO helper here preselects from it: see the header.
+   * caller submits no method. `initialPreselection` reads it only for 'online'.
    */
   defaultMethod: PaymentMethod | null;
   outageMode: boolean;
@@ -97,6 +102,21 @@ export function rememberedPreselection(
   platform: string,
 ): PaymentMethod | null {
   return remembered === 'online' && availableMethods(s, platform).includes('online') ? 'online' : null;
+}
+
+/**
+ * What to preselect when checkout opens: the customer's own online choice, or
+ * online when it is the admin default and the customer has nothing remembered.
+ * Call it only once the remembered choice has been READ, or a customer who last
+ * chose cash looks like one with nothing remembered.
+ */
+export function initialPreselection(
+  s: PaymentMethodSettings,
+  remembered: PaymentMethod | null,
+  platform: string,
+): PaymentMethod | null {
+  const wanted = remembered ?? (s.defaultMethod === 'online' ? 'online' : null);
+  return rememberedPreselection(s, wanted, platform);
 }
 
 /** Parse a stored method; anything unrecognised reads as nothing remembered. */
