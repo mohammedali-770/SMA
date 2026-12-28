@@ -1757,7 +1757,7 @@ ever pays, and none once it is paid.
 
 ## Completing a paid order
 
-**Written, not live yet** (`OWNER_ACTIONS.md` §96). The app marks a paid order
+**Live since 2026-12-28 05:05 UTC** (`OWNER_ACTIONS.md` §96). The app marks a paid order
 `delivered` by itself: a pickup order 45 minutes after payment (it shows as collected), a
 delivery order 90. Owner decisions 2026-12-27 and 2026-12-28: branches work in Lazywait and nobody moved the status in our console.
 

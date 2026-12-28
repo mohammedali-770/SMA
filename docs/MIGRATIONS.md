@@ -16,6 +16,9 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Current position 2026-12-28, AFTER the apply: 191 repository files / 197 live
+>   history rows / 0 unapplied.** `20261221120000` applied 05:03:36 UTC (live
+>   `20261228050336`, row 151, §98). No deploy. The bullet below is the earlier position.
 > - **Amended 2026-12-28 (completing paid orders): ONE unapplied,
 >   `20261221120000_complete_paid_orders`** (row 151, §98), written, validated and
 >   awaiting approval. 191 repository files / 196 live history rows, read live
@@ -2179,7 +2182,7 @@ production.
 | 148 | 20261218120000 | lazywait_snooze_webhook | `88ac0f37ba08` | 20261227074419 | lazywait_snooze_webhook | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 07:44:19 UTC on the owner's card choice naming it by version; stored statement and both bodies equal the merged file; job 15 kept active, now every minute.** Owner request 2026-12-27. Adds the closed one-row table `lazywait_snooze_sync_state`, `run_lazywait_snooze_sync_if_due()` and `request_lazywait_snooze_sync()` (both `service_role` only), and re-points the cron job `lazywait-snooze-sync` at the first, every minute. Redefines nothing; four functions asserted unmoved, the money path among them. §95. |
 | 149 | 20261219120000 | branch_hours_open_close | `951c693e39f1` | 20261227104645 | branch_hours_open_close | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 10:46:45 UTC on the owner's card choice naming it by version; stored statement equals the merged file; job 16 active, every minute; no branch changed at the apply.** Owner request 2026-12-27. Adds the closed table `branch_schedule_state`, `branch_is_within_hours(uuid, timestamptz)` and `apply_branch_schedule(timestamptz)` (both `service_role` only), the trigger `branches_manual_open_close` and the cron job `branch-hours-open-close` (every minute). Rewrites the comment on `branch_working_hours`. **Moves `branches.is_active` as it applies.** Redefines no function; the money path is asserted unmoved. §96. |
 | 150 | 20261220120000 | pos_payment_status | `19137d2dcde2` | 20261227150505 | pos_payment_status | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 15:05:05 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply; job 17 switched on at 15:16:55 UTC.** Owner request 2026-12-27. Adds the closed table `pos_payment_checks`, `pos_payment_checks_due()`, `claim_pos_payment_checks(integer)`, `record_pos_payment(uuid)`, `run_pos_payment_sync_if_due()` and `request_pos_payment_check(text)` (all `service_role` only), and the cron job `lazywait-payment-sync` (every minute), created INACTIVE. Redefines nothing; four functions asserted unmoved, the money path among them. §97. |
-| 151 | 20261221120000 | complete_paid_orders | `c4bc30ba625f` | — | — | — | — | NOT APPLIED | — | none | high if `db push` | **WRITTEN, awaiting approval.** Owner decision 2026-12-27. Adds `complete_paid_orders()` (`service_role` only) and the cron job `complete-paid-orders` (every 5 minutes), created ACTIVE: its first run completes the paid orders already waiting. Redefines nothing; four functions asserted unmoved, the money path among them. No deploy. §98. |
+| 151 | 20261221120000 | complete_paid_orders | `c4bc30ba625f` | 20261228050336 | complete_paid_orders | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 05:03:36 UTC on the owner's card choice naming it by version; stored statement equals the merged file; the job's first run (05:05 UTC) completed four orders.** Owner decision 2026-12-27. Adds `complete_paid_orders()` (`service_role` only) and the cron job `complete-paid-orders` (every 5 minutes), created ACTIVE: its first run completes the paid orders already waiting. Redefines nothing; four functions asserted unmoved, the money path among them. No deploy. §98. |
 | 153 | 20261223120000 | lazywait_snooze_closed_pause | `cd505ad70b76` | — | — | — | — | NOT APPLIED | — | none | high if `db push` | **WRITTEN, awaiting approval.** Owner request 2026-12-28. Adds `lazywait_snooze_checks_wanted(timestamptz)` (`service_role` only) and redefines `run_lazywait_snooze_sync_if_due()` to start nothing while it is false. Pre-image `md5(prosrc)` `ec7ba7be…`. Four functions asserted unmoved, the money path among them. No deploy. §100. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
@@ -13228,11 +13231,16 @@ chain (189 migrations, 128 suites). Ten mutants of the functions were each caugh
 
 **Rollback** is in the file's header. Orders already marked paid stay paid.
 
-## 98. A paid order completes itself after payment, pickup 45 minutes and delivery 90 — NOT APPLIED (ledger row 151)
+## 98. A paid order completes itself after payment, pickup 45 minutes and delivery 90 — APPLIED 2026-12-28 (ledger row 151)
 
 `20261221120000_complete_paid_orders`, sha256 `c4bc30ba625f5a7d47a79576fa7824bda8e147c9b443c1942ef92565f8a79c39`.
 Owner decision 2026-12-27. What it does and its rules: `docs/LAZYWAIT.md`, *Completing a
 paid order*. Steps: `docs/OWNER_ACTIONS.md` §96.
+
+**Applied at 05:03:36 UTC** (live `20261228050336`), in one call; history 196 to 197. The
+stored statement hashes to the merged file. Job id 18 first ran at 05:05:00 UTC and
+completed SM-2026-000123 to -000126, each audited as `automatic`. No message was sent, no
+points were due and no refund exists. The two unpaid orders did not move.
 
 **It adds** `complete_paid_orders()` (`service_role` only) and the cron job
 `complete-paid-orders`, every 5 minutes, **active from the apply**. No table, no deploy.
