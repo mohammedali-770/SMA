@@ -1,5 +1,12 @@
 # Loyalty programme
 
+**Read live 2026-12-28: `loyalty_enabled` is `false`.** An administrator switched
+the programme off in the console on 2026-12-27 at 08:35 UTC, so no customer sees
+points while it stays off, and both store pages dropped their loyalty text and
+picture that day (`OWNER_ACTIONS.md` §104 step 5). The status line and the table
+in §1 below describe the programme as it was while on; re-read the setting before
+relying on either.
+
 **Status: LIVE.** The programme is on (`loyalty_enabled`). This is not a dormant
 feature waiting to be switched on, and a change here changes what somebody is
 charged. *(Corrected 2026-11-26: this said "Points are being earned and spent by
