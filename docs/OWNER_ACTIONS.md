@@ -8043,9 +8043,14 @@ collected messages, on a card, the same day.
 4. **In Lazywait, *Modules & Webhooks*, *Orders*:** add `order.updated` and `order.completed`
    beside `order.paid`, after step 3. Before it, each till order would leave a log row here. The
    link works without them, up to about 2 minutes later.
-5. **Check with one pickup and one delivery order.** Mark them ready, and pick up and deliver the
+5. **In Lazywait, *Modules & Webhooks*, *Driver App*:** add a webhook with both events and the
+   same callback URL as the *Orders* one, authentication "None (signature only)". Then save the
+   secret it shows, once, in our console: *Integrations*, *Lazywait*, *Driver App Webhook
+   Secret*. Only after step 3. It makes "Delivered" arrive in seconds instead of up to about
+   2 minutes.
+6. **Check with one pickup and one delivery order.** Mark them ready, and pick up and deliver the
    second in the drivers' app.
-6. **Tell the branches and drivers.** A step nobody marks in Lazywait sends no message.
+7. **Tell the branches and drivers.** A step nobody marks in Lazywait sends no message.
 
 **Before you say yes, two effects to know.** A pickup order paid at the branch completes at
 the payment, even when the food is not ready yet, and can no longer be cancelled in the

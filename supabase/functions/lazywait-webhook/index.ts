@@ -22,16 +22,16 @@ import { syncLogOutcome } from '../_shared/syncLog.ts';
  * cannot close or reopen the wrong size. A failed request answers 500, because a
  * retry is harmless here and the timer is the fallback (docs/LAZYWAIT.md).
  *
- * ORDER EVENTS (order.paid 2026-12-27; order.updated and order.completed
- * 2026-12-28) only ask for a check of that order (request_pos_payment_check). The
+ * ORDER EVENTS (order.paid 2026-12-27; order.updated, order.completed and the
+ * drivers' app's driver.order.accepted and driver.order.delivered 2026-12-28) only ask for a check of that order (request_pos_payment_check). The
  * payload supplies the order reference and nothing else: its status and payment
  * are read back from Lazywait with our own key, so a replayed or late event cannot
  * move an order. They arrive for every order of every branch and channel, so one
  * that is not a waiting order of ours is accepted and leaves no log row.
  *
- * TWO SECRETS: each webhook created in Lazywait has its own, and the Orders
- * module's webhook is a different one from the snooze webhook. A signature made
- * with either is accepted.
+ * THREE SECRETS: each webhook created in Lazywait has its own, and the snooze,
+ * Orders and Driver App modules each have one. A signature made with any of them
+ * is accepted.
  *
  * verify_jwt = false (config.toml): the caller is Lazywait, authenticated by the
  * signature, not a Supabase user JWT.
@@ -61,7 +61,14 @@ const SNOOZE_EVENTS = new Set([
   'category.snoozed',
   'category.unsnoozed',
 ]);
-const ORDER_CHECK_EVENTS = new Set(['order.paid', 'order.updated', 'order.completed']);
+const ORDER_CHECK_EVENTS = new Set([
+  'order.paid',
+  'order.updated',
+  'order.completed',
+  // The driver ACCEPTING is not the food leaving, so it moves nothing by itself.
+  'driver.order.accepted',
+  'driver.order.delivered',
+]);
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -69,7 +76,7 @@ Deno.serve(async (req: Request) => {
 
   const admin = adminClient();
   const cfg = await getProviderConfig(admin, 'lazywait');
-  const secrets = ['webhook_secret', 'webhook_secret_orders']
+  const secrets = ['webhook_secret', 'webhook_secret_orders', 'webhook_secret_driver']
     .map((key) => String(cfg?.secretConfig[key] ?? ''))
     .filter((value) => value !== '');
   const rawBody = await req.text();
@@ -120,7 +127,7 @@ Deno.serve(async (req: Request) => {
     const ref = eventOrderRef(payload);
     if (!ref) {
       // Lazywait does not document these events' shape. Names only, never values.
-      console.warn(`lazywait-webhook: ${event} without an order_ref, keys: ${Object.keys(payload).join(',')}`);
+      console.warn(`lazywait-webhook: ${event} without an order_ref, keys: ${keyNames(payload)}`);
       return json({ status: 'accepted', event, matched: false }, 200);
     }
     const { data: matched, error: requestError } = await admin.rpc('request_pos_payment_check', { p_ref: ref });
@@ -175,6 +182,17 @@ Deno.serve(async (req: Request) => {
   // Known events get status handling above; unknown events are accepted safely.
   return json({ status: 'accepted', event, matched: !!localOrderId }, 200);
 });
+
+/** Key names on top and one level down, for the log. Never a value. */
+function keyNames(payload: Record<string, unknown>): string {
+  return Object.entries(payload)
+    .map(([key, value]) =>
+      value !== null && typeof value === 'object' && !Array.isArray(value)
+        ? `${key}{${Object.keys(value).join(',')}}`
+        : key,
+    )
+    .join(',');
+}
 
 /** The reference, wherever the event puts it: on top, or under order / data. */
 function eventOrderRef(payload: unknown): string | null {

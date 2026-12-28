@@ -1427,11 +1427,11 @@ Verifies `X-LazyWait-Signature` = HMAC-SHA256 **hex** of the body with the
 webhook secret (checked against the raw body AND re-serialized JSON). Invalid →
 401. Reads `X-LazyWait-Event`; maps `order_ref`→local order and records
 `lazywait_status` (does NOT auto-flip the customer-facing local status). A snooze event
-only asks for a snooze check (*Snoozed items*). `order.paid`, `order.updated` and
-`order.completed` only ask for a check of that order (*Payments taken at the till*,
+only asks for a snooze check (*Snoozed items*). `order.paid`, `order.updated`,
+`order.completed`, `driver.order.accepted` and `driver.order.delivered` only ask for a check of that order (*Payments taken at the till*,
 *Order status from Lazywait*). Each webhook created in Lazywait has its own
-secret, so two are accepted: `webhook_secret` (snoozes) and `webhook_secret_orders`
-(orders). Unknown
+secret, so three are accepted: `webhook_secret` (snoozes), `webhook_secret_orders`
+(orders) and `webhook_secret_driver` (the drivers' app). Unknown
 events are verified, logged, and accepted (200) — never throw.
 
 ### Two silent failure modes, fixed 2026-09-02 (source only — see Deployment)
@@ -1778,7 +1778,8 @@ returns `order_status_id` beside `is_paid`. The job ticks every 30 seconds. An
 open order in its first 3 hours is read 20 seconds after the POS accepted it, then about every
 2 minutes for 90 minutes, then every 10. That is at most about 55 requests for one order.
 Lazywait's `order.updated` and `order.completed` events, if added to the *Orders* webhook,
-ask for the check at once. An event is only a hint: the status is always read back with our
+and `driver.order.accepted` and `driver.order.delivered` from a *Driver App* webhook, ask for
+the check at once. An event is only a hint: the status is always read back with our
 key. `record_pos_order_state` applies the rules and names the one message to send.
 
 **Rules.**
@@ -1870,8 +1871,11 @@ timer stays for the orders nobody marks.
   `order.created`, `order.updated`, `order.paid`, `order.completed`, `order.cancelled` and
   `order.refunded`. `order.paid` is in use. `order.updated` and `order.completed` are
   understood and not subscribed yet; whether `order.updated` is sent when only the status
-  changes is not known, so the timer does not depend on it. Lazywait's *Fleet* and *Driver
-  App* modules have no events and are not needed: the driver's steps show on the order.
+  changes is not known, so the timer does not depend on it. The *Driver App* module has two events, `driver.order.accepted` and
+  `driver.order.delivered` (owner's screenshot, 2026-12-28; an earlier line here said it had
+  none). It has **no event for the driver picking the food up**, and accepting can come
+  before that, so "On the way" still waits for `driver-pickup` on the order. Their payload is
+  not documented: an event without an `order_ref` logs its key names, and the timer covers it.
 
 ## Recommended next task
 The single-branch pilot is **done**: catalog mapping, pickup, add-ons, variant

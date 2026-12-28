@@ -268,7 +268,7 @@ describe('lazywait-webhook on an order event', () => {
     expectUntouched();
   });
 
-  it.each(['order.paid', 'order.updated', 'order.completed'])(
+  it.each(['order.paid', 'order.updated', 'order.completed', 'driver.order.accepted', 'driver.order.delivered'])(
     '%s only asks, and never writes the status the payload claims',
     async (event) => {
       const res = await signed(JSON.stringify({ order_ref: REF, order_status_id: 'delivered' }), SECRET, event);
@@ -286,10 +286,10 @@ describe('lazywait-webhook on an order event', () => {
 
   it('accepts a payload with no reference and prints key names, never values', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const res = await signed(JSON.stringify({ customer: 'private text' }), SECRET, 'order.paid');
+    const res = await signed(JSON.stringify({ customer: 'private text', data: { driver_name: 'private text' } }), SECRET, 'order.paid');
     expect(res.status).toBe(200);
     expect(ask()).toEqual([]);
-    expect(warn.mock.calls.flat().join(' ')).toContain('customer');
+    expect(warn.mock.calls.flat().join(' ')).toContain('customer,data{driver_name}');
     expect(warn.mock.calls.flat().join(' ')).not.toContain('private text');
     warn.mockRestore();
   });
@@ -306,7 +306,7 @@ describe('lazywait-webhook on an order event', () => {
   });
 });
 
-describe('lazywait-webhook with a second secret for the Orders webhook', () => {
+describe('lazywait-webhook with a secret per Lazywait webhook', () => {
   const ORDERS_SECRET = 'lw_orders_secret_fixture0000';
 
   it('accepts either secret and still refuses a third', async () => {
@@ -317,6 +317,17 @@ describe('lazywait-webhook with a second secret for the Orders webhook', () => {
     expect((await signed(BODY, SECRET)).status).toBe(200);
     expect((await signed(BODY, ORDERS_SECRET)).status).toBe(200);
     expect((await signed(BODY, 'a-third-secret')).status).toBe(401);
+  });
+
+  it("accepts the Driver App webhook's secret", async () => {
+    db.rows('integration_settings')[0].secret_config = {
+      webhook_secret: SECRET,
+      webhook_secret_orders: ORDERS_SECRET,
+      webhook_secret_driver: 'lw_driver_secret_fixture0000',
+    };
+    expect((await signed(BODY, 'lw_driver_secret_fixture0000')).status).toBe(200);
+    expect((await signed(BODY, ORDERS_SECRET)).status).toBe(200);
+    expect((await signed(BODY, 'a-fourth-secret')).status).toBe(401);
   });
 
   it('works with only the Orders secret saved', async () => {

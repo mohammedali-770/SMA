@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**375 TypeScript test files declaring 5352 test blocks, plus 132 SQL suites.**
+**375 TypeScript test files declaring 5353 test blocks, plus 132 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -497,7 +497,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-88 files, 1560 declared test blocks.
+88 files, 1561 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -536,7 +536,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/lazywaitSnooze.test.ts` | 7 | readLazywaitSnoozes |
 | `supabase/functions/_shared/lazywaitSnoozeSyncHandler.test.ts` | 7 | lazywait-snooze-sync |
 | `supabase/functions/_shared/lazywaitSweepsWiring.test.ts` | 9 | lazywait-sync sweeps run when the integration is off or misconfigured |
-| `supabase/functions/_shared/lazywaitWebhookHandler.test.ts` | 22 | lazywait-webhook gate |
+| `supabase/functions/_shared/lazywaitWebhookHandler.test.ts` | 23 | lazywait-webhook gate |
 | `supabase/functions/_shared/legacyKeyGuard.test.ts` | 6 | the legacy Supabase API keys stay out of the tree |
 | `supabase/functions/_shared/moyasar.test.ts` | 123 | minor units (halalas) |
 | `supabase/functions/_shared/moyasarBindingMismatch.test.ts` | 5 | a paid Moyasar payment that does not match its attempt (%s flow) |
