@@ -3264,8 +3264,8 @@ customer-facing and two on staff tickets.** Read them in the same pass.
 
 - **The pickup `delivered` push title** (`push-dispatch`, `DELIVERED_PICKUP_COPY`):
   «تم الاستلام 🎉» ("Collected"), shown to a customer whose order was a pickup.
-  The body below it is «بالعافية عليك! شكراً لطلبك من سبايسي ميل.» since the deploy in
-  §102 (the owner chose the phrase and named the message «تم الاستلام» himself on
+  The body below it becomes «بالعافية عليك! شكراً لطلبك من سبايسي ميل.» with the
+  `push-dispatch` deploy of §102, step 3, which is pending (the owner chose the phrase and named the message «تم الاستلام» himself on
   2026-12-28, so this read is **done**). A delivery customer keeps «تم التوصيل 🎉». This is live customer
   messaging, so it shipped only with the `push-dispatch` deploy in §64 —
   done as v15, 2026-11-24;
