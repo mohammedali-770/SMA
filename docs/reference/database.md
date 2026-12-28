@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **189**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261220120000_pos_payment_status.sql`.
+Migration files in the repository: **190**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261223120000_lazywait_snooze_closed_pause.sql`.
 
 ## Tables
 
@@ -244,6 +244,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `lazywait_pos_ref_is_usable` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
 | `lazywait_reap_without_worker` | 1 | `20261204120000_lazywait_reap_when_worker_unreachable.sql` |
 | `lazywait_requeue_eligibility` | 3 | `20261210120000_parked_order_exits.sql` |
+| `lazywait_snooze_checks_wanted` | 1 | `20261223120000_lazywait_snooze_closed_pause.sql` |
 | `lazywait_sync_health_summary` | 1 | `20260721150000_lazywait_sync_health_summary.sql` |
 | `list_failed_order_refunds` | 1 | `20260724120000_order_confirmation_state_machine.sql` |
 | `list_integration_settings` | 1 | `20260707121000_integration_settings.sql` |
@@ -339,7 +340,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `resolve_account_deletion_request` | 1 | `20260810120000_account_deletion_manual_review_resolution.sql` |
 | `resolve_branch_delivery_request` | 1 | `20260916120000_branch_delivery_requests.sql` |
 | `return_order_give_up` | 1 | `20261208120000_order_give_up_returns.sql` |
-| `run_lazywait_snooze_sync_if_due` | 1 | `20261218120000_lazywait_snooze_webhook.sql` |
+| `run_lazywait_snooze_sync_if_due` | 2 | `20261223120000_lazywait_snooze_closed_pause.sql` |
 | `run_loyalty_expiry` | 1 | `20260909120000_loyalty_expiry.sql` |
 | `run_pos_payment_sync_if_due` | 1 | `20261220120000_pos_payment_status.sql` |
 | `save_admin_push_subscription` | 1 | `20260927120000_admin_push_subscriptions.sql` |

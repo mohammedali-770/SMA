@@ -16,6 +16,12 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-28 (snooze checks while closed): ONE unapplied,
+>   `20261223120000_lazywait_snooze_closed_pause`** (row 153, §100), written, validated
+>   and awaiting approval. 190 repository files / 195 live history rows (row 150,
+>   `20261220120000`, is applied). Rows 151 and 152 and §98 and §99 belong to
+>   `20261221120000` and `20261222120000`, each in its own pull request. The bullet
+>   below is the earlier position.
 > - **Current position 2026-12-27 (latest), AFTER the apply: 188 repository files / 194
 >   live history rows / 0 unapplied.** `20261219120000` applied 10:46:45 UTC (live
 >   `20261227104645`, row 149, §96). No deploy. The bullet below is the earlier position.
@@ -2168,6 +2174,7 @@ production.
 | 148 | 20261218120000 | lazywait_snooze_webhook | `88ac0f37ba08` | 20261227074419 | lazywait_snooze_webhook | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 07:44:19 UTC on the owner's card choice naming it by version; stored statement and both bodies equal the merged file; job 15 kept active, now every minute.** Owner request 2026-12-27. Adds the closed one-row table `lazywait_snooze_sync_state`, `run_lazywait_snooze_sync_if_due()` and `request_lazywait_snooze_sync()` (both `service_role` only), and re-points the cron job `lazywait-snooze-sync` at the first, every minute. Redefines nothing; four functions asserted unmoved, the money path among them. §95. |
 | 149 | 20261219120000 | branch_hours_open_close | `951c693e39f1` | 20261227104645 | branch_hours_open_close | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 10:46:45 UTC on the owner's card choice naming it by version; stored statement equals the merged file; job 16 active, every minute; no branch changed at the apply.** Owner request 2026-12-27. Adds the closed table `branch_schedule_state`, `branch_is_within_hours(uuid, timestamptz)` and `apply_branch_schedule(timestamptz)` (both `service_role` only), the trigger `branches_manual_open_close` and the cron job `branch-hours-open-close` (every minute). Rewrites the comment on `branch_working_hours`. **Moves `branches.is_active` as it applies.** Redefines no function; the money path is asserted unmoved. §96. |
 | 150 | 20261220120000 | pos_payment_status | `19137d2dcde2` | 20261227150505 | pos_payment_status | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-27 15:05:05 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply; job 17 switched on at 15:16:55 UTC.** Owner request 2026-12-27. Adds the closed table `pos_payment_checks`, `pos_payment_checks_due()`, `claim_pos_payment_checks(integer)`, `record_pos_payment(uuid)`, `run_pos_payment_sync_if_due()` and `request_pos_payment_check(text)` (all `service_role` only), and the cron job `lazywait-payment-sync` (every minute), created INACTIVE. Redefines nothing; four functions asserted unmoved, the money path among them. §97. |
+| 153 | 20261223120000 | lazywait_snooze_closed_pause | `cd505ad70b76` | — | — | — | — | NOT APPLIED | — | none | high if `db push` | **WRITTEN, awaiting approval.** Owner request 2026-12-28. Adds `lazywait_snooze_checks_wanted(timestamptz)` (`service_role` only) and redefines `run_lazywait_snooze_sync_if_due()` to start nothing while it is false. Pre-image `md5(prosrc)` `ec7ba7be…`. Four functions asserted unmoved, the money path among them. No deploy. §100. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13214,3 +13221,24 @@ call its functions. Switch the job on last.
 chain (189 migrations, 128 suites). Ten mutants of the functions were each caught.
 
 **Rollback** is in the file's header. Orders already marked paid stay paid.
+
+## 100. No snooze check while every branch is closed — NOT APPLIED (ledger row 153)
+
+`20261223120000_lazywait_snooze_closed_pause`, sha256 `cd505ad70b76b2ca091bbba011435e843449c6769c834affe36c05ad0e3a8ac8`.
+Owner request 2026-12-28. Behaviour: `docs/LAZYWAIT.md`, *Snoozed items*. Steps:
+`docs/OWNER_ACTIONS.md` §98.
+
+**It adds** `lazywait_snooze_checks_wanted(timestamptz)` and **redefines**
+`run_lazywait_snooze_sync_if_due()`, with one early return in front of the unchanged body.
+`request_lazywait_snooze_sync()` calls the second, so events are covered without a deploy.
+No table, row, job or grant changes. `place_order`, `compute_order_snapshot`,
+`request_lazywait_snooze_sync` and `invoke_lazywait_snooze_sync` are asserted unmoved.
+
+**It needs `20261219120000`** (applied) and refuses without it. It is independent of
+`20261221120000` and `20261222120000`.
+
+**Validation:** `supabase/tests/lazywait_snooze_closed_pause_test.sql`, 8 cases, on the
+full local chain (190 migrations, 129 suites); the existing-data stage changed no row. Six
+mutants of the two functions were each caught by it.
+
+**Rollback** is in the file's header.
