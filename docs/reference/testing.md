@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**374 TypeScript test files declaring 5342 test blocks, plus 131 SQL suites.**
+**375 TypeScript test files declaring 5349 test blocks, plus 131 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -196,7 +196,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-121 files, 1595 declared test blocks.
+122 files, 1600 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -222,6 +222,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/auth/signOutFailure.test.ts` | 6 | signOutFailureSurface |
 | `apps/mobile/src/features/cart/quantityLimit.test.ts` | 7 | MAX_LINE_QUANTITY |
 | `apps/mobile/src/features/cart/repriceCart.test.ts` | 24 | repriceCart — the price the cart shows is the price the menu now asks |
+| `apps/mobile/src/features/cart/suggestedLines.test.ts` | 5 | lines added from the |
 | `apps/mobile/src/features/cart/suggestionScoring.test.ts` | 49 | classifyAddability |
 | `apps/mobile/src/features/cart/suggestionState.test.ts` | 38 | parseSuggestionState |
 | `apps/mobile/src/features/checkout/checkoutGuards.test.ts` | 31 | decideQuantityChange |
@@ -324,7 +325,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-164 files, 2181 declared test blocks.
+164 files, 2183 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -358,7 +359,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/OperationsAlertsPanel.test.tsx` | 20 | OperationsAlertsPanel — summary + inbox |
 | `src/components/admin/OperationsHealthPanel.test.tsx` | 7 | OperationsHealthPanel — push failure metrics |
 | `src/components/admin/PushToolsPanel.test.tsx` | 10 | PushToolsPanel device counts |
-| `src/components/admin/ReportsPanel.test.tsx` | 19 | CSV export — the machine contract |
+| `src/components/admin/ReportsPanel.test.tsx` | 21 | CSV export — the machine contract |
 | `src/components/admin/SettingsPanel.brand.test.tsx` | 5 | Settings -> Brand tab |
 | `src/components/admin/SettingsPanel.loyalty.test.tsx` | 11 | the rewards programme switch |
 | `src/components/admin/SettingsPanel.payments.test.tsx` | 8 | the Online Payment caption |

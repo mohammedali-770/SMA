@@ -975,6 +975,14 @@ rotates the key, so the old lookup never sees changed inputs under one key, and
 its total check catches a resumed checkout; against an unmigrated server it
 behaves as today otherwise. No Edge Function changes.
 
+### The suggestion list sent beside a checkout (2026-12-28)
+
+Just before checkout opens a session or places a cash order, the app sends
+`record_order_suggestions` the lines added from "You might also like", under the same
+idempotency key. **It is not a payment step.** The call is not awaited, its failure is
+ignored, and nothing in the session, the charge, the total or the key depends on it. A card
+order is later matched to its list through its checkout session (`MIGRATIONS.md` §101).
+
 ## 5. The app's payment WebView
 
 One transport. The hosted page always opens in the in-app WebView

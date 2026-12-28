@@ -23,7 +23,7 @@ import type { Modifier, ModifierGroup, ProductVariant } from '../../types/models
 import { allTiersClosed, blockingGroups, requiredCount } from '../../lib/orderability';
 import { computeUnitPrice } from '../../utils/format';
 
-export function ProductDetailScreen({ productId, cartItemId }: { productId: string; cartItemId?: string }) {
+export function ProductDetailScreen({ productId, cartItemId, suggested }: { productId: string; cartItemId?: string; suggested?: boolean }) {
   const styles = useStyles(); const colors = useThemeColors(); const insets = useSafeAreaInsets();
   const { t, pick, rtlRow } = useI18n();
   const { loading, getProduct, groupsForProduct, selectedBranchId, isAvailable, isModifierAvailable, isVariantAvailable } = useCatalog();
@@ -121,7 +121,7 @@ export function ProductDetailScreen({ productId, cartItemId }: { productId: stri
   const save = () => {
     if (!canSave) { setShowErrors(true); return; }
     if (isEditing && cartItemId) cart.updateItem(cartItemId, product, selected, qty, note, activeTier);
-    else cart.addItem(product, selected, qty, note, activeTier);
+    else cart.addItem(product, selected, qty, note, activeTier, suggested);
     router.back();
   };
 

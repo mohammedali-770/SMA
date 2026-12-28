@@ -12,7 +12,7 @@ import {
   isCalendarDate, riyadhDateOnly, riyadhMonthRange, riyadhRangeToUtc,
 } from '../../utils/calculations';
 import { Price } from '../Price';
-import { isMissingFunctionError, orders as ordersApi } from '../../lib/api';
+import { isMissingFunctionError, orders as ordersApi, type AdminSuggestionSales } from '../../lib/api';
 import { buildCouponUsage, buildProductSales, lazywaitRefOf, mapReportOrder, type ReportOrder } from '../../lib/reports';
 import { ADMIN_LOCALES } from './adminLocales';
 import { formatCount } from '../../design-system/generated/money';
@@ -42,7 +42,7 @@ export const ReportsPanel: React.FC = () => {
   const t = ADMIN_LOCALES[adminLang];
   const isRTL = adminLang === 'ar';
   const family = useDsFontClass();
-  const [selectedReport, setSelectedReport] = useState<'sales_by_day' | 'sales_by_branch' | 'sales_by_product' | 'coupon_usage' | 'delivery_fees' | 'lazywait_report'>('sales_by_day');
+  const [selectedReport, setSelectedReport] = useState<'sales_by_day' | 'sales_by_branch' | 'sales_by_product' | 'coupon_usage' | 'delivery_fees' | 'lazywait_report' | 'suggestion_sales'>('sales_by_day');
   const [reportBranchId, setReportBranchId] = useState<string>('all');
   const defaultRange = useMemo(() => riyadhMonthRange(), []);
   const [reportStartDate, setReportStartDate] = useState<string>(defaultRange.start);
@@ -87,7 +87,25 @@ export const ReportsPanel: React.FC = () => {
     return () => { cancelled = true; };
   }, [rangeIsComplete, reportStartDate, reportEndDate, reportBranchId]);
 
-  const exportDisabled = !rangeIsComplete || rangeLoading || rangeError !== null || rangeOverflow !== null;
+  // The suggestion strip has its own server-side feed, read only while its
+  // report is the one on screen.
+  const [suggestions, setSuggestions] =
+    useState<{ data: AdminSuggestionSales } | { error: string } | null>(null);
+  useEffect(() => {
+    setSuggestions(null);
+    if (selectedReport !== 'suggestion_sales' || !rangeIsComplete) return;
+    let cancelled = false;
+    const { fromIso, toIso } = riyadhRangeToUtc(reportStartDate, reportEndDate);
+    ordersApi.suggestionSales(fromIso, toIso, reportBranchId === 'all' ? null : reportBranchId)
+      .then(data => { if (!cancelled) setSuggestions({ data }); })
+      .catch(e => {
+        if (!cancelled) setSuggestions({ error: e instanceof Error ? e.message : String(e) });
+      });
+    return () => { cancelled = true; };
+  }, [selectedReport, rangeIsComplete, reportStartDate, reportEndDate, reportBranchId]);
+  const suggestionData = suggestions && 'data' in suggestions ? suggestions.data : null;
+
+  const exportDisabled = selectedReport === 'suggestion_sales' ? suggestionData === null : !rangeIsComplete || rangeLoading || rangeError !== null || rangeOverflow !== null;
   const filteredOrders = rangeOrders;
   const deliveredOrders = useMemo(
     () => filteredOrders.filter(o => o.status === 'delivered'),
@@ -202,6 +220,9 @@ export const ReportsPanel: React.FC = () => {
     } else if (selectedReport === 'lazywait_report') {
       csv = "Order Number,Date,Branch,Total (SAR),Sync Status,Lazywait Reference,Error Log\n" +
         lazywaitReport.map(r => `${csvCell(r.orderNumber)},${csvCell(r.date)},${csvCell(r.branch)},${r.total.toFixed(2)},${csvCell(r.status)},${csvCell(r.ref || 'N/A')},${csvCell(r.error || '')}`).join("\n");
+    } else if (selectedReport === 'suggestion_sales' && suggestionData) {
+      csv = "Product,Quantity Sold,Total Revenue (SAR)\n" +
+        suggestionData.products.map(r => `${csvCell(isRTL ? r.name_ar : r.name_en)},${r.quantity},${Number(r.revenue).toFixed(2)}`).join("\n");
     }
 
     // A UTF-8 byte-order mark, as its OWN part ahead of the CSV text. Excel
@@ -307,6 +328,7 @@ export const ReportsPanel: React.FC = () => {
             <option value="coupon_usage">{isRTL ? 'تقرير استخدام الكوبونات' : '4. Coupon Usage'}</option>
             <option value="delivery_fees">{isRTL ? 'رسوم التوصيل والخدمة' : '5. Delivery Service Fees'}</option>
             <option value="lazywait_report">{isRTL ? 'مزامنة POS الكاشير المتكاملة' : '6. Lazywait POS Audit'}</option>
+            <option value="suggestion_sales">{isRTL ? 'مبيعات «قد يعجبك أيضاً»' : '7. "You might also like" Sales'}</option>
           </select>
         </label>
       </Card>
@@ -411,6 +433,7 @@ export const ReportsPanel: React.FC = () => {
             {selectedReport === 'coupon_usage' && (isRTL ? 'كشوفات استخدام كوبونات الخصم' : 'Promo Coupon Usage Ledger')}
             {selectedReport === 'delivery_fees' && (isRTL ? 'تحصيل رسوم التوصيل والمسافات' : 'Delivery Service Fees Audit')}
             {selectedReport === 'lazywait_report' && (isRTL ? 'مطابقة ومزامنة نقاط البيع (Lazywait POS)' : 'Lazywait POS Synchronization Ledger')}
+            {selectedReport === 'suggestion_sales' && (isRTL ? 'مبيعات قسم «قد يعجبك أيضاً» في السلة' : 'Sales from the cart\'s "You might also like" strip')}
           </Text>
           <Text variant="caption" tone="tertiary" numeric as="span">
             {reportStartDate} → {reportEndDate}
@@ -539,6 +562,60 @@ export const ReportsPanel: React.FC = () => {
                 ))}
               </tbody>
             </table>
+          )}
+
+          {selectedReport === 'suggestion_sales' && (
+            <>
+              <div className="space-y-1 border-b border-con-line p-4" aria-live="polite">
+                {suggestions === null ? (
+                  <Text variant="body" tone="tertiary" as="p">
+                    {rangeIsComplete
+                      ? (isRTL ? 'جارٍ تحميل المبيعات…' : 'Loading sales…')
+                      : (isRTL ? 'اختر فترة صحيحة أولاً.' : 'Choose a valid date range first.')}
+                  </Text>
+                ) : null}
+                {suggestions && 'error' in suggestions ? (
+                  <Text variant="body" tone="danger" as="p">
+                    {isRTL ? `تعذّر تحميل مبيعات القسم: ${suggestions.error}` : `Could not load these sales: ${suggestions.error}`}
+                  </Text>
+                ) : null}
+                {suggestionData ? (
+                  <>
+                    <Text variant="title" as="p"><Price amount={Number(suggestionData.revenue)} lang={adminLang} /></Text>
+                    <Text variant="body" tone="secondary" as="p">
+                      {isRTL
+                        ? `عدد الطلبات: ${formatCount(suggestionData.order_count)} · عدد الأصناف: ${formatCount(suggestionData.quantity)}`
+                        : `Orders: ${formatCount(suggestionData.order_count)} · Items: ${formatCount(suggestionData.quantity)}`}
+                    </Text>
+                  </>
+                ) : null}
+                <Text variant="caption" tone="tertiary" as="p">
+                  {isRTL
+                    ? 'الطلبات المكتملة فقط، شامل الضريبة وقبل خصم الكوبون والنقاط. التسجيل يبدأ مع إصدار التطبيق الجديد.'
+                    : 'Completed orders only, VAT included, before coupon and points discounts. Recording starts with the new app version.'}
+                </Text>
+              </div>
+              {suggestionData ? (
+                <table className="w-full">
+                  {head([
+                    ['name', isRTL ? 'الصنف' : 'Item'],
+                    ['qty', isRTL ? 'الكمية المباعة' : 'Units Sold'],
+                    ['rev', isRTL ? 'المبيعات' : 'Sales'],
+                  ] as const)}
+                  <tbody>
+                    {suggestionData.products.length === 0 ? emptyRow(3, isRTL ? 'لا توجد مبيعات من هذا القسم في هذه الفترة' : 'No sales from this strip in this range.') : (
+                      suggestionData.products.map(r => (
+                        <tr key={r.product_id} className="border-t border-con-line">
+                          <td className={TD}><Text variant="label" as="span">{isRTL ? r.name_ar : r.name_en}</Text></td>
+                          <td className={TD}><Text variant="caption" numeric as="span">{formatCount(r.quantity)}</Text></td>
+                          <td className={TD}>{money(Number(r.revenue))}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              ) : null}
+            </>
           )}
 
           {selectedReport === 'lazywait_report' && (
