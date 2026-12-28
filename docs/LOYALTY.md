@@ -1011,7 +1011,7 @@ were unpaid at the time** — every one of the 8 654 points ever granted.
 | --- | --- |
 | Order created | An `earn_pending` ledger row records the points. The balance does **not** move. |
 | Order delivered | `admin_set_order_status` promotes it: credits the balance and writes a real `earn` row. Idempotent — a repeated transition cannot credit twice. |
-| Order completed by itself after payment, 45 minutes for pickup and 90 for delivery (`20261221120000`, **not applied yet**) | `complete_paid_orders()` makes the same promotion, once. `docs/LAZYWAIT.md`, *Completing a paid order*. |
+| Order completed by itself after payment, 45 minutes for pickup and 90 for delivery (`20261221120000`, applied 2026-12-28) | `complete_paid_orders()` makes the same promotion, once. `docs/LAZYWAIT.md`, *Completing a paid order*. |
 | Order cancelled | Reversal now reads what was **actually credited** (the `earn` rows), not what the order promised (`orders.loyalty_points_earned`). A never-delivered order has nothing to reverse, so there is no shortfall to log. |
 
 **Redemption still debits at creation**, deliberately: the customer is spending
