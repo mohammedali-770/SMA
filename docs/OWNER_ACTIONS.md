@@ -8003,9 +8003,10 @@ the next EAS build.
    registered on the WhatsApp Business Platform under the Spicy Meal name, so nothing has to
    be saved in the console. The link rule accepted mobiles only; it now accepts a Saudi 9200
    number too (`normalizeSaudiWhatsApp`). **A platform number has no phone behind it:** the
-   only app seen subscribed to its events is `SpicyMealWA`, and `whatsapp-webhook` keeps
-   delivery reports and ignores customer messages. Settle where staff read and answer them
-   before the button reaches customers. Then tap the button on a phone and see the Spicy Meal
+   only app seen subscribed to its events is `SpicyMealWA`, which has a callback address
+   that was not readable. It does not appear to be ours: `whatsapp-webhook` logged no call in
+   24 hours in which 17 sign-in codes were sent (it would ignore customer messages anyway).
+   Confirm where staff read and answer them before the button reaches customers. Then tap the button on a phone and see the Spicy Meal
    chat open; the link itself could not be opened from the build environment.
 6. **Native read of the new Arabic** (it joins §35): keys `notifConsent*`, `update*`,
    `status_received` and `status_delivered` in `apps/mobile/src/i18n/strings.ts`.
