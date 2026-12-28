@@ -116,3 +116,14 @@ describe('checkout timeline report', () => {
     expect(screen).toContain('if (!tl || !tl.claimReport()) return;');
   });
 });
+
+describe('every payment wait shows the same picture', () => {
+  it.each(['app/payment/checkout.tsx', 'app/payment/return.tsx', 'features/checkout/view/PaymentStatusDialog.tsx'])(
+    '%s draws PaymentMotion and no bare spinner',
+    (rel) => {
+      const src = code(rel);
+      expect(src).toContain('<PaymentMotion');
+      expect(src).not.toContain('ActivityIndicator');
+    },
+  );
+});
