@@ -8220,8 +8220,30 @@ screens (#674, `PAYMENTS.md`).
      build on any phone. The pay-then-close check of step 3 was not run either.
    - **While either review runs:** do not change the server switches the review
      notes list, the review sign-in, or the pages a reviewer opens.
+
+   **After the send, 2026-12-28:**
+   - **The owner tried build 5** from TestFlight and answered "everything is
+     fine" for the three fixes of step 3: the intro, the first category tap, and
+     the clock and battery text. An order from an account with no saved name
+     (§106) and the pay-then-close check were not part of that answer.
+   - **The review sign-in works on the new Android build.** Read from the server:
+     the review number signed in at 14:48 UTC from an Android client in the
+     United States, during Google's review, and placed one cash pickup order,
+     SM-2026-000133 (25 SAR, Al Jesh), which reached the till. Nobody collects a
+     reviewer's order; the owner was told so the branch can cancel it. No sign-in
+     by that number from an iPhone was seen up to 17:57 UTC.
+   - **Google approved, and 1.1.0 was PUBLISHED on Google Play** about 18:53 UTC
+     on the owner's card choice ("انشر الحين"): the five changes above, in one
+     Publish click in his browser. The Console then read *Active, latest release
+     1.1.0* and "App update published". Google says changes usually appear within
+     an hour.
+   - **App Store: still to be read.** App Store Connect was signed out in the
+     owner's browser at 17:59 UTC, so the status after *Waiting for Review* was
+     not read. The release there is manual and is the owner's word.
 6. **After each store shows 1.1.0,** raise that platform's number in
-   `public/app-version.json` (§100 step 3).
+   `public/app-version.json` (§100 step 3). **Android is raised to 1.1.0 in the
+   pull request that adds this line**, to be merged once the Play page shows
+   1.1.0. iOS stays at 1.0.0 until the App Store shows 1.1.0.
 
 ## 105. Free orders reach the branch at once (2026-12-28)
 
