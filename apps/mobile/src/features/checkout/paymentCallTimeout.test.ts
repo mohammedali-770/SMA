@@ -6,8 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { describeFailure } from '../../lib/errors/userMessage';
 import { PAYMENT_CALL_TIMEOUT_MS, withPaymentTimeout } from './paymentCallTimeout';
 
-beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('withPaymentTimeout', () => {
   it('passes the answer, or the failure, through', async () => {
@@ -25,7 +29,11 @@ describe('withPaymentTimeout', () => {
   it('drops an answer that arrives after it gave up', async () => {
     let answer: (v: string) => void = () => {};
     const seen = vi.fn();
-    const outcome = withPaymentTimeout(new Promise<string>((r) => { answer = r; })).then(seen, () => 'gave up');
+    const outcome = withPaymentTimeout(
+      new Promise<string>((r) => {
+        answer = r;
+      }),
+    ).then(seen, () => 'gave up');
     await vi.advanceTimersByTimeAsync(PAYMENT_CALL_TIMEOUT_MS);
     answer('late');
     expect(await outcome).toBe('gave up');
@@ -38,7 +46,10 @@ describe('the checkout uses it', () => {
   const src = readFileSync(join(__dirname, 'CheckoutScreen.tsx'), 'utf8');
   it('wraps the call behind each spinner', () => {
     expect(src).toMatch(/withPaymentTimeout\(\s*payments\.initiateSession\(/);
-    const verify = src.slice(src.indexOf('const verifyPaymentSession ='), src.indexOf('const showProcessing ='));
+    const verify = src.slice(
+      src.indexOf('const verifyPaymentSession ='),
+      src.indexOf('const showProcessing ='),
+    );
     expect(verify).toContain('await withPaymentTimeout(payments.verifySession(sessionId))');
   });
 });

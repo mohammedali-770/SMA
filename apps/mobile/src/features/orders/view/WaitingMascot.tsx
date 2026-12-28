@@ -51,7 +51,9 @@ export function WaitingMascot({ moving, busy }: { moving: boolean; busy: boolean
       return undefined;
     }
     const loop = (value: Animated.Value, duration: number) =>
-      Animated.loop(Animated.timing(value, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true }));
+      Animated.loop(
+        Animated.timing(value, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true }),
+      );
     const motion = Animated.parallel([
       Animated.spring(enter, { toValue: 1, friction: 6, tension: 70, useNativeDriver: true }),
       loop(beat, BEAT_MS),
@@ -84,9 +86,7 @@ export function WaitingMascot({ moving, busy }: { moving: boolean; busy: boolean
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Animated.View
-        style={[styles.stage, { opacity: appear, transform: [{ scale: fit }, { scale: pop }] }]}
-      >
+      <Animated.View style={[styles.stage, { opacity: appear, transform: [{ scale: fit }, { scale: pop }] }]}>
         {moving ? (
           <Animated.View
             style={[
@@ -118,7 +118,9 @@ export function WaitingMascot({ moving, busy }: { moving: boolean; busy: boolean
                 styles.ring,
                 styles.ringArc,
                 {
-                  transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
+                  transform: [
+                    { rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) },
+                  ],
                 },
               ]}
             />
@@ -137,7 +139,9 @@ export function WaitingMascot({ moving, busy }: { moving: boolean; busy: boolean
                           { translateX: Math.cos(angle) * ORBIT },
                           { translateY: Math.sin(angle) * ORBIT },
                           { rotate: orbitBack },
-                          { scale: onBeat((k) => 1 + 0.16 * Math.sin(Math.min(1, ripple[k] * 1.4) * Math.PI)) },
+                          {
+                            scale: onBeat((k) => 1 + 0.16 * Math.sin(Math.min(1, ripple[k] * 1.4) * Math.PI)),
+                          },
                         ],
                       },
                     ]}
@@ -173,7 +177,11 @@ export function WaitingMascot({ moving, busy }: { moving: boolean; busy: boolean
             ],
           }}
         >
-          <Image source={require('../../../../assets/logo-mark.png')} style={styles.mark} contentFit="contain" />
+          <Image
+            source={require('../../../../assets/logo-mark.png')}
+            style={styles.mark}
+            contentFit="contain"
+          />
         </Animated.View>
       </Animated.View>
     </View>

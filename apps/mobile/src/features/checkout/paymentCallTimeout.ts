@@ -22,8 +22,14 @@ export function withPaymentTimeout<T>(call: Promise<T>, ms: number = PAYMENT_CAL
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('payment call timed out')), ms);
     call.then(
-      (value) => { clearTimeout(timer); resolve(value); },
-      (err: unknown) => { clearTimeout(timer); reject(err); },
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err: unknown) => {
+        clearTimeout(timer);
+        reject(err);
+      },
     );
   });
 }
