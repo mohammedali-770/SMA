@@ -11,7 +11,8 @@
 --      delivery order it does not, and a waited-for step wins over the payment message.
 --   5. Older than 3 hours: recorded, no message.
 --   6. Points are added once, on delivered only.
---   7. The timer: open orders every 2 minutes, then every 10, then not at all.
+--   7. The timer: a first look 20 seconds after the POS took the order, then every
+--      2 minutes, then every 10, then not at all.
 --   8. An event may name any waiting order of ours, and only those.
 --   9. No client role can call it.
 -- ============================================================================
@@ -170,9 +171,9 @@ begin
   delete from public.loyalty_transactions where profile_id = v_c;
   delete from public.orders;
   delete from t_ids where k not in ('branch', 'cust');
-  perform pg_temp.mk('a_fresh', '{"age":"1 minute"}');
-  perform pg_temp.mk('b_first', '{"age":"2 minutes"}');
-  perform pg_temp.mk('c_justsynced', '{"age":"9 minutes","synced":"1 minute"}');
+  perform pg_temp.mk('a_fresh', '{"age":"15 seconds"}');
+  perform pg_temp.mk('b_first', '{"age":"25 seconds"}');
+  perform pg_temp.mk('c_justsynced', '{"age":"9 minutes","synced":"15 seconds"}');
   perform pg_temp.mk('d_wait', '{"age":"1 hour"}');       perform pg_temp.checked('d_wait', '1 minute');
   perform pg_temp.mk('e_again', '{"age":"1 hour"}');      perform pg_temp.checked('e_again', '2 minutes');
   perform pg_temp.mk('f_slow', '{"age":"2 hours"}');      perform pg_temp.checked('f_slow', '9 minutes');

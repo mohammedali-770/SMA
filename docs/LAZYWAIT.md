@@ -1766,7 +1766,7 @@ order and tells the customer. Owner request 2026-12-28. **Not live yet**: steps 
 | When | App status | Message |
 |---|---|---|
 | The POS accepts the order | `received` | "Order confirmed" (as before) |
-| About 2 minutes later, unless Lazywait shows it cancelled | `preparing` | "Preparing your order" |
+| About 30 seconds later (20 to 50), unless Lazywait shows it cancelled | `preparing` | "Preparing your order" |
 | The cashier marks it ready (`ready`) | `ready` | "Order ready" |
 | The driver picks it up in the drivers' app (`driver-pickup`, or `driver-at-door`), delivery only | `out_for_delivery` | "On the way" |
 | The driver or the cashier marks it delivered (`delivered`) | `delivered` | Delivery "Delivered", pickup "Collected" |
@@ -1774,8 +1774,9 @@ order and tells the customer. Owner request 2026-12-28. **Not live yet**: steps 
 | A **delivery cash** order is paid | unchanged | "Payment received" |
 
 **How it works.** The payment check above does it, with the same request: `GET /pos/order`
-returns `order_status_id` beside `is_paid`. An open order in its first 3 hours is read about
-every 2 minutes for 90 minutes, then every 10. That is at most about 55 requests for one order.
+returns `order_status_id` beside `is_paid`. The job ticks every 30 seconds. An
+open order in its first 3 hours is read 20 seconds after the POS accepted it, then about every
+2 minutes for 90 minutes, then every 10. That is at most about 55 requests for one order.
 Lazywait's `order.updated` and `order.completed` events, if added to the *Orders* webhook,
 ask for the check at once. An event is only a hint: the status is always read back with our
 key. `record_pos_order_state` applies the rules and names the one message to send.

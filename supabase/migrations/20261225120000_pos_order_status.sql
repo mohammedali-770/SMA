@@ -11,13 +11,17 @@
 -- WHAT THIS FILE CHANGES. The payment check of 20261220120000 (its table, cron job
 -- and edge function) now reads the status as well, with the same request:
 --   1. pos_payment_checks_due(): also returns open orders, cash or paid online,
---      in their first 3 hours, about every 2 minutes for 90 minutes and then every
---      10. The payment timer of older cash orders is as it was.
+--      in their first 3 hours: a first look 20 seconds after the POS accepted
+--      them, then about every 2 minutes for 90 minutes and then every 10. The
+--      payment timer of older cash orders is as it was.
 --   2. request_pos_payment_check(text): an event may name any open order of ours,
 --      not only an unpaid cash one.
 --   3. NEW record_pos_order_state(uuid, text, boolean): records what Lazywait said
 --      about one order, moves its status FORWARD only, and answers with the one
 --      message the customer should get, if any.
+--   4. The cron job 'lazywait-payment-sync' ticks every 30 seconds instead of every
+--      minute (pg_cron 1.5 or later; live: 1.6.4). A tick with nothing due still
+--      contacts nobody.
 --
 -- THE STEPS.
 --   any answer that is not a cancellation        -> preparing
@@ -25,8 +29,8 @@
 --   driver-pickup, driver-at-door (delivery)     -> out_for_delivery
 --   delivered                                    -> delivered
 --   a PICKUP cash order paid at the branch       -> delivered, at once
--- The first look comes about 2 minutes after the POS accepted the order, so
--- "preparing" follows the confirmation shortly, as asked. A word this file does
+-- The first look comes 20 to 50 seconds after the POS accepted the order, so
+-- "preparing" follows the confirmation by about 30 seconds, as the owner asked. A word this file does
 -- not know moves nothing further than preparing.
 --
 -- NEVER: backwards, past a cancellation or a refund, or an online order that is
@@ -44,6 +48,8 @@
 -- ROLLBACK (orders already moved stay moved): deploy the previous
 -- lazywait-payment-sync, re-run sections 2 and 6 of 20261220120000 with
 -- "create or replace", then
+--   select cron.alter_job((select jobid from cron.job where jobname = 'lazywait-payment-sync'),
+--                         schedule => '* * * * *');
 --   drop function if exists public.record_pos_order_state(uuid, text, boolean);
 --
 -- Apply by version, never as "the outstanding migrations" (CLAUDE.md section 8).
@@ -112,8 +118,11 @@ as $$
         and (c.checked_at is null
              or (c.checked_at < c.requested_at + interval '20 seconds'
                  and c.checked_at < now() - interval '15 seconds')))
-       -- No event: the timer, counted from the order reaching the POS until the
-       -- first look. 110 seconds, so a job that ticks every minute lands on 2.
+       -- No event: the first look at an open order, 20 seconds after it reached the
+       -- POS (its confirmation message goes out in the first second).
+       or (w.open and c.checked_at is null
+           and greatest(w.created_at, w.synced_at) <= now() - interval '20 seconds')
+       -- Then the timer. 110 seconds, so a job that ticks every 30 lands on 2 minutes.
        or coalesce(c.checked_at, greatest(w.created_at, w.synced_at)) <= now() - case
             when w.open and w.created_at > now() - interval '90 minutes' then interval '110 seconds'
             when w.open then interval '10 minutes'
@@ -275,7 +284,17 @@ comment on function public.record_pos_order_state(uuid, text, boolean) is
   'Records what lazywait-payment-sync read from Lazywait for one order: the POS word, a cash payment, and a forward status step (points added on delivered). Returns {paid, status, notify}; notify is the push-dispatch status to send, or null. service_role only.';
 
 -- ---------------------------------------------------------------------------
--- 4. Verification: the outcome, not the statement
+-- 4. Tick every 30 seconds
+-- ---------------------------------------------------------------------------
+select cron.alter_job(
+  (select jobid from cron.job where jobname = 'lazywait-payment-sync'),
+  schedule => '30 seconds'
+);
+comment on function public.run_pos_payment_sync_if_due() is
+  'pg_cron, every 30 seconds: one POST to lazywait-payment-sync when an order is due for a status or payment check, nothing otherwise. service_role only.';
+
+-- ---------------------------------------------------------------------------
+-- 5. Verification: the outcome, not the statement
 -- ---------------------------------------------------------------------------
 do $verify$
 declare
@@ -300,6 +319,12 @@ begin
       raise exception 'VERIFY: service_role cannot execute %', v_sig;
     end if;
   end loop;
+
+  if (select count(*) from cron.job
+       where jobname = 'lazywait-payment-sync' and schedule = '30 seconds'
+         and btrim(command) = 'select public.run_pos_payment_sync_if_due();') <> 1 then
+    raise exception 'VERIFY: the job does not tick every 30 seconds';
+  end if;
 
   -- CALLED, on two made-up orders in a sub-transaction the raise below undoes.
   if public.request_pos_payment_check('no-such-ref-' || gen_random_uuid()) is distinct from false then

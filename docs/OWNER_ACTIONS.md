@@ -3265,8 +3265,9 @@ customer-facing and two on staff tickets.** Read them in the same pass.
 - **The pickup `delivered` push title** (`push-dispatch`, `DELIVERED_PICKUP_COPY`):
   «تم الاستلام 🎉» ("Collected"), shown to a customer whose order was a pickup.
   The body below it becomes «بالعافية عليك! شكراً لطلبك من سبايسي ميل.» with the
-  `push-dispatch` deploy of §102, step 3, which is pending (the owner chose the phrase and named the message «تم الاستلام» himself on
-  2026-12-28, so this read is **done**). A delivery customer keeps «تم التوصيل 🎉». This is live customer
+  `push-dispatch` deploy of §102, step 3, which is pending (the owner chose the
+  phrase and named the message «تم الاستلام» himself on 2026-12-28, so this read is
+  **done**). A delivery customer keeps «تم التوصيل 🎉». This is live customer
   messaging, so it shipped only with the `push-dispatch` deploy in §64 —
   done as v15, 2026-11-24;
 - **`ملاحظة العميل / CUSTOMER NOTE`**, the label in front of a customer's own
@@ -8048,7 +8049,7 @@ collected messages, on a card, the same day.
 
 **Before you say yes, two effects to know.** A pickup order paid at the branch completes at
 the payment, even when the food is not ready yet, and can no longer be cancelled in the
-console. And an order leaves "received" about 2 minutes after it is placed: check the published
+console. And an order leaves "received" about 30 seconds after it is placed: check the published
 cancellation policy, if it still lets customers ask to cancel only while an order is
 "Received", against that.
 
