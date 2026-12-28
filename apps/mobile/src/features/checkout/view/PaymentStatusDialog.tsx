@@ -15,8 +15,11 @@
  * The action set per state is deliberately NOT uniform, and mirrors the rule in
  * CheckoutScreen exactly:
  *
- *   opening/verifying  in flight. Cancel only — dismissing keeps the session,
- *                      so a still-open charge is resolved by recovery.
+ *   opening/verifying  in flight. No action, and Android back does nothing
+ *                      (owner, 2026-12-28): leaving here is leaving in the
+ *                      middle of a payment. CheckoutScreen limits both calls
+ *                      (paymentCallTimeout.ts), so a stalled one becomes
+ *                      `error`, which offers a way on.
  *   processing         paid or being paid. Check again only: no way to pay a
  *                      second time is offered, and the screen keeps checking.
  *   pending            the charge may still settle. Continue reopens the SAME
@@ -48,7 +51,6 @@ export interface PaymentStatusLabels {
   title: string;
   opening: string;
   verifying: string;
-  cancel: string;
   close: string;
   continuePayment: string;
   verifyAgain: string;
@@ -63,6 +65,8 @@ export interface PaymentStatusLabels {
   /** "Help & support". */
   getHelp: string;
 }
+
+const ignoreClose = () => {};
 
 const IN_FLIGHT: PayState[] = ['opening', 'verifying'];
 
@@ -101,22 +105,13 @@ export function PaymentStatusDialog({
   const inFlight = state != null && IN_FLIGHT.includes(state);
 
   return (
-    <Dialog visible={state !== null} onRequestClose={onClose} title={labels.title}>
+    <Dialog visible={state !== null} onRequestClose={inFlight ? ignoreClose : onClose} title={labels.title}>
       {state == null ? null : inFlight ? (
         <View style={styles.progress}>
           <ActivityIndicator size="large" color={colors.ember} />
           <Text variant="body" tone="secondary" align="center">
             {state === 'opening' ? labels.opening : labels.verifying}
           </Text>
-          {/* Escape hatch if initiate/verify stalls. Dismissing KEEPS the
-              session, so a still-open charge is resolved by recovery on the
-              next entry — it never abandons money. */}
-          <Button
-            label={labels.cancel}
-            onPress={onClose}
-            variant="secondary"
-            style={styles.stretch}
-          />
         </View>
       ) : (
         <>
@@ -176,5 +171,4 @@ const useStyles = makeStyles((colors) => ({
   progress: { alignItems: 'center', gap: space.s4, paddingVertical: space.s5 },
   pillRow: { alignItems: 'center', marginBottom: space.s1 },
   actions: { gap: space.s2, marginTop: space.s3, alignSelf: 'stretch' },
-  stretch: { alignSelf: 'stretch' },
 }));

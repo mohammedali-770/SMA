@@ -156,9 +156,12 @@ So while the order is `sending_to_branch`, the receipt route shows
 `OrderWaitingView` (`features/orders/view/OrderWaitingView.tsx`) instead of the
 page:
 
-- the logo, and for a paid card order a green **"Payment received" / «تم
-  استلام الدفع»** pill;
-- a turning ring with a live **seconds counter**;
+- the brand mark, large, hopping on a disc inside a turning ring while six foods
+  of the menu circle it (`WaitingMascot`; owner, 2026-12-28: "the logo is too
+  small / make a motion graphic here"). With Reduce Motion on it is the same
+  picture, still;
+- a live **seconds counter** on the foot of the ring;
+- for a paid card order a green **"Payment received" / «تم استلام الدفع»** pill;
 - **"Confirming your order…" / «جارٍ تأكيد طلبك…»** and **"Please keep the app
   open. Your order number will appear here in a few seconds." / «فضلاً لا تُغلق
   التطبيق. سيظهر رقم طلبك هنا خلال ثوانٍ.»**
@@ -171,8 +174,8 @@ shown without the number while the order is in flight. This supersedes the
 fallback is what the owner saw on build 31 and rejected.
 
 **If the branch is slow** (`WAITING_SLOW_AFTER_MS`, 30 s,
-`features/orders/receiptGate.ts`), the window stays but changes: the ring and
-counter go, the copy becomes **"This is taking longer than usual" / «يستغرق
+`features/orders/receiptGate.ts`), the window stays but changes: the ring,
+the foods, the motion and the counter go, the copy becomes **"This is taking longer than usual" / «يستغرق
 الأمر أطول من المعتاد»** with "Your order is safe…", it stops asking the
 customer to keep the app open, and a **My Orders** button appears. A customer is
 therefore never held on a counter with no way forward. Error states

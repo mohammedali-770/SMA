@@ -734,6 +734,13 @@ field.
 
 The dialog's actions depend on the state:
 
+- **Opening or verifying:** none, and Android back does nothing (owner,
+  2026-12-28: a Cancel there invites leaving in the middle of a payment). Before
+  that a customer who cancelled while the page was being prepared could still
+  have it open over them a moment later. The app waits 30 s for each call
+  (`PAYMENT_CALL_TIMEOUT_MS`, `paymentCallTimeout.ts`), then shows the error state
+  with Try again, Contact support and Close. It keeps the saved checkout, so Try
+  again reuses the same invoice, and a late answer is dropped.
 - **`failed`, `cancelled` or `expired`:** Try again, **Pay in cash instead**
   (only while cash is offered), Contact support and Close.
 - **`processing`:** Check again, Contact support and Close. Nothing that pays.

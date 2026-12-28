@@ -174,7 +174,6 @@ function FixturePaymentDialog({ state }: { state: PayState }) {
         title: t('payTitle'),
         opening: t('payOpening'),
         verifying: t('payVerifying'),
-        cancel: t('cancel'),
         close: t('close'),
         continuePayment: t('payContinue'),
         verifyAgain: t('payVerifyAgain'),

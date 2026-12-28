@@ -61,6 +61,7 @@ import {
 } from './pendingSession';
 import { pendingSessionStoreFor } from './pendingSessionStore';
 import { nextCheckDelayMs } from './paymentTracking';
+import { withPaymentTimeout } from './paymentCallTimeout';
 import { readCheckoutPageReady, startCheckoutHandoff, type CheckoutHandoffResult } from './checkoutHandoff';
 import { createCheckoutTimeline, type CheckoutOutcome, type CheckoutTimeline } from './checkoutTimeline';
 import { loadLastPaymentMethod, saveLastPaymentMethod } from './lastPaymentMethodStore';
@@ -1030,7 +1031,9 @@ export function CheckoutScreen() {
       const cartPrint = cartKey ? cartFingerprint(JSON.stringify(cart.toOrderItems())) : undefined;
       await pending.save(sessionId, Date.now(), cartKey, checkoutKey, cartPrint);
       setPayFlow({ state: 'opening', sessionId });
-      const init = await payments.initiateSession(sessionId, lang === 'ar' ? 'ar' : 'en');
+      const init = await withPaymentTimeout(
+        payments.initiateSession(sessionId, lang === 'ar' ? 'ar' : 'en'),
+      );
       if (init.status === 'already_paid' && init.orderId) { reportTimeline('paid'); void pending.clear(); cart.clear(); setPayFlow(null); router.replace(`/receipt/${init.orderId}`); return; }
       if (init.status === 'disabled' || (!init.checkoutUrl && !init.needsVerify)) {
         if (refusalDropsSession(init)) {
@@ -1120,7 +1123,7 @@ export function CheckoutScreen() {
     setPayFlow({ state: 'verifying', sessionId });
     setPayBusy(true);
     try {
-      const res = await payments.verifySession(sessionId);
+      const res = await withPaymentTimeout(payments.verifySession(sessionId));
       timelineRef.current?.mark('verified');
       if (res.status === 'paid' && res.orderId) { reportTimeline('paid'); void pending.clear(); cart.clear(); setPayFlow(null); router.replace(`/receipt/${res.orderId}`); return; }
       // Only an EXPLICITLY terminal outcome (failed/cancelled/expired/refunded)
@@ -1464,7 +1467,8 @@ export function CheckoutScreen() {
         onCancel={() => setConfirmRemove(null)}
       />
 
-      {/* Online-payment overlay. Dismissing (including Android back) never
+      {/* Online-payment overlay. It cannot be dismissed while opening or
+          verifying. Dismissing it later (including Android back) never
           touches the persisted session, so recovery still resolves an in-flight
           charge; it never confirms or creates anything. */}
       <PaymentStatusDialog
@@ -1477,7 +1481,6 @@ export function CheckoutScreen() {
           title: t('payTitle'),
           opening: t('payOpening'),
           verifying: t('payVerifying'),
-          cancel: t('cancel'),
           close: t('close'),
           continuePayment: t('payContinue'),
           verifyAgain: t('payVerifyAgain'),

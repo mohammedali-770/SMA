@@ -26,8 +26,9 @@ vi.mock('../../../design-system/ui/Text', () => ({
   Text: ({ children }: { children?: React.ReactNode }) => React.createElement('p', null, children),
 }));
 vi.mock('./Dialog', () => ({
-  Dialog: ({ visible, children }: { visible: boolean; children?: React.ReactNode }) =>
-    visible ? React.createElement('div', { role: 'dialog' }, children) : null,
+  // Any key stands for Android back.
+  Dialog: ({ visible, onRequestClose, children }: { visible: boolean; onRequestClose: () => void; children?: React.ReactNode }) =>
+    visible ? React.createElement('div', { role: 'dialog', onKeyDown: onRequestClose }, children) : null,
 }));
 vi.mock('../../../theme/makeStyles', () => ({ makeStyles: () => () => ({}) }));
 vi.mock('../../../theme/ThemeProvider', () => ({ useThemeColors: () => ({ ember: '#000' }) }));
@@ -38,7 +39,6 @@ const labels = {
   title: 'Payment',
   opening: 'Opening',
   verifying: 'Verifying',
-  cancel: 'Cancel',
   close: 'Close',
   continuePayment: 'Continue payment',
   verifyAgain: 'Check again',
@@ -122,8 +122,16 @@ describe('payment dialog actions', () => {
     expect(buttons()).toEqual(['Try again', 'Contact support', 'Close']);
   });
 
-  it.each(['opening', 'verifying'] as const)('%s shows only Cancel', (state) => {
-    show(state);
-    expect(buttons()).toEqual(['Cancel']);
+  it.each(['opening', 'verifying'] as const)('%s offers no way to leave, Android back included', (state) => {
+    const h = show(state);
+    expect(buttons()).toEqual([]);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(h.onClose).not.toHaveBeenCalled();
+  });
+
+  it('Android back closes a settled dialog', () => {
+    const h = show('error');
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(h.onClose).toHaveBeenCalledTimes(1);
   });
 });

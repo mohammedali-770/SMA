@@ -75,10 +75,10 @@ describe('the waiting window', () => {
     expect(STRINGS.ar.ow_title).toBe('جارٍ تأكيد طلبك…');
   });
 
-  it('shows a live counter and a turning ring while active, and removes both when slow', () => {
+  it('shows a live counter and the mascot at work while active, and stills both when slow', () => {
     expect(view).toContain('<Text style={styles.count}>{seconds}</Text>');
     expect(view).toContain("if (phase === 'slow') return undefined;");
-    expect(view).toContain("if (reduceMotion || phase === 'slow') return undefined;");
+    expect(view).toContain("<WaitingMascot moving={!reduceMotion && phase === 'active'} busy={phase === 'active'} />");
     expect(view).toContain("{phase === 'active' ? (");
   });
 
@@ -93,6 +93,6 @@ describe('the waiting window', () => {
 
   it('is one accessible element whose counter is not announced every second', () => {
     expect(view).toContain('accessibilityLiveRegion="polite"');
-    expect(view).toMatch(/<View\s+style=\{styles\.ringStage\}\s+accessibilityElementsHidden/);
+    expect(view).toMatch(/<View\s+style=\{styles\.counter\}\s+accessibilityElementsHidden/);
   });
 });
