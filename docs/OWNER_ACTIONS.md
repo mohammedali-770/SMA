@@ -8104,3 +8104,40 @@ the final text, in both languages, and approved it:
 - Versions are minor ones: 2.1, and 2.4 for the privacy policy (D6).
 - The privacy policy says that deleting an account does not delete Moyasar's own
   record. Counsel has not reviewed the retention wording.
+
+## 104. App version 1.1.0: test build, then the stores (2026-12-28)
+
+Owner decision, 2026-12-28, on a card: start the test build today; nothing is sent
+for store review until the owner has tried the build on phones and approved it.
+
+**What 1.1.0 holds, all merged:** the menu while every branch is closed (§99), the
+Android navigation fix and live payment methods (§94), the release notes of §100,
+suggestion sales recording (§101), the support WhatsApp button, the menu spacing,
+cart bar, header and launch intro (#653), and the order-confirming and payment
+screens (#674, `PAYMENTS.md`).
+
+1. **Version raised to 1.1.0** in `apps/mobile/app.json`: this pull request. Your
+   word to merge.
+2. **Test build:** started from the Actions tab, *EAS Build (mobile)*, after step 1.
+   Each start is its own approval. A `production` iOS build is uploaded to
+   TestFlight by the workflow, where internal testers install it; Apple does not
+   review an internal TestFlight build. An Android `preview` build is an APK
+   installed from its link; it is not the bundle Play receives.
+3. **Try it on an iPhone and an Android phone.** The list:
+   - Android, with *Don't keep activities* on in Developer options: leave the app,
+     return, and press **Sign in** (§94 step 3).
+   - A new install and an upgrade over 1.0: the offers question (§100 step 4).
+   - The WhatsApp button in Profile: send a message and see it arrive (§100 step 5).
+   - With every branch closed: the menu opens (§99).
+   - A card payment: the loading picture, the question before leaving the payment
+     page, and the order-confirming screen. A real payment is a §5 action.
+   - An item from "You might also like", then the console report (§101 step 5).
+   - The launch intro after the system splash, in light and dark.
+4. **Arabic still without a native read:** the two closed-branches lines (§99 step
+   3) and the keys in §100 step 6, plus `payLeaveTitle`, `payLeaveBody`, `payLeave`,
+   `payStatusUnavailable` and `payStatusUnverified`.
+5. **Send to the stores:** your word, per store. The App Store description still
+   says cash only and can change only with a new version; Play's approved text and
+   Data safety form wait unpublished in Play Console (§103 step 10).
+6. **After each store shows 1.1.0,** raise that platform's number in
+   `public/app-version.json` (§100 step 3).

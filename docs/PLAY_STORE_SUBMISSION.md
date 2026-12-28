@@ -1,5 +1,10 @@
 # Google Play submission — the record, and the route to production
 
+> **Version 1.1.0 (2026-12-28).** `apps/mobile/app.json` `version` is 1.1.0 (it
+> was 1.0.0, live on Play since 2026-12-27). Package name, permissions and every
+> other declaration are unchanged; the versionCode comes from EAS. Steps:
+> `OWNER_ACTIONS.md` §104.
+>
 > **Read the dates.** This document mixes two kinds of fact and they age
 > differently.
 >

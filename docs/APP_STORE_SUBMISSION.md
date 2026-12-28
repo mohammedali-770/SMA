@@ -13,6 +13,15 @@
 
 ---
 
+## Version 1.1.0 (2026-12-28)
+
+`apps/mobile/app.json` `version` is **1.1.0** (it was 1.0.0, live on the App Store
+since 2026-12-27). App Store Connect refuses a build whose version is not above
+the released one. No other declaration in `app.json` changed: bundle identifier,
+encryption answer and purpose strings are as they were. The build number comes
+from EAS (`appVersionSource: remote`, `autoIncrement`). What the release holds
+and its steps: `OWNER_ACTIONS.md` §104.
+
 ## 0. Moving to a new App Store Connect account (2026-12-21)
 
 **Owner decision, 2026-12-21:** the iOS app moves to a different App Store
