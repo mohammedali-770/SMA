@@ -49,6 +49,7 @@ export type BlockReason =
   | 'no-payment'
   | 'delivery-unserviceable'
   | 'need-description'
+  | 'need-name'
   | 'no-payment-selected';
 
 /**
@@ -77,6 +78,9 @@ export type BlockReason =
  * the customer to go somewhere else. Ranking it earlier would invite them to
  * tap the radio and then meet a second blocker they could have been told about
  * first.
+ *
+ * `need-name` is an incomplete form too. It ranks just before the payment
+ * method because its field sits above the picker on the page.
  */
 export function resolveBlockReason(input: {
   hasBranch: boolean;
@@ -88,6 +92,8 @@ export function resolveBlockReason(input: {
   paymentBlocked: boolean;
   deliveryBlocked: boolean;
   needsDescription: boolean;
+  /** The account has no name yet and no usable one is typed on this screen. */
+  needsName: boolean;
   /** A method IS available and the customer has not chosen one yet. */
   paymentUnselected: boolean;
 }): BlockReason | null {
@@ -99,6 +105,7 @@ export function resolveBlockReason(input: {
   if (input.paymentBlocked) return 'no-payment';
   if (input.deliveryBlocked) return 'delivery-unserviceable';
   if (input.needsDescription) return 'need-description';
+  if (input.needsName) return 'need-name';
   if (input.paymentUnselected) return 'no-payment-selected';
   return null;
 }

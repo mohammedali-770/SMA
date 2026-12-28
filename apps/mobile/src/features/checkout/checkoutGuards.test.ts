@@ -95,6 +95,7 @@ describe('resolveBlockReason — footer priority', () => {
     paymentBlocked: false,
     deliveryBlocked: false,
     needsDescription: false,
+    needsName: false,
     paymentUnselected: false,
   };
 
@@ -153,6 +154,13 @@ describe('resolveBlockReason — footer priority', () => {
       .toBe('need-description');
     expect(resolveBlockReason({ ...ok, belowMinimum: true, paymentUnselected: true }))
       .toBe('below-minimum');
+  });
+
+  it('asks for a missing name after the location problems and before the payment method', () => {
+    expect(resolveBlockReason({ ...ok, needsName: true })).toBe('need-name');
+    expect(resolveBlockReason({ ...ok, needsName: true, paymentUnselected: true })).toBe('need-name');
+    expect(resolveBlockReason({ ...ok, needsName: true, needsDescription: true })).toBe('need-description');
+    expect(resolveBlockReason({ ...ok, needsName: true, paymentBlocked: true })).toBe('no-payment');
   });
 
   it('still returns null once a method has been chosen and nothing else blocks', () => {

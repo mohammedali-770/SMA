@@ -26,6 +26,7 @@ export const FIXTURE_SCENES = [
   'checkout-delivery-closed',
   'checkout-online-off',
   'checkout-payment-none',
+  'checkout-no-name',
   // Payment — the overlay states. These are driven by state INSIDE
   // CheckoutScreen rather than by context, which is why the dialog is a
   // presentational component the fixture can render directly.

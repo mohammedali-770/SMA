@@ -8141,3 +8141,20 @@ screens (#674, `PAYMENTS.md`).
    Data safety form wait unpublished in Play Console (§103 step 10).
 6. **After each store shows 1.1.0,** raise that platform's number in
    `public/app-version.json` (§100 step 3).
+
+## 105. The customer's name, asked once at checkout (2026-12-28)
+
+Owner request. A customer with no saved name types one before the first order; it is saved
+to the profile and edited there (`ORDER_CONFIRMATION_FLOW.md`, last section). No migration
+and no deploy.
+
+1. **Merge the pull request:** your word. The web build at `/app` updates with it.
+2. **A new EAS build:** your word. The 1.1.0 test builds started on 2026-12-28 do not hold
+   this change.
+3. **Google Play, Data safety:** change **Name** from optional to **required** when the
+   release that holds this change is sent (`PLAY_STORE_SUBMISSION.md` §6). Everything else
+   in that row stays.
+4. **App Store: nothing to change.** Apple's privacy label lists Name as collected and
+   linked, and has no optional or required answer.
+5. **Native read of the new Arabic** (it joins §35): `checkoutPlaceholder`, `checkoutHint`
+   and `checkoutAction` in `apps/mobile/src/features/profile/customerName.ts`.

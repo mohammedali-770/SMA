@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   checkCustomerName, isCustomerNameValid, nameCopy, nameMessage, NAME_MAX_LENGTH,
-  normalizeCustomerName, saveCustomerName,
+  needsCustomerName, normalizeCustomerName, saveCustomerName,
 } from './customerName';
 
 describe('normalizeCustomerName', () => {
@@ -26,6 +26,22 @@ describe('normalizeCustomerName', () => {
   it('treats null/undefined as empty rather than throwing', () => {
     expect(normalizeCustomerName(null)).toBe('');
     expect(normalizeCustomerName(undefined)).toBe('');
+  });
+});
+
+describe('needsCustomerName (checkout asks once)', () => {
+  it('asks when the profile holds no name, spaces included', () => {
+    expect(needsCustomerName({ fullName: '' })).toBe(true);
+    expect(needsCustomerName({ fullName: '   ' })).toBe(true);
+  });
+
+  it('never asks again once any name is stored', () => {
+    expect(needsCustomerName({ fullName: 'نورة' })).toBe(false);
+    expect(needsCustomerName({ fullName: 'Ali 2' })).toBe(false);
+  });
+
+  it('does not block the order when the profile could not be read', () => {
+    expect(needsCustomerName(null)).toBe(false);
   });
 });
 

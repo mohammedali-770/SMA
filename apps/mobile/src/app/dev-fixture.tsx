@@ -50,6 +50,7 @@ const SCENE_OPTIONS: Record<FixtureScene, FixtureOptions> = {
   'checkout-delivery-closed': { deliveryClosed: true },
   'checkout-online-off': { payment: 'online-off' },
   'checkout-payment-none': { payment: 'none' },
+  'checkout-no-name': { noProfileName: true, pickup: true },
   'payment-opening': {},
   'payment-verifying': {},
   'payment-processing': {},

@@ -3,8 +3,9 @@
  *
  * `profiles.full_name` is seeded at signup from the auth metadata and was
  * read-only in the app afterwards, so a customer who signed up with a typo (or
- * with nothing) was stuck with it forever. This is the single validator and the
- * single save orchestration for the one place that can now change it.
+ * with nothing) was stuck with it forever. This is the single validator for the
+ * two places that write it: the Profile editor, and checkout, which asks for a
+ * missing name once, with the first order.
  *
  * Two decisions worth stating, because both were bugs in the obvious version:
  *
@@ -69,6 +70,18 @@ export function checkCustomerName(raw: string | null | undefined): NameCheck {
   return { valid: true, value, problem: null };
 }
 
+/**
+ * Whether checkout must ask for a name before the order is placed.
+ *
+ * Only a profile that was READ and holds no name asks. A profile that could not
+ * be read (`null`) is unknown, and an unknown answer never blocks an order. Any
+ * stored name counts, even one today's validator would refuse: the customer is
+ * asked once, never made to correct a name they already gave.
+ */
+export function needsCustomerName(profile: { fullName: string } | null | undefined): boolean {
+  return Boolean(profile) && normalizeCustomerName(profile?.fullName).length === 0;
+}
+
 /** Convenience predicate for gating a Save button. */
 export function isCustomerNameValid(raw: string | null | undefined): boolean {
   return checkCustomerName(raw).valid;
@@ -91,6 +104,9 @@ export const nameCopy = {
     too_long: `Keep it under ${NAME_MAX_LENGTH} characters`,
     invalid_characters: 'Use letters only — no numbers or symbols',
     failed: "That didn't save. Please try again.",
+    checkoutPlaceholder: 'First name is enough',
+    checkoutHint: 'So the branch knows whose order it is. We save it for your next orders, and you can change it in Profile.',
+    checkoutAction: 'Fill in the name field at the top of this page.',
   },
   ar: {
     label: 'اسمك',
@@ -104,6 +120,9 @@ export const nameCopy = {
     too_long: `اجعل الاسم أقل من ${NAME_MAX_LENGTH} حرفاً`,
     invalid_characters: 'استخدم الحروف فقط — بدون أرقام أو رموز',
     failed: 'لم يتم الحفظ. حاول مرة أخرى.',
+    checkoutPlaceholder: 'الاسم الأول يكفي',
+    checkoutHint: 'ليعرف الفرع صاحب الطلب. نحفظه لطلباتك القادمة، ويمكنك تعديله من الملف الشخصي.',
+    checkoutAction: 'اكتبه في خانة الاسم أعلى الصفحة.',
   },
 } as const;
 

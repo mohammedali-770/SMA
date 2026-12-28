@@ -2919,3 +2919,19 @@ customer added from the cart's suggestion strip, under the key the order is plac
 call is not awaited and its failure is ignored. The mark (`CartItem.suggested`) is not in the
 order body, the line id or the idempotency key, so it cannot change, delay or duplicate an
 order. The console report that reads it: `OWNER_ACTIONS.md` §101, `MIGRATIONS.md` §101.
+
+## The customer's name, asked once at checkout (2026-12-28)
+
+An account with no name is asked for one at its first checkout, and never at sign-up or
+while browsing. **Place order** stays off until it is filled in (`need-name`, ranked just
+before the payment method). A first name is enough; the rules are those of the Profile
+editor (`features/profile/customerName.ts`).
+
+- **It is saved to `profiles.full_name` before the order is sent**, because the server
+  copies the order's name from the profile. If the save fails, no order or payment starts
+  and the customer is told.
+- **It is asked once.** Any stored name removes the field. It is changed in Profile.
+- **A profile the app could not read is not asked**, so a network fault never blocks an
+  order; that order carries whatever the server holds, as before.
+- **The server does not require a name.** Version 1.0 cannot ask for one, so a server rule
+  would refuse its orders. The POS still shows `Guest` for those.
