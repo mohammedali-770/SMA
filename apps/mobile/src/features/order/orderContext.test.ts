@@ -5,6 +5,7 @@ import {
   isOrderContextValid,
   makeDeliveryContext,
   makePickupContext,
+  nothingOpen,
   pickupBranches,
   resolveDeliveryBranch,
   shouldForceSelection,
@@ -117,9 +118,29 @@ describe('context builders', () => {
   });
 });
 
+describe('nothingOpen (browse the menu while every branch is closed)', () => {
+  it('counts an empty list: row security hides closed branches from customers', () => {
+    expect(nothingOpen([])).toBe(true);
+  });
+  it('is true when every branch is closed', () => {
+    expect(nothingOpen([branch({ isActive: false }), branch({ id: 'b2', isActive: false })])).toBe(true);
+  });
+  it('is false as soon as one branch takes pickup or delivery', () => {
+    expect(nothingOpen([branch({ isActive: false }), branch({ id: 'b2', isActive: true })])).toBe(false);
+    expect(nothingOpen([branch({ pickupEnabled: false, deliveryEnabled: true })])).toBe(false);
+    expect(nothingOpen([branch({ pickupEnabled: true, deliveryEnabled: false })])).toBe(false);
+  });
+  it('is true when the only open branch takes neither', () => {
+    expect(nothingOpen([branch({ pickupEnabled: false, deliveryEnabled: false })])).toBe(true);
+    expect(nothingOpen([
+      branch({ pickupEnabled: false, deliveryEnabled: true, deliveryTemporarilyClosed: true }),
+    ])).toBe(true);
+  });
+});
+
 describe('shouldForceSelection (launch/menu gate)', () => {
-  const s = (over: Partial<{ ready: boolean; loading: boolean; error: string | null; valid: boolean }> = {}) =>
-    ({ ready: true, loading: false, error: null, valid: false, ...over });
+  const s = (over: Partial<{ ready: boolean; loading: boolean; error: string | null; valid: boolean; browseOnly: boolean }> = {}) =>
+    ({ ready: true, loading: false, error: null, valid: false, browseOnly: false, ...over });
 
   it('fresh launch with NO context forces the /select screen', () => {
     expect(shouldForceSelection(s({ valid: false }))).toBe(true);
@@ -131,6 +152,9 @@ describe('shouldForceSelection (launch/menu gate)', () => {
     // validity is computed against the live catalog by isOrderContextValid;
     // once it flips false the gate must fire again.
     expect(shouldForceSelection(s({ valid: false }))).toBe(true);
+  });
+  it('never gates while nothing is open: there is no valid choice to force', () => {
+    expect(shouldForceSelection(s({ browseOnly: true }))).toBe(false);
   });
   it('never gates before hydration, during catalog load, or on a load error', () => {
     expect(shouldForceSelection(s({ ready: false }))).toBe(false);

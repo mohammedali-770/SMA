@@ -92,7 +92,7 @@ export function CartScreen() {
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.s2 }]}>
         <View style={[styles.subtotalRow, rtlRow]}><Text variant="body" tone="secondary">{t('subtotal')}</Text><Price amount={cart.subtotal} size={typeScale.heading.size} weight="700" /></View>
         {orderCtx.valid ? <Pressable style={[styles.checkoutBtn, rtlRow]} onPress={goToCheckout} accessibilityRole="button"><Text variant="heading" tone="onEmber">{t('goToCheckout')}</Text><Text variant="caption" tone="onEmber">{cart.count} {cart.count === 1 ? t('item') : t('items')}</Text></Pressable>
-          : <Pressable style={[styles.checkoutBtn, styles.checkoutBtnDisabled]} onPress={() => router.dismissTo('/select')} accessibilityRole="button"><Text variant="heading" tone="secondary" align="center">{t('otSelectToOrder')}</Text></Pressable>}
+          : <Pressable style={[styles.checkoutBtn, styles.checkoutBtnDisabled]} onPress={() => router.dismissTo('/select')} accessibilityRole="button"><Text variant="heading" tone="secondary" align="center">{t(orderCtx.browseOnly ? 'allBranchesClosed' : 'otSelectToOrder')}</Text></Pressable>}
       </View>
     </View>
   );

@@ -97,6 +97,11 @@ export function buildMenuSections(opts: {
   products: Product[];
   categories: Category[];
   branchId: string | null;
+  /**
+   * No branch is open, so there is no branch to ask about stock: the whole menu
+   * is listed as on sale. The cart is checked again when a branch is chosen.
+   */
+  browseOnly?: boolean;
   query: string;
   searchIndex: Map<string, string>;
   /**
@@ -107,8 +112,8 @@ export function buildMenuSections(opts: {
   isOrderable: (productId: string, branchId: string) => boolean;
   hasModifiers: (product: Product) => boolean;
 }): MenuSection[] {
-  const { products, categories, branchId, query, searchIndex, isOrderable, hasModifiers } = opts;
-  if (!branchId) return [];
+  const { products, categories, branchId, browseOnly = false, query, searchIndex, isOrderable, hasModifiers } = opts;
+  if (!branchId && !browseOnly) return [];
   const q = query.trim().toLowerCase();
   // Only `isActive` filters here. Branch availability decorates the row instead
   // of removing it (see MenuSectionItem.available).
@@ -140,7 +145,7 @@ export function buildMenuSections(opts: {
           product,
           needsChoice: hasModifiers(product) || hasTierChoice(product),
           showFromPrice: hasPriceRange(product),
-          available: isOrderable(product.id, branchId),
+          available: !branchId || isOrderable(product.id, branchId),
         })),
     }))
     .filter((s) => s.data.length > 0);

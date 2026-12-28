@@ -68,6 +68,16 @@ describe('buildMenuSections', () => {
     expect(build({ branchId: null })).toEqual([]);
   });
 
+  it('no branch open → the whole menu, on sale, without asking about a branch', () => {
+    const out = build({
+      branchId: null,
+      browseOnly: true,
+      products: [product('p1'), product('p2')],
+      isOrderable: () => { throw new Error('no branch to ask about'); },
+    });
+    expect(out[0].data.map((r) => [r.product.id, r.available])).toEqual([['p1', true], ['p2', true]]);
+  });
+
   it('empty query includes all active/available products', () => {
     const out = build({ products: [product('p1'), product('p2')] });
     expect(out[0].data.map((i) => i.product.id)).toEqual(['p1', 'p2']);
