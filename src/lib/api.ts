@@ -219,6 +219,14 @@ export interface AdminOrderRange {
   orders: DbReportOrder[];
 }
 
+/** What the cart's "You might also like" strip sold, in delivered orders. */
+export interface AdminSuggestionSales {
+  order_count: number;
+  quantity: number;
+  revenue: number;
+  products: { product_id: string; name_en: string; name_ar: string; quantity: number; revenue: number }[];
+}
+
 // ---- Aggregate dashboard stats ---------------------------------------------
 export interface AdminBranchStats {
   branch_id: string;
@@ -1015,6 +1023,13 @@ export const orders = {
   listForRange: async (fromIso: string, toIso: string, branchId?: string | null) =>
     ok<AdminOrderRange>(
       await supabase.rpc('admin_list_orders_for_range', {
+        p_from: fromIso, p_to: toIso, p_branch: branchId ?? null,
+      }),
+    ),
+  /** The suggestion strip's sales for the same half-open window as `listForRange`. */
+  suggestionSales: async (fromIso: string, toIso: string, branchId?: string | null) =>
+    ok<AdminSuggestionSales>(
+      await supabase.rpc('admin_suggestion_sales', {
         p_from: fromIso, p_to: toIso, p_branch: branchId ?? null,
       }),
     ),

@@ -40,9 +40,10 @@ import {
 import { mismatchWarning, type DeviceFix } from './deliveryLocationWarning';
 import { canSubmitOrder, computePreviewTotals, lineTotal, type PreviewInput } from './previewTotals';
 import { cartFingerprint, checkoutSessionKey, sessionTotalMatchesShown } from './checkoutSessionKey';
+import { suggestedLines } from '../cart/cartOrderBody';
 import { useI18n } from '../../i18n/I18nProvider';
 import { failureMessage } from '../../lib/errors/reportFailure';
-import { catalog as catalogApi, checkout, compMembership, coupons, loyaltyPreview, orders, payments } from '../../services/api';
+import { catalog as catalogApi, checkout, compMembership, coupons, loyaltyPreview, orders, payments, recordOrderSuggestions } from '../../services/api';
 import { preselectAddress } from '../../store/addressBook';
 import { legalTitle } from '../../lib/legal';
 import {
@@ -951,6 +952,7 @@ export function CheckoutScreen() {
       };
       const isOnline = paymentMethod === 'online';
       if (userId && paymentMethod) void saveLastPaymentMethod(userId, paymentMethod);
+      recordOrderSuggestions(orderInput.idempotencyKey, suggestedLines(cart.items));
       if (isOnline) {
         // Any interrupted charge was already resolved at the top of placeOrder,
         // so beginning a new session here is safe.

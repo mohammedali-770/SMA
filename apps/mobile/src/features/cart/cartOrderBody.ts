@@ -31,6 +31,26 @@ export function cartOrderItems(items: CartItem[]): OrderItemInput[] {
   }));
 }
 
+export interface SuggestedLine {
+  product_id: string;
+  variant_id: string | null;
+  quantity: number;
+}
+
+/**
+ * The lines that came from the "You might also like" strip, for the console's
+ * report. Sent beside the order, never inside it.
+ */
+export function suggestedLines(items: CartItem[]): SuggestedLine[] {
+  return items
+    .filter((it) => it.suggested === true)
+    .map((it) => ({
+      product_id: it.product.id,
+      variant_id: it.variant?.id ?? null,
+      quantity: it.quantity,
+    }));
+}
+
 /**
  * What the idempotency key stands for: the order the customer is asking for.
  *

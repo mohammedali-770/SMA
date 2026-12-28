@@ -239,6 +239,12 @@ export interface CartItem {
    */
   note?: string;
   /**
+   * Added from the cart's "You might also like" strip. For the console's report
+   * only: it is not part of `cartItemId`, of the order body or of the
+   * idempotency key, so it can never change an order.
+   */
+  suggested?: boolean;
+  /**
    * Set by `repriceCart` when the menu no longer offers what this line names:
    * the product itself, its price tier, or one of its options. Absent on an
    * orderable line. Recomputed from fresh menu rows on every reprice, so a

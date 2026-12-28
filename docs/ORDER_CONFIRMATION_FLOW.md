@@ -2904,3 +2904,13 @@ will not submit until a method is chosen.
 - **`payment-refund` has no integration test against a Moyasar sandbox** (until
   2026-11-11 this said Tap). The pure
   classifier is unit-tested; the transport path is not exercised.
+
+---
+
+## Lines added from "You might also like" (2026-12-28)
+
+Just before checkout places an order, the app sends `record_order_suggestions` the lines the
+customer added from the cart's suggestion strip, under the key the order is placed with. The
+call is not awaited and its failure is ignored. The mark (`CartItem.suggested`) is not in the
+order body, the line id or the idempotency key, so it cannot change, delay or duplicate an
+order. The console report that reads it: `OWNER_ACTIONS.md` §101, `MIGRATIONS.md` §101.
