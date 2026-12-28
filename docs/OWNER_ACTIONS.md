@@ -8136,6 +8136,50 @@ screens (#674, `PAYMENTS.md`).
      page, and the order-confirming screen. A real payment is a §5 action.
    - An item from "You might also like", then the console report (§101 step 5).
    - The launch intro after the system splash, in light and dark.
+   - **Added 2026-12-28, missing from the first list:** pay by card, close the app
+     at the bank step, and open it again (§88 step 3). Home should say the payment
+     is being confirmed, then offer the order; the cart is empty and no second
+     payment is asked for. Moyasar is live, so this is a real payment and a §5
+     action.
+
+   **Tried by the owner on the iOS test build, 2026-12-28 (build 2, `d242c8b`).**
+   The list went to him as nine numbered items, and these are his answers: the
+   offers question, the profile screen (WhatsApp button, Snapchat logo, small
+   sign-out and delete), the addresses buttons and the Completed tab, the card
+   payment screens, "You might also like" and the closed-branches item were each
+   answered as fine. Item 9 can only be seen while every branch is closed, and he
+   did not say he saw it, so read that answer as no objection. He has no Android
+   phone and said to count the Android check as fine; **it was not run**, so §94
+   step 3 is still untested on a device. The pay-then-close check above was not
+   on the list he answered. Three things were wrong, all fixed in the pull
+   request that adds this paragraph:
+   - **The intro was black in front of a light app.** The intro took the phone's
+     setting; the app took the Appearance choice in Profile. It now takes the
+     app's theme. The native splash is drawn by the phone before our code runs and
+     can only follow the phone, so when the two differ the intro fades from the
+     splash's look into its own (`apps/mobile/src/theme/introLook.ts`). That his
+     phone is in dark mode with Light chosen in the app is an inference, not
+     something read from the phone: his earlier screenshots show the app dark, and
+     his video shows a light app behind a dark launch image.
+   - **The clock and battery text were white on the light header**, seen in the
+     same video; he did not report it. On iOS a native-stack screen answers for
+     the status bar itself, and with no style of its own it follows the phone, so
+     the `<StatusBar>` in the root layout never reached it. The stack now sets
+     `statusBarStyle` from the app's theme. This is read from the library source
+     (`react-native-screens` 4.30.1, `RNSScreen.mm`); it cannot be run off a
+     phone.
+   - **The first tap on a category chip after the menu opened stopped one section
+     short** ("Sauces" opened "Sides"); the second tap was right. The list knows
+     where a section is only after drawing its rows, and went to an estimate. The
+     menu now looks at the section title when the list stops and scrolls again
+     until it is in place (`categoryArrivalVerdict` in
+     `apps/mobile/src/features/menu/categoryFocus.ts`). Reproduced and fixed in
+     the web build.
+
+   **None of the three has been seen on a phone.** They reach phones only with a
+   new build, which is the store build of step 5: try the three again on it, with
+   the phone in dark mode and Light chosen in the app, and the name question of
+   §106.
 4. **Arabic still without a native read:** the two closed-branches lines (§99 step
    3) and the keys in §100 step 6, plus `payLeaveTitle`, `payLeaveBody`, `payLeave`,
    `payStatusUnavailable` and `payStatusUnverified`.

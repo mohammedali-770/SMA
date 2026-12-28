@@ -6,25 +6,30 @@
  * — checkout, delivery, orders, profile — and returns there afterwards.
  *
  * The intro continues the native splash rather than replacing it: same ground,
- * same disc, same mark, same place (app.json, expo-splash-screen). Like the
- * splash it has a light and a dark look, chosen by the DEVICE's setting.
+ * same disc, same mark, same place (app.json, expo-splash-screen). It has a
+ * light and a dark look, and takes the one of the APP's theme: the phone's
+ * setting, unless the customer chose Light or Dark in Profile. The native
+ * splash can only follow the phone, so when the two differ the intro first
+ * fades from the splash's look into its own (`introLook`).
  * The mark then hops, a red ring opens around it, the lockup lifts and the name
- * rises under a short red stroke. It leaves by fading into the app's own
- * ground, which differs only when the customer overrode the theme in Profile.
+ * rises under a short red stroke. It leaves by fading out over the app's
+ * ground, which is the ground it is already on.
  */
 import { Image } from 'expo-image';
 import { Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, useColorScheme, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, StyleSheet, useColorScheme, View } from 'react-native';
 
 import { useDesignSystemFonts } from '../design-system/fonts';
 import { color, radius, space } from '../design-system/generated/tokens';
 import { Text } from '../design-system/ui/Text';
 import { useI18n } from '../i18n/I18nProvider';
 import { useAuth } from '../store';
+import { introLook } from '../theme/introLook';
 import { makeStyles } from '../theme/makeStyles';
 import { darkPalette } from '../theme/palette';
+import { useTheme } from '../theme/ThemeProvider';
 
 /**
  * Point sizes shared with the native splash image (scripts/build-logo-mark.mjs;
@@ -38,10 +43,14 @@ const LIFT = 56;
 /** The least time the finished lockup is on screen, so the name can be read. */
 const HOLD_MS = 500;
 
+/** How long the splash's look takes to turn into the intro's, when they differ. */
+const HANDOVER_MS = 240;
+
 /**
  * The two looks. Each must match its native splash: `backgroundColor` in
  * app.json, and the disc colour in scripts/build-logo-mark.mjs. On the dark
- * ground the disc is white, because the mark's outline is dark.
+ * ground the disc is white, because the mark's outline is dark. Each ground is
+ * also the app's own ground in that theme, so the intro leaves without a seam.
  */
 const LOOKS = {
   light: {
@@ -68,11 +77,15 @@ const run = (value: Animated.Value, toValue: number, duration: number, easing = 
 function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
   const styles = useStyles();
   const { pick } = useI18n();
-  // The device's setting, not the app's theme: the native splash follows the
-  // device, and this screen has to continue it.
-  const look = LOOKS[useColorScheme() === 'dark' ? 'dark' : 'light'];
-  // The native splash covers this screen until the fonts are ready. Starting
-  // before that would play the animation behind it.
+  // The app's theme, not the phone's setting. The native splash can only
+  // follow the phone, so `from` is its look when the customer overrode the
+  // theme in Profile, and the intro fades out of it.
+  const { resolved, loaded: themeLoaded } = useTheme();
+  const { look: lookName, from } = introLook(resolved, useColorScheme());
+  const look = LOOKS[lookName];
+  const splashLook = from ? LOOKS[from] : null;
+  // The native splash covers this screen until the fonts and the saved theme
+  // are ready. Starting before that would play the animation behind it.
   const { ready: fontsReady } = useDesignSystemFonts();
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
   const [entered, setEntered] = useState(false);
@@ -83,6 +96,7 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
   const [name] = useState(() => new Animated.Value(0));
   const [since] = useState(() => new Animated.Value(0));
   const [leave] = useState(() => new Animated.Value(0));
+  const [handover] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     let alive = true;
@@ -96,7 +110,9 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
   }, []);
 
   useEffect(() => {
-    if (!fontsReady || reduceMotion === null) return undefined;
+    if (!fontsReady || !themeLoaded || reduceMotion === null) return undefined;
+    const turn = run(handover, 0, HANDOVER_MS);
+    turn.start();
     const enter = reduceMotion
       ? Animated.parallel([run(stroke, 1, 200), run(name, 1, 200), run(since, 1, 200)])
       : Animated.parallel([
@@ -116,8 +132,9 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
     return () => {
       clearTimeout(timer);
       enter.stop();
+      turn.stop();
     };
-  }, [fontsReady, reduceMotion, hop, lift, name, ring, since, stroke]);
+  }, [fontsReady, themeLoaded, reduceMotion, handover, hop, lift, name, ring, since, stroke]);
 
   const leaving = entered && ready;
   useEffect(() => {
@@ -141,6 +158,12 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
       accessibilityLabel={pick('Spicy Meal. Since 1997.', 'سبايسي ميل. منذ 1997.')}
     >
       <StatusBar style={look.statusBar} />
+      {splashLook ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: splashLook.ground, opacity: handover }]}
+        />
+      ) : null}
       <Animated.View
         style={[
           styles.lockup,
@@ -187,6 +210,9 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
             ]}
           />
           <View style={[styles.disc, { backgroundColor: look.disc }]} />
+          {splashLook ? (
+            <Animated.View style={[styles.disc, { backgroundColor: splashLook.disc, opacity: handover }]} />
+          ) : null}
           <Animated.View
             style={{
               transform: [
@@ -207,7 +233,6 @@ function BrandIntro({ ready, onDone }: { ready: boolean; onDone: () => void }) {
           </Animated.View>
         </Animated.View>
       </Animated.View>
-      <Animated.View pointerEvents="none" style={[styles.appGround, { opacity: leave }]} />
     </View>
   );
 }
@@ -220,8 +245,8 @@ export default function Index() {
   return <Redirect href="/(tabs)" />;
 }
 
-const useStyles = makeStyles((colors) => ({
-  // Colours come from LOOKS, by the device's setting. `appGround` is the app's.
+const useStyles = makeStyles(() => ({
+  // Colours come from LOOKS, by the app's theme.
   root: { flex: 1 },
   lockup: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const },
   stage: {
@@ -260,12 +285,4 @@ const useStyles = makeStyles((colors) => ({
     marginBottom: space.s2,
   },
   name: { fontSize: 34, lineHeight: 46 },
-  appGround: {
-    position: 'absolute' as const,
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    backgroundColor: colors.appBg,
-  },
 }));

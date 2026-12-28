@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  CATEGORY_ARRIVAL_TOLERANCE,
+  CATEGORY_SCROLL_MAX_ATTEMPTS,
+  categoryArrivalVerdict,
   categoryFocusReducer,
   INITIAL_CATEGORY_FOCUS,
+  type CategoryArrival,
   type CategoryFocus,
   type CategoryFocusEvent,
 } from './categoryFocus';
@@ -192,5 +196,70 @@ describe('categoryFocusReducer', () => {
     // hold, and with no hold set it is a no-op.
     const out = run([{ kind: 'spy', catId: 'meals' }, { kind: 'settled' }, { kind: 'spy', catId: 'drinks' }]);
     expect(out.activeCatId).toBe('drinks');
+  });
+});
+
+/**
+ * THE 1.1.0 TEST-BUILD REPORT, 2026-12-28: the first tap on "Sauces" after the
+ * menu opened landed in "Sides", and the second tap was right. The list only
+ * knows where a section is once its rows have been drawn; before that it goes
+ * to an estimate. The screen now looks at the title when the list stops and
+ * scrolls again from this verdict.
+ */
+describe('categoryArrivalVerdict', () => {
+  const at = (over: Partial<CategoryArrival>): CategoryArrival => ({
+    gap: 0,
+    attempts: 1,
+    atStart: false,
+    atEnd: false,
+    ...over,
+  });
+
+  it('the reported case: the title is not drawn at all, so it scrolls again', () => {
+    expect(categoryArrivalVerdict(at({ gap: null }))).toBe('scroll-again');
+  });
+
+  it('a title drawn in the wrong place scrolls again, above or below', () => {
+    expect(categoryArrivalVerdict(at({ gap: 826 }))).toBe('scroll-again');
+    expect(categoryArrivalVerdict(at({ gap: -300 }))).toBe('scroll-again');
+  });
+
+  it('a title in place has arrived, within the tolerance and no further', () => {
+    expect(categoryArrivalVerdict(at({ gap: 0 }))).toBe('arrived');
+    expect(categoryArrivalVerdict(at({ gap: CATEGORY_ARRIVAL_TOLERANCE }))).toBe('arrived');
+    expect(categoryArrivalVerdict(at({ gap: -CATEGORY_ARRIVAL_TOLERANCE }))).toBe('arrived');
+    expect(categoryArrivalVerdict(at({ gap: CATEGORY_ARRIVAL_TOLERANCE + 1 }))).toBe('scroll-again');
+  });
+
+  it('the last section cannot reach the top: at the end of the list it has arrived', () => {
+    expect(categoryArrivalVerdict(at({ gap: 220, atEnd: true }))).toBe('arrived');
+  });
+
+  it('the first section cannot go lower than the top of the list', () => {
+    expect(categoryArrivalVerdict(at({ gap: -36, atStart: true }))).toBe('arrived');
+  });
+
+  it('the end of the list excuses only a title that is too LOW, and the top only one too high', () => {
+    // Too high at the end, or too low at the top, can still be scrolled to.
+    expect(categoryArrivalVerdict(at({ gap: -200, atEnd: true }))).toBe('scroll-again');
+    expect(categoryArrivalVerdict(at({ gap: 200, atStart: true }))).toBe('scroll-again');
+  });
+
+  it('a title that is not drawn has not arrived, wherever the list is', () => {
+    // The first jump goes to the end of the list AS ESTIMATED. That is not the
+    // end of the menu, and it must not read as arrival.
+    expect(categoryArrivalVerdict(at({ gap: null, atEnd: true }))).toBe('scroll-again');
+  });
+
+  it('stops after the cap instead of scrolling for ever', () => {
+    expect(categoryArrivalVerdict(at({ gap: null, attempts: CATEGORY_SCROLL_MAX_ATTEMPTS - 1 }))).toBe(
+      'scroll-again',
+    );
+    expect(categoryArrivalVerdict(at({ gap: null, attempts: CATEGORY_SCROLL_MAX_ATTEMPTS }))).toBe('give-up');
+    expect(categoryArrivalVerdict(at({ gap: 400, attempts: CATEGORY_SCROLL_MAX_ATTEMPTS }))).toBe('give-up');
+  });
+
+  it('arriving on the last allowed scroll still counts as arriving', () => {
+    expect(categoryArrivalVerdict(at({ gap: 1, attempts: CATEGORY_SCROLL_MAX_ATTEMPTS }))).toBe('arrived');
   });
 });
