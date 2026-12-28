@@ -549,7 +549,11 @@ granted at install, and expo-notifications reports it as granted — so before
 text. No Android device had registered when this was measured, so no customer
 was affected; the gap would have opened with the first Android release.
 
-**Changed again 2026-11-18 — offers are opt-in** (CLAUDE.md §7). The screen now
+**Changed again 2026-12-28, from the build after 1.0:** the screen asks for orders
+and offers, or orders only, and an Android 12-and-older customer, who never sees
+that screen, is asked about offers once in the app. Offers stay off without a yes.
+
+**Changed 2026-11-18 — offers are opt-in** (CLAUDE.md §7). The screen now
 asks for order updates and says offers stay off unless turned on in Profile.
 An Android 12-and-older device is registered at sign-in with order updates on
 and offers **off**, so it receives no marketing without the customer's own

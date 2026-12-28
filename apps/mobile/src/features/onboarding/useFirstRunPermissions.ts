@@ -10,9 +10,10 @@
  *  - Notifications. Marketing was opt-out then (DEFAULT_DEVICE_PREFS, CLAUDE.md
  *    §7), so granting the OS prompt also turned offers on — which the OS dialog
  *    has no way to say. Apple 4.5.4 wants that said in the app's own UI first.
- *    Since 2026-11-18 offers are opt-IN and the grant registers order updates
- *    only; the screen says so, and the OS prompt follows only from its Allow
- *    button (`allow`). "Not now" asks nothing; the Profile toggles stay the way
+ *    Since 2026-11-18 offers are opt-IN, and since 2026-12-28 the screen asks
+ *    about them: "orders and offers" or "orders only". The OS prompt follows
+ *    only from one of those two buttons (`allow`), and the grant registers what
+ *    that button said. "Not now" asks nothing; the Profile toggles stay the way
  *    in later.
  *  - Location is no longer asked here at all. It is asked where it is used:
  *    the pickup tab (nearest branches) and "Use my location" on the delivery
@@ -30,7 +31,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { PUSH_CLIENT_ENABLED } from '../notifications/notificationPolicy';
+import { FIRST_RUN_PREFS, PUSH_CLIENT_ENABLED, type ConsentChoice } from '../notifications/notificationPolicy';
 import {
   ensureAndroidChannel,
   ensureNotificationPermission,
@@ -44,8 +45,11 @@ import { markPermissionsRequested, readFirstRun } from './firstRunStore';
 export interface FirstRunConsentOffer {
   /** The consent screen is on screen: spends this device's first run. */
   shown: () => void;
-  /** The customer tapped Allow: raise the OS prompt, and register on a grant. */
-  allow: () => Promise<void>;
+  /**
+   * The customer tapped one of the two Allow buttons: raise the OS prompt, and
+   * register that choice on a grant. True when it was registered.
+   */
+  allow: (choice: ConsentChoice) => Promise<boolean>;
   /** The customer chose "Not now": withdraw the offer, asking nothing. */
   close: () => void;
 }
@@ -105,7 +109,7 @@ export function useFirstRunPermissions(signedIn: boolean, lang: 'en' | 'ar'): Fi
     void markPermissionsRequested();
   }, []);
 
-  const allow = useCallback(async () => {
+  const allow = useCallback(async (choice: ConsentChoice): Promise<boolean> => {
     setOffered(false);
     try {
       // The Android channel must exist before the prompt (enableFlowPlan). The
@@ -122,17 +126,14 @@ export function useFirstRunPermissions(signedIn: boolean, lang: 'en' | 'ar'): Fi
       // (20260714090000_push_notifications.sql:157): registering here would
       // overwrite that choice. First run is for ASKING someone who has not been
       // asked, never for restating an answer already given.
-      if (!shouldRegisterOnFirstRun(await hasNotificationPermission())) return;
+      if (!shouldRegisterOnFirstRun(await hasNotificationPermission())) return false;
 
-      if (await ensureNotificationPermission()) {
-        // Order updates on, offers off. The customer has just read that the
-        // grant is for order updates and that offers stay off unless turned on
-        // in Profile (DEFAULT_DEVICE_PREFS, owner decision 2026-11-18;
-        // CLAUDE.md section 7).
-        await registerThisDevice(lang);
-      }
+      if (!(await ensureNotificationPermission())) return false;
+      // Exactly what the tapped button said: offers are on only behind the one
+      // that names them (FIRST_RUN_PREFS; CLAUDE.md section 7).
+      return (await registerThisDevice(lang, FIRST_RUN_PREFS[choice])) !== null;
     } catch {
-      /* a permission prompt must never break the app */
+      return false; // a permission prompt must never break the app
     }
   }, [lang]);
 

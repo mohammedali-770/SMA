@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { STRINGS } from '../../i18n/strings';
 import {
-  consentScreenVisible, DEFAULT_DEVICE_PREFS, deviceLangSyncPrefs, deviceShouldStayActive, enableFlowPlan,
+  consentScreenVisible, DEFAULT_DEVICE_PREFS, FIRST_RUN_PREFS, offersAcceptedPrefs, shouldAskAboutOffers, deviceLangSyncPrefs, deviceShouldStayActive, enableFlowPlan,
   NOTIFICATION_FALLBACK_ROUTE, notificationResponseKey, PUSH_CLIENT_ENABLED, resolveNotificationRoute,
   shouldHandleResponse, shouldRegisterOnSignIn, shouldShowConsentNotice, toggleRequiresPermission,
 } from './notificationPolicy';
@@ -233,6 +233,53 @@ describe('shouldShowConsentNotice — offers never reach a customer who was not 
   });
 });
 
+describe('shouldAskAboutOffers — everyone is asked once, and nobody twice', () => {
+  const offersOff = { is_active: true, promos_enabled: false };
+
+  it('asks a customer registered with the defaults who was never asked', () => {
+    // Android 12 and older, a shared phone, or an install of version 1.0.
+    expect(shouldAskAboutOffers({ asked: false, device: offersOff })).toBe(true);
+  });
+
+  it('never again after an answer', () => {
+    expect(shouldAskAboutOffers({ asked: true, device: offersOff })).toBe(false);
+  });
+
+  it('not when offers are on, the device is silenced, or nothing is registered', () => {
+    expect(shouldAskAboutOffers({ asked: false, device: { is_active: true, promos_enabled: true } })).toBe(false);
+    expect(shouldAskAboutOffers({ asked: false, device: { is_active: false, promos_enabled: false } })).toBe(false);
+    expect(shouldAskAboutOffers({ asked: false, device: null })).toBe(false);
+    expect(shouldAskAboutOffers({ asked: false, device: undefined })).toBe(false);
+  });
+
+  it('never owes the question and the notice for the same row', () => {
+    for (const is_active of [true, false]) for (const promos_enabled of [true, false]) {
+      const device = { is_active, promos_enabled };
+      expect(shouldAskAboutOffers({ asked: false, device }) && shouldShowConsentNotice({ seen: false, device })).toBe(false);
+    }
+  });
+});
+
+describe('what an answer about offers writes', () => {
+  it('only the button that names offers turns them on', () => {
+    expect(FIRST_RUN_PREFS.orders_and_offers).toEqual({ orderUpdatesEnabled: true, promosEnabled: true });
+    expect(FIRST_RUN_PREFS.orders_only).toEqual({ orderUpdatesEnabled: true, promosEnabled: false });
+  });
+
+  it('a later yes keeps the stored order-updates choice', () => {
+    expect(offersAcceptedPrefs({ is_active: true, order_updates_enabled: true }))
+      .toEqual({ orderUpdatesEnabled: true, promosEnabled: true });
+    expect(offersAcceptedPrefs({ is_active: true, order_updates_enabled: false }))
+      .toEqual({ orderUpdatesEnabled: false, promosEnabled: true });
+  });
+
+  it('and never reactivates a silenced device or invents a row', () => {
+    expect(offersAcceptedPrefs({ is_active: false, order_updates_enabled: true })).toBeNull();
+    expect(offersAcceptedPrefs(null)).toBeNull();
+    expect(offersAcceptedPrefs(undefined)).toBeNull();
+  });
+});
+
 describe('consentScreenVisible — on a tab, never over anything the customer came for', () => {
   it.each(['/', '/orders', '/profile'])('shows on the %s tab', (pathname) => {
     expect(consentScreenVisible({ pathname, blocked: false })).toBe(true);
@@ -311,23 +358,26 @@ describe('push client gate ↔ native config coupling (CLAUDE.md §7)', () => {
 });
 
 describe('consent copy matches the opt-in model', () => {
-  // The prompt precedes the OS grant, which registers order updates only, so it
-  // must not tell the customer offers are coming. The notice is shown only for
-  // a row that HAS offers on (shouldShowConsentNotice), so it says they are on.
+  // The prompt asks, so it must offer orders without offers, name offers on the
+  // button that turns them on, and never say they are already on. The notice is
+  // shown only for a row that HAS offers on, so it says they are.
   it.each(['en', 'ar'] as const)('%s: the prompt and the Profile subtitle do not say offers are on', (lang) => {
     const s = STRINGS[lang];
     if (lang === 'en') {
-      expect(s.notifConsentTitle).toBe('Order updates');
-      expect(s.notifConsentBody).toContain('Offers are off unless you turn them on');
-      expect(s.notifConsentBody).not.toMatch(/also send|turn offers off/i);
-      expect(s.notifPromosSub).toBe('Occasional deals. Off unless you turn them on.');
+      expect(s.notifConsentBody).toContain('If you like, we can also send you our offers');
+      expect(s.notifConsentBody).not.toMatch(/we’ll (also )?send|turn offers off/i);
+      expect(s.notifConsentAll).toMatch(/offers/i);
+      expect(s.notifConsentOrdersOnly).toMatch(/only/i);
+      expect(s.notifConsentOffersYes).toMatch(/offers/i);
+      expect(s.notifPromosSub).not.toMatch(/on by default/i);
       expect(s.notifConsentNoticeBody).toContain('send occasional offers');
     } else {
-      expect(s.notifConsentTitle).toBe('تحديثات الطلبات');
-      expect(s.notifConsentBody).toContain('متوقفة ما لم تفعّلها');
+      expect(s.notifConsentBody).toContain('وإذا حبيت نرسل لك عروضنا');
       expect(s.notifConsentBody).not.toContain('وسنرسل لك أيضاً');
+      expect(s.notifConsentAll).toContain('العروض');
+      expect(s.notifConsentOrdersOnly).toContain('فقط');
+      expect(s.notifConsentOffersYes).toContain('العروض');
       expect(s.notifPromosSub).not.toContain('مفعّلة تلقائياً');
-      expect(s.notifPromosSub).toContain('متوقفة ما لم تفعّلها');
     }
   });
 });

@@ -502,7 +502,7 @@ Architecture diagrams or README text must not describe Tap or Geidea as a curren
 
 Enabled end-to-end 2026-08-17. `PUSH_CLIENT_ENABLED` is `true`, `apps/mobile/app.json` carries the `expo-notifications` plugin and `google-services.json`, EAS holds iOS APNs (Sandbox & Production) plus Android FCM V1 credentials, and the `integration_settings` push master flag is enabled, so `push-dispatch` passes its gate and delivers.
 
-Since 2026-11-10 the first run shows an in-app consent screen (order updates and occasional offers) and raises the OS prompt only from its Allow button. Granting the permission registers the device with both channels on, and Profile → Notifications is where a customer turns either channel off (`CLAUDE.md` §7). Registration writes go through the `register_push_device` / `deactivate_push_device` SECURITY DEFINER RPCs — there is no client write path on `push_devices`, so the token-format guard and the shared-device ownership transfer cannot be bypassed by a direct REST write.
+The first run shows an in-app consent screen that asks for orders and offers, or orders only, and raises the OS prompt only from one of those two buttons. Offers are opt-in: only the button that names them turns them on. A registered customer who was never asked is asked once. Profile → Notifications is where a customer changes either channel (`CLAUDE.md` §7). Registration writes go through the `register_push_device` / `deactivate_push_device` SECURITY DEFINER RPCs — there is no client write path on `push_devices`, so the token-format guard and the shared-device ownership transfer cannot be bypassed by a direct REST write.
 
 Delivery paths:
 

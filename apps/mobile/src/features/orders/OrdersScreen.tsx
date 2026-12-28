@@ -95,7 +95,8 @@ export function OrdersScreen() {
   const filters: { key: Filter; label: string }[] = [
     { key: 'all', label: pick('All', 'الكل') },
     { key: 'active', label: pick('Active', 'جاري') },
-    { key: 'delivered', label: pick('Delivered', 'تم التوصيل') },
+    // Pickup and delivery both end in `delivered`, so the tab says neither.
+    { key: 'delivered', label: pick('Completed', 'مكتملة') },
     { key: 'cancelled', label: pick('Cancelled', 'ملغي') },
   ];
   return (
