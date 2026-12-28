@@ -123,6 +123,7 @@ export const PROVIDER_SPECS: Record<DbIntegrationSetting['provider_type'], Provi
       { key: 'api_token', label: 'API Token (lw_live_…)', labelAr: 'رمز API (lw_live_…)' },
       { key: 'webhook_secret', label: 'Webhook Secret', labelAr: 'سر الويب هوك' },
       { key: 'webhook_secret_orders', label: 'Orders Webhook Secret', labelAr: 'سر ويب هوك الطلبات' },
+      { key: 'webhook_secret_driver', label: 'Driver App Webhook Secret', labelAr: 'سر ويب هوك تطبيق السواقين' },
     ],
   },
   email: {
