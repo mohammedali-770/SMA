@@ -7930,10 +7930,10 @@ the webhook are live.
 6. **Native read of the new Arabic message:** «تم استلام الدفع ✅» / «تم استلام دفعة طلبك.
    شكراً لاختيارك سبايسي ميل.» It joins the list in §35.
 
-## 96. Complete a paid order by itself after 45 minutes (2026-12-27)
+## 96. Complete a paid order by itself after 45 or 90 minutes (2026-12-27)
 
-Owner decision, in the project chat: the order completes 45 minutes after payment
-(2026-12-28; first an hour and a half, 2026-12-27).
+Owner decision, in the project chat: a pickup order completes 45 minutes after payment
+and a delivery order an hour and a half after it (2026-12-28).
 What it does and its rules: `LAZYWAIT.md`, *Completing a paid order*.
 
 1. **Merge the pull request:** your word.

@@ -1,10 +1,11 @@
 -- ============================================================================
--- A paid order completes itself 45 minutes after payment (20261221120000).
+-- A paid order completes itself, pickup 45 minutes after payment and delivery 90
+-- (20261221120000).
 --
 -- HERMETIC: everything is rolled back. Orders are inserted without triggers and
 -- completed WITH them, so the refund guard and the audit row are the real ones.
---   1. Only a paid, synced, open order past 45 minutes moves: cash and online,
---      pickup and delivery, from any open status.
+--   1. Only a paid, synced, open order past its time moves (pickup 45 minutes,
+--      delivery 90): cash and online, from any open status.
 --   2. The move is audited as automatic, asks for no push, and a second run
 --      moves nothing.
 --   3. Pending points are added once, with the balance; an order that already
@@ -64,9 +65,10 @@ begin
   -- ---- CASE 1 --------------------------------------------------------------
   perform pg_temp.mk('a_cash', '46 minutes');
   perform pg_temp.mk('b_online', '46 minutes', '{"method":"online"}');
-  perform pg_temp.mk('c_delivery', '5 hours', '{"type":"delivery","status":"out_for_delivery"}');
+  perform pg_temp.mk('c_delivery', '91 minutes', '{"type":"delivery","status":"out_for_delivery"}');
   perform pg_temp.mk('d_ready', '46 minutes', '{"status":"ready"}');
   perform pg_temp.mk('n_early', '44 minutes');
+  perform pg_temp.mk('n_driven', '89 minutes', '{"type":"delivery","method":"online"}');
   perform pg_temp.mk('n_unpaid', '5 hours', '{"pay":"pending"}');
   perform pg_temp.mk('n_cancelled', '5 hours', '{"status":"cancelled"}');
   perform pg_temp.mk('n_unsynced', '5 hours', '{"sync":"blocked"}');
