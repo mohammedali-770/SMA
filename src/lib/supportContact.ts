@@ -91,13 +91,28 @@ export function normalizeSaudiMobile(raw: string | null | undefined): string | n
 }
 
 /**
- * WhatsApp deep link for a Saudi mobile: https://wa.me/9665XXXXXXXX.
+ * Digits for a WhatsApp chat: a Saudi mobile (above) or a Saudi unified 9200
+ * number, which WhatsApp Business accounts can be registered on. Accepted:
+ *   9200XXXXX · +9669200XXXXX · 009669200XXXXX · 9669200XXXXX
+ * The same rule applies: a value with another country's prefix is never rewritten.
+ */
+export function normalizeSaudiWhatsApp(raw: string | null | undefined): string | null {
+  const mobile = normalizeSaudiMobile(raw);
+  if (mobile) return mobile;
+  if (!raw || isPlaceholderValue(raw)) return null;
+  const compact = raw.trim().replace(/[\s()-]/g, '');
+  const match = /^(?:(?:\+|00)?966)?(9200\d{5})$/.exec(compact);
+  return match ? `966${match[1]}` : null;
+}
+
+/**
+ * WhatsApp deep link: https://wa.me/9665XXXXXXXX or https://wa.me/9669200XXXXX.
  * Built from the normalized digits ONLY — an admin-stored value can never
  * become a wrong-country target (review finding: 0551234567 must map to
  * 966551234567, never wa.me/551234567) or inject a URL.
  */
 export function whatsappLink(raw: string | null | undefined): string | null {
-  const normalized = normalizeSaudiMobile(raw);
+  const normalized = normalizeSaudiWhatsApp(raw);
   return normalized ? `https://wa.me/${normalized}` : null;
 }
 
@@ -128,7 +143,7 @@ export function visibleSupportChannels(s: SupportSettings | null | undefined): S
   const out: SupportChannel[] = [];
   const tel = s.phoneEnabled ? telLink(s.phone) : null;
   if (tel && s.phone) out.push({ kind: 'phone', display: s.phone.trim(), url: tel });
-  const waDigits = s.whatsappEnabled ? normalizeSaudiMobile(s.whatsapp) : null;
+  const waDigits = s.whatsappEnabled ? normalizeSaudiWhatsApp(s.whatsapp) : null;
   if (waDigits) out.push({ kind: 'whatsapp', display: `+${waDigits}`, url: `https://wa.me/${waDigits}` });
   const mail = s.emailEnabled ? mailtoLink(s.email) : null;
   if (mail && s.email) out.push({ kind: 'email', display: s.email.trim(), url: mail });
