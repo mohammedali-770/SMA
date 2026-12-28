@@ -76,6 +76,7 @@ const TERMINAL: PayState[] = ['failed', 'cancelled', 'expired'];
 export function PaymentStatusDialog({
   state,
   message,
+  notCompleted = false,
   busy,
   labels,
   onContinue,
@@ -89,6 +90,8 @@ export function PaymentStatusDialog({
   /** null closes the dialog. */
   state: PayState | null;
   message: string | null;
+  /** `pending` because the customer left the page without paying: the pill says so. */
+  notCompleted?: boolean;
   busy: boolean;
   labels: PaymentStatusLabels;
   onContinue: () => void;
@@ -115,7 +118,7 @@ export function PaymentStatusDialog({
       ) : (
         <>
           <View style={styles.pillRow}>
-            <StatusPill label={pillLabel(state, labels)} tone={pillTone(state)} />
+            <StatusPill label={pillLabel(state, labels, notCompleted)} tone={pillTone(state)} />
           </View>
           <Text variant="body" align="center">{message ?? ''}</Text>
           <View style={styles.actions}>
@@ -156,10 +159,12 @@ function pillTone(state: PayState) {
   return 'neutral' as const;
 }
 
-function pillLabel(state: PayState, l: PaymentStatusLabels): string {
+function pillLabel(state: PayState, l: PaymentStatusLabels, notCompleted: boolean): string {
   switch (state) {
-    case 'processing':
-    case 'pending': return l.statusPending;
+    case 'processing': return l.statusPending;
+    // Left without paying (owner, 2026-12-28): "Pending" above "was not
+    // completed" read as money on its way.
+    case 'pending': return notCompleted ? l.statusCancelled : l.statusPending;
     case 'cancelled': return l.statusCancelled;
     case 'expired': return l.statusExpired;
     default: return l.statusFailed;

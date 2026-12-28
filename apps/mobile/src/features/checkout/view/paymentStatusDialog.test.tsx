@@ -50,7 +50,7 @@ const labels = {
   getHelp: 'Contact support',
 };
 
-function show(state: PayState, opts: { cash?: boolean } = {}) {
+function show(state: PayState, opts: { cash?: boolean; notCompleted?: boolean } = {}) {
   const handlers = {
     onContinue: vi.fn(),
     onVerifyAgain: vi.fn(),
@@ -64,6 +64,7 @@ function show(state: PayState, opts: { cash?: boolean } = {}) {
     <PaymentStatusDialog
       state={state}
       message="msg"
+      notCompleted={opts.notCompleted}
       busy={false}
       labels={labels}
       onContinue={handlers.onContinue}
@@ -100,6 +101,19 @@ describe('payment dialog actions', () => {
   it('does not offer cash when cash is not available', () => {
     show('failed', { cash: false });
     expect(buttons()).toEqual(['Try again', 'Contact support', 'Close']);
+  });
+
+  it('says "not completed" only for a customer who left without paying', () => {
+    show('pending', { notCompleted: true });
+    expect(screen.queryByText(labels.statusCancelled)).not.toBeNull();
+    expect(screen.queryByText(labels.statusPending)).toBeNull();
+    cleanup();
+    // The page finished, or money is on its way: never "not completed".
+    show('pending');
+    expect(screen.queryByText(labels.statusPending)).not.toBeNull();
+    cleanup();
+    show('processing', { notCompleted: true });
+    expect(screen.queryByText(labels.statusPending)).not.toBeNull();
   });
 
   it('a payment that may still settle never offers cash', () => {

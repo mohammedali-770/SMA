@@ -205,7 +205,7 @@ export function CheckoutScreen() {
   // Online-payment flow overlay. null = not paying.
   // sessionId is the checkout-session flow: the order does not exist until
   // payment is verified server-side.
-  const [payFlow, setPayFlow] = useState<{ state: PayState; sessionId?: string; message?: string } | null>(null);
+  const [payFlow, setPayFlow] = useState<{ state: PayState; sessionId?: string; message?: string; notCompleted?: boolean } | null>(null);
   const [payBusy, setPayBusy] = useState(false);
   // Only ONE payment run may be in flight at a time. Without this, a fast
   // double-tap on Continue, or a slow-network mount-recovery racing a manual
@@ -1140,7 +1140,7 @@ export function CheckoutScreen() {
       const shown = describeVerifyResult(res, { dismissed: opts?.dismissed });
       reportTimeline(shown.state);
       if (shown.terminal) void pending.clear();
-      setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey) });
+      setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey), notCompleted: shown.messageKey === 'payNotCompleted' });
     } catch (e) {
       // Transient verify error — KEEP the persisted session so recovery can
       // resolve it on the next launch / checkout entry (never a new charge).
@@ -1187,7 +1187,7 @@ export function CheckoutScreen() {
         if (!res) { setPayFlow({ ...payFlow }); return; }
         const shown = describeVerifyResult(res, { dismissed: true });
         if (shown.terminal) void pending.clear();
-        setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey) });
+        setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey), notCompleted: shown.messageKey === 'payNotCompleted' });
       })();
     }, nextCheckDelayMs(processingChecks.current));
     return () => { live = false; clearTimeout(timer); };
@@ -1476,6 +1476,7 @@ export function CheckoutScreen() {
         // `?? t('payFailed')` preserves the original fallback: a state that
         // somehow arrives without a message must not render an empty dialog.
         message={payFlow ? (payFlow.message ?? t('payFailed')) : null}
+        notCompleted={payFlow?.notCompleted}
         busy={payBusy}
         labels={{
           title: t('payTitle'),
@@ -1493,7 +1494,7 @@ export function CheckoutScreen() {
           getHelp: t('payGetHelp'),
         }}
         onContinue={() => payFlow?.sessionId && void runOnlinePayment(payFlow.sessionId)}
-        onVerifyAgain={() => payFlow?.sessionId && void verifyPaymentSession(payFlow.sessionId)}
+        onVerifyAgain={() => payFlow?.sessionId && void verifyPaymentSession(payFlow.sessionId, { dismissed: payFlow.notCompleted })}
         onResume={() => payFlow?.sessionId && void runOnlinePayment(payFlow.sessionId)}
         onRetryFresh={() => void retryFresh()}
         onClose={dismissPayFlow}

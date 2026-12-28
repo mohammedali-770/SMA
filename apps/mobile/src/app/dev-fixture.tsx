@@ -169,6 +169,7 @@ function FixturePaymentDialog({ state }: { state: PayState }) {
     <PaymentStatusDialog
       state={state}
       message={message}
+      notCompleted={state === 'pending'}
       busy={false}
       labels={{
         title: t('payTitle'),

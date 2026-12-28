@@ -47,6 +47,10 @@ describe('CheckoutScreen shows a verify result the way recovery reads it', () =>
     expect(screen).toContain('if (shown.terminal) void pending.clear();');
   });
 
+  it('keeps "not completed" through Check again', () => {
+    expect(screen).toContain('verifyPaymentSession(payFlow.sessionId, { dismissed: payFlow.notCompleted })');
+  });
+
   it('places no order while an online run is in flight', () => {
     // Re-verification of 2026-11-12: a 'Try again' run whose initiate had not
     // opened its attempt yet let verify answer the saved session terminal, and

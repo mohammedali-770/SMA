@@ -654,7 +654,7 @@ twice.
 | `payment-verify` answers | App shows | Session |
 | --- | --- | --- |
 | `paid` (with order id) | the receipt | cleared |
-| `pending` | "Payment is still pending." (or "Payment was not completed. You can continue or try again." after the customer closed the page) | kept |
+| `pending` | "Payment is still pending." (or "Payment was not completed. You can continue or try again.", labelled "Not completed", after the customer closed the page; Check again keeps that wording) | kept |
 | `pending` with `processing: true`, or `paid` without an order id yet | "Your payment is being processed. Please don't pay again…", checked again by itself; no way to pay | kept |
 | `failed` | the server's message, for example "Your payment was declined…" | cleared |
 | `cancelled` | "Payment was not completed." | cleared |
