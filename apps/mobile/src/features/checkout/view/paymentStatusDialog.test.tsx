@@ -32,7 +32,7 @@ vi.mock('./Dialog', () => ({
 vi.mock('../../../theme/makeStyles', () => ({ makeStyles: () => () => ({}) }));
 vi.mock('./PaymentMotion', () => ({ PaymentMotion: () => null }));
 
-import { PaymentStatusDialog, type PayState } from './PaymentStatusDialog';
+import { PaymentStatusDialog, type PayReason, type PayState } from './PaymentStatusDialog';
 
 const labels = {
   title: 'Payment',
@@ -46,11 +46,13 @@ const labels = {
   statusFailed: 'Declined',
   statusCancelled: 'Cancelled',
   statusExpired: 'Expired',
+  statusUnavailable: 'Unavailable',
+  statusUnverified: 'Could not check',
   useCash: 'Pay in cash instead',
   getHelp: 'Contact support',
 };
 
-function show(state: PayState, opts: { cash?: boolean; notCompleted?: boolean } = {}) {
+function show(state: PayState, opts: { cash?: boolean; reason?: PayReason } = {}) {
   const handlers = {
     onContinue: vi.fn(),
     onVerifyAgain: vi.fn(),
@@ -64,7 +66,7 @@ function show(state: PayState, opts: { cash?: boolean; notCompleted?: boolean } 
     <PaymentStatusDialog
       state={state}
       message="msg"
-      notCompleted={opts.notCompleted}
+      reason={opts.reason}
       busy={false}
       labels={labels}
       onContinue={handlers.onContinue}
@@ -104,7 +106,7 @@ describe('payment dialog actions', () => {
   });
 
   it('says "not completed" only for a customer who left without paying', () => {
-    show('pending', { notCompleted: true });
+    show('pending', { reason: 'left' });
     expect(screen.queryByText(labels.statusCancelled)).not.toBeNull();
     expect(screen.queryByText(labels.statusPending)).toBeNull();
     cleanup();
@@ -112,8 +114,18 @@ describe('payment dialog actions', () => {
     show('pending');
     expect(screen.queryByText(labels.statusPending)).not.toBeNull();
     cleanup();
-    show('processing', { notCompleted: true });
+    show('processing', { reason: 'left' });
     expect(screen.queryByText(labels.statusPending)).not.toBeNull();
+  });
+
+  it('an error is never called a failed payment', () => {
+    show('error', { reason: 'unavailable' });
+    expect(screen.queryByText(labels.statusUnavailable)).not.toBeNull();
+    expect(screen.queryByText(labels.statusFailed)).toBeNull();
+    cleanup();
+    show('error');
+    expect(screen.queryByText(labels.statusUnverified)).not.toBeNull();
+    expect(screen.queryByText(labels.statusFailed)).toBeNull();
   });
 
   it('a payment that may still settle never offers cash', () => {

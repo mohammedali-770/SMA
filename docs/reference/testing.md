@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**378 TypeScript test files declaring 5375 test blocks, plus 132 SQL suites.**
+**378 TypeScript test files declaring 5376 test blocks, plus 132 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -197,7 +197,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-125 files, 1621 declared test blocks.
+125 files, 1622 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -245,7 +245,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/checkout/previewParity.test.ts` | 8 | checkout preview matches compute_order_snapshot (PG-31) |
 | `apps/mobile/src/features/checkout/previewTotals.test.ts` | 51 | lineTotal |
 | `apps/mobile/src/features/checkout/vatLabel.test.ts` | 8 | the checkout VAT label carries the configured rate |
-| `apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx` | 8 | payment dialog actions |
+| `apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx` | 9 | payment dialog actions |
 | `apps/mobile/src/features/checkout/webviewPolicy.test.ts` | 19 | decideNavigation — allow (Moyasar hosted page and 3-D Secure) |
 | `apps/mobile/src/features/menu/bannerFetchOwnership.test.ts` | 5 | banner fetch ownership |
 | `apps/mobile/src/features/menu/bannerRoute.test.ts` | 5 | bannerHref |

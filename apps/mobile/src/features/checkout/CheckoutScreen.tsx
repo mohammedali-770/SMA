@@ -74,7 +74,7 @@ import { LoyaltyChannelNote } from './view/LoyaltyChannelNote';
 import { LoyaltyToggle } from './view/LoyaltyToggle';
 import { OrderTypeRow } from './view/OrderTypeRow';
 import { PaymentMethodPicker } from './view/PaymentMethodPicker';
-import { PaymentStatusDialog, type PayState } from './view/PaymentStatusDialog';
+import { PaymentStatusDialog, type PayReason, type PayState } from './view/PaymentStatusDialog';
 import { CONTENT_MAX_WIDTH } from './view/layout';
 import { Section } from './view/Section';
 import { TotalsCard } from './view/TotalsCard';
@@ -205,7 +205,7 @@ export function CheckoutScreen() {
   // Online-payment flow overlay. null = not paying.
   // sessionId is the checkout-session flow: the order does not exist until
   // payment is verified server-side.
-  const [payFlow, setPayFlow] = useState<{ state: PayState; sessionId?: string; message?: string; notCompleted?: boolean } | null>(null);
+  const [payFlow, setPayFlow] = useState<{ state: PayState; sessionId?: string; message?: string; reason?: PayReason } | null>(null);
   const [payBusy, setPayBusy] = useState(false);
   // Only ONE payment run may be in flight at a time. Without this, a fast
   // double-tap on Continue, or a slow-network mount-recovery racing a manual
@@ -1048,7 +1048,7 @@ export function CheckoutScreen() {
           return;
         }
         reportTimeline('refused');
-        setPayFlow({ state: 'error', sessionId, message: t('payUnavailable') });
+        setPayFlow({ state: 'error', sessionId, message: t('payUnavailable'), reason: 'unavailable' });
         // NOT dropped blindly. This refusal is made before THIS call opens an
         // attempt, but the session may already hold an earlier one whose invoice
         // the customer paid, and with the gateway switched off the webhook
@@ -1140,7 +1140,7 @@ export function CheckoutScreen() {
       const shown = describeVerifyResult(res, { dismissed: opts?.dismissed });
       reportTimeline(shown.state);
       if (shown.terminal) void pending.clear();
-      setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey), notCompleted: shown.messageKey === 'payNotCompleted' });
+      setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey), reason: shown.messageKey === 'payNotCompleted' ? 'left' : undefined });
     } catch (e) {
       // Transient verify error — KEEP the persisted session so recovery can
       // resolve it on the next launch / checkout entry (never a new charge).
@@ -1187,7 +1187,7 @@ export function CheckoutScreen() {
         if (!res) { setPayFlow({ ...payFlow }); return; }
         const shown = describeVerifyResult(res, { dismissed: true });
         if (shown.terminal) void pending.clear();
-        setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey), notCompleted: shown.messageKey === 'payNotCompleted' });
+        setPayFlow({ state: shown.state, sessionId, message: t(shown.messageKey), reason: shown.messageKey === 'payNotCompleted' ? 'left' : undefined });
       })();
     }, nextCheckDelayMs(processingChecks.current));
     return () => { live = false; clearTimeout(timer); };
@@ -1476,7 +1476,7 @@ export function CheckoutScreen() {
         // `?? t('payFailed')` preserves the original fallback: a state that
         // somehow arrives without a message must not render an empty dialog.
         message={payFlow ? (payFlow.message ?? t('payFailed')) : null}
-        notCompleted={payFlow?.notCompleted}
+        reason={payFlow?.reason}
         busy={payBusy}
         labels={{
           title: t('payTitle'),
@@ -1490,11 +1490,13 @@ export function CheckoutScreen() {
           statusFailed: t('payStatusFailed'),
           statusCancelled: t('payStatusCancelled'),
           statusExpired: t('payStatusExpired'),
+          statusUnavailable: t('payStatusUnavailable'),
+          statusUnverified: t('payStatusUnverified'),
           useCash: t('payUseCash'),
           getHelp: t('payGetHelp'),
         }}
         onContinue={() => payFlow?.sessionId && void runOnlinePayment(payFlow.sessionId)}
-        onVerifyAgain={() => payFlow?.sessionId && void verifyPaymentSession(payFlow.sessionId, { dismissed: payFlow.notCompleted })}
+        onVerifyAgain={() => payFlow?.sessionId && void verifyPaymentSession(payFlow.sessionId, { dismissed: payFlow.reason === 'left' })}
         onResume={() => payFlow?.sessionId && void runOnlinePayment(payFlow.sessionId)}
         onRetryFresh={() => void retryFresh()}
         onClose={dismissPayFlow}

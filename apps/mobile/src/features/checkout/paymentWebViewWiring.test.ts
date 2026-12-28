@@ -48,7 +48,7 @@ describe('CheckoutScreen shows a verify result the way recovery reads it', () =>
   });
 
   it('keeps "not completed" through Check again', () => {
-    expect(screen).toContain('verifyPaymentSession(payFlow.sessionId, { dismissed: payFlow.notCompleted })');
+    expect(screen).toContain('verifyPaymentSession(payFlow.sessionId, { dismissed: payFlow.reason === \'left\' })');
   });
 
   it('places no order while an online run is in flight', () => {

@@ -264,6 +264,8 @@ export const STRINGS = {
     payStatusFailed: 'Failed',
     payStatusCancelled: 'Not completed',
     payStatusExpired: 'Expired',
+    payStatusUnavailable: 'Unavailable',
+    payStatusUnverified: 'Could not check',
     // In-app secure-payment WebView screen
     payScreenTitle: 'Secure Payment',
     payScreenLoading: 'Loading secure payment…',
@@ -679,6 +681,8 @@ export const STRINGS = {
     payStatusFailed: 'فشل',
     payStatusCancelled: 'لم يكتمل',
     payStatusExpired: 'منتهية',
+    payStatusUnavailable: 'غير متاح',
+    payStatusUnverified: 'تعذّر التحقق',
     // شاشة الدفع الآمن داخل التطبيق (WebView)
     payScreenTitle: 'الدفع الآمن',
     payScreenLoading: 'جارٍ تحميل صفحة الدفع الآمنة…',

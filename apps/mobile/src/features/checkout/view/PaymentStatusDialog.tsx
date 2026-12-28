@@ -47,6 +47,9 @@ import { makeStyles } from '../../../theme/makeStyles';
 /** Mirrors the PayState union in CheckoutScreen. */
 export type PayState = 'opening' | 'verifying' | 'processing' | 'pending' | 'failed' | 'cancelled' | 'expired' | 'error';
 
+/** `left`: `pending` after leaving the page unpaid. `unavailable`: `error` because card payment is off. */
+export type PayReason = 'left' | 'unavailable';
+
 export interface PaymentStatusLabels {
   title: string;
   opening: string;
@@ -60,6 +63,10 @@ export interface PaymentStatusLabels {
   statusFailed: string;
   statusCancelled: string;
   statusExpired: string;
+  /** Card payment is off right now. */
+  statusUnavailable: string;
+  /** Any other error: the outcome could not be checked. */
+  statusUnverified: string;
   /** "Pay in cash instead" — shown only with onUseCash, on terminal states. */
   useCash: string;
   /** "Help & support". */
@@ -76,7 +83,7 @@ const TERMINAL: PayState[] = ['failed', 'cancelled', 'expired'];
 export function PaymentStatusDialog({
   state,
   message,
-  notCompleted = false,
+  reason,
   busy,
   labels,
   onContinue,
@@ -90,8 +97,8 @@ export function PaymentStatusDialog({
   /** null closes the dialog. */
   state: PayState | null;
   message: string | null;
-  /** `pending` because the customer left the page without paying: the pill says so. */
-  notCompleted?: boolean;
+  /** Why the state was reached, where the pill can say more than the state does. */
+  reason?: PayReason;
   busy: boolean;
   labels: PaymentStatusLabels;
   onContinue: () => void;
@@ -118,7 +125,7 @@ export function PaymentStatusDialog({
       ) : (
         <>
           <View style={styles.pillRow}>
-            <StatusPill label={pillLabel(state, labels, notCompleted)} tone={pillTone(state)} />
+            <StatusPill label={pillLabel(state, labels, reason)} tone={pillTone(state)} />
           </View>
           <Text variant="body" align="center">{message ?? ''}</Text>
           <View style={styles.actions}>
@@ -159,14 +166,17 @@ function pillTone(state: PayState) {
   return 'neutral' as const;
 }
 
-function pillLabel(state: PayState, l: PaymentStatusLabels, notCompleted: boolean): string {
+function pillLabel(state: PayState, l: PaymentStatusLabels, reason?: PayReason): string {
   switch (state) {
     case 'processing': return l.statusPending;
     // Left without paying (owner, 2026-12-28): "Pending" above "was not
     // completed" read as money on its way.
-    case 'pending': return notCompleted ? l.statusCancelled : l.statusPending;
+    case 'pending': return reason === 'left' ? l.statusCancelled : l.statusPending;
     case 'cancelled': return l.statusCancelled;
     case 'expired': return l.statusExpired;
+    // Never "Failed" (owner, 2026-12-28): no card was refused here. Either card
+    // payment is off, or we could not reach the server to find out.
+    case 'error': return reason === 'unavailable' ? l.statusUnavailable : l.statusUnverified;
     default: return l.statusFailed;
   }
 }

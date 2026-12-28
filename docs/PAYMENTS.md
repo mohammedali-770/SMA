@@ -732,6 +732,9 @@ field.
 
 ### After a failed payment, and choosing the method (2026-11-19)
 
+An error is not labelled "Failed" (owner, 2026-12-28): it reads "Unavailable"
+when card payment is off, and "Could not check" otherwise.
+
 The dialog's actions depend on the state:
 
 - **Opening or verifying:** none, and Android back does nothing (owner,

@@ -169,7 +169,7 @@ function FixturePaymentDialog({ state }: { state: PayState }) {
     <PaymentStatusDialog
       state={state}
       message={message}
-      notCompleted={state === 'pending'}
+      reason={state === 'pending' ? 'left' : state === 'error' ? 'unavailable' : undefined}
       busy={false}
       labels={{
         title: t('payTitle'),
@@ -183,6 +183,8 @@ function FixturePaymentDialog({ state }: { state: PayState }) {
         statusFailed: t('payStatusFailed'),
         statusCancelled: t('payStatusCancelled'),
         statusExpired: t('payStatusExpired'),
+        statusUnavailable: t('payStatusUnavailable'),
+        statusUnverified: t('payStatusUnverified'),
         useCash: t('payUseCash'),
         getHelp: t('payGetHelp'),
       }}
