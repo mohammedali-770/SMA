@@ -89,10 +89,10 @@ export function HomeMenuScreen({
   useEffect(() => {
     if (
       !suppressInvalidRedirect &&
-      shouldForceSelection({ ready: orderCtx.ready, loading, error, valid: orderCtx.valid })
+      shouldForceSelection({ ready: orderCtx.ready, loading, error, valid: orderCtx.valid, browseOnly: orderCtx.browseOnly })
     )
       router.replace('/select');
-  }, [orderCtx.ready, orderCtx.valid, loading, error, suppressInvalidRedirect]);
+  }, [orderCtx.ready, orderCtx.valid, orderCtx.browseOnly, loading, error, suppressInvalidRedirect]);
 
   // Returning to the menu is the other moment stale availability shows up: the
   // customer may have been sitting on the cart or a product page while the
@@ -118,12 +118,13 @@ export function HomeMenuScreen({
         products,
         categories,
         branchId: selectedBranchId,
+        browseOnly: orderCtx.browseOnly,
         query: search,
         searchIndex,
         isOrderable,
         hasModifiers,
       }),
-    [products, categories, selectedBranchId, search, searchIndex, isOrderable, hasModifiers],
+    [products, categories, selectedBranchId, orderCtx.browseOnly, search, searchIndex, isOrderable, hasModifiers],
   );
   // `dispatch` has a stable identity, so this stays referentially stable — which
   // SectionList requires; changing it at runtime throws. The reducer, not this
@@ -327,7 +328,7 @@ export function HomeMenuScreen({
     <View style={styles.root}>
       <View style={[styles.topBar, { paddingTop: insets.top + space.s2 }]}>
         <Image source={require('../../../assets/logo-mark.png')} style={styles.mark} contentFit="contain" />
-        {orderCtx.context ? (
+        {orderCtx.context && !orderCtx.browseOnly ? (
           <Pressable
             style={[styles.context, rtlRow]}
             onPress={() => guardNavigation(() => router.push('/select'))}
@@ -404,14 +405,14 @@ export function HomeMenuScreen({
             fallbackTitle={pick("The menu didn't load", 'تعذّر تحميل القائمة')}
           />
         </>
-      ) : !orderCtx.valid ? (
+      ) : !orderCtx.valid && !orderCtx.browseOnly ? (
         <LoadingView label={t('loading')} />
       ) : (
         <>
-          {!branchOpen ? (
+          {orderCtx.browseOnly || !branchOpen ? (
             <View style={styles.closedNotice}>
               <Text variant="label" style={{ color: colors.dangerInk }}>
-                {t('branchClosedNotice')}
+                {t(orderCtx.browseOnly ? 'allBranchesClosedNotice' : 'branchClosedNotice')}
               </Text>
             </View>
           ) : null}

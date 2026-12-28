@@ -7959,6 +7959,18 @@ Owner request. What it does: `LAZYWAIT.md`, *Snoozed items*.
 
 The saving is requests, not money: about 1,000 a month of the plan's 100,000.
 
+## 99. Browse the menu while every branch is closed (2026-12-28)
+
+Owner report: with no branch open, a customer could not see the menu or use the app.
+What changed: `ORDER_CONFIRMATION_FLOW.md`, the order-type gate. App code only: no
+migration and no deploy of a function.
+
+1. **Merge the pull request:** your word. The web build at `/app` updates with it.
+2. **EAS build and store release:** your word, separately. Phones on version 1.0 keep the
+   old behaviour until they update; no server change can remove that pop-up from them.
+3. **Native read of the new Arabic:** «جميع الفروع مغلقة الآن» and «جميع الفروع مغلقة الآن.
+   تصفّح القائمة، واطلب عند فتح أحد الفروع.»
+
 ## 100. App notes for the release after 1.0 (2026-12-28)
 
 Five owner notes on version 1.0, in one pull request. Customers get the app half only in

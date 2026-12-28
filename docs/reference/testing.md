@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**374 TypeScript test files declaring 5339 test blocks, plus 131 SQL suites.**
+**375 TypeScript test files declaring 5349 test blocks, plus 131 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -196,7 +196,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-121 files, 1590 declared test blocks.
+122 files, 1600 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -247,7 +247,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/menu/bannerFetchOwnership.test.ts` | 5 | banner fetch ownership |
 | `apps/mobile/src/features/menu/bannerRoute.test.ts` | 5 | bannerHref |
 | `apps/mobile/src/features/menu/categoryFocus.test.ts` | 17 | categoryFocusReducer |
-| `apps/mobile/src/features/menu/menuSections.test.ts` | 27 | menuItemKey (branch-selection crash regression) |
+| `apps/mobile/src/features/menu/menuSections.test.ts` | 28 | menuItemKey (branch-selection crash regression) |
 | `apps/mobile/src/features/notifications/languageSyncWiring.test.ts` | 15 | syncDeviceLang sends the new language through register_push_device with the stored preferences |
 | `apps/mobile/src/features/notifications/notificationPolicy.test.ts` | 44 | resolveNotificationRoute (allow-listed internal routes ONLY) |
 | `apps/mobile/src/features/notifications/pushDeviceOwnership.test.ts` | 8 | cross-account token transfer (Codex P1 scenarios) |
@@ -255,10 +255,11 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/onboarding/firstRun.test.ts` | 19 | shouldRequestFirstRunPermissions |
 | `apps/mobile/src/features/onboarding/permissionPromptsWiring.test.ts` | 10 | location is asked only where it is used |
 | `apps/mobile/src/features/order/brandMarkPriority.test.ts` | 2 | first-screen brand marks load eagerly at high priority |
+| `apps/mobile/src/features/order/browseWhileClosedWiring.test.ts` | 4 | nothing holds the customer while no branch is open |
 | `apps/mobile/src/features/order/cartValidation.test.ts` | 21 | validateCartForBranch |
 | `apps/mobile/src/features/order/itemNote.test.ts` | 8 | makeCartItemId — the note is part of the identity |
 | `apps/mobile/src/features/order/locationDescription.test.ts` | 26 | checkDescription |
-| `apps/mobile/src/features/order/orderContext.test.ts` | 21 | isBranchOpen |
+| `apps/mobile/src/features/order/orderContext.test.ts` | 26 | isBranchOpen |
 | `apps/mobile/src/features/order/orderNote.test.ts` | 16 | checkOrderNote |
 | `apps/mobile/src/features/order/stackedTabsWiring.test.ts` | 4 | screens opened above another route go back to it |
 | `apps/mobile/src/features/order/variantSelection.test.ts` | 13 | makeCartItemId — the tier is part of the identity |
