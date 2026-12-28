@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**372 TypeScript test files declaring 5316 test blocks, plus 128 SQL suites.**
+**372 TypeScript test files declaring 5316 test blocks, plus 130 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -71,6 +71,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/checkout_session_address_fk_test.sql`
 - `supabase/tests/checkout_session_input_match_test.sql`
 - `supabase/tests/comp_members_test.sql`
+- `supabase/tests/complete_paid_orders_test.sql`
 - `supabase/tests/coupon_code_identity_guard_test.sql`
 - `supabase/tests/customer_push_device_counts_test.sql`
 - `supabase/tests/db_advisor_hardening_test.sql`
@@ -93,6 +94,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/lazywait_reap_test.sql`
 - `supabase/tests/lazywait_reap_without_worker_test.sql`
 - `supabase/tests/lazywait_requeue_test.sql`
+- `supabase/tests/lazywait_snooze_closed_pause_test.sql`
 - `supabase/tests/lazywait_snooze_sync_test.sql`
 - `supabase/tests/lazywait_snooze_webhook_test.sql`
 - `supabase/tests/lazywait_sync_health_summary_test.sql`

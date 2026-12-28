@@ -7855,8 +7855,8 @@ automatically". Rules: `BRANCH_ONBOARDING.md` §5. Each step is its own approval
 | --- | --- | --- |
 | 1 | Merge the pull request | done: #648, `aeabbc0` |
 | 2 | Apply `20261219120000`. It opens and closes branches as it lands | done 2026-12-27 10:46:45 UTC; no branch needed changing |
-| 3 | Check the next opening and closing times | open |
-| 4 | Merge the console's new hint under *Working hours* (it says orders are not blocked outside these hours). A merge deploys the console, so it follows step 2 | open |
+| 3 | Check the next opening and closing times | done 2026-12-27: 14:00 and 17:00 openings, 23:30 and 00:30 closings; Safwa closed at 03:00 on 2026-12-28 |
+| 4 | Merge the console's new hint under *Working hours* (it says orders are not blocked outside these hours). A merge deploys the console, so it follows step 2 | done: #649, `d681ff7` |
 
 To stop it: `select cron.unschedule('branch-hours-open-close');`. Branches then stay as
 they are until somebody opens or closes them.
@@ -7925,8 +7925,36 @@ the webhook are live.
 4. **Done 2026-12-27 16:26:03 UTC:** its secret saved in our console. Events signed with it
    were refused (401) before that and accepted from 16:26:11 UTC on; those were till
    orders, not app orders, so none was marked paid.
-5. **See the first app order paid through the webhook.** The owner chose to watch real
-   orders instead of placing a test (2026-12-27). Expect the order to show paid within
-   seconds and the phone to get "Payment received".
+5. **Done 2026-12-27 18:40 UTC:** SM-2026-000126 was the first app order paid through the
+   webhook, marked paid here about 3 seconds after the event.
 6. **Native read of the new Arabic message:** «تم استلام الدفع ✅» / «تم استلام دفعة طلبك.
    شكراً لاختيارك سبايسي ميل.» It joins the list in §35.
+
+## 96. Complete a paid order by itself after 45 or 90 minutes (2026-12-27)
+
+Owner decision, in the project chat: a pickup order completes 45 minutes after payment
+and a delivery order an hour and a half after it (2026-12-28).
+What it does and its rules: `LAZYWAIT.md`, *Completing a paid order*.
+
+1. **Merge the pull request:** your word.
+2. **Apply `20261221120000_complete_paid_orders`:** your word, naming it by version. It
+   starts working at once: within 5 minutes the paid orders already waiting become
+   completed, with no message to their customers. No deploy and no app update.
+3. **Check:** the orders show completed in the console, and the job
+   `complete-paid-orders` reports success.
+
+To stop it: `select cron.unschedule('complete-paid-orders');`. Orders then wait for staff
+again. No rating, survey or thank-you message follows: the owner rejected that change
+(PR #660) on 2026-12-28.
+
+## 98. No snooze checks while every branch is closed (2026-12-28)
+
+Owner request. What it does: `LAZYWAIT.md`, *Snoozed items*.
+
+1. **Merge the pull request:** your word.
+2. **Apply `20261223120000_lazywait_snooze_closed_pause`:** your word, naming it by version.
+   No deploy and no app update follow.
+3. **Check:** no `lazywait-snooze-sync` run between the last closing and 5 minutes before
+   the first opening, and one at that point (11:55 with the hours of 2026-12-28).
+
+The saving is requests, not money: about 1,000 a month of the plan's 100,000.
