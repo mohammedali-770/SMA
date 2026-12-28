@@ -40,17 +40,24 @@ Other documents:
 ## 1. Live state, read-only, 2026-11-11
 
 > **Updated 2026-12-28, the newest read: Moyasar is connected in LIVE mode and
-> online payment is still OFF.** The owner saved the live keys (06:05 UTC) and
+> online payment is ON (read 06:20 UTC).** The owner saved the live keys (06:05 UTC) and
 > Test connection answered "Moyasar accepted the live key. Connection OK." So
 > no fixed-IP proxy service was bought (the owner reports the account needs no
-> Allowed IPs list; whether `MOYASAR_PROXY_URL` is set was not read). A live
-> refund is not proven yet. The live webhook is Active in
+> Allowed IPs list; whether `MOYASAR_PROXY_URL` is set was not read). Two
+> live 1 SAR mada payments were confirmed and each was refunded automatically
+> after the order was cancelled. The live webhook is Active in
 > Moyasar and its first event was accepted (06:09 UTC). The four customer
 > documents now name Moyasar and card payment. The live account is shared with
 > the Lazywait App: do not regenerate its key, and do not save an Allowed IPs
 > list, without telling Lazywait first. The owner's screenshots show mada, Visa,
-> Mastercard, Apple Pay and Samsung Pay payments on it. What remains before
-> customers can pay by card is `OWNER_ACTIONS.md` §103.
+> Mastercard, Apple Pay and Samsung Pay payments on it. What remains is
+> in `OWNER_ACTIONS.md` §103.
+>
+> **Reading webhook refusals.** Moyasar sends every event to every webhook on the
+> account. A `secret token mismatch` row in `integration_sync_logs` can come from
+> an old webhook that also points here, and an accepted payment event writes no
+> row there. Read the status codes in `function_edge_logs` before concluding
+> that the live webhook is broken.
 >
 > **Updated 2026-12-16, read live 04:52 UTC (read-only): `app_settings.online_payment_enabled`
 > is `true`, and the four customer documents are unchanged and say cash

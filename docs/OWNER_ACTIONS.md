@@ -8077,13 +8077,13 @@ This continues §47 and replaces its open steps 47.10 to 47.15.
 | --- | --- | --- | --- |
 | 1 | Live keys saved, payment row in `live` mode and enabled | owner | done 2026-12-28 06:05 UTC; Test connection answered "Connection OK" |
 | 2 | Fixed-IP proxy (47.10 to 47.12) | nobody | not bought: the live key was accepted, and the owner reports the account needs no Allowed IPs list. Whether `MOYASAR_PROXY_URL` is set was not read |
-| 3 | Live webhook, with its password saved in the console | owner | done; Active in Moyasar, first event accepted 06:09:38 UTC |
+| 3 | Live webhook, with its password saved in the console | owner | done; first event accepted 06:09:38 UTC. Replaced at 06:28 UTC by a new webhook with a new password, which accepted a real payment at 06:30:44. The refusals logged that morning came from an older webhook pointing here, not from the live one (`PAYMENTS.md` §1). The owner deleted the old ones at 06:36 UTC; not yet confirmed by a later event |
 | 4 | Publish `payment_policy` 2.1, `cancellation_refund_policy` 2.1, `terms_conditions` 2.1 and `privacy_policy` 2.4, both languages, effective 2026-12-28 | Claude, on the owner's choice "Publish as written" | done; each row reads back identical to the approved text, the other five rows unchanged |
-| 5 | Rebuild the public legal page: merge this record with the line `Vercel-Build: force` | owner's word | open; check `/privacy` with scripts removed |
-| 6 | Delete `PAYMENT_ALLOW_TEST_CHECKOUT` and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` in Supabase, Edge Functions, Secrets | owner | open; must be done before step 7 |
-| 7 | Turn Online Payment on at a quiet time | owner, in the console | open |
-| 8 | One small real payment from the owner's phone: order paid, on the kitchen ticket, one `payment_records` row | owner pays, Claude checks | open |
-| 9 | Cancel that order in the console and see the automatic refund reach Refunded. Do not also refund it by hand | owner cancels, Claude checks | open; do it before the order completes itself, 45 minutes after payment for pickup |
+| 5 | Rebuild the public legal page: merge this record with the line `Vercel-Build: force` | owner's word | done 2026-12-28 (#672); `/privacy` shows the 28 December 2026 text |
+| 6 | Delete `PAYMENT_ALLOW_TEST_CHECKOUT` and `PAYMENT_TEST_CHECKOUT_CUSTOMER_IDS` in Supabase, Edge Functions, Secrets | owner | done, by the owner's word 06:17 UTC; not readable from here |
+| 7 | Turn Online Payment on at a quiet time | owner, in the console | done; read back on at 06:20:27 UTC. On the owner's card choice "Keep it on" (06:36 UTC) it stays on when branches open; the store answers (step 10) follow right after instead of before |
+| 8 | One small real payment from the owner's phone: order paid, on the kitchen ticket, one `payment_records` row | owner pays, Claude checks | done: `SM-2026-000127` (06:21 UTC) and `SM-2026-000128` (06:30 UTC), 1 SAR each by mada at the test branch, both paid and synced to Lazywait. How the printed ticket shows the payment was not checked |
+| 9 | Cancel that order in the console and see the automatic refund reach Refunded. Do not also refund it by hand | owner cancels, Claude checks | done: both refunded in full on the first attempt, at 06:25:04 and 06:35:03 UTC |
 | 10 | App Store and Play payment answers, then the listing's cash-only text | owner | open |
 
 If the refund in step 9 does not finish, turn Online Payment off and use the
