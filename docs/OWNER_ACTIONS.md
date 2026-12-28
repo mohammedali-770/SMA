@@ -8018,9 +8018,11 @@ export. It counts completed orders at the line price, VAT included, before coupo
 discounts. An item counts when the customer added it from the strip, directly or through the
 product page the strip opened.
 
-1. **Merge the pull request:** your word. The console and the web app at `/app` update with it.
-2. **Apply `20261224120000_suggestion_sales`:** your word, naming it by version. Until then
-   this one report says it could not load. No deploy follows.
-3. **EAS build:** phones start recording with the next app release.
-4. **Check:** order an item from the strip in the new version, complete the order, and see it
+1. **Merge the database file** (its own pull request): your word. Nothing changes yet.
+2. **Apply `20261224120000_suggestion_sales`:** your word, naming it by version. No deploy
+   follows.
+3. **Merge the app and console change** (#665): your word, and only after step 2, because a
+   merge updates the console and the web app at `/app`, and both call what step 2 adds.
+4. **EAS build:** phones start recording with the next app release.
+5. **Check:** order an item from the strip in the new version, complete the order, and see it
    in the report.
