@@ -63,8 +63,8 @@ export function CartScreen() {
   // group nor an unchosen tier can be added cheaper than the card shows.
   const onSuggestionPress = (id: string) => {
     const s = suggestions.find((x) => x.product.id === id); if (!s) return;
-    if (s.addability === 'configure') router.push({ pathname: '/product/[id]', params: { id: s.product.id } });
-    else cart.addItem(s.product, {}, 1);
+    if (s.addability === 'configure') router.push({ pathname: '/product/[id]', params: { id: s.product.id, suggested: '1' } });
+    else cart.addItem(s.product, {}, 1, null, null, true);
   };
   if (cart.items.length === 0) return <View style={styles.root}><Header title={t('myCart')} showBack safeTop /><EmptyView icon={<BagIcon size={48} />} title={t('emptyCartTitle')} subtitle={t('emptyCartSub')} actionLabel={t('browseMenu')} onAction={() => router.dismissTo('/(tabs)')} /></View>;
   return (

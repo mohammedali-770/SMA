@@ -35,6 +35,7 @@ vi.mock('../../context/AppContext', () => ({
 // console no longer holds every order ever placed. Both feeds are mocked here.
 const listForRangeMock = vi.fn();
 const statsMock = vi.fn();
+const suggestionSalesMock = vi.fn();
 vi.mock('../../lib/api', async (importOriginal) => ({
   // Only the two feeds are stubbed. `isMissingFunctionError` is kept REAL,
   // because one of the cases below asserts on how it classifies a PostgREST
@@ -44,6 +45,8 @@ vi.mock('../../lib/api', async (importOriginal) => ({
     listForRange: (from: string, to: string, branchId: string | null) =>
       listForRangeMock(from, to, branchId),
     stats: () => statsMock(),
+    suggestionSales: (from: string, to: string, branchId: string | null) =>
+      suggestionSalesMock(from, to, branchId),
   },
 }));
 
@@ -274,6 +277,35 @@ describe('CSV export — the byte-order mark Excel needs to read Arabic', () => 
     const bytes = await csv.bytes();
     expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
     expect(new TextDecoder().decode(bytes).split('\n')[1]).toBe('العليا,1,110.00,10.00,110.00,0.00');
+  });
+});
+
+describe('the "You might also like" report', () => {
+  const pick = () => fireEvent.change(screen.getByLabelText('Reporting Metric'), { target: { value: 'suggestion_sales' } });
+
+  it('asks for the shown window, shows the total and exports the items', async () => {
+    suggestionSalesMock.mockResolvedValue({
+      order_count: 3, quantity: 4, revenue: 48.5,
+      products: [{ product_id: 'p1', name_en: 'Twister', name_ar: 'تويستر', quantity: 4, revenue: 48.5 }],
+    });
+    const csv = captureCsv();
+    await renderReports();
+    expect(suggestionSalesMock).not.toHaveBeenCalled();
+    pick();
+    await screen.findByText('Twister');
+    const window = listForRangeMock.mock.calls.at(-1);
+    expect(suggestionSalesMock).toHaveBeenCalledWith(window?.[0], window?.[1], null);
+    expect(screen.getByText(/Orders: 3 · Items: 4/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Export Active Audit CSV/i }));
+    expect(csv.text()).toBe('Product,Quantity Sold,Total Revenue (SAR)\nTwister,4,48.50');
+  });
+
+  it('says so and blocks the export when the feed fails, rather than showing zero', async () => {
+    suggestionSalesMock.mockRejectedValue(new Error('boom'));
+    await renderReports();
+    pick();
+    await screen.findByText(/Could not load these sales: boom/);
+    expect(screen.getByRole('button', { name: /Export Active Audit CSV/i }).hasAttribute('disabled')).toBe(true);
   });
 });
 

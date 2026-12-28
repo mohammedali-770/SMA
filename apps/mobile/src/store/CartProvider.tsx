@@ -16,7 +16,8 @@ export interface CartValue {
   items: CartItem[]; count: number; subtotal: number; idempotencyKey: string;
   /** The persisted cart has been read. Clearing before that would be undone by the read. */
   hydrated: boolean;
-  addItem: (product: Product, selected: { [groupId: string]: Modifier[] }, quantity: number, note?: string | null, variant?: ProductVariant | null) => void;
+  /** `suggested`: the customer chose it from the "You might also like" strip. */
+  addItem: (product: Product, selected: { [groupId: string]: Modifier[] }, quantity: number, note?: string | null, variant?: ProductVariant | null, suggested?: boolean) => void;
   updateItem: (cartItemId: string, product: Product, selected: { [groupId: string]: Modifier[] }, quantity: number, note?: string | null, variant?: ProductVariant | null) => void;
   incrementLine: (cartItemId: string) => void; decrementLine: (cartItemId: string) => void;
   removeLine: (cartItemId: string) => void; clear: () => void;
@@ -72,7 +73,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   }, [hydrationDone, products, modifierGroupsById]);
 
-  const addItem = useCallback((product: Product, selected: { [groupId: string]: Modifier[] }, quantity: number, note?: string | null, variant?: ProductVariant | null) => {
+  const addItem = useCallback((product: Product, selected: { [groupId: string]: Modifier[] }, quantity: number, note?: string | null, variant?: ProductVariant | null, suggested?: boolean) => {
     // Every add in the app funnels through here — menu one-tap, product page and
     // the cart suggestion strip — so this is the one place the on-device
     // suggestion model can learn from. Fire-and-forget and fully swallowed: it
@@ -92,7 +93,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const existing = prev.find((it) => it.cartItemId === cartItemId);
       // Capped at MAX_LINE_QUANTITY: the database refuses a longer line.
       return existing ? prev.map((it) => it.cartItemId === cartItemId ? { ...it, quantity: mergeQuantities(it.quantity, quantity) } : it)
-        : [...prev, { cartItemId, product, variant: tier ?? undefined, selectedModifiers: selected, quantity: clampQuantity(quantity), unitPrice, note: trimmedNote }];
+        : [...prev, { cartItemId, product, variant: tier ?? undefined, selectedModifiers: selected, quantity: clampQuantity(quantity), unitPrice, note: trimmedNote, ...(suggested ? { suggested: true } : {}) }];
     });
   }, []);
 
@@ -107,7 +108,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (newId !== oldId && prev.some((it) => it.cartItemId === newId)) {
         return prev.filter((it) => it.cartItemId !== oldId).map((it) => it.cartItemId === newId ? { ...it, quantity: mergeQuantities(it.quantity, quantity) } : it);
       }
-      return prev.map((it) => it.cartItemId === oldId ? { cartItemId: newId, product, variant: tier ?? undefined, selectedModifiers: selected, quantity: clampQuantity(quantity), unitPrice, note: trimmedNote } : it);
+      return prev.map((it) => it.cartItemId === oldId ? { cartItemId: newId, product, variant: tier ?? undefined, selectedModifiers: selected, quantity: clampQuantity(quantity), unitPrice, note: trimmedNote, ...(it.suggested ? { suggested: true } : {}) } : it);
     });
   }, []);
 

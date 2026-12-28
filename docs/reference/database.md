@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **191**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261223120000_lazywait_snooze_closed_pause.sql`.
+Migration files in the repository: **192**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261224120000_suggestion_sales.sql`.
 
 ## Tables
 
@@ -79,6 +79,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `order_items` | `20260707120500_orders.sql` | 2 | 2 |
 | `order_refunds` | `20260724120000_order_confirmation_state_machine.sql` | 1 | 1 |
 | `order_status_audit` | `20261007120000_audit_trail.sql` | 0 | 1 |
+| `order_suggestion_lines` | `20261224120000_suggestion_sales.sql` | 0 | **none declared** |
 | `orders` | `20260707120500_orders.sql` | 8 | 2 |
 | `otp_challenges` | `20260710140000_whatsapp_otp.sql` | 1 | **none declared** |
 | `otp_send_reservations` | `20260831130000_otp_login_rate_limit.sql` | 0 | **none declared** |
@@ -134,6 +135,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `admin_set_order_status` | 5 | `20261208120000_order_give_up_returns.sql` |
 | `admin_set_staff_branch` | 1 | `20260820100500_ops_branch_scoping.sql` |
 | `admin_set_user_role` | 1 | `20260810140000_staff_role_administration.sql` |
+| `admin_suggestion_sales` | 1 | `20261224120000_suggestion_sales.sql` |
 | `admin_update_delivery_area` | 1 | `20260820120500_branch_delivery_rpcs.sql` |
 | `admin_upsert_branch_reference` | 1 | `20260917120000_branch_reference_entries.sql` |
 | `admin_upsert_branch_working_hours` | 1 | `20260820120500_branch_delivery_rpcs.sql` |
@@ -324,6 +326,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `reap_stale_lazywait_syncs` | 2 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
 | `record_admin_action` | 1 | `20261007120000_audit_trail.sql` |
 | `record_lazywait_sync` | 3 | `20260721130000_lazywait_synced_ref_guard.sql` |
+| `record_order_suggestions` | 1 | `20261224120000_suggestion_sales.sql` |
 | `record_order_sync` | 1 | `20260707121300_payments_and_sync.sql` |
 | `record_pos_payment` | 1 | `20261220120000_pos_payment_status.sql` |
 | `record_whatsapp_message` | 1 | `20260710140000_whatsapp_otp.sql` |
