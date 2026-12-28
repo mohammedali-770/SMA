@@ -1011,7 +1011,7 @@ describe('the app drops a saved session only when nothing can be paid on it', ()
 
   it('otherwise asks payment-verify instead of clearing blindly', () => {
     const rest = refused.slice(
-      refused.indexOf("setPayFlow({ state: 'error', sessionId, message: t('payUnavailable') });"),
+      refused.indexOf("setPayFlow({ state: 'error', sessionId, message: t('payUnavailable'), reason: 'unavailable' });"),
     );
     expect(rest).toContain('void settleRefusedSession();');
     expect(rest).not.toContain('clearPendingSession');

@@ -654,7 +654,7 @@ twice.
 | `payment-verify` answers | App shows | Session |
 | --- | --- | --- |
 | `paid` (with order id) | the receipt | cleared |
-| `pending` | "Payment is still pending." (or "Payment was not completed. You can continue or try again." after the customer closed the page) | kept |
+| `pending` | "Payment is still pending." (or "Payment was not completed. You can continue or try again.", labelled "Not completed", after the customer closed the page; Check again keeps that wording) | kept |
 | `pending` with `processing: true`, or `paid` without an order id yet | "Your payment is being processed. Please don't pay again…", checked again by itself; no way to pay | kept |
 | `failed` | the server's message, for example "Your payment was declined…" | cleared |
 | `cancelled` | "Payment was not completed." | cleared |
@@ -732,8 +732,18 @@ field.
 
 ### After a failed payment, and choosing the method (2026-11-19)
 
+An error is not labelled "Failed" (owner, 2026-12-28): it reads "Unavailable"
+when card payment is off, and "Could not check" otherwise.
+
 The dialog's actions depend on the state:
 
+- **Opening or verifying:** none, and Android back does nothing (owner,
+  2026-12-28: a Cancel there invites leaving in the middle of a payment). Before
+  that a customer who cancelled while the page was being prepared could still
+  have it open over them a moment later. The app waits 30 s for each call
+  (`PAYMENT_CALL_TIMEOUT_MS`, `paymentCallTimeout.ts`), then shows the error state
+  with Try again, Contact support and Close. It keeps the saved checkout, so Try
+  again reuses the same invoice, and a late answer is dropped.
 - **`failed`, `cancelled` or `expired`:** Try again, **Pay in cash instead**
   (only while cash is offered), Contact support and Close.
 - **`processing`:** Check again, Contact support and Close. Nothing that pays.
@@ -1038,6 +1048,19 @@ JavaScript, and keeps `setSupportMultipleWindows={false}`.
 the screen shows the load-error message with Try again and Close. Measured first
 paints take about 1–2 s. A page that paints after the timeout replaces the
 message. Try again restarts the wait.
+
+**Leaving asks first (owner, 2026-12-28).** Close and Android back open a
+question, "Leave before the payment is complete?", with Continue payment and
+Leave. The page keeps running behind it, so a payment that completes meanwhile
+still hands back to checkout. Leave settles as before: the server verify decides.
+When the page did not load, Close leaves at once.
+
+**The loading picture (owner, 2026-12-28).** While the page is prepared, loads,
+or the payment is verified, `PaymentMotion` shows the mascot tapping a bank card
+whose padlock snaps shut. It never shows a tick or a success colour, because
+nothing is known to be paid yet. With Reduce Motion on it is still. The
+screen a customer lands on when the return link is opened from outside the app
+(`app/payment/return.tsx`) shows the same picture.
 
 **The amount is not repeated in our header.** `payment-initiate` does not
 return it, and the checkout screen's figure is a preview. Moyasar's page shows
