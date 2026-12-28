@@ -44,6 +44,21 @@ describe('link construction (only tel:/mailto:/https://wa.me allowed)', () => {
     expect(whatsappLink('+966 55 123 4567')).toBe('https://wa.me/966551234567'); // separators ok
     expect(normalizeSaudiMobile('0551234567')).toBe('966551234567');
   });
+  it('wa.me accepts a Saudi unified 9200 number, which WhatsApp Business can use', () => {
+    const chat = 'https://wa.me/966920031495';
+    expect(whatsappLink('920031495')).toBe(chat); // the published support number, as saved in the console
+    expect(whatsappLink('9200 31495')).toBe(chat);
+    expect(whatsappLink('+966920031495')).toBe(chat);
+    expect(whatsappLink('00966920031495')).toBe(chat);
+    expect(whatsappLink('966920031495')).toBe(chat);
+    expect(whatsappLink('0920031495')).toBeNull(); // no trunk 0 on a 9200 number
+    expect(whatsappLink('92003149')).toBeNull(); // too short
+    expect(whatsappLink('9200314950')).toBeNull(); // too long
+    expect(whatsappLink('+920031495')).toBeNull(); // +92 is Pakistan
+    expect(whatsappLink('800123456')).toBeNull(); // toll-free
+    const [row] = visibleSupportChannels(settings({ phoneEnabled: false, emailEnabled: false, whatsapp: '920031495' }));
+    expect(row).toEqual({ kind: 'whatsapp', display: '+966920031495', url: chat });
+  });
   it('wa.me hides invalid lengths, landlines, and unsupported international numbers', () => {
     expect(whatsappLink('12345')).toBeNull();            // invalid length
     expect(whatsappLink('05512345')).toBeNull();         // too short
