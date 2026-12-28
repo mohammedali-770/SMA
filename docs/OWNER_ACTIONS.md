@@ -7935,9 +7935,9 @@ the webhook are live.
 
 Owner request. What it does: `LAZYWAIT.md`, *Snoozed items*.
 
-1. **Merge the pull request:** your word.
-2. **Apply `20261223120000_lazywait_snooze_closed_pause`:** your word, naming it by version.
-   No deploy and no app update follow.
+1. ✅ **Merge the pull request:** #661, merged 2026-12-28 as `d976a93`.
+2. ✅ **Apply `20261223120000_lazywait_snooze_closed_pause`:** applied 2026-12-28 04:43:06 UTC
+   on your card choice. No deploy and no app update followed.
 3. **Check:** no `lazywait-snooze-sync` run between the last closing and 5 minutes before
    the first opening, and one at that point (11:55 with the hours of 2026-12-28).
 
