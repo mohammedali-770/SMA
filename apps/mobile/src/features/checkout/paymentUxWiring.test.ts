@@ -71,10 +71,14 @@ describe('the payment page never leaves the customer on a spinner', () => {
 });
 
 describe('remembered payment method', () => {
-  it('is applied once, through rememberedPreselection, never over a choice already made', () => {
-    expect(screen).toContain('rememberedPreselection(payment, rememberedMethod, Platform.OS)');
+  it('is applied once, through initialPreselection, never over a choice already made', () => {
+    expect(screen).toContain('initialPreselection(payment, rememberedMethod, Platform.OS)');
     expect(screen).toContain('setPaymentMethod((prev) => prev ?? preselect)');
     expect(screen).toContain('rememberAppliedRef.current = true');
+  });
+
+  it('waits until this account\'s memory has been read, so a cash customer is not moved to online', () => {
+    expect(screen).toContain('if (rememberAppliedRef.current || !userId || rememberedFor !== userId) return;');
   });
 
   it('is saved per account when the customer places an order', () => {

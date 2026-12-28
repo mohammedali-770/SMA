@@ -481,7 +481,16 @@ Card payment was read on 2026-11-24, so this answer is due for the owner's
 re-decision in the section below (audit item 21, `OWNER_ACTIONS.md` §65); it is not
 decided here.**
 
-### Card payment through Moyasar — OWNER DECISION DUE (online payment was read on 2026-11-24)
+### Card payment through Moyasar — DECIDED and PUBLISHED 2026-12-28
+
+**Published in App Store Connect on 2026-12-28, at the owner's request:
+Financial Info → Payment Info: yes**, used for App Functionality only, linked to
+the user's identity, not used for tracking. The twelve data types declared before
+are unchanged, so the label now has thirteen. This replaces "Financial Info: NO"
+above. The version 1.0 description is locked, so its payment wording changes with
+the next app version.
+
+The text below is the reasoning from before the decision, kept as history.
 
 **Added 2026-11-12. The answers above are not changed here.** They were true while
 online payment was off, which it was on 2026-11-11 (read-only). **Read live 2026-11-24 it is on (`online_payment_enabled` is `true`), so the condition now fails and the re-decision below is due (`OWNER_ACTIONS.md` §65).** On 2026-11-11 the

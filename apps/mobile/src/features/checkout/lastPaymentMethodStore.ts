@@ -1,7 +1,7 @@
 /**
  * The customer's own last payment choice, kept on this device per account.
  *
- * Read by CheckoutScreen through `rememberedPreselection` (lib/payment.ts),
+ * Read by CheckoutScreen through `initialPreselection` (lib/payment.ts),
  * which preselects ONLY a remembered online choice. Keyed by user id so a
  * second account on a shared phone never inherits the first one's choice.
  * Fails soft: a storage error reads as nothing remembered and a failed write

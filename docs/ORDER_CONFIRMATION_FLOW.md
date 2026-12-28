@@ -2752,7 +2752,9 @@ nothing is auto-selected. Full reasoning: `docs/PAYMENT_POSTPONEMENT.md` §11.
 
 What this changes on the checkout screen:
 
-- **The picker starts empty** *(for a first-time customer; corrected
+- **The picker starts empty** *(amended 2026-12-28: when the admin default is
+  Online, online is preselected unless the customer last chose cash,
+  `initialPreselection`; for a first-time customer; corrected
   2026-11-26: a returning customer's own last choice is preselected when it was
   ONLINE and online is offered, `rememberedPreselection` in
   `apps/mobile/src/lib/payment.ts`; cash is never preselected, see

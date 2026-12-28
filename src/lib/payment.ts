@@ -26,7 +26,8 @@ export interface PaymentMethodSettings {
   /**
    * The admin-configured default. Kept because it mirrors
    * `app_settings.default_payment_method`, which `place_order` reads when a
-   * caller submits no method. NO helper here preselects from it: see the header.
+   * caller submits no method. The mobile app
+   * preselects online from it (2026-12-28); no helper here does.
    */
   defaultMethod: PaymentMethod | null;
   outageMode: boolean;
