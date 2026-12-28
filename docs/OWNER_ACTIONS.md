@@ -7950,9 +7950,9 @@ again. No rating, survey or thank-you message follows: the owner rejected that c
 
 Owner request. What it does: `LAZYWAIT.md`, *Snoozed items*.
 
-1. **Merge the pull request:** your word.
-2. **Apply `20261223120000_lazywait_snooze_closed_pause`:** your word, naming it by version.
-   No deploy and no app update follow.
+1. **Done 2026-12-28:** merged.
+2. **Done 2026-12-28 04:43:06 UTC:** `20261223120000` applied (live `20261228044306`). No
+   deploy and no app update follow.
 3. **Check:** no `lazywait-snooze-sync` run between the last closing and 5 minutes before
    the first opening, and one at that point (11:55 with the hours of 2026-12-28).
 
@@ -8017,11 +8017,10 @@ export. It counts completed orders at the line price, VAT included, before coupo
 discounts. An item counts when the customer added it from the strip, directly or through the
 product page the strip opened.
 
-1. **Merge the database file** (its own pull request): your word. Nothing changes yet.
-2. **Apply `20261224120000_suggestion_sales`:** your word, naming it by version. No deploy
-   follows.
-3. **Merge the app and console change** (#665): your word, and only after step 2, because a
-   merge updates the console and the web app at `/app`, and both call what step 2 adds.
+1. **Done 2026-12-28:** the database file, #666, merged as `715d456`.
+2. **Done 2026-12-28 05:33:46 UTC, on the owner's card choice naming it by version:**
+   `20261224120000` applied (live `20261228053346`). No deploy follows.
+3. **Done 2026-12-28:** the app and console change, #665, merged as `00b4227` after step 2.
 4. **EAS build:** phones start recording with the next app release.
 5. **Check:** order an item from the strip in the new version, complete the order, and see it
    in the report.
