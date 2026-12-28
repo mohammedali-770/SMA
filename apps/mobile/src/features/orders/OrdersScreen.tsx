@@ -179,7 +179,8 @@ const useStyles = makeStyles(() => ({
     paddingBottom: space.s2,
     alignItems: 'center' as const,
   },
-  filterScroller: { flexGrow: 0, maxHeight: 56 },
+  // A ScrollView shrinks by default: a full list squeezed the chips and cut their tops off.
+  filterScroller: { flexGrow: 0, flexShrink: 0, maxHeight: 56 },
   filters: {
     paddingHorizontal: space.s4,
     paddingBottom: space.s3,
