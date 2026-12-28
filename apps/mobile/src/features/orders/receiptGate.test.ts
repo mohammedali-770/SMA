@@ -53,8 +53,8 @@ describe('the receipt screen is wired to the gate', () => {
     expect(screen).not.toMatch(/showFullReceipt|RECEIPT_WAIT_FOR_NUMBER_MS|holdForNumber/);
   });
 
-  it('marks a card order as paid in the window, and offers My Orders when slow', () => {
-    expect(screen).toContain("paid={order.paymentStatus === 'paid' && order.paymentMethod === 'online'}");
+  it('marks a card order as paid in the window, but not a free one, and offers My Orders when slow', () => {
+    expect(screen).toContain("paid={order.paymentStatus === 'paid' && order.paymentMethod === 'online' && order.total > 0}");
     expect(screen).toContain("onViewOrders={() => leave('/(tabs)/orders')}");
   });
 

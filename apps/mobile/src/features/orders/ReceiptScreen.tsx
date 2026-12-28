@@ -206,7 +206,8 @@ export function ReceiptScreen({ orderId }: { orderId: string }) {
         <ErrorView message={error ?? t('somethingWentWrong')} onRetry={load} retryLabel={t('retry')} icon={<AlertIcon />} />
       ) : waiting ? (
         <OrderWaitingView
-          paid={order.paymentStatus === 'paid' && order.paymentMethod === 'online'}
+          // A free order is marked paid too, but nobody paid anything.
+          paid={order.paymentStatus === 'paid' && order.paymentMethod === 'online' && order.total > 0}
           onViewOrders={() => leave('/(tabs)/orders')}
         />
       ) : (
