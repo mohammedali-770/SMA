@@ -10,6 +10,18 @@ text and nothing else.
 >
 > **Flagged 2026-11-26: do not paste the "Payment" lines (full descriptions, both languages, and the release notes) while online payment is on.** The file's own reading (below) is that card payment is on, and read live 2026-11-24 `app_settings.online_payment_enabled` is `true`, so C-CASH is false. The text blocks are unchanged and are the owner's to rewrite; other claims the text makes that no longer match the app are listed, per sentence, in [`../legal/DRAFTS_STATE_REVIEW_20261126.md`](../legal/DRAFTS_STATE_REVIEW_20261126.md).
 >
+> **2026-12-28: the text on Google Play is not the text below.** Play holds a
+> shorter, Arabic-only listing (861 characters before this change), read from the
+> console that day. Two changes to it were sent for review on the owner's word,
+> after they read the Arabic; nothing else in it changed:
+>
+> - short description: «اطلب وجبتك من سبايسي ميل: استلام أو توصيل، وادفع نقدًا أو بالبطاقة.»
+>   (it ended «ودفع نقدي عند الاستلام.»);
+> - a second bullet under «الدفع»: «أو إلكترونيًا داخل التطبيق ببطاقة مدى أو Visa أو Mastercard، عبر صفحة Moyasar الآمنة.»
+>
+> If card payment is switched off again, take both out. Read the console before
+> pasting anything from this file over it.
+>
 > **The Arabic is engineering-drafted and has not had a native read.** The default
 > listing language is Arabic, so it is the version most customers see. Read it
 > before pasting.
