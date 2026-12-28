@@ -8150,10 +8150,10 @@ screens (#674, `PAYMENTS.md`).
 Owner's card choice, 2026-12-28: "Yes, fix both", after two free orders took 21 and
 46 seconds to reach the branch.
 
-1. **Merge** the pull request. The wording fix (no "Payment received" on a free
+1. ~~Merge~~ **Done 2026-12-28 (#676).** The wording fix (no "Payment received" on a free
    order) reaches phones with the next app build.
-2. **Apply `20261226120000_free_order_instant_pos_send`,** by version, on its own
-   approval. No deploy. It works with the app customers have now.
+2. ~~Apply `20261226120000_free_order_instant_pos_send`~~ **Done 2026-12-28 10:22 UTC**
+   (ledger row 156). No deploy. It works with the app customers have now.
 3. **Check with the next free order placed with card chosen:** it should reach
    Lazywait in about 5 seconds (`synced_at` minus `created_at`).
 

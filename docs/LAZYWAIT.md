@@ -883,7 +883,7 @@ bounded by an ~11 s timeout, so the confirmation screen can show the branch
 number immediately. The once-a-minute cron is the *backstop*, not the primary
 path.
 
-**Free orders with card payment (2026-12-28, `20261226120000`, live once applied).** Such
+**Free orders with card payment (2026-12-28, `20261226120000`, live since 10:22 UTC).** Such
 an order has nothing to pay, so `begin_checkout_session` creates it itself and neither
 `order-intake` nor a payment function runs: it waited for the cron. Measured that day:
 SM-2026-000129 took 21 s and SM-2026-000130 took 46 s, against 4 to 6 s for the 9 orders
