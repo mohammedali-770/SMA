@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `admin-web` | staff/admin Vite application at `/` | `@sentry/react` browser SDK |
 | `expo-web` | customer Expo web export at `/app` | browser observability implementation |
-| native (separate) | iOS/Android Expo app | `@sentry/react-native` 8.28.x (`~8.28.0` in `apps/mobile/package.json` since the Expo SDK 58 upgrade) |
+| native (separate) | iOS/Android Expo app | `@sentry/react-native` 8.28.x (`~8.28.1` in `apps/mobile/package.json` since 2026-12-28) |
 
 The two web surfaces share the same release commit but remain distinguishable by surface/environment tags.
 

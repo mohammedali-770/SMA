@@ -17,6 +17,12 @@ The DSN may ship in a client bundle; the auth token may not.
 Mobile uses:
 
 - `@sentry/react-native` on the Expo SDK 58-compatible 8.28.x line. It moved from 7.11.x with the SDK 58 upgrade. Sentry's [v7 to v8 guide](https://docs.sentry.io/platforms/react-native/migration/v7-to-v8/) lists only build-tooling and minimum-version changes (iOS 15+, Xcode 16.4+, Android Gradle Plugin 7.4+, Kotlin 1.8+), and no change to what is collected;
+  **8.28.1 since 2026-12-28** (`~8.28.1`): Sentry revoked the certificate that signed its prebuilt iOS
+  library on 2026-11-13, as a precaution, and a build that uses an older one may stop with "The signing
+  certificate has been revoked" ([sentry-cocoa#9645](https://github.com/getsentry/sentry-cocoa/issues/9645)).
+  8.28.1 is 8.28.0 re-released under the new certificate (Cocoa 9.29.0 to 9.29.3), and the version Expo
+  SDK 58 lists. Apps already in the App Store are not affected. Do not go back to 8.28.0. It reaches
+  phones only in an EAS build made after it merged;
 - `@sentry/react-native/expo` config plugin;
 - Sentry-aware Metro configuration / Debug IDs;
 - initialization from the mobile root observability module;
