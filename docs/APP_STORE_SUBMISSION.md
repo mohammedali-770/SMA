@@ -22,6 +22,13 @@ encryption answer and purpose strings are as they were. The build number comes
 from EAS (`appVersionSource: remote`, `autoIncrement`). What the release holds
 and its steps: `OWNER_ACTIONS.md` §104.
 
+**Submitted for review 2026-12-28:** version 1.1.0 with build 5, manual release.
+The description entered for it adds the card-payment line and drops the loyalty
+section, and the Profile screenshot is removed (four remain). The review notes
+were rewritten for 1.1.0: card payment ON, loyalty OFF. Record:
+`OWNER_ACTIONS.md` §104 step 5. Sections below that describe the 1.0 listing and
+notes are the 1.0 record.
+
 ## 0. Moving to a new App Store Connect account (2026-12-21)
 
 **Owner decision, 2026-12-21:** the iOS app moves to a different App Store

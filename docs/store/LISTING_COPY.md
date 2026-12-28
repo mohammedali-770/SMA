@@ -22,6 +22,15 @@ text and nothing else.
 > If card payment is switched off again, take both out. Read the console before
 > pasting anything from this file over it.
 >
+> **Later on 2026-12-28:** those two changes were approved and **published**. On
+> the owner's card choice a further change was sent for review with app version
+> 1.1.0: the «نقاط الولاء» section (heading and two lines) is removed from the
+> full description, and the Profile screenshot, which shows a points row, is
+> removed from the phone and 7-inch sets. Loyalty is switched off
+> (`app_settings.loyalty_enabled` read `false` that day), so C-PICKUP and
+> C-REDEEM make no claim in the text sent. Put the section back if loyalty is
+> switched on again (`OWNER_ACTIONS.md` §104 step 5).
+>
 > **The Arabic is engineering-drafted and has not had a native read.** The default
 > listing language is Arabic, so it is the version most customers see. Read it
 > before pasting.

@@ -8186,6 +8186,40 @@ screens (#674, `PAYMENTS.md`).
 5. **Send to the stores:** your word, per store. The App Store description still
    says cash only and can change only with a new version; Play's approved text and
    Data safety form wait unpublished in Play Console (§103 step 10).
+
+   **SENT 2026-12-28, both stores, each on the owner's card choice.** His words
+   that day: "انت كمل وارسل التطبيق للنشر اليوم". The store steps were done in his
+   own browser, signed in by him.
+   - **The builds**, from the default branch at `00bc088` (it holds §104's three
+     fixes, the name question of §106, Sentry 8.28.1 and the first-order gift,
+     which is off): iOS **1.1.0 (5)**, EAS build `f54ee647`; Android
+     **versionCode 9**, EAS build `e43d429e`.
+   - **App Store**, sent about 12:33 UTC, status read afterwards: *Waiting for
+     Review*. Release is **manual**: approval puts nothing in front of customers
+     until the owner releases it. Entered for 1.1.0: the description with the
+     card-payment line added and the «نقاط الولاء» section removed, "What's New",
+     new review notes (card payment ON, loyalty OFF, the other server switches as
+     read that day), build 5. Sign-In Information is unchanged from 1.0.
+   - **Google Play:** the three approved changes of §103 step 10 were
+     **published** about 12:37 UTC (short and full description with card payment,
+     the Data safety payment answer). Then five changes were **sent for review**
+     about 12:40 UTC: release 1.1.0 at full rollout with Arabic release notes, the
+     full description without the «نقاط الولاء» section, the phone and 7-inch
+     screenshots, and Data safety *Name* as **required** (§106). Managed
+     publishing is on, so after Google approves, 1.1.0 goes out only on the
+     Publish click.
+   - **Loyalty was taken out of both store pages, on the owner's two card
+     choices that day.** Read live, `app_settings.loyalty_enabled` is **false**
+     (an administrator switched it off on 2026-12-27 at 08:35 UTC). The
+     description section went from both stores, and the Profile screenshot, which
+     shows a points row, went from both (four pictures stay in each; the removed
+     ones remain in each store's asset library). If loyalty is switched on again,
+     put the section and a picture back with the next update.
+   - **Not tried before sending, said to the owner on the card:** build 5 on a
+     phone (the three fixes above), the review sign-in on build 5, and the Android
+     build on any phone. The pay-then-close check of step 3 was not run either.
+   - **While either review runs:** do not change the server switches the review
+     notes list, the review sign-in, or the pages a reviewer opens.
 6. **After each store shows 1.1.0,** raise that platform's number in
    `public/app-version.json` (§100 step 3).
 
