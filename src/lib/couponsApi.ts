@@ -57,8 +57,8 @@ export interface Coupon {
   usage_count: number;
   created_at: string;
   /**
-   * The first-order gift (20261227120000): only a customer with no earlier
-   * order may use it, once per phone number, and the app applies it by itself.
+   * The first-order gift (20261227120000, 20261229120000): each customer may
+   * use it once, by phone number, and the app applies it by itself.
    * Absent until that migration is applied.
    */
   first_order_only?: boolean;

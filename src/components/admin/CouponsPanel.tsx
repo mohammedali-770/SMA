@@ -460,8 +460,8 @@ export function CouponsPanel({ lang }: { lang: 'en' | 'ar' }) {
             <span className="font-bold">{isRTL ? 'هدية أول طلب' : 'First-order gift'}</span>
             <span className="block text-con-text-3">
               {isRTL
-                ? 'التطبيق يطبّقها تلقائياً لمن لم يطلب من قبل، مرة واحدة لكل رقم جوال. تبدأ فور إنشاء الرمز.'
-                : 'The app applies it by itself for a customer who has never ordered, once per phone number. It starts as soon as the code is created.'}
+                ? 'التطبيق يطبّقها تلقائياً لكل عميل مرة واحدة لكل رقم جوال، حتى من طلب من قبل. تبدأ فور إنشاء الرمز.'
+                : 'The app applies it by itself for every customer, once per phone number, earlier customers included. It starts as soon as the code is created.'}
             </span>
           </span>
         </label>

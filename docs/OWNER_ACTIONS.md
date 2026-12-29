@@ -8308,12 +8308,19 @@ section). The app's own "Complimentary" line at checkout is unchanged.
 
 ## 108. A discount on the first order (2026-12-28, applied and switched off)
 
-Your request: a discount on a new customer's first order, once per phone number, no wallet.
-The code is merged, applied and switched off. **The amount and the minimum are yours to
-name**, in the console, when you create the code (your words 2026-12-28: you will do it
-later yourself). How it works: `DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*.
+Your request: a discount on a customer's first order, once per phone number, no wallet.
+The code is merged, applied and switched off. You create the gift code yourself in the
+console (your words 2026-12-28). How it works: `DISCOUNTS_CAMPAIGNS.md`, *The first-order
+gift*.
 
-1. **Name the amount and the minimum order.** They are fields of the code in step 6.
+**Your decision 2026-12-29: 15%, no minimum, for everyone, also customers who ordered
+before.** Each customer gets it once, on the next order. That needs one more database change,
+`20261229120000_first_order_gift_for_everyone` (`MIGRATIONS.md` §106): **approve its merge and
+its apply before you create the code**, or customers who ordered before are refused the gift.
+
+1. ~~Name the amount and the minimum order.~~ **Decided 2026-12-29:** 15%, no minimum. In
+   step 6 choose *Percentage*, value 15, and leave the minimum empty. A cap on the discount in
+   riyals is optional.
 2. ~~Merge the pull request~~ **Done 2026-12-28** (#684, `00bc088`), on your card choice.
    The console has the *First-order gift* box.
 3. ~~Apply `20261227120000_first_order_discount`~~ **Done 2026-12-28 12:06:35 UTC** (live
@@ -8325,8 +8332,11 @@ later yourself). How it works: `DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*.
 6. **Create the code yourself** in Promo Codes, with *First-order gift* ticked, when the new
    version is in both stores. **It starts at that moment**, for every phone that has the new
    version. Give it an end date or a usage limit if the offer is temporary.
-7. **Try it:** a new account sees the card on the menu and the discount at checkout; a
-   second order does not get it.
+7. **Try it:** an account sees the card on the menu and the discount at checkout, whether or
+   not it ordered before; the order after that does not get it.
+
+The app's card still says "first order" for a customer who ordered before. Changing the words
+needs an app update.
 
 To stop it: Stop on the code. The Arabic of the new strings joins the native read in §35.
 

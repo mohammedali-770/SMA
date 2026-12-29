@@ -865,18 +865,25 @@ shipping every order's coupon code to the browser to be counted there.
 
 ## The first-order gift (2026-12-28, NOT LIVE)
 
-Owner request 2026-12-28: a discount on a new customer's first order, by itself, once per
-phone number, with no wallet. **Written and unapplied; the amount is not decided.** Steps:
-`OWNER_ACTIONS.md` §108. Migration: `MIGRATIONS.md` §104.
+Owner request 2026-12-28: a discount on a customer's first order, by itself, once per phone
+number, with no wallet. **Owner decision 2026-12-29: 15%, no minimum, for every customer,
+earlier customers included.** The rule for earlier customers is `20261229120000`, written and
+unapplied (`MIGRATIONS.md` §106); until it is applied only a customer with no earlier order
+gets the gift. **No gift code exists, so nothing is offered:** the owner creates it. Steps:
+`OWNER_ACTIONS.md` §108. First migration: `MIGRATIONS.md` §104.
 
 **It is a promo code with a box ticked.** In Promo Codes, *First-order gift* marks a code.
 Its amount, minimum spend, end date and usage limit are the ordinary fields. The database
-adds two rules: the minimum spend is above the discount, so it never makes an order free,
-and only one gift is active at a time. **It starts as soon as the code is created**, and
+adds two rules: it never makes an order free (a fixed amount needs a minimum spend above it;
+a percentage must be under 100 and needs no minimum), and only one gift is active at a time. **It starts as soon as the code is created**, and
 Stop ends it.
 
-**Who gets it.** A signed-in customer with a phone number and no order that still counts.
-- A cancelled order, or one the system gave up on, does not count, and gives the gift back.
+**Who gets it (from `20261229120000`).** A signed-in customer with a phone number who has not
+used a gift. Each customer gets it once, on the next order.
+- An order placed without the gift does not count: one from before the offer, one from app
+  version 1.0, or one with another promo code.
+- A cancelled gift order, or one the system gave up on, gives the gift back.
+- A stopped gift's orders still count, so a new gift code is not a second gift.
 - The phone number is remembered as a keyed hash, so deleting the account and signing up
   again with the same number does not give a second gift. The number itself is not kept.
 - A comped customer is not offered it.

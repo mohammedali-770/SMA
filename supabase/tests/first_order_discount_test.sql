@@ -1,5 +1,5 @@
 -- ============================================================================
--- The first-order gift (migration 20261227120000).
+-- The first-order gift (migrations 20261227120000 and 20261229120000).
 --
 -- Runs against a throwaway Postgres with the whole chain and seed applied
 -- (`.github/sql-ci/run.sh`). Every case raises 'CASE n FAILED: ...'; a clean
@@ -21,6 +21,10 @@
 --   CASE 10 an order the system gives up on releases the gift.
 --   CASE 11 a comped customer is not offered it; an account with no phone is
 --           refused it.
+--   CASE 12 a customer who ordered before, with no code and with an ordinary
+--           code, is offered the gift and gets it once (20261229120000).
+--   CASE 13 a percentage gift with no minimum works on a small order, and a
+--           customer who used an earlier gift code gets no second gift.
 -- ============================================================================
 begin;
 
@@ -86,6 +90,8 @@ declare
   e uuid := pg_temp.mk(5, '+966500000971');
   f uuid := pg_temp.mk(6, null);
   g uuid := pg_temp.mk(7, '+966500000972');
+  h uuid := pg_temp.mk(8, '+966500000211');
+  i uuid := pg_temp.mk(9, '+966500000212');
   a2 uuid;
   r  text;
   s1 text;
@@ -186,7 +192,39 @@ begin
   insert into public.comp_members (profile_id, is_active) values (e, true);
   perform pg_temp.must(pg_temp.offer(e) ->> 'reason' = 'comped' and pg_temp.offer(f) ->> 'reason' = 'no_phone',
     'CASE 11 FAILED');
-  raise notice 'first_order_discount: 11 cases passed';
+
+  r := pg_temp.cash(h, null);
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$', 'CASE 12 FAILED: the plain order: ' || r);
+  r := pg_temp.cash(h, 'SEEDFIX10');
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$'
+    and (select discount_amount > 0 from public.orders where id = r::uuid), 'CASE 12 FAILED: the ordinary code: ' || r);
+  perform pg_temp.must((pg_temp.offer(h) ->> 'available')::boolean,
+    'CASE 12 FAILED: an earlier customer is not offered the gift: ' || pg_temp.offer(h)::text);
+  r := pg_temp.cash(h, 'FODGIFT');
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$', 'CASE 12 FAILED: ' || r);
+  select * into o from public.orders where id = r::uuid;
+  perform pg_temp.must(o.discount_amount = 7 and o.total = 53
+    and (select count(*) from public.first_order_claims where order_id = o.id) = 1, 'CASE 12 FAILED: the gift order');
+  r := pg_temp.cash(h, 'FODGIFT');
+  perform pg_temp.must(r = 'Coupon rejected: This offer is for your first order only'
+    and pg_temp.offer(h) ->> 'reason' = 'used', 'CASE 12 FAILED: a second gift: ' || r);
+
+  update public.coupons set is_active = false where code = 'FODGIFT';
+  insert into public.coupons (code, type, value, first_order_only) values ('FODPCT', 'percentage', 15, true);
+  j := pg_temp.offer(i);
+  perform pg_temp.must((j ->> 'available')::boolean and j ->> 'code' = 'FODPCT' and (j ->> 'min_order')::numeric = 0,
+    'CASE 13 FAILED: the offer is ' || coalesce(j::text, 'null'));
+  r := pg_temp.cash(i, 'FODPCT', 1);
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$', 'CASE 13 FAILED: ' || r);
+  select * into o from public.orders where id = r::uuid;
+  perform pg_temp.must(o.subtotal = 12 and o.discount_amount = 1.80 and o.total = 10.20,
+    format('CASE 13 FAILED: %s - %s = %s', o.subtotal, o.discount_amount, o.total));
+  -- The claim is gone here, so the order that carried the old gift code decides.
+  delete from public.first_order_claims;
+  r := pg_temp.cash(h, 'FODPCT');
+  perform pg_temp.must(r = 'Coupon rejected: This offer is for your first order only'
+    and pg_temp.offer(h) ->> 'reason' = 'used', 'CASE 13 FAILED: a second gift under a new code: ' || r);
+  raise notice 'first_order_discount: 13 cases passed';
 end $$;
 
 rollback;
