@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**383 TypeScript test files declaring 5437 test blocks, plus 134 SQL suites.**
+**382 TypeScript test files declaring 5403 test blocks, plus 134 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -335,14 +335,14 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-165 files, 2204 declared test blocks.
+164 files, 2170 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
 | `src/App.test.tsx` | 22 | console shell — unknown identity (#415 P1) |
 | `src/components/admin/AccountDeletionReviewPanel.test.tsx` | 9 | AccountDeletionReviewPanel |
 | `src/components/admin/adminLocales.test.ts` | 4 | admin console copy (ADMIN_LOCALES) |
-| `src/components/admin/BranchDataImportPanel.test.tsx` | 12 | BranchDataImportPanel — working hours |
+| `src/components/admin/BranchDataImportPanel.test.tsx` | 7 | BranchDataImportPanel — working hours |
 | `src/components/admin/branchDeletion.test.ts` | 7 | branchDeletionConfirmation |
 | `src/components/admin/BranchEditModal.test.tsx` | 16 | BranchEditModal — working hours |
 | `src/components/admin/BranchPoliciesPanel.test.tsx` | 18 | BranchPoliciesPanel — branch deletion |
@@ -380,8 +380,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/view/AdminSidebar.test.tsx` | 29 | structure |
 | `src/components/admin/view/adminTime.test.ts` | 4 | exactTime |
 | `src/components/admin/view/alerts/alertsView.test.ts` | 18 | load contract |
-| `src/components/admin/view/branches/DeliveryAreasEditor.test.tsx` | 10 | DeliveryAreasEditor |
-| `src/components/admin/view/branches/workingHours.test.ts` | 20 | WEEKDAYS |
+| `src/components/admin/view/branches/workingHours.test.ts` | 16 | WEEKDAYS |
 | `src/components/admin/view/consoleClock.test.tsx` | 5 | a banner row shows its window as Riyadh calendar dates |
 | `src/components/admin/view/health/HealthSystemCard.test.tsx` | 11 | branch_availability health card |
 | `src/components/admin/view/health/healthView.test.ts` | 25 | polling contract |
@@ -405,8 +404,8 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/ops/BranchDetailPanel.test.tsx` | 2 | BranchDetailPanel contact line (F-X14-007) |
 | `src/components/ops/branchReference.test.ts` | 20 | delivery request state |
 | `src/components/ops/BranchReferenceCard.test.tsx` | 9 | BranchReferenceCard |
-| `src/components/ops/callCentre.test.ts` | 66 | buildClosureSummaries and closed price tiers |
-| `src/components/ops/CallCentreConsole.test.tsx` | 34 | CallCentreConsole |
+| `src/components/ops/callCentre.test.ts` | 65 | buildClosureSummaries and closed price tiers |
+| `src/components/ops/CallCentreConsole.test.tsx` | 33 | CallCentreConsole |
 | `src/components/ops/opsRefreshQueue.test.ts` | 5 | makeRefreshQueue |
 | `src/components/ops/opsStrings.test.ts` | 4 | ops console copy |
 | `src/components/ops/RequestsWaitingCard.test.tsx` | 7 | RequestsWaitingCard |
@@ -441,7 +440,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/authSignOut.test.ts` | 2 | auth.signOut |
 | `src/lib/banners.test.ts` | 17 | selectActiveBanners |
 | `src/lib/branchDeletion.test.ts` | 9 | branchHasBlockingDependencies |
-| `src/lib/branchImport.test.ts` | 47 | splitRows |
+| `src/lib/branchImport.test.ts` | 34 | splitRows |
 | `src/lib/bundleForbiddenLibs.test.ts` | 12 | forbidden-library signatures — positive control |
 | `src/lib/campaigns.test.ts` | 12 | selectLiveCampaigns (mirrors the public RLS) |
 | `src/lib/codePins.test.ts` | 12 | check-workflow-pins |

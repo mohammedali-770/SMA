@@ -70,21 +70,3 @@ export function formatWindow(day: WorkingHoursDay, isRTL: boolean): string {
   const next = crossesMidnight(day) ? (isRTL ? ' (اليوم التالي)' : ' (+1)') : '';
   return `${day.opensAt} – ${day.closesAt}${next}`;
 }
-
-/**
- * Move an item within an ordered list and renumber from 1.
- *
- * Renumbering the whole list rather than swapping two values keeps the sequence
- * dense, so a list that has been reordered many times cannot drift into
- * collisions or gaps that make the next move ambiguous.
- */
-export function reorder<T>(items: T[], index: number, delta: number): { item: T; sortOrder: number }[] {
-  const target = index + delta;
-  if (index < 0 || index >= items.length || target < 0 || target >= items.length) {
-    return items.map((item, i) => ({ item, sortOrder: i + 1 }));
-  }
-  const next = [...items];
-  const [moved] = next.splice(index, 1);
-  next.splice(target, 0, moved);
-  return next.map((item, i) => ({ item, sortOrder: i + 1 }));
-}

@@ -14,7 +14,7 @@ import { StatusPill } from '../../design-system/ui/StatusPill';
 import { Text } from '../../design-system/ui/Text';
 import { LiveModeBadge } from '../admin/view/LiveModeBadge';
 import { RequestsWaitingCard } from './RequestsWaitingCard';
-import { DeliveryArea, WorkingHoursDay, branchConfig } from '../../lib/branchConfigApi';
+import { WorkingHoursDay, branchConfig } from '../../lib/branchConfigApi';
 import {
   BranchAvailabilityRow, BranchDeliveryState, BranchModifierAvailabilityRow,
   BranchVariantAvailabilityRow, DeliveryReasonCode,
@@ -60,7 +60,6 @@ export const CallCentreConsole: React.FC<{ i18n: OpsLangValue }> = ({ i18n }) =>
     useState<(BranchModifierAvailabilityRow & { branchId: string })[]>([]);
   const [varAvailability, setVarAvailability] =
     useState<(BranchVariantAvailabilityRow & { branchId: string })[]>([]);
-  const [areas, setAreas] = useState<DeliveryArea[]>([]);
   const [deliveryState, setDeliveryState] = useState<BranchDeliveryState[]>([]);
   const [pendingRequests, setPendingRequests] = useState<DeliveryRequestRow[]>([]);
   const [requestError, setRequestError] = useState<string | null>(null);
@@ -117,13 +116,12 @@ export const CallCentreConsole: React.FC<{ i18n: OpsLangValue }> = ({ i18n }) =>
       // One round of reads, and one failure mode. A partial board is worse than
       // an error here: an operator cannot tell "no options closed" from "the
       // option read failed", and would tell a customer the item is fine.
-      const [avail, modAvail, varAvail, allAreas, delivery, pending] = await Promise.all([
+      const [avail, modAvail, varAvail, delivery, pending] = await Promise.all([
         opsApi.allAvailability(),
         opsApi.allModifierAvailability(),
         // Degrades to `[]` internally rather than throwing, so a missing
         // relation cannot take the whole board down over a table of exceptions.
         opsApi.allVariantAvailability(),
-        branchConfig.allAreas(),
         // `branches` in the app context is loaded once at sign-in. Without this
         // read, pausing delivery from this very console left the board showing
         // all-clear, and resuming left the branch marked paused, until the
@@ -134,7 +132,6 @@ export const CallCentreConsole: React.FC<{ i18n: OpsLangValue }> = ({ i18n }) =>
       setAvailability(avail);
       setModAvailability(modAvail);
       setVarAvailability(varAvail);
-      setAreas(allAreas);
       setDeliveryState(delivery);
       setPendingRequests(pending);
       setLastUpdated(Date.now());
@@ -170,12 +167,12 @@ export const CallCentreConsole: React.FC<{ i18n: OpsLangValue }> = ({ i18n }) =>
 
   const boardInput = useMemo(
     () => ({
-      branches: liveBranches, products, availability, areas,
+      branches: liveBranches, products, availability,
       modifierGroups, modifierAvailability: modAvailability,
       variantAvailability: varAvailability,
       pendingRequests,
     }),
-    [liveBranches, products, availability, areas, modifierGroups, modAvailability,
+    [liveBranches, products, availability, modifierGroups, modAvailability,
      varAvailability, pendingRequests],
   );
   const summaries = useMemo(() => buildClosureSummaries(boardInput), [boardInput]);
@@ -337,11 +334,6 @@ export const CallCentreConsole: React.FC<{ i18n: OpsLangValue }> = ({ i18n }) =>
                         {s.closedTiers.length} {t('sizesClosedCount')}
                       </Text>
                     ) : null}
-                    {s.disabledAreas.length > 0 ? (
-                      <Text variant="caption" tone="secondary" as="p" numeric>
-                        {s.disabledAreas.length} {t('areasDisabledCount')}
-                      </Text>
-                    ) : null}
                     <Text variant="caption" tone="tertiary" as="p" numeric>
                       {(() => {
                         // Delivery first. It is the only state that stops a
@@ -417,7 +409,6 @@ export const CallCentreConsole: React.FC<{ i18n: OpsLangValue }> = ({ i18n }) =>
         <BranchDetailPanel
           summary={openSummary}
           hours={hoursBranchId === openSummary.branch.id ? hours : []}
-          areas={areas.filter((a) => a.branchId === openSummary.branch.id)}
           now={now}
           busy={busy}
           error={actionError}
@@ -425,11 +416,6 @@ export const CallCentreConsole: React.FC<{ i18n: OpsLangValue }> = ({ i18n }) =>
           onClose={() => { if (!busy) setOpenBranchId(null); }}
           onResumeDelivery={() => { void act(() => opsApi.resumeDelivery(openSummary.branch.id)); }}
           onPauseDelivery={() => { setPauseBranchId(openSummary.branch.id); setOpenBranchId(null); }}
-          onToggleArea={(a) => {
-            void act(() => a.isDisabled
-              ? opsApi.enableArea(a.id)
-              : opsApi.disableArea({ areaId: a.id, minutes: 60, reasonCode: 'area_incident' }));
-          }}
         />
       ) : null}
 

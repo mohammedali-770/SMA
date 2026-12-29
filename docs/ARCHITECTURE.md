@@ -115,8 +115,7 @@ availability read; it never triggers the admin order/profile bootstrap, which
 
 The call-centre board shows **only branches with something wrong**, colour-banded
 rather than numerically ranked, with a detail panel carrying contact, trading
-hours, the closed-item list, and the two controls that role is authorized for
-(delivery pause/resume and advisory area toggles). A branch that gains a closure
+hours, the closed-item list, and the delivery pause/resume control. A branch that gains a closure
 raises a toast and an optional sound; that comparison is per-branch, so one
 branch recovering cannot mask another failing.
 
@@ -255,7 +254,8 @@ disabling are **`is_admin() OR is_call_center()`**, deliberately not
 split is: the branch owns what is sellable, the call centre owns where it can
 go, and an admin can do both.
 
-`branch_delivery_areas` is **advisory and enforces nothing**. Delivery eligibility is decided solely by
+`branch_delivery_areas` is **advisory, enforces nothing, and has had no screen since 2026-12-29**
+(the console sets delivery areas only on the shared map, `DeliveryMapEditor`). Delivery eligibility is decided solely by
 `point_in_active_delivery_zone` against the branch polygon, and branch
 open/closed for ordering remains `is_active`. Disabling a named area does not
 stop the app accepting orders from it — the names exist for call-centre staff

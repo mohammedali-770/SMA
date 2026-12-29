@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 //
-// The bulk importer for branch trading hours and delivery areas.
+// The bulk importer for branch trading hours.
 //
 // THE BEHAVIOUR WORTH PINNING IS WHAT IT DOES *NOT* DO. A paste box that writes
 // on paste, or that silently picks a branch when a name is ambiguous, would fill
 // forty branches with wrong data faster than any form could. So: pasting writes
-// nothing, Apply writes exactly the rows the preview showed, an area that
-// already exists is skipped rather than inserted a second time, and an
+// nothing, Apply writes exactly the rows the preview showed, and an
 // accountant cannot press Apply at all.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
@@ -14,8 +13,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({
   saveWorkingHours: vi.fn(),
-  addArea: vi.fn(),
-  allAreas: vi.fn(),
 }));
 
 vi.mock('../../lib/branchConfigApi', () => ({ branchConfig: api }));
@@ -35,7 +32,7 @@ function renderPanel(disabled = false) {
 }
 
 /**
- * The two paste boxes, in render order: hours first, areas second.
+ * The paste box.
  *
  * Matched on a leading "branch " because testing-library's default normaliser
  * collapses the placeholder's tabs to single spaces.
@@ -54,8 +51,6 @@ function check(index: number) {
 
 beforeEach(() => {
   api.saveWorkingHours.mockReset().mockResolvedValue(undefined);
-  api.addArea.mockReset().mockResolvedValue(undefined);
-  api.allAreas.mockReset().mockResolvedValue([]);
 });
 afterEach(cleanup);
 
@@ -145,74 +140,5 @@ describe('BranchDataImportPanel — working hours', () => {
     expect(apply.hasAttribute('disabled')).toBe(true);
     fireEvent.click(apply);
     expect(api.saveWorkingHours).not.toHaveBeenCalled();
-  });
-});
-
-describe('BranchDataImportPanel — delivery areas', () => {
-  const AREAS_HEADER = 'branch\tname_ar\tname_en';
-
-  it('reads the existing areas at Check, not at mount', async () => {
-    renderPanel();
-    expect(api.allAreas).not.toHaveBeenCalled();
-    paste(1, `${AREAS_HEADER}\nOlaya\tالسليمانية\tSulaimaniyah`);
-    check(1);
-    await waitFor(() => expect(api.allAreas).toHaveBeenCalledTimes(1));
-  });
-
-  it('SKIPS an area the branch already has rather than inserting a second one', async () => {
-    api.allAreas.mockResolvedValue([
-      {
-        id: 'a1',
-        branchId: 'b-olaya',
-        nameAr: 'السليمانية',
-        nameEn: null,
-        sortOrder: 0,
-        isDisabled: false,
-        disabledUntil: null,
-      },
-    ]);
-    renderPanel();
-    paste(1, [AREAS_HEADER, 'Olaya\tالسليمانية\t', 'Malaz\tالمروج\t'].join('\n'));
-    check(1);
-
-    await screen.findByText('1 new area(s)');
-    expect(screen.getByText('1 already there')).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Add 1 area(s)' }));
-    await waitFor(() => expect(api.addArea).toHaveBeenCalledTimes(1));
-    expect(api.addArea).toHaveBeenCalledWith('b-malaz', 'المروج', null);
-    await screen.findByText('written: 1 · duplicates skipped: 1');
-  });
-
-  it('carries the English name through when the sheet has one', async () => {
-    renderPanel();
-    paste(1, `${AREAS_HEADER}\nOlaya\tالسليمانية\tSulaimaniyah`);
-    check(1);
-    fireEvent.click(await screen.findByRole('button', { name: 'Add 1 area(s)' }));
-    await waitFor(() => expect(api.addArea).toHaveBeenCalledWith('b-olaya', 'السليمانية', 'Sulaimaniyah'));
-  });
-
-  it('re-applying the same paste adds nothing, because addArea always inserts', async () => {
-    renderPanel();
-    paste(1, `${AREAS_HEADER}\nOlaya\tالسليمانية\t`);
-    check(1);
-    fireEvent.click(await screen.findByRole('button', { name: 'Add 1 area(s)' }));
-    await waitFor(() => expect(api.addArea).toHaveBeenCalledTimes(1));
-    // The row is a duplicate now, so the button reads zero and refuses the press.
-    const again = await screen.findByRole('button', { name: 'Add 0 area(s)' });
-    expect(again.hasAttribute('disabled')).toBe(true);
-    fireEvent.click(again);
-    expect(api.addArea).toHaveBeenCalledTimes(1);
-  });
-
-  it('says plainly when the existing areas could not be read', async () => {
-    api.allAreas.mockRejectedValue(new Error('network down'));
-    renderPanel();
-    paste(1, `${AREAS_HEADER}\nOlaya\tالسليمانية\t`);
-    check(1);
-    await screen.findByText('Existing areas could not be read');
-    // It still parses, so the administrator is not stuck — but the warning says
-    // the duplicate check is not protecting them.
-    expect(screen.getByText('1 new area(s)')).toBeTruthy();
   });
 });

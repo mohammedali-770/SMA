@@ -8327,6 +8327,10 @@ Your request: one map instead of one per branch. How it works: `BRANCH_ONBOARDIN
 *Delivery*. No migration, no function deploy and no app build: the app already sends an
 order to the nearest open branch that covers the address.
 
+On your word the same day ("remove all the old ways"), the map is the only place delivery
+areas are set: the one-branch drawing screen is gone, and so is the typed list of area names
+(branch edit, data import, call centre), which was empty and never decided a delivery.
+
 1. **Merge the pull request.** The console updates by itself. Your saved areas do not change.
 2. **Open Admin > Branches > Open the delivery map** and check that every area is where you
    drew it.

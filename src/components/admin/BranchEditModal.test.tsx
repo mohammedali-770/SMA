@@ -4,15 +4,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import React from 'react';
 import type { Branch } from '../../types';
 
-// The modal reads working hours and areas through branchConfigApi and nothing
+// The modal reads working hours through branchConfigApi and nothing
 // else, so mocking that one module is enough to drive it.
 const config = vi.hoisted(() => ({
   workingHours: vi.fn(),
   saveWorkingHours: vi.fn(),
-  areas: vi.fn(),
-  addArea: vi.fn(),
-  moveArea: vi.fn(),
-  deleteArea: vi.fn(),
 }));
 vi.mock('../../lib/branchConfigApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/branchConfigApi')>();
@@ -36,7 +32,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   config.workingHours.mockResolvedValue(OPEN_WEEK);
   config.saveWorkingHours.mockResolvedValue(undefined);
-  config.areas.mockResolvedValue([]);
 });
 afterEach(cleanup);
 

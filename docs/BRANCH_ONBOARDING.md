@@ -60,7 +60,7 @@ Set each order type deliberately.
 
 **Drawing the delivery areas (one map for every branch, 2026-12-29).** Admin > Branches >
 *Open the delivery map*, or the delivery-area button on a branch card, which opens the same
-map on that branch.
+map on that branch. **It is the only place delivery areas are set.**
 
 1. *Draw an area*, then tap the map. Each tap adds a pin joined to the one before it; tap the
    first pin to close the area. A line that cuts another is refused.
@@ -84,7 +84,7 @@ editing tools. The map needs Google Maps (`docs/MAPS.md`).
 
 ## 5. Operating hours / open-close process
 
-*(Corrected 2026-11-26: this said the repository "has historically not had a full automatic branch-hours model". Branch working hours and delivery areas exist — `branch_working_hours`, section 7b below — though the live tables were empty on 2026-09-13.)* Verify the current schema/admin behavior before onboarding and document who owns daily open/close/temporary-delivery-closure operations.
+*(Corrected 2026-11-26: this said the repository "has historically not had a full automatic branch-hours model". Branch working hours exist — `branch_working_hours`, section 7b below.)* Verify the current schema/admin behavior before onboarding and document who owns daily open/close/temporary-delivery-closure operations.
 
 **Since migration `20261219120000` (applied 2026-12-27; `MIGRATIONS.md` §96), saved working hours open and close the branch by themselves**, in Riyadh time, within a minute:
 
@@ -131,19 +131,21 @@ If delivery is being launched, perform a separate approved delivery process vali
 - [ ] staff have read `STAFF_MANUAL.md`;
 - [ ] branch knows the incident/escalation contact, not merely “ask IT.”
 
-## 7b. Trading hours and delivery areas — Admin → Branches → Data import
+## 7b. Trading hours — Admin → Branches → Data import
 
-Two branch-level features are fully built, tested and RLS'd, and were **entirely
-empty in Production** as of 2026-09-13 (a dated reading; not re-read since): across 40 branch rows there were **zero
-working-hours rows and zero delivery areas**. Every screen that answers "when is
-this branch open" or "where does it deliver" therefore rendered a dash, for every
-branch. Filling that in through the per-branch editors is forty visits.
+**Admin → Branches → Data import** takes the working hours of many branches as one
+paste from a spreadsheet, instead of a visit to each branch. It adds no server
+surface: every write goes through the RPC the per-branch editor already uses,
+`admin_upsert_branch_working_hours`, so an administrator can do nothing there that
+they could not already do one form at a time, and an accountant cannot use it at all.
 
-**Admin → Branches → Data import** takes both as a paste from a spreadsheet. It
-adds no server surface: every write goes through the same two admin RPCs the
-per-branch editors already use — `admin_upsert_branch_working_hours` and
-`admin_add_delivery_area` — so an administrator can do nothing there that they
-could not already do one form at a time, and an accountant cannot use it at all.
+**Delivery areas are not here (2026-12-29).** They are drawn on the shared delivery
+map (section 4) and nowhere else. Until that day the console also had a typed list of
+area NAMES, in this import, in the branch edit form and in the call-centre panel. It
+never decided a delivery and held no rows in Production, so it was removed on the
+owner's request. The database still has its table and functions
+(`branch_delivery_areas`, `admin_add_delivery_area` and the others); nothing in the
+console reads or writes them.
 
 ### What the format is
 
@@ -158,10 +160,7 @@ midnight. That is the normal case here, not the exception:
 `admin_upsert_branch_working_hours` says so explicitly, and rejecting it would
 have made the import useless for most branches.
 
-Delivery areas are one row per area: `branch`, `name_ar` (required) and an
-optional `name_en`.
-
-Both boxes offer a **downloadable template listing every branch**, pre-filled as
+The box offers a **downloadable template listing every branch**, pre-filled as
 closed — an invented `09:00-22:00` would look like data.
 
 ### What it refuses to guess
@@ -209,13 +208,6 @@ would be parsed on import as a real one.
 - **Nothing is written on paste.** Pasting parses; a separate button applies. The
   preview between the two names the branches that will be touched and the rows
   that were refused.
-- **An area the branch already has is skipped, not inserted again.**
-  `admin_add_delivery_area` always INSERTs, so re-running the same sheet without
-  that check would double every area. Duplicates *within* one paste count too.
-  The existing list is re-read at each check rather than at mount, because the
-  administrator may have added an area in the editor since the screen opened.
-- **It never deletes.** The import fills a gap; it does not reconcile a list. An
-  area an operator has disabled is not something a paste box should remove.
 - Applying is **sequential**, so a partial failure reports exactly how far it got
   and which branches refused — forty concurrent RPCs would be unkind to the
   database and muddle the reporting.
