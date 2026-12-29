@@ -8314,9 +8314,9 @@ console (your words 2026-12-28). How it works: `DISCOUNTS_CAMPAIGNS.md`, *The fi
 gift*.
 
 **Your decision 2026-12-29: 15%, no minimum, for everyone, also customers who ordered
-before.** Each customer gets it once, on the next order. That needs one more database change,
-`20261229120000_first_order_gift_for_everyone` (`MIGRATIONS.md` §106): **approve its merge and
-its apply before you create the code**, or customers who ordered before are refused the gift.
+before.** Each customer gets it once, on the next order. That needed one more database change,
+`20261229120000_first_order_gift_for_everyone` (`MIGRATIONS.md` §106): **done 2026-12-29
+12:34:48 UTC** on your card choice (#695, `b0d7a83`). The code can be created now.
 
 1. ~~Name the amount and the minimum order.~~ **Decided 2026-12-29:** 15%, no minimum. In
    step 6 choose *Percentage*, value 15, and leave the minimum empty. A cap on the discount in

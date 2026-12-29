@@ -867,9 +867,8 @@ shipping every order's coupon code to the browser to be counted there.
 
 Owner request 2026-12-28: a discount on a customer's first order, by itself, once per phone
 number, with no wallet. **Owner decision 2026-12-29: 15%, no minimum, for every customer,
-earlier customers included.** The rule for earlier customers is `20261229120000`, written and
-unapplied (`MIGRATIONS.md` §106); until it is applied only a customer with no earlier order
-gets the gift. **No gift code exists, so nothing is offered:** the owner creates it. Steps:
+earlier customers included.** The rule for earlier customers is `20261229120000`, applied
+2026-12-29 (`MIGRATIONS.md` §106). **No gift code exists, so nothing is offered:** the owner creates it. Steps:
 `OWNER_ACTIONS.md` §108. First migration: `MIGRATIONS.md` §104.
 
 **It is a promo code with a box ticked.** In Promo Codes, *First-order gift* marks a code.
