@@ -8384,3 +8384,19 @@ waiting for the stores. How it works and its limits: `OTA_UPDATES.md`.
 5. **Prove it once** on a test build before the first real use: publish to `preview`, see it
    arrive, roll it back.
 6. After that, each fix you want to send is one approval from you.
+
+## 112. Options that start ticked, for each product (2026-12-29)
+
+Your request: some options, such as lettuce and cheese, start ticked and the customer unticks
+them, and you choose them for each product in the console. How it works: `LAZYWAIT.md`,
+*Options that start ticked*.
+
+1. **Merge the pull request:** your word. The console gets a new tab, Menu > Options.
+2. **Apply `20261230120000_product_default_options`:** your word, by version (`MIGRATIONS.md`
+   §107). Until then the new tab shows the options but cannot save.
+3. **Choose the options yourself** in Menu > Options, product by product.
+4. **Build the app for both stores:** your word. Versions 1.0 and 1.1.0 never tick anything.
+   After it, a change in the console needs no new version.
+5. **Tell the kitchen** before the new version goes out: the ticket lists what the customer
+   kept. An order from an old version still arrives with nothing ticked, and that does not mean
+   "without lettuce".

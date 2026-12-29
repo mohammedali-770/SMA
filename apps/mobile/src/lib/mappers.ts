@@ -125,6 +125,7 @@ export function mapProduct(
     calories: p.calories ?? 0,
     isActive: p.is_active,
     modifierGroupIds: links.filter((l) => l.product_id === p.id).map((l) => l.group_id),
+    defaultModifierIds: links.filter((l) => l.product_id === p.id).flatMap((l) => l.default_modifier_ids ?? []),
     variants: tiers,
   };
 }

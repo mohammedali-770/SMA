@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**384 TypeScript test files declaring 5430 test blocks, plus 135 SQL suites.**
+**386 TypeScript test files declaring 5442 test blocks, plus 136 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -152,6 +152,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/pos_order_status_test.sql`
 - `supabase/tests/pos_payment_status_test.sql`
 - `supabase/tests/pos_resend_refund_guards_test.sql`
+- `supabase/tests/product_default_options_test.sql`
 - `supabase/tests/product_variants_guest_read_test.sql`
 - `supabase/tests/promo_disclosure_test.sql`
 - `supabase/tests/prune_operational_run_history_test.sql`
@@ -200,7 +201,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-130 files, 1677 declared test blocks.
+131 files, 1683 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -283,6 +284,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/orders/waitingMotion.test.ts` | 4 | the waiting mascot’s hop |
 | `apps/mobile/src/features/otp/otpAutofill.test.ts` | 23 | normalizeCode |
 | `apps/mobile/src/features/otp/otpInput.test.ts` | 8 | sanitizeOtpDigits |
+| `apps/mobile/src/features/product/defaultOptions.test.ts` | 6 | defaultOptions |
 | `apps/mobile/src/features/profile/addressForm.test.ts` | 34 | validateAddressForm — a complete address |
 | `apps/mobile/src/features/profile/customerName.test.ts` | 31 | normalizeCustomerName |
 | `apps/mobile/src/features/profile/dataExport.test.ts` | 22 | shouldStartExport |
@@ -337,7 +339,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-164 files, 2170 declared test blocks.
+165 files, 2176 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -351,6 +353,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/CandidateIdentity.test.tsx` | 5 | CandidateIdentity (audit F-X01-002) |
 | `src/components/admin/CompMembersPanel.test.tsx` | 13 | CompMembersPanel |
 | `src/components/admin/CouponsPanel.test.tsx` | 29 | the standing answer to |
+| `src/components/admin/DefaultOptionsSection.test.tsx` | 6 | DefaultOptionsSection |
 | `src/components/admin/DeliveryMapEditor.test.tsx` | 12 | drawing and giving an area to a branch |
 | `src/components/admin/IntegrationCard.payment.test.tsx` | 9 | payment card |
 | `src/components/admin/IntegrationCard.switches.test.tsx` | 16 | Lazywait POS |

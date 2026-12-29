@@ -114,6 +114,8 @@ export interface Product {
    */
   sortOrder?: number;
   modifierGroupIds: string[]; // Association to modifier groups
+  /** Options that start ticked for this product; the customer can untick them. */
+  defaultModifierIds?: string[];
   /** Orderable price tiers. Empty means the product has a single price. */
   variants: ProductVariant[];
 }

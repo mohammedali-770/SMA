@@ -105,6 +105,7 @@ export function mapProduct(
     earnsLoyaltyPoints: p.earns_loyalty_points ?? true,
     sortOrder: p.sort_order ?? 0,
     modifierGroupIds: links.filter(l => l.product_id === p.id).map(l => l.group_id),
+    defaultModifierIds: links.filter((l) => l.product_id === p.id).flatMap((l) => l.default_modifier_ids ?? []),
     variants: variants
       .filter(v => v.product_id === p.id)
       .sort((a, b) => a.sort_order - b.sort_order || Number(a.price) - Number(b.price))
