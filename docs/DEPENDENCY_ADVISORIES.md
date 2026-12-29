@@ -1034,6 +1034,26 @@ What `npm audit` still lists in the mobile tree are moderates of §3.1.
 **Clears the overrides:** a `react-native-svg` release that asks for a fixed
 `css-select` itself.
 
+### 4.23 `node-forge` — two certificate advisories (GHSA-9qhm-wq3j-j774, GHSA-q5xr-2c22-5qfr) — HIGH (mobile tree, build tool) — RESOLVED 2026-12-29
+
+Found by the audit gate on a documents pull request on 2026-12-29: both
+advisories are newer than the last passing run, so the gate was red for every
+pull request, whatever it changed.
+
+- **`node-forge` 1.4.5 → 1.5.0, lockfile only** (`apps/mobile/package-lock.json`,
+  three lines). GHSA-q5xr-2c22-5qfr affects 1.4.5 and older; GHSA-9qhm-wq3j-j774
+  affects 1.4.3 up to, not including, 1.5.0. Both dependents ask for `^1.4.0`
+  (`@expo/cli`, `@expo/code-signing-certificates`), so no override is needed.
+- **1.5.0, not 1.6.0.** 1.6.0 was published a few hours before this change;
+  1.5.0 is the lowest release that clears both advisories.
+- **Not in the app before or after.** `node-forge` is reached only through the
+  Expo CLI, on the build host. The bundle scan still refuses it in any shipped
+  bundle (`scripts/bundle-forbidden-libs.mjs`).
+- **The web tree does not carry it.**
+
+**Not checked:** an EAS build. The store builds of 1.1.0 were made before this
+change, with 1.4.5.
+
 ## 5. Adding or extending an exception
 
 Do not silence an advisory by lowering `--audit-level`, adding `--omit`, or
