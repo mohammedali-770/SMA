@@ -3,7 +3,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import {
-  buildEnv, bundleProblems, envProblems, NATIVE_INPUTS, nativeProblems, parsePulledEnv,
+  buildEnv,
+  bundleProblems,
+  envProblems,
+  NATIVE_INPUTS,
+  nativeProblems,
+  parsePulledEnv,
 } from '../../scripts/ota-preflight.mjs';
 
 /**
@@ -18,7 +23,8 @@ const eas = JSON.parse(read('../../eas.json'));
 const workflow = read('../../../../.github/workflows/eas-update.yml');
 
 const PULLED = [
-  '# Environment: production', '',
+  '# Environment: production',
+  '',
   'EXPO_PUBLIC_SENTRY_DSN=https://k@o1.ingest.de.sentry.io/7',
   'EXPO_PUBLIC_MAP_PROVIDER=google',
   'EXPO_PUBLIC_GOOGLE_MAPS_BROWSER_KEY=AIzaTEST',
@@ -74,7 +80,9 @@ describe('native check', () => {
       .filter((path) => path !== expo.web.favicon)
       .map((path) => `apps/mobile/${path.slice(2)}`);
     expect(local.length).toBeGreaterThan(5);
-    const uncovered = local.filter((path) => !NATIVE_INPUTS.some((input) => path === input || path.startsWith(`${input}/`)));
+    const uncovered = local.filter(
+      (path) => !NATIVE_INPUTS.some((input) => path === input || path.startsWith(`${input}/`)),
+    );
     expect(uncovered).toEqual([]);
   });
 });
@@ -89,7 +97,10 @@ describe('settings check', () => {
 
   it('refuses a missing setting and one only a store build can read', () => {
     expect(envProblems(buildEnv(PULLED.replace(/^EXPO_PUBLIC_SENTRY_DSN.*$/m, ''), eas))).toHaveLength(1);
-    const secretKey = PULLED.replace('EXPO_PUBLIC_GOOGLE_MAPS_BROWSER_KEY=AIzaTEST', '# EXPO_PUBLIC_GOOGLE_MAPS_BROWSER_KEY=***** (secret)');
+    const secretKey = PULLED.replace(
+      'EXPO_PUBLIC_GOOGLE_MAPS_BROWSER_KEY=AIzaTEST',
+      '# EXPO_PUBLIC_GOOGLE_MAPS_BROWSER_KEY=***** (secret)',
+    );
     expect(envProblems(buildEnv(secretKey, eas))).toHaveLength(1);
   });
 

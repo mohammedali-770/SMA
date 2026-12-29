@@ -102,12 +102,15 @@ export function buildEnv(pulledText, easJson) {
 }
 
 export function envProblems({ values, unreadable }) {
-  const problems = unreadable.map((name) => `${name} has "secret" visibility, so only a store build can read it`);
+  const problems = unreadable.map(
+    (name) => `${name} has "secret" visibility, so only a store build can read it`,
+  );
   const provider = (values.EXPO_PUBLIC_MAP_PROVIDER ?? '').toLowerCase();
   for (const name of [...REQUIRED_ENV, ...(REQUIRED_BY_MAP_PROVIDER[provider] ?? [])]) {
     if (!values[name] && !unreadable.includes(name)) problems.push(`${name} is missing or empty`);
   }
-  if (provider && !(provider in REQUIRED_BY_MAP_PROVIDER)) problems.push('EXPO_PUBLIC_MAP_PROVIDER is not a provider the app knows');
+  if (provider && !(provider in REQUIRED_BY_MAP_PROVIDER))
+    problems.push('EXPO_PUBLIC_MAP_PROVIDER is not a provider the app knows');
   return problems;
 }
 
@@ -120,7 +123,8 @@ export function bundleProblems(values, bundles) {
       continue;
     }
     for (const name of IN_BUNDLE) {
-      if (values[name] && !bundle.includes(values[name])) problems.push(`${platform}: the bundle does not hold ${name}`);
+      if (values[name] && !bundle.includes(values[name]))
+        problems.push(`${platform}: the bundle does not hold ${name}`);
     }
   }
   return problems;
@@ -156,7 +160,8 @@ function main([command, ...args]) {
   const easJson = JSON.parse(readFileSync(join(MOBILE, 'eas.json'), 'utf8'));
   if (command === 'native') {
     const [commit] = args;
-    if (!/^[0-9a-f]{40}$/.test(commit ?? '')) return ['give the full 40-character commit the store build was made from'];
+    if (!/^[0-9a-f]{40}$/.test(commit ?? ''))
+      return ['give the full 40-character commit the store build was made from'];
     const appJson = git('show', `${commit}:apps/mobile/app.json`);
     if (appJson.status !== 0) return ['the store commit was not found in this checkout'];
     const diff = git('diff', '--name-only', commit, 'HEAD', '--', ...NATIVE_INPUTS);
