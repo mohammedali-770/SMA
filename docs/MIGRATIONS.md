@@ -2217,7 +2217,7 @@ production.
 | 155 | 20261225120000 | pos_order_status | `8e45b5a7d364` | 20261228055035 | pos_order_status | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 05:50:35 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply.** Owner request 2026-12-28: the order status follows Lazywait. Redefines `pos_payment_checks_due()` and `request_pos_payment_check(text)`, adds `record_pos_order_state(uuid, text, boolean)`, and the cron job `lazywait-payment-sync` ticks every 30 seconds. Changes no order and sends nothing by itself. Seven functions asserted unmoved, the money path among them. Three deploys followed the same day. §102. |
 | 156 | 20261226120000 | free_order_instant_pos_send | `73e695fa4bd6` | 20261228102207 | free_order_instant_pos_send | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 10:22:07 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply.** Owner request 2026-12-28. A free card order (total 0, paid, online) asks `lazywait-sync` to send it at once, through a new AFTER INSERT trigger on `orders`. Adds two functions; redefines nothing. Six functions asserted unmoved, the money path among them. No deploy. §103. |
 | 157 | 20261227120000 | first_order_discount | `e6a4b5bc86f7` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-28 12:06:35 UTC, live `20261228120635` | none | none | **APPLIED 2026-12-28 on the owner's card choice naming it by version, after #684 merged as `00bc088`; one call, stored statement equal to the merged file.** Owner request 2026-12-28: a discount on a new customer's first order, once per phone number. The gift is a promo code with the new flag `coupons.first_order_only`; the app sends it by itself. Adds two closed tables, four functions and two triggers on `orders`; redefines `validate_coupon` only (`e2769a9f…` → `b93b7e9f…`). Six functions asserted unmoved, the money path among them. Creates no coupon, so nothing is offered at the apply. No deploy. §104. |
-| 158 | 20261228120000 | daily_email_data | `ff4cfd3851aa` | n/a | n/a | n/a | **B** | ✔ local chain | NOT APPLIED | none | high if `db push` | **WRITTEN 2026-12-29, awaiting approval.** Owner request 2026-12-29: the morning email says plainly whether anything is needed. Adds one read-only `service_role` function, `operations_daily_email_data(uuid)`; redefines nothing and writes no row. Five functions asserted unmoved, the money path among them. An `operations-alert-dispatch` deploy goes with it, in either order. §105. |
+| 158 | 20261228120000 | daily_email_data | `0adacd80148b` | n/a | n/a | n/a | **B** | ✔ local chain | NOT APPLIED | none | high if `db push` | **WRITTEN 2026-12-29, awaiting approval.** Owner request 2026-12-29: the morning email says plainly whether anything is needed. Adds one read-only `service_role` function, `operations_daily_email_data(uuid)`; redefines nothing and writes no row. Five functions asserted unmoved, the money path among them. An `operations-alert-dispatch` deploy goes with it, in either order. §105. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13488,8 +13488,8 @@ No customer path was exercised live: no first-order code exists.
 
 ## 105. What the morning email is told — WRITTEN 2026-12-29, NOT APPLIED (ledger row 158)
 
-`20261228120000_daily_email_data`, sha256 `ff4cfd3851aaf02b3961f78c67f5f7f4ce1697ac76c1723255e0864c024c20dd`,
-160 lines / 7 145 bytes. Owner request 2026-12-29. Behaviour:
+`20261228120000_daily_email_data`, sha256 `0adacd80148bfdc2c4773dd78aa4282927d3d05f4595aa482dd49596a043e649`,
+175 lines / 8 055 bytes. Owner request 2026-12-29. Behaviour:
 `docs/OPERATIONS_ALERTS_DIGEST.md`, *The morning email*. Steps: `docs/OWNER_ACTIONS.md` §110.
 
 **It adds one function,** `operations_daily_email_data(uuid)`: `stable`, `security definer`,
@@ -13498,6 +13498,9 @@ No customer path was exercised live: no first-order code exists.
 **It redefines nothing and writes no row.** `place_order`, `compute_order_snapshot`,
 `operations_digest_build`, `operations_digest_generate` and `claim_operations_alert_emails` are
 asserted unmoved.
+
+**An order nobody listed is still told.** The stranded-orders alert is left out only when a listed
+POS incident names every stranded order (review of #692: a refund warning alone hid it).
 
 **Applying it alone changes nothing:** only the new `operations-alert-dispatch` calls it.
 

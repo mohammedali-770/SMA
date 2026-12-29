@@ -45,6 +45,8 @@ declare
   v_systems   jsonb := '[]'::jsonb;
   v_incidents jsonb;
   v_alerts    jsonb;
+  v_covered   integer;
+  v_stranded  integer;
 begin
   select d.* into v_d
     from public.operations_alert_outbox o
@@ -85,9 +87,14 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object(
              'rule', x.rule_code, 'severity', x.severity, 'order_number', x.order_number,
              'branch', x.branch_name_ar, 'total', x.total)
-           order by x.first_detected_at, x.id), '[]'::jsonb)
-    into v_incidents
-    from (select i.id, i.rule_code, i.severity, i.first_detected_at,
+           order by x.first_detected_at, x.id), '[]'::jsonb),
+         count(distinct x.order_id) filter (
+           where x.rule_code in ('PAID_ORDER_NOT_SYNCED', 'PAID_ORDER_DEAD_LETTER',
+                                 'UNPAID_ORDER_NOT_SYNCED', 'UNPAID_ORDER_DEAD_LETTER',
+                                 'POS_CONFIRMATION_REQUIRED', 'REFERENCE_WITH_NON_SYNCED_STATE')
+             and x.lazywait_sync_state in ('blocked', 'dead_letter'))
+    into v_incidents, v_covered
+    from (select i.id, i.order_id, o.lazywait_sync_state, i.rule_code, i.severity, i.first_detected_at,
                  o.order_number, o.branch_name_ar, o.total
             from public.order_integrity_incidents i
             left join public.orders o on o.id = i.order_id
@@ -98,7 +105,15 @@ begin
            limit c_max_incidents) x;
 
   -- The order alerts that only restate the incidents above are left out, so one
-  -- problem is never shown twice.
+  -- problem is never shown twice. The stranded-orders alert restates them only
+  -- when a listed POS incident names every stranded order: one that is newer
+  -- than the settling rule, or listed only for its refund, must still be told.
+  -- An unreadable count keeps the alert.
+  begin
+    v_stranded := (public.order_integrity_health_summary() ->> 'stranded_order_count')::integer;
+  exception when others then
+    v_stranded := null;
+  end;
   select coalesce(jsonb_agg(jsonb_build_object(
              'subsystem', s.subsystem, 'code', s.condition_code, 'severity', s.severity)
            order by (s.severity = 'critical') desc, s.first_seen_at, s.fingerprint), '[]'::jsonb)
@@ -108,7 +123,7 @@ begin
      and s.fingerprint not like 'order\_integrity:rule:%'
      and s.fingerprint <> 'order_integrity:incidents'
      and not (s.fingerprint = 'order_integrity:stranded_orders'
-              and jsonb_array_length(v_incidents) > 0);
+              and v_covered > 0 and coalesce(v_covered >= v_stranded, false));
 
   return jsonb_build_object(
     'digest_date', v_d.digest_date,

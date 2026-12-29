@@ -4,7 +4,8 @@
 --           cancelled and refunded, by period edge, and no customer data
 --   CASE 2  open incidents carry order, branch and total; unsettled, silenced
 --           and resolved ones are left out; `silenced` says a person did it
---   CASE 3  alerts that restate an incident are dropped, others kept
+--   CASE 3  alerts that restate an incident are dropped, others kept; stranded
+--           orders are dropped only when a POS incident names every one of them
 --   CASE 4  an in-app row, an alert email and an unknown id answer NULL
 --   CASE 5  reading writes nothing, and only service_role may call it
 -- Single transaction, rolled back. Disposable/local database only.
@@ -91,9 +92,34 @@ begin
     raise exception 'CASE 2 FAILED: %', v_d;
   end if;
   if v_d::text like '%SECRET%' then raise exception 'CASE 1 FAILED: customer data in %', v_d; end if;
-  if v_d -> 'alerts' is distinct from
-     '[{"subsystem":"lazywait","code":"sync_failing","severity":"critical"}]'::jsonb then
+  if v_d -> 'alerts' @> '[{"code":"rule_a"}]' or v_d -> 'alerts' @> '[{"code":"open_incidents"}]'
+     or not v_d -> 'alerts' @> '[{"subsystem":"lazywait","code":"sync_failing","severity":"critical"}]' then
     raise exception 'CASE 3 FAILED: %', v_d -> 'alerts';
+  end if;
+
+  -- One stranded order, listed only for its refund: still told.
+  update public.orders set lazywait_sync_state = 'blocked', sync_blocked_reason = 'missing_branch_mapping'
+   where order_number = 'DE-6' returning id into v_o;
+  if (public.order_integrity_health_summary() ->> 'stranded_order_count')::int is distinct from 1 then
+    raise exception 'FIXTURE: expected one stranded order';
+  end if;
+  insert into public.order_integrity_incidents
+    (fingerprint, rule_code, severity, entity_type, order_id, status, consecutive_detection_count, first_detected_at)
+  values ('DE:g', 'REFUND_STUCK', 'warning', 'order', v_o, 'open', 9, now() - interval '1 hour');
+  if not public.operations_daily_email_data(v_row) -> 'alerts' @> '[{"code":"stranded_orders"}]' then
+    raise exception 'CASE 3 FAILED: a refund warning hid a stranded order';
+  end if;
+  -- Named by its POS incident: not told twice.
+  insert into public.order_integrity_incidents
+    (fingerprint, rule_code, severity, entity_type, order_id, status, consecutive_detection_count, first_detected_at)
+  values ('DE:h', 'UNPAID_ORDER_NOT_SYNCED', 'critical', 'order', v_o, 'open', 2, now());
+  if public.operations_daily_email_data(v_row) -> 'alerts' @> '[{"code":"stranded_orders"}]' then
+    raise exception 'CASE 3 FAILED: a named stranded order was told twice';
+  end if;
+  -- A second one with no incident yet: told again.
+  update public.orders set lazywait_sync_state = 'dead_letter' where order_number = 'DE-1';
+  if not public.operations_daily_email_data(v_row) -> 'alerts' @> '[{"code":"stranded_orders"}]' then
+    raise exception 'CASE 3 FAILED: a second stranded order was hidden';
   end if;
   delete from public.order_integrity_incidents;
   if not public.operations_daily_email_data(v_row) -> 'alerts' @> '[{"code":"stranded_orders"}]' then
