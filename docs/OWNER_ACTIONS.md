@@ -1991,6 +1991,12 @@ number, so this breadth is pinned by existing tests rather than assumed.
    numbers**, map that number to a 6-digit code.
 3. Sign in once on a device to confirm the pair works **before** submitting.
 4. **Remove the entry once review concludes, and verify it is gone** — see below.
+   **Superseded 2026-12-29, owner decision: the entry STAYS.** Asked after both
+   stores approved 1.1.0, the owner said not to delete it, because more updates
+   are coming and the reviewers should use the same details. The exposure
+   described below is unchanged while it stays: the number and its code are a
+   working login that can place real orders. The removal steps are kept for the
+   day the owner retires the number.
 
 ### Removal is the control, and this section used to say something else
 
@@ -8246,8 +8252,11 @@ screens (#674, `PAYMENTS.md`).
      description it serves is the one entered for 1.1.0: the card-payment line is
      there and the loyalty section is not. The release was set to manual; who
      pressed Release was not read from here.
-   - **Both stores now carry 1.1.0.** The review sign-in is no longer in use by
-     either review; removing it is the owner's step (§27).
+   - **Both stores now carry 1.1.0.** The review sign-in stays for the next
+     updates (owner decision 2026-12-29, §27).
+   - **Next time, the reviewer is told what to order** (owner rule 2026-12-29):
+     only a drink, a cookie, ketchup or garlic sauce, because the order reaches a
+     branch and is prepared. Text for both stores: `APP_STORE_SUBMISSION.md` §11.
 6. **After each store shows 1.1.0,** raise that platform's number in
    `public/app-version.json` (§100 step 3). **Done for both:** Android was
    raised on 2026-12-28 after the Play page showed 1.1.0, and iOS on 2026-12-29
