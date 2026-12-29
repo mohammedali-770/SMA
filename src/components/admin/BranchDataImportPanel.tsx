@@ -13,31 +13,23 @@ import { StatusPill } from '../../design-system/ui/StatusPill';
 import { Text } from '../../design-system/ui/Text';
 import { branchConfig } from '../../lib/branchConfigApi';
 import {
-  areasTemplate,
   hoursTemplate,
-  parseAreas,
   parseHours,
-  type AreaPlan,
-  type ExistingArea,
   type HoursPlan,
   type ImportBranch,
 } from '../../lib/branchImport';
 
 /**
- * Bulk import for branch trading hours and delivery areas.
+ * Bulk import for branch trading hours: one paste from a spreadsheet instead of
+ * a visit to every branch.
  *
- * WHY IT EXISTS. Both features are built and RLS'd and both are empty: across
- * forty branches there are no working-hours rows and no delivery areas, so every
- * screen answering "when is this branch open" or "where does it deliver" shows a
- * dash. Doing that through the per-branch editors is forty visits; this is one
- * paste from a spreadsheet.
+ * IT ADDS NO SERVER SURFACE. Every write goes through the RPC the per-branch
+ * editor uses, `admin_upsert_branch_working_hours`, so an administrator can do
+ * nothing here that they could not already do one form at a time. Parsing and
+ * planning live in `src/lib/branchImport.ts`, which is where the rules are tested.
  *
- * IT ADDS NO SERVER SURFACE. Every write goes through the same two admin RPCs
- * the per-branch editors use — `admin_upsert_branch_working_hours` and
- * `admin_add_delivery_area` — so there is no migration, no new grant, and an
- * administrator can do nothing here that they could not already do one form at a
- * time. Parsing and planning live in `src/lib/branchImport.ts`, which is where
- * the rules are tested.
+ * Delivery areas are not imported: they are drawn on the shared delivery map
+ * (`DeliveryMapEditor`), the only place they are set.
  *
  * NOTHING IS WRITTEN ON PASTE. Paste parses; a separate, explicitly labelled
  * button applies. The preview between them is the point of the screen: it names
@@ -62,7 +54,6 @@ function templateHref(body: string): string {
 
 interface ApplyOutcome {
   done: number;
-  skipped: number;
   failures: string[];
 }
 
@@ -85,43 +76,12 @@ export const BranchDataImportPanel: React.FC<BranchDataImportPanelProps> = ({
   const [hoursBusy, setHoursBusy] = useState(false);
   const [hoursOutcome, setHoursOutcome] = useState<ApplyOutcome | null>(null);
 
-  const [areasText, setAreasText] = useState('');
-  const [areasPlan, setAreasPlan] = useState<AreaPlan | null>(null);
-  const [areasBusy, setAreasBusy] = useState(false);
-  const [areasOutcome, setAreasOutcome] = useState<ApplyOutcome | null>(null);
-  const [existing, setExisting] = useState<ExistingArea[]>([]);
-  const [loadError, setLoadError] = useState<string | null>(null);
-
   const hoursSheet = useMemo(() => hoursTemplate(branches), [branches]);
-  const areasSheet = useMemo(() => areasTemplate(branches), [branches]);
-
-  /**
-   * Read the areas that already exist so the plan can mark duplicates.
-   *
-   * `admin_add_delivery_area` always INSERTs, so without this a second run of
-   * the same sheet silently doubles every area. Read at PARSE time rather than
-   * at mount: the administrator may have added areas in the editor since this
-   * screen opened, and a stale list would call a real duplicate new.
-   */
-  const handleParseAreas = async () => {
-    setAreasOutcome(null);
-    setLoadError(null);
-    let rows: ExistingArea[] = existing;
-    try {
-      rows = (await branchConfig.allAreas()).map((a) => ({ branchId: a.branchId, nameAr: a.nameAr }));
-      setExisting(rows);
-    } catch (e) {
-      // Parse anyway, but say plainly that duplicate detection is not available
-      // — silently marking everything "new" is how a list gets doubled.
-      setLoadError(e instanceof Error ? e.message : String(e));
-    }
-    setAreasPlan(parseAreas(areasText, branches, rows));
-  };
 
   const handleApplyHours = async () => {
     if (!hoursPlan || disabled) return;
     setHoursBusy(true);
-    const outcome: ApplyOutcome = { done: 0, skipped: 0, failures: [] };
+    const outcome: ApplyOutcome = { done: 0, failures: [] };
     // Sequential rather than Promise.all: forty concurrent RPCs is unkind to a
     // free-plan database, and a serial run can say exactly how far it got.
     for (const row of hoursPlan.rows) {
@@ -134,34 +94,6 @@ export const BranchDataImportPanel: React.FC<BranchDataImportPanelProps> = ({
     }
     setHoursOutcome(outcome);
     setHoursBusy(false);
-  };
-
-  const handleApplyAreas = async () => {
-    if (!areasPlan || disabled) return;
-    setAreasBusy(true);
-    const outcome: ApplyOutcome = { done: 0, skipped: 0, failures: [] };
-    for (const row of areasPlan.rows) {
-      if (row.duplicate) {
-        outcome.skipped += 1;
-        continue;
-      }
-      try {
-        await branchConfig.addArea(row.branch.id, row.nameAr, row.nameEn);
-        outcome.done += 1;
-      } catch (e) {
-        outcome.failures.push(
-          `${row.branch.nameEn} / ${row.nameAr}: ${e instanceof Error ? e.message : String(e)}`,
-        );
-      }
-    }
-    setAreasOutcome(outcome);
-    // The rows just written are duplicates now; re-plan so a second Apply on the
-    // same paste is a no-op rather than a doubling.
-    setAreasPlan({
-      ...areasPlan,
-      rows: areasPlan.rows.map((r) => ({ ...r, duplicate: true })),
-    });
-    setAreasBusy(false);
   };
 
   const errorList = (errors: { line: number; message: string }[]) => (
@@ -199,11 +131,6 @@ export const BranchDataImportPanel: React.FC<BranchDataImportPanelProps> = ({
       }
       action={[
         isRTL ? `كُتب: ${outcome.done}` : `written: ${outcome.done}`,
-        outcome.skipped > 0
-          ? isRTL
-            ? `مكرر متجاوَز: ${outcome.skipped}`
-            : `duplicates skipped: ${outcome.skipped}`
-          : '',
         outcome.failures.length > 0
           ? isRTL
             ? `فشل: ${outcome.failures.length}`
@@ -364,142 +291,6 @@ export const BranchDataImportPanel: React.FC<BranchDataImportPanelProps> = ({
         {hoursOutcome ? outcomeNotice(hoursOutcome) : null}
       </Card>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Delivery areas                                                   */}
-      {/* ---------------------------------------------------------------- */}
-      <Card className="space-y-3">
-        <div>
-          <Text variant="title" as="h4">
-            {isRTL ? 'مناطق التوصيل' : 'Delivery areas'}
-          </Text>
-          <Text variant="body" tone="tertiary" as="p" className="mt-1">
-            {isRTL
-              ? 'صف لكل منطقة. الاسم العربي مطلوب والإنجليزي اختياري. المنطقة الموجودة مسبقًا تُتجاوز ولا تُضاف مرتين.'
-              : 'One row per area. The Arabic name is required, the English one optional. An area a branch already has is skipped rather than added twice.'}
-          </Text>
-        </div>
-
-        <a href={templateHref(areasSheet)} download="branch_delivery_areas.tsv" className={DOWNLOAD_LINK}>
-          <Download className="size-4 text-ember" aria-hidden="true" />
-          <Text variant="label" tone="ember" as="span" className="underline">
-            {isRTL ? 'تنزيل قالب بكل الفروع' : 'Download a template listing every branch'}
-          </Text>
-        </a>
-
-        <label className="block space-y-1.5">
-          <Text variant="caption" tone="tertiary" as="span" className="block">
-            {isRTL ? 'الصق هنا' : 'Paste here'}
-          </Text>
-          <textarea
-            rows={6}
-            dir="ltr"
-            value={areasText}
-            onChange={(e) => {
-              setAreasText(e.target.value);
-              setAreasPlan(null);
-              setAreasOutcome(null);
-            }}
-            placeholder="branch&#9;name_ar&#9;name_en"
-            className={TEXTAREA}
-          />
-        </label>
-
-        <Button
-          label={isRTL ? 'فحص' : 'Check'}
-          variant="secondary"
-          onClick={() => {
-            void handleParseAreas();
-          }}
-          disabled={areasText.trim() === '' || areasBusy}
-        />
-
-        {loadError ? (
-          <Notice
-            title={isRTL ? 'تعذّر قراءة المناطق الحالية' : 'Existing areas could not be read'}
-            action={
-              isRTL
-                ? `لا يمكن كشف المكرر، وقد تُضاف المنطقة مرتين. ${loadError}`
-                : `Duplicates cannot be detected, so an area may be added twice. ${loadError}`
-            }
-            tone="warning"
-          />
-        ) : null}
-
-        {areasPlan ? (
-          <div className="space-y-3 rounded-[var(--radius-ds-lg)] border border-con-line bg-con-surface-2 p-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusPill
-                label={
-                  isRTL
-                    ? `مناطق جديدة: ${areasPlan.rows.filter((r) => !r.duplicate).length}`
-                    : `${areasPlan.rows.filter((r) => !r.duplicate).length} new area(s)`
-                }
-                tone={areasPlan.rows.some((r) => !r.duplicate) ? 'success' : 'neutral'}
-              />
-              {areasPlan.rows.some((r) => r.duplicate) ? (
-                <StatusPill
-                  label={
-                    isRTL
-                      ? `موجود مسبقًا: ${areasPlan.rows.filter((r) => r.duplicate).length}`
-                      : `${areasPlan.rows.filter((r) => r.duplicate).length} already there`
-                  }
-                  tone="info"
-                />
-              ) : null}
-              {areasPlan.errors.length > 0 ? (
-                <StatusPill
-                  label={isRTL ? `مرفوض: ${areasPlan.errors.length}` : `${areasPlan.errors.length} refused`}
-                  tone="warning"
-                />
-              ) : null}
-            </div>
-
-            {areasPlan.errors.length > 0 ? errorList(areasPlan.errors) : null}
-
-            {areasPlan.rows.length > 0 ? (
-              <div className="max-h-[180px] overflow-y-auto rounded-[var(--radius-ds-md)] border border-con-line bg-con-surface">
-                <ul>
-                  {areasPlan.rows.map((r, i) => (
-                    <li
-                      key={i}
-                      className="flex items-center justify-between gap-2 border-b border-con-line px-3 py-1.5 last:border-b-0"
-                    >
-                      <Text variant="caption" as="span">
-                        {isRTL ? r.branch.nameAr : r.branch.nameEn} — {r.nameAr}
-                        {r.nameEn ? ` (${r.nameEn})` : ''}
-                      </Text>
-                      {r.duplicate ? (
-                        <Text variant="caption" tone="tertiary" as="span">
-                          {isRTL ? 'موجودة — تُتجاوز' : 'already there — skipped'}
-                        </Text>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            <Button
-              label={
-                areasBusy
-                  ? isRTL
-                    ? '...جاري التطبيق'
-                    : 'Applying…'
-                  : isRTL
-                    ? `إضافة ${areasPlan.rows.filter((r) => !r.duplicate).length} منطقة`
-                    : `Add ${areasPlan.rows.filter((r) => !r.duplicate).length} area(s)`
-              }
-              onClick={() => {
-                void handleApplyAreas();
-              }}
-              disabled={disabled || areasBusy || !areasPlan.rows.some((r) => !r.duplicate)}
-              className="w-full"
-            />
-          </div>
-        ) : null}
-
-        {areasOutcome ? outcomeNotice(areasOutcome) : null}
-      </Card>
     </div>
   );
 };

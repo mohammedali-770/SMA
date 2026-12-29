@@ -8,17 +8,13 @@ import type { WeekdayIndex, WorkingHoursDay } from './branchConfigApi';
 /**
  * Parsing and planning for the branch reference-data import.
  *
- * WHY THIS EXISTS. Working hours and delivery areas are fully built, tested and
- * RLS'd — and completely empty: across 40 branches there are zero working-hours
- * rows and zero delivery areas, so every screen that answers "when is this
- * branch open" or "where does it deliver" renders a dash. Filling that in one
- * branch at a time through a form is forty visits; this takes a paste from a
- * spreadsheet.
+ * WHY THIS EXISTS. Filling in working hours one branch at a time through a form
+ * is a visit per branch; this takes a paste from a spreadsheet.
  *
- * IT WRITES THROUGH THE EXISTING ADMIN RPCs and adds no new ones, so there is
- * no migration and no new authorization surface. Everything here is parsing,
- * validation and planning; the apply step calls `branchConfig.saveWorkingHours`
- * and `branchConfig.addArea`, which already check `is_admin()`.
+ * IT WRITES THROUGH THE EXISTING ADMIN RPC and adds no new one, so there is no
+ * new authorization surface. Everything here is parsing, validation and
+ * planning; the apply step calls `branchConfig.saveWorkingHours`, which already
+ * checks `is_admin()`.
  *
  * THE DESIGN RULE THROUGHOUT: refuse rather than guess. An import that silently
  * picks a branch, or silently skips a malformed row, is worse than one that
@@ -292,91 +288,6 @@ export function parseHours(text: string, branches: readonly ImportBranch[]): Hou
 }
 
 /* -------------------------------------------------------------------------- */
-/* Delivery areas                                                             */
-/* -------------------------------------------------------------------------- */
-
-export interface AreaPlanRow {
-  branch: ImportBranch;
-  nameAr: string;
-  nameEn: string | null;
-  /**
-   * True when this branch already has an area of the same Arabic name.
-   *
-   * `admin_add_delivery_area` always INSERTS, so re-running an import without
-   * this check would duplicate every area. Skipping is the right default: the
-   * import is for filling a gap, not for reconciling a list, and deleting rows
-   * an operator may have disabled is not something a paste box should decide.
-   */
-  duplicate: boolean;
-}
-
-export interface AreaPlan {
-  rows: AreaPlanRow[];
-  errors: RowError[];
-}
-
-/** Existing areas, keyed by branch, so the plan can mark duplicates. */
-export interface ExistingArea {
-  branchId: string;
-  nameAr: string;
-}
-
-export function parseAreas(
-  text: string,
-  branches: readonly ImportBranch[],
-  existing: readonly ExistingArea[] = [],
-): AreaPlan {
-  const rows = splitRows(text);
-  const errors: RowError[] = [];
-  const out: AreaPlanRow[] = [];
-
-  const firstIdx = rows.findIndex((r) => !isBlank(r));
-  if (firstIdx === -1) return { rows: [], errors: [] };
-
-  const header = rows[firstIdx].map((c) => c.toLocaleLowerCase());
-  const arIdx = header.indexOf('name_ar');
-  const enIdx = header.indexOf('name_en');
-  if (header[0] !== 'branch' || arIdx === -1) {
-    errors.push({
-      line: firstIdx + 1,
-      message: 'the header must be: branch, name_ar and optionally name_en',
-    });
-    return { rows: [], errors };
-  }
-
-  const already = new Set(existing.map((a) => `${a.branchId}::${a.nameAr.trim()}`));
-  // Duplicates WITHIN the paste count too, or one run inserts the same area twice.
-  const inPaste = new Set<string>();
-
-  for (let i = firstIdx + 1; i < rows.length; i += 1) {
-    const cells = rows[i];
-    if (isBlank(cells)) continue;
-    const line = i + 1;
-
-    const resolved = resolveBranch(cells[0] ?? '', branches);
-    if (!resolved.branch) {
-      errors.push({ line, message: resolved.message ?? 'branch could not be resolved' });
-      continue;
-    }
-
-    const nameAr = (cells[arIdx] ?? '').trim();
-    if (!nameAr) {
-      errors.push({ line, message: 'name_ar is required' });
-      continue;
-    }
-    const nameEn = enIdx === -1 ? null : (cells[enIdx] ?? '').trim() || null;
-
-    const key = `${resolved.branch.id}::${nameAr}`;
-    const duplicate = already.has(key) || inPaste.has(key);
-    inPaste.add(key);
-
-    out.push({ branch: resolved.branch, nameAr, nameEn, duplicate });
-  }
-
-  return { rows: out, errors };
-}
-
-/* -------------------------------------------------------------------------- */
 /* Templates                                                                  */
 /* -------------------------------------------------------------------------- */
 
@@ -410,7 +321,7 @@ function isUnsafeCell(value: string): boolean {
 /**
  * Neutralise a value for a column NO PARSER READS BACK.
  *
- * The `note` column is decorative — both parsers ignore it — so its contents
+ * The `note` column is decorative — the parser ignores it — so its contents
  * can be changed freely. Structural characters collapse to a space, and a
  * leading formula character is disarmed with the apostrophe that Excel and
  * Sheets both treat as "this cell is text".
@@ -427,8 +338,8 @@ function templateNote(value: string): string {
  * `resolveBranch` refuses an ambiguous name by design, so emitting the name
  * blindly would hand the administrator a sheet that fails on the rows it is
  * most needed for. Those rows carry the id instead, and every template gains a
- * trailing `note` column — ignored by both parsers, since neither recognises it
- * as a weekday or as `name_ar`/`name_en` — so a human can still tell two
+ * trailing `note` column — ignored by the parser, which does not recognise it
+ * as a weekday — so a human can still tell two
  * identically named branches apart.
  *
  * AN UNSAFE NAME TAKES THAT SAME EXIT, and taking it here is why the branch
@@ -455,14 +366,6 @@ export function hoursTemplate(branches: readonly ImportBranch[]): string {
     [templateToken(b, branches), ...WEEKDAY_KEYS.map(() => 'closed'), templateNote(b.nameEn)].join(
       '\t',
     ),
-  );
-  return [header, ...body].join('\n');
-}
-
-export function areasTemplate(branches: readonly ImportBranch[]): string {
-  const header = ['branch', 'name_ar', 'name_en', 'note'].join('\t');
-  const body = branches.map((b) =>
-    [templateToken(b, branches), '', '', templateNote(b.nameEn)].join('\t'),
   );
   return [header, ...body].join('\n');
 }

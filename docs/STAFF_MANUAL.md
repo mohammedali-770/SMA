@@ -186,9 +186,8 @@ nothing closed means nothing listed, which is the point. A tile turns red when
 that branch's delivery is paused, amber when several things are closed.
 
 Opening a tile gives the branch's phone and email, its trading hours, everything
-it currently cannot sell with the time each item returns, and the two controls
-call-centre staff may use: pause or resume delivery, and disable or enable a
-named area.
+it currently cannot sell with the time each item returns, and the control
+call-centre staff may use: pause or resume delivery.
 
 ### A branch can now ASK for delivery to be closed
 
@@ -266,13 +265,6 @@ there to answer "can I still get garlic sauce at Jeddah?".
 
 A new closure anywhere raises a notice and, unless muted, a short beep. Muting
 silences the sound only — the notice still appears.
-
-### Delivery area names
-
-The named areas on a branch are a **reference list for answering the phone**.
-Disabling one does **not** stop the app accepting orders from that area —
-delivery is decided by the branch's map area, not by these names. If you need to
-actually stop delivery, pause delivery for the branch.
 
 Two kinds of closure now exist, and the difference matters:
 

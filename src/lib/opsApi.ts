@@ -452,31 +452,6 @@ export const opsApi = {
     fail(error);
   },
 
-  /**
-   * Disable one ADVISORY named area. This does not stop the app accepting
-   * orders from it — delivery eligibility is decided solely by the branch
-   * polygon. The area list exists for call-centre staff taking phone orders.
-   */
-  async disableArea(input: {
-    areaId: string;
-    minutes: number;
-    reasonCode: DeliveryReasonCode;
-    note?: string | null;
-  }): Promise<void> {
-    const { error } = await supabase.rpc('set_delivery_area_disabled', {
-      p_area_id: input.areaId,
-      p_minutes: input.minutes,
-      p_reason_code: input.reasonCode,
-      p_note: input.note?.trim() ? input.note.trim() : null,
-    });
-    fail(error);
-  },
-
-  async enableArea(areaId: string): Promise<void> {
-    const { error } = await supabase.rpc('clear_delivery_area_disabled', { p_area_id: areaId });
-    fail(error);
-  },
-
   // ---- delivery-closure requests (branch asks, call centre answers) --------
 
   /**

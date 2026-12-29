@@ -10,7 +10,7 @@ import { Button } from '../../design-system/ui/Button';
 import { Notice } from '../../design-system/ui/Notice';
 import { StatusPill } from '../../design-system/ui/StatusPill';
 import { Text } from '../../design-system/ui/Text';
-import type { DeliveryArea, WorkingHoursDay } from '../../lib/branchConfigApi';
+import type { WorkingHoursDay } from '../../lib/branchConfigApi';
 import { WEEKDAYS, formatWindow } from '../admin/view/branches/workingHours';
 import { reasonKey } from './branchConsole';
 import type { BranchClosureSummary } from './callCentre';
@@ -30,7 +30,6 @@ import type { OpsLangValue } from './useOpsLang';
 export const BranchDetailPanel: React.FC<{
   summary: BranchClosureSummary;
   hours: WorkingHoursDay[];
-  areas: DeliveryArea[];
   now: number;
   busy: boolean;
   error: string | null;
@@ -38,10 +37,9 @@ export const BranchDetailPanel: React.FC<{
   onClose: () => void;
   onResumeDelivery: () => void;
   onPauseDelivery: () => void;
-  onToggleArea: (area: DeliveryArea) => void;
 }> = ({
-  summary, hours, areas, now, busy, error, i18n,
-  onClose, onResumeDelivery, onPauseDelivery, onToggleArea,
+  summary, hours, now, busy, error, i18n,
+  onClose, onResumeDelivery, onPauseDelivery,
 }) => {
   const { t, isRTL } = i18n;
   const branch = summary.branch;
@@ -276,29 +274,6 @@ export const BranchDetailPanel: React.FC<{
             </Text>
           </div>
         ) : null}
-
-        {/* advisory areas */}
-        <div className="space-y-2 border-t border-con-line pt-3">
-          <Text variant="label" as="h3">{t('areasLabel')}</Text>
-          <Text variant="caption" tone="tertiary" as="p">{t('advisoryAreasNote')}</Text>
-          {areas.length === 0 ? (
-            <Text variant="caption" tone="tertiary" as="p">—</Text>
-          ) : (
-            <div className="space-y-1">
-              {areas.map((a) => (
-                <div key={a.id} className="flex items-center justify-between gap-2">
-                  <Text variant="caption" as="span">{isRTL ? a.nameAr : (a.nameEn || a.nameAr)}</Text>
-                  <Button
-                    label={a.isDisabled ? t('enableArea') : t('disableArea')}
-                    onClick={() => onToggleArea(a)}
-                    disabled={busy}
-                    variant="secondary"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
 
         {/* trading hours */}
         <div className="space-y-1 border-t border-con-line pt-3">

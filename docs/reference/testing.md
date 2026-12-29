@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**383 TypeScript test files declaring 5438 test blocks, plus 135 SQL suites.**
+**383 TypeScript test files declaring 5419 test blocks, plus 135 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -336,21 +336,21 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-164 files, 2189 declared test blocks.
+164 files, 2170 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
 | `src/App.test.tsx` | 22 | console shell — unknown identity (#415 P1) |
 | `src/components/admin/AccountDeletionReviewPanel.test.tsx` | 9 | AccountDeletionReviewPanel |
 | `src/components/admin/adminLocales.test.ts` | 4 | admin console copy (ADMIN_LOCALES) |
-| `src/components/admin/BranchDataImportPanel.test.tsx` | 12 | BranchDataImportPanel — working hours |
+| `src/components/admin/BranchDataImportPanel.test.tsx` | 7 | BranchDataImportPanel — working hours |
 | `src/components/admin/branchDeletion.test.ts` | 7 | branchDeletionConfirmation |
 | `src/components/admin/BranchEditModal.test.tsx` | 16 | BranchEditModal — working hours |
 | `src/components/admin/BranchPoliciesPanel.test.tsx` | 18 | BranchPoliciesPanel — branch deletion |
 | `src/components/admin/CandidateIdentity.test.tsx` | 5 | CandidateIdentity (audit F-X01-002) |
 | `src/components/admin/CompMembersPanel.test.tsx` | 13 | CompMembersPanel |
 | `src/components/admin/CouponsPanel.test.tsx` | 29 | the standing answer to |
-| `src/components/admin/DeliveryZoneModal.test.tsx` | 8 | Clear delivery area |
+| `src/components/admin/DeliveryMapEditor.test.tsx` | 12 | drawing and giving an area to a branch |
 | `src/components/admin/IntegrationCard.payment.test.tsx` | 9 | payment card |
 | `src/components/admin/IntegrationCard.switches.test.tsx` | 16 | Lazywait POS |
 | `src/components/admin/IntegrationCard.test.ts` | 10 | Lazywait base_url placeholder |
@@ -381,8 +381,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/view/AdminSidebar.test.tsx` | 29 | structure |
 | `src/components/admin/view/adminTime.test.ts` | 4 | exactTime |
 | `src/components/admin/view/alerts/alertsView.test.ts` | 18 | load contract |
-| `src/components/admin/view/branches/DeliveryAreasEditor.test.tsx` | 10 | DeliveryAreasEditor |
-| `src/components/admin/view/branches/workingHours.test.ts` | 20 | WEEKDAYS |
+| `src/components/admin/view/branches/workingHours.test.ts` | 16 | WEEKDAYS |
 | `src/components/admin/view/consoleClock.test.tsx` | 5 | a banner row shows its window as Riyadh calendar dates |
 | `src/components/admin/view/health/HealthSystemCard.test.tsx` | 11 | branch_availability health card |
 | `src/components/admin/view/health/healthView.test.ts` | 25 | polling contract |
@@ -406,8 +405,8 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/ops/BranchDetailPanel.test.tsx` | 2 | BranchDetailPanel contact line (F-X14-007) |
 | `src/components/ops/branchReference.test.ts` | 20 | delivery request state |
 | `src/components/ops/BranchReferenceCard.test.tsx` | 9 | BranchReferenceCard |
-| `src/components/ops/callCentre.test.ts` | 66 | buildClosureSummaries and closed price tiers |
-| `src/components/ops/CallCentreConsole.test.tsx` | 34 | CallCentreConsole |
+| `src/components/ops/callCentre.test.ts` | 65 | buildClosureSummaries and closed price tiers |
+| `src/components/ops/CallCentreConsole.test.tsx` | 33 | CallCentreConsole |
 | `src/components/ops/opsRefreshQueue.test.ts` | 5 | makeRefreshQueue |
 | `src/components/ops/opsStrings.test.ts` | 4 | ops console copy |
 | `src/components/ops/RequestsWaitingCard.test.tsx` | 7 | RequestsWaitingCard |
@@ -442,7 +441,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/authSignOut.test.ts` | 2 | auth.signOut |
 | `src/lib/banners.test.ts` | 17 | selectActiveBanners |
 | `src/lib/branchDeletion.test.ts` | 9 | branchHasBlockingDependencies |
-| `src/lib/branchImport.test.ts` | 47 | splitRows |
+| `src/lib/branchImport.test.ts` | 34 | splitRows |
 | `src/lib/bundleForbiddenLibs.test.ts` | 12 | forbidden-library signatures — positive control |
 | `src/lib/campaigns.test.ts` | 12 | selectLiveCampaigns (mirrors the public RLS) |
 | `src/lib/codePins.test.ts` | 12 | check-workflow-pins |
@@ -450,10 +449,11 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/consoleAudience.test.ts` | 12 | console audience |
 | `src/lib/consoleLoadApi.test.ts` | 15 | orders.lazywaitMonitor |
 | `src/lib/couponsApi.test.ts` | 46 | normaliseCode — the difference between a working code and a dead one |
+| `src/lib/deliveryMap.test.ts` | 14 | zones and areas |
 | `src/lib/documentLang.test.ts` | 6 | applyDocumentLang |
 | `src/lib/e2eServeDist.test.ts` | 3 | e2e/serve-dist.mjs source patterns |
 | `src/lib/geo.test.ts` | 11 | pointInPolygon (UX pre-check) |
-| `src/lib/googleMaps.test.ts` | 14 | closeRing / openRing — GeoJSON rings are closed, editor paths are open |
+| `src/lib/googleMaps.test.ts` | 11 | closeRing / openRing — GeoJSON rings are closed, editor paths are open |
 | `src/lib/httpsImageUrl.test.ts` | 7 | isHttpsImageUrl mirrors public.is_https_image_url |
 | `src/lib/imageUpload.test.ts` | 21 | fitWithin |
 | `src/lib/immutableAssetNames.test.ts` | 3 | findUnhashedAssets |

@@ -65,7 +65,6 @@ function renderPanel(b: Branch) {
     <BranchDetailPanel
       summary={summary(b)}
       hours={[]}
-      areas={[]}
       now={Date.parse('2026-12-15T09:00:00Z')}
       busy={false}
       error={null}
@@ -73,7 +72,6 @@ function renderPanel(b: Branch) {
       onClose={() => {}}
       onResumeDelivery={() => {}}
       onPauseDelivery={() => {}}
-      onToggleArea={() => {}}
     />,
   );
 }

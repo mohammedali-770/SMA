@@ -10,9 +10,7 @@ import {
   parseDayCell,
   splitRows,
   parseHours,
-  parseAreas,
   hoursTemplate,
-  areasTemplate,
   WEEKDAY_KEYS,
   type ImportBranch,
 } from './branchImport';
@@ -263,75 +261,6 @@ describe('parseHours', () => {
   });
 });
 
-describe('parseAreas', () => {
-  const AREAS_HEADER = 'branch\tname_ar\tname_en';
-
-  it('parses rows and carries an optional English name', () => {
-    const plan = parseAreas(`${AREAS_HEADER}\nOlaya\tالسليمانية\tSulaimaniyah`, BRANCHES);
-    expect(plan.errors).toEqual([]);
-    expect(plan.rows).toEqual([
-      { branch: BRANCHES[0], nameAr: 'السليمانية', nameEn: 'Sulaimaniyah', duplicate: false },
-    ]);
-  });
-
-  it('accepts a header without name_en and leaves it null', () => {
-    const plan = parseAreas('branch\tname_ar\nOlaya\tالسليمانية', BRANCHES);
-    expect(plan.errors).toEqual([]);
-    expect(plan.rows[0].nameEn).toBeNull();
-  });
-
-  it('treats an empty name_en cell as null rather than an empty string', () => {
-    const plan = parseAreas(`${AREAS_HEADER}\nOlaya\tالسليمانية\t`, BRANCHES);
-    expect(plan.rows[0].nameEn).toBeNull();
-  });
-
-  it('requires the header', () => {
-    const plan = parseAreas('Olaya\tالسليمانية', BRANCHES);
-    expect(plan.rows).toEqual([]);
-    expect(plan.errors[0].message).toContain('name_ar');
-  });
-
-  it('requires name_ar on each row', () => {
-    const plan = parseAreas(`${AREAS_HEADER}\nOlaya\t\tSulaimaniyah`, BRANCHES);
-    expect(plan.rows).toEqual([]);
-    expect(plan.errors).toEqual([{ line: 2, message: 'name_ar is required' }]);
-  });
-
-  it('MARKS a duplicate of an existing area, because addArea always inserts', () => {
-    const plan = parseAreas(`${AREAS_HEADER}\nOlaya\tالسليمانية\tSulaimaniyah`, BRANCHES, [
-      { branchId: 'b-olaya', nameAr: 'السليمانية' },
-    ]);
-    expect(plan.errors).toEqual([]);
-    expect(plan.rows[0].duplicate).toBe(true);
-  });
-
-  it('scopes the duplicate check to the branch', () => {
-    const plan = parseAreas(`${AREAS_HEADER}\nMalaz\tالسليمانية\tSulaimaniyah`, BRANCHES, [
-      { branchId: 'b-olaya', nameAr: 'السليمانية' },
-    ]);
-    expect(plan.rows[0].duplicate).toBe(false);
-  });
-
-  it('marks the SECOND occurrence within one paste as a duplicate, keeping the first', () => {
-    const plan = parseAreas(
-      [AREAS_HEADER, 'Olaya\tالسليمانية\t', 'Olaya\tالسليمانية\t'].join('\n'),
-      BRANCHES,
-    );
-    expect(plan.rows.map((r) => r.duplicate)).toEqual([false, true]);
-  });
-
-  it('reports an unresolved branch by pasted line and keeps the rest', () => {
-    const plan = parseAreas([AREAS_HEADER, 'Nowhere\tحي\t', 'Malaz\tحي\t'].join('\n'), BRANCHES);
-    expect(plan.errors).toEqual([{ line: 2, message: 'no branch matches "Nowhere"' }]);
-    expect(plan.rows).toHaveLength(1);
-  });
-
-  it('finds name_ar and name_en wherever the header puts them', () => {
-    const plan = parseAreas('branch\tname_en\tname_ar\nOlaya\tSulaimaniyah\tالسليمانية', BRANCHES);
-    expect(plan.rows[0]).toMatchObject({ nameAr: 'السليمانية', nameEn: 'Sulaimaniyah' });
-  });
-});
-
 describe('templates', () => {
   it('produces an hours sheet that parses back with no errors', () => {
     const plan = parseHours(hoursTemplate(BRANCHES), BRANCHES);
@@ -354,25 +283,6 @@ describe('templates', () => {
     const lines = hoursTemplate(BRANCHES).split('\n');
     expect(lines[0].split('\t')).toEqual(['branch', ...WEEKDAY_KEYS, 'note']);
     expect(lines.find((l) => l.startsWith('dup-a'))?.endsWith('\tTakhassusi')).toBe(true);
-  });
-
-  it('produces an areas sheet whose header parses, with every row awaiting a name', () => {
-    const plan = parseAreas(areasTemplate(BRANCHES), BRANCHES);
-    expect(plan.rows).toEqual([]);
-    // Every row is rejected for the same reason: the administrator must fill in
-    // the area names. That is the template doing its job, not a parse failure.
-    expect(plan.errors).toHaveLength(BRANCHES.length);
-    expect(plan.errors.every((e) => e.message === 'name_ar is required')).toBe(true);
-  });
-
-  it('fills an areas template and parses it back', () => {
-    const filled = areasTemplate(BRANCHES)
-      .split('\n')
-      .map((l, i) => (i === 1 ? l.replace('\t\t\t', '\tالسليمانية\tSulaimaniyah\t') : l))
-      .join('\n');
-    const plan = parseAreas(filled, BRANCHES);
-    expect(plan.rows).toHaveLength(1);
-    expect(plan.rows[0]).toMatchObject({ nameAr: 'السليمانية', nameEn: 'Sulaimaniyah' });
   });
 
   /**
@@ -419,13 +329,5 @@ describe('templates', () => {
     expect(lines).toHaveLength(HOSTILE.length + 1);
     // branch + seven weekdays + note, on every line including the header.
     expect([...new Set(lines.map((l) => l.split('\t').length))]).toEqual([9]);
-  });
-
-  it('applies the same defence to the areas template', () => {
-    const lines = areasTemplate(HOSTILE).split('\n');
-    expect(lines).toHaveLength(HOSTILE.length + 1);
-    expect([...new Set(lines.map((l) => l.split('\t').length))]).toEqual([4]);
-    expect(lines.slice(1).map((l) => l.split('\t')[0])).toEqual(['b-formula', 'b-at', 'b-tabbed']);
-    expect(lines[1].split('\t')[3]).toBe('\'=HYPERLINK("http://x/"&A1,"open")');
   });
 });

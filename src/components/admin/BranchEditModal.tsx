@@ -10,7 +10,6 @@ import type { Branch } from '../../types';
 import { AdminModal } from './view/shared/AdminModal';
 import { ToggleChip } from './view/shared/ToggleChip';
 import { WorkingHoursEditor } from './view/branches/WorkingHoursEditor';
-import { DeliveryAreasEditor } from './view/branches/DeliveryAreasEditor';
 import { validateWeek, weekFrom } from './view/branches/workingHours';
 import { WorkingHoursDay, branchConfig } from '../../lib/branchConfigApi';
 
@@ -184,7 +183,7 @@ export const BranchEditModal: React.FC<Props> = ({ branch, disabled, isRTL, onCl
   return (
     <AdminModal
       title={`${disabled ? label('View branch', 'عرض الفرع') : label('Edit branch', 'تعديل الفرع')}: ${isRTL ? branch.nameAr : branch.nameEn}`}
-      // Seven weekday rows and an area list do not fit the default max-w-lg.
+      // Seven weekday rows do not fit the default max-w-lg.
       size="xl"
       isRTL={isRTL}
       onClose={onClose}
@@ -285,8 +284,6 @@ export const BranchEditModal: React.FC<Props> = ({ branch, disabled, isRTL, onCl
         isRTL={isRTL}
         onChange={setWeek}
       />
-
-      <DeliveryAreasEditor branchId={branch.id} disabled={disabled} isRTL={isRTL} />
 
       {error && <Notice title={error} tone="blocking" />}
     </AdminModal>

@@ -13490,7 +13490,7 @@ No customer path was exercised live: no first-order code exists.
 
 `20261228120000_daily_email_data`, sha256 `ff4cfd3851aaf02b3961f78c67f5f7f4ce1697ac76c1723255e0864c024c20dd`,
 160 lines / 7 145 bytes. Owner request 2026-12-29. Behaviour:
-`docs/OPERATIONS_ALERTS_DIGEST.md`, *The morning email*. Steps: `docs/OWNER_ACTIONS.md` §109.
+`docs/OPERATIONS_ALERTS_DIGEST.md`, *The morning email*. Steps: `docs/OWNER_ACTIONS.md` §110.
 
 **It adds one function,** `operations_daily_email_data(uuid)`: `stable`, `security definer`,
 `service_role` only. It answers NULL for any outbox row that is not a daily digest email.
