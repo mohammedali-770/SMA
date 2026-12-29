@@ -5,6 +5,12 @@ import { getProviderConfig } from '../_shared/secrets.ts';
 import { parseSmtpTarget } from '../_shared/smtpTarget.ts';
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 import { isServiceCall } from '../_shared/apiKeys.ts';
+import {
+  encodeSubject,
+  mimeParts,
+  renderDailyEmail,
+  type DailyEmailData,
+} from '../_shared/dailyEmail.ts';
 
 /**
  * operations-alert-dispatch — the thing that finally tells a human.
@@ -115,6 +121,25 @@ function safeError(e: unknown): string {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 200);
+}
+
+/**
+ * The message for one claimed row. The daily digest is sent as the Arabic email
+ * in `_shared/dailyEmail.ts`; every other row is sent as stored. Anything that
+ * goes wrong here falls back to the stored text: a plain email beats none.
+ */
+async function messageFor(admin: ReturnType<typeof adminClient>, row: ClaimedRow) {
+  const stored = { subject: row.subject_safe, content: row.body_safe };
+  try {
+    const { data, error } = await admin.rpc('operations_daily_email_data', { p_outbox_id: row.id });
+    if (error) throw new Error(error.message);
+    if (!data) return stored;
+    const mail = renderDailyEmail(data as DailyEmailData);
+    return { subject: encodeSubject(mail.subject), mimeContent: mimeParts(mail) };
+  } catch (e) {
+    console.error('daily email fell back to plain text', { reason: safeError(e) });
+    return stored;
+  }
 }
 
 Deno.serve(async (req: Request) => {
@@ -253,12 +278,12 @@ Deno.serve(async (req: Request) => {
   }
 
   for (const row of claimed) {
+    const message = await messageFor(admin, row);
     try {
       await client.send({
         from: `${fromName} <${fromEmail}>`,
         to: recipients,
-        subject: row.subject_safe,
-        content: row.body_safe,
+        ...message,
       });
       // The message has LEFT. Finalize immediately, because the window between
       // SMTP accepting and this write landing is the ONLY window in which a

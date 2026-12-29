@@ -470,6 +470,30 @@ identities.
 - `operations_digest_preview(p_language)` is a staff-gated, **read-only**
   "today so far" render (`preview: true`); it stores nothing.
 
+### The morning email (written 2026-12-29, not yet applied or deployed)
+
+Owner request 2026-12-29: the emailed digest was one run-on English paragraph that did not say
+whether anything was needed. The email is now drawn separately from the stored digest, in plain
+Arabic, from a sample the owner approved the same day. The stored digest, the console and the
+other alert emails do not change, and `dispatch_language` does not affect this email.
+
+- **What it says, in order:** whether the owner has to act (in the subject and a coloured box),
+  each thing to do with its steps and a button, yesterday's app orders, and four status lines.
+- **Three answers.** Red: something is needed. Green: nothing is, and a problem that clears by
+  itself is a note at the bottom. Amber: a health card could not be read, or reads unwell with
+  no alert open. "Not read" is never shown as fine.
+- **Data:** `operations_daily_email_data(outbox id)` (`20261228120000`), `service_role` only.
+  Problems and states are read when the email is sent; order figures cover the digest's own day.
+  It carries order numbers, branches and totals, and no customer name, phone or address.
+- **"تمام" means no problem is recorded.** Payment and push are not probed at the provider
+  (`not_monitored`), but their failures are recorded and would show.
+- **Wording:** `_shared/dailyEmail.ts`, one entry per watchdog rule and per health card. A test
+  fails when a new watchdog rule has no wording. An unworded code still asks for a person.
+- **Fallback:** if the function is missing, fails, or returns something that cannot be drawn, the
+  handler sends the old plain text. The apply and the deploy can therefore land in either order.
+- **Encoding:** denomailer 1.6.0 breaks a long non-ASCII subject with `=\r\n`, which a header does
+  not allow, so `encodeSubject` builds the subject words itself, and both bodies go as base64.
+
 ## Authorization matrix
 
 | Function | anon | customer (authenticated) | staff | admin | service_role |
