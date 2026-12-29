@@ -17,8 +17,6 @@ const ops = vi.hoisted(() => ({
   branchDeliveryState: vi.fn(),
   resumeDelivery: vi.fn(),
   pauseDelivery: vi.fn(),
-  disableArea: vi.fn(),
-  enableArea: vi.fn(),
   // The board's single refresh now also loads delivery-closure requests.
   // Mocked empty by default: these cases are about closures, and the request
   // queue has its own coverage in RequestsWaitingCard.test.tsx.
@@ -27,7 +25,7 @@ const ops = vi.hoisted(() => ({
 }));
 vi.mock('../../lib/opsApi', () => ({ opsApi: ops }));
 
-const config = vi.hoisted(() => ({ allAreas: vi.fn(), workingHours: vi.fn() }));
+const config = vi.hoisted(() => ({ workingHours: vi.fn() }));
 vi.mock('../../lib/branchConfigApi', () => ({ branchConfig: config }));
 
 // The realtime feed owns timers and a websocket; the board's behaviour is what
@@ -107,11 +105,8 @@ beforeEach(() => {
   ops.branchDeliveryState.mockResolvedValue([]);
   ops.resumeDelivery.mockResolvedValue(undefined);
   ops.pauseDelivery.mockResolvedValue(undefined);
-  ops.disableArea.mockResolvedValue(undefined);
-  ops.enableArea.mockResolvedValue(undefined);
   ops.pendingDeliveryRequests.mockResolvedValue([]);
   ops.resolveDeliveryRequest.mockResolvedValue({ status: 'accepted' });
-  config.allAreas.mockResolvedValue([]);
   config.workingHours.mockResolvedValue([]);
 });
 afterEach(cleanup);
@@ -408,21 +403,6 @@ describe('CallCentreConsole', () => {
     await waitFor(() => expect(ops.pauseDelivery).toHaveBeenCalledWith({
       branchId: 'b1', minutes: 60, reasonCode: 'no_driver', note: '',
     }));
-  });
-
-  it('says in the panel that area names do not control the app', async () => {
-    ops.allAvailability.mockResolvedValue([
-      { branchId: 'b1', productId: 'p1', isAvailable: false, snoozedUntil: null, reasonCode: null },
-    ]);
-    config.allAreas.mockResolvedValue([
-      { id: 'a1', branchId: 'b1', nameAr: 'Malaz', nameEn: 'Malaz', sortOrder: 1, isDisabled: false, disabledUntil: null },
-    ]);
-    render(<CallCentreConsole i18n={i18n} />);
-    fireEvent.click(await screen.findByText('Riyadh'));
-    const panel = within(await screen.findByRole('dialog'));
-    expect(panel.getByText(/do not control the app/i)).toBeTruthy();
-    fireEvent.click(panel.getByRole('button', { name: /^Disable$/i }));
-    await waitFor(() => expect(ops.disableArea).toHaveBeenCalled());
   });
 
   it('alerts on a branch that newly appears, but not on first load', async () => {

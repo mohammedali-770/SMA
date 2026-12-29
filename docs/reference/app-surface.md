@@ -71,7 +71,7 @@ The admin console is panel-based rather than routed: one component per operation
 | AccountDeletionReviewPanel | Account deletions held for review — the way out of `manual_review` |
 | BannerManagementPanel | Admin-only Banner Management. Admins add/enable/order/delete homepage banners shown in the mobile app (above the search bar). Accountants are… |
 | BranchDataImportPanel | @license SPDX-License-Identifier: Apache-2.0 |
-| BranchPoliciesPanel | Lazy so mapbox-gl loads only when an admin opens the zone editor |
+| BranchPoliciesPanel | Lazy so the map code and its street data load only when an admin opens the map |
 | CompMembersPanel | Comped customers — the people who order at no charge |
 | CouponsPanel | Promo codes — the screen `public.coupons` never had |
 | EmailServerPanel | Admin Email/SMTP status + test-send panel. Reads config-presence booleans from the `email-test-config` Edge Function (never the SMTP password) and… |

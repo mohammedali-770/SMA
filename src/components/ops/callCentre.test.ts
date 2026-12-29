@@ -4,7 +4,6 @@ import {
   nonBlockingOptions, optionOnlyBranches, returnLabel, severityBand,
 } from './callCentre';
 import type { Branch, Modifier, ModifierGroup, Product, ProductVariant } from '../../types';
-import type { DeliveryArea } from '../../lib/branchConfigApi';
 
 const branch = (id: string, over: Partial<Branch> = {}): Branch => ({
   id, nameEn: `Branch ${id}`, nameAr: `فرع ${id}`,
@@ -38,10 +37,6 @@ const modAvail = (
 
 const avail = (branchId: string, productId: string, isAvailable: boolean, snoozedUntil: string | null = null) =>
   ({ branchId, productId, isAvailable, snoozedUntil, reasonCode: null });
-
-const area = (id: string, branchId: string, isDisabled: boolean): DeliveryArea => ({
-  id, branchId, nameAr: id, nameEn: id, sortOrder: 1, isDisabled, disabledUntil: null,
-});
 
 const base = {
   branches: [branch('a'), branch('b')],
@@ -78,7 +73,7 @@ describe('buildClosureSummaries and closed price tiers', () => {
 
   it('puts a branch with only a closed tier on the board', () => {
     const out = buildClosureSummaries({
-      ...withTiers, availability: [], areas: [],
+      ...withTiers, availability: [],
       variantAvailability: [varAvail('a', 'v1', false, '2026-09-20T08:30:00Z')],
     });
     expect(out).toHaveLength(1);
@@ -91,7 +86,7 @@ describe('buildClosureSummaries and closed price tiers', () => {
 
   it('counts a closed tier toward severity', () => {
     const out = buildClosureSummaries({
-      ...withTiers, availability: [], areas: [],
+      ...withTiers, availability: [],
       variantAvailability: [varAvail('a', 'v1', false)],
     });
     expect(out[0].severity).toBeGreaterThan(0);
@@ -100,7 +95,7 @@ describe('buildClosureSummaries and closed price tiers', () => {
   it('ignores an AVAILABLE tier row', () => {
     // The table stores reopenings as well as closures; only `false` is closed.
     const out = buildClosureSummaries({
-      ...withTiers, availability: [], areas: [],
+      ...withTiers, availability: [],
       variantAvailability: [varAvail('a', 'v1', true)],
     });
     expect(out).toEqual([]);
@@ -110,7 +105,7 @@ describe('buildClosureSummaries and closed price tiers', () => {
     // Same rule as `closedProducts`: a row naming a catalog the console does
     // not hold is dropped rather than rendered nameless.
     const out = buildClosureSummaries({
-      ...withTiers, availability: [], areas: [],
+      ...withTiers, availability: [],
       variantAvailability: [varAvail('a', 'gone', false)],
     });
     expect(out).toEqual([]);
@@ -118,7 +113,7 @@ describe('buildClosureSummaries and closed price tiers', () => {
 
   it('leaves every existing caller working when the input is absent', () => {
     // `variantAvailability` is optional so no existing call site or test breaks.
-    const out = buildClosureSummaries({ ...withTiers, availability: [], areas: [] });
+    const out = buildClosureSummaries({ ...withTiers, availability: [] });
     expect(out).toEqual([]);
   });
 
@@ -131,7 +126,7 @@ describe('buildClosureSummaries and closed price tiers', () => {
    */
   it('reports a product whose every active size is closed as size-blocked', () => {
     const out = buildClosureSummaries({
-      ...withTiers, availability: [], areas: [],
+      ...withTiers, availability: [],
       variantAvailability: [varAvail('a', 'v1', false), varAvail('a', 'v2', false)],
     });
     expect(out[0].sizeBlockedProducts.map((b) => b.product.id)).toEqual(['p1']);
@@ -139,7 +134,7 @@ describe('buildClosureSummaries and closed price tiers', () => {
 
   it('does NOT call a product size-blocked while one size is still open', () => {
     const out = buildClosureSummaries({
-      ...withTiers, availability: [], areas: [],
+      ...withTiers, availability: [],
       variantAvailability: [varAvail('a', 'v1', false)],
     });
     expect(out[0].sizeBlockedProducts).toEqual([]);
@@ -152,7 +147,7 @@ describe('buildClosureSummaries and closed price tiers', () => {
       variants: [tier('v1', 'p1'), tier('v2', 'p1', { isActive: false })],
     });
     const out = buildClosureSummaries({
-      ...base, products: [withDead], availability: [], areas: [],
+      ...base, products: [withDead], availability: [],
       variantAvailability: [varAvail('a', 'v1', false)],
     });
     expect(out[0].sizeBlockedProducts.map((b) => b.product.id)).toEqual(['p1']);
@@ -163,7 +158,6 @@ describe('buildClosureSummaries and closed price tiers', () => {
     const out = buildClosureSummaries({
       ...withTiers,
       availability: [avail('a', 'p1', false)],
-      areas: [],
       variantAvailability: [varAvail('a', 'v1', false), varAvail('a', 'v2', false)],
     });
     expect(out[0].closedProducts).toHaveLength(1);
@@ -172,7 +166,7 @@ describe('buildClosureSummaries and closed price tiers', () => {
 
   it('orders closed tiers soonest-returning first, untimed last', () => {
     const out = buildClosureSummaries({
-      ...withTiers, availability: [], areas: [],
+      ...withTiers, availability: [],
       variantAvailability: [
         varAvail('a', 'v2', false, null),
         varAvail('a', 'v1', false, '2026-09-20T08:30:00Z'),
@@ -186,13 +180,13 @@ describe('buildClosureSummaries', () => {
   it('omits healthy branches entirely', () => {
     // A board that lists twelve healthy branches to find the one that is not
     // has stopped answering the question it exists for.
-    const out = buildClosureSummaries({ ...base, availability: [], areas: [] });
+    const out = buildClosureSummaries({ ...base, availability: [] });
     expect(out).toEqual([]);
   });
 
   it('includes a branch with a closed item', () => {
     const out = buildClosureSummaries({
-      ...base, availability: [avail('a', 'p1', false)], areas: [],
+      ...base, availability: [avail('a', 'p1', false)],
     });
     expect(out.map((s) => s.branch.id)).toEqual(['a']);
     expect(out[0].closedProducts.map((c) => c.product.id)).toEqual(['p1']);
@@ -202,7 +196,7 @@ describe('buildClosureSummaries', () => {
     const out = buildClosureSummaries({
       ...base,
       branches: [branch('a', { deliveryTemporarilyClosed: true }), branch('b')],
-      availability: [], areas: [],
+      availability: [],
     });
     expect(out.map((s) => s.branch.id)).toEqual(['a']);
     expect(out[0].deliveryPaused).toBe(true);
@@ -215,7 +209,7 @@ describe('buildClosureSummaries', () => {
     const out = buildClosureSummaries({
       ...base,
       branches: [branch('a', { deliveryTemporarilyClosed: true, deliveryClosedUntil: until })],
-      availability: [], areas: [],
+      availability: [],
     });
     expect(out[0].deliveryUntil).toBe(until);
   });
@@ -224,7 +218,7 @@ describe('buildClosureSummaries', () => {
     const out = buildClosureSummaries({
       ...base,
       branches: [branch('a', { deliveryTemporarilyClosed: true })],
-      availability: [], areas: [],
+      availability: [],
     });
     expect(out[0].deliveryPaused).toBe(true);
     expect(out[0].deliveryUntil).toBeNull();
@@ -240,17 +234,9 @@ describe('buildClosureSummaries', () => {
         deliveryTemporarilyClosed: false, deliveryClosedUntil: '2026-08-20T18:00:00Z',
       })],
       availability: [avail('a', 'p1', false)],
-      areas: [],
     });
     expect(out[0].deliveryPaused).toBe(false);
     expect(out[0].deliveryUntil).toBeNull();
-  });
-
-  it('includes a branch whose only problem is a disabled area', () => {
-    const out = buildClosureSummaries({
-      ...base, availability: [], areas: [area('ar1', 'a', true)],
-    });
-    expect(out.map((s) => s.branch.id)).toEqual(['a']);
   });
 
   it('ranks paused delivery above a couple of sold-out items', () => {
@@ -259,7 +245,6 @@ describe('buildClosureSummaries', () => {
       ...base,
       branches: [branch('a'), branch('b', { deliveryTemporarilyClosed: true })],
       availability: [avail('a', 'p1', false), avail('a', 'p2', false)],
-      areas: [],
     });
     expect(out.map((s) => s.branch.id)).toEqual(['b', 'a']);
   });
@@ -275,7 +260,6 @@ describe('buildClosureSummaries', () => {
         avail('a', 'p2', false, null),
         avail('a', 'p3', false, soon),
       ],
-      areas: [],
     });
     expect(out[0].closedProducts.map((c) => c.product.id)).toEqual(['p3', 'p1', 'p2']);
   });
@@ -284,7 +268,6 @@ describe('buildClosureSummaries', () => {
     const out = buildClosureSummaries({
       ...base,
       availability: [avail('a', 'p1', true), avail('a', 'ghost', false)],
-      areas: [],
     });
     expect(out).toEqual([]);
   });
@@ -294,7 +277,6 @@ describe('buildClosureSummaries', () => {
       ...base,
       branches: [branch('z', { nameEn: 'Zed' }), branch('a', { nameEn: 'Alpha' })],
       availability: [avail('z', 'p1', false), avail('a', 'p1', false)],
-      areas: [],
     });
     expect(out.map((s) => s.branch.nameEn)).toEqual(['Alpha', 'Zed']);
   });
@@ -312,7 +294,6 @@ describe('buildClosureSummaries — the options gap', () => {
       ...withGroup,
       availability: [],
       modifierAvailability: [modAvail('a', 'heat-m1', false), modAvail('a', 'heat-m2', false)],
-      areas: [],
     });
     expect(out.map((s) => s.branch.id)).toEqual(['a']);
     expect(out[0].blockedProducts.map((b) => b.product.id)).toEqual(['p1']);
@@ -324,7 +305,6 @@ describe('buildClosureSummaries — the options gap', () => {
       ...withGroup,
       availability: [],
       modifierAvailability: [modAvail('a', 'heat-m1', false)],
-      areas: [],
     });
     expect(out).toEqual([]);
   });
@@ -336,7 +316,6 @@ describe('buildClosureSummaries — the options gap', () => {
       modifierGroups: [optional],
       availability: [],
       modifierAvailability: [modAvail('a', 'heat-m1', false), modAvail('a', 'heat-m2', false)],
-      areas: [],
     });
     expect(out).toEqual([]);
   });
@@ -348,7 +327,6 @@ describe('buildClosureSummaries — the options gap', () => {
       modifierGroups: [two],
       availability: [],
       modifierAvailability: [modAvail('a', 'heat-m1', false)],
-      areas: [],
     });
     expect(out[0].blockedProducts.map((b) => b.product.id)).toEqual(['p1']);
   });
@@ -359,7 +337,6 @@ describe('buildClosureSummaries — the options gap', () => {
       ...withGroup,
       availability: [avail('a', 'p1', false)],
       modifierAvailability: [modAvail('a', 'heat-m1', false), modAvail('a', 'heat-m2', false)],
-      areas: [],
     });
     expect(out[0].closedProducts.map((c) => c.product.id)).toEqual(['p1']);
     expect(out[0].blockedProducts).toEqual([]);
@@ -378,7 +355,6 @@ describe('buildClosureSummaries — the options gap', () => {
       ...withGroup, products,
       availability: [],
       modifierAvailability: [modAvail('a', 'heat-m1', false), modAvail('a', 'heat-m2', false)],
-      areas: [],
     });
     expect(out[0].blockedProducts).toHaveLength(3);
     expect(out[0].blockingIncidents).toHaveLength(1);
@@ -393,7 +369,6 @@ describe('buildClosureSummaries — the options gap', () => {
       products: [product('p1', { modifierGroupIds: ['heat'], isActive: false })],
       availability: [],
       modifierAvailability: [modAvail('a', 'heat-m1', false), modAvail('a', 'heat-m2', false)],
-      areas: [],
     });
     expect(out).toEqual([]);
   });
@@ -404,7 +379,6 @@ describe('buildClosureSummaries — the options gap', () => {
       products: [product('p2')],                    // nothing uses the heat group
       availability: [],
       modifierAvailability: [modAvail('a', 'heat-m1', false), modAvail('a', 'heat-m2', false)],
-      areas: [],
     });
     expect(out).toEqual([]);
   });
@@ -426,7 +400,6 @@ describe('buildClosureSummaries — the options gap', () => {
       modifierGroups: [empty, sauce],
       availability: [],
       modifierAvailability: [modAvail('a', 'sauce-m1', false)],
-      areas: [],
     });
     expect(out).toEqual([]);
   });
@@ -434,7 +407,7 @@ describe('buildClosureSummaries — the options gap', () => {
   it('ignores an option row whose modifier left the catalog', () => {
     const out = buildClosureSummaries({
       ...withGroup, availability: [],
-      modifierAvailability: [modAvail('a', 'ghost', false)], areas: [],
+      modifierAvailability: [modAvail('a', 'ghost', false)],
     });
     expect(out).toEqual([]);
   });
@@ -447,7 +420,6 @@ describe('buildClosureSummaries — the options gap', () => {
       products: [product('p1', { modifierGroupIds: ['heat'] }), product('p2')],
       availability: [avail('a', 'p2', false)],
       modifierAvailability: [modAvail('a', 'heat-m1', false), modAvail('a', 'heat-m2', false)],
-      areas: [],
     });
     expect(out[0].closedProducts).toHaveLength(1);
     expect(out[0].blockedProducts).toHaveLength(1);
@@ -473,7 +445,6 @@ describe('buildClosureSummaries — the options gap', () => {
         modAvail('a', 'heat-m1', false, at(360)), modAvail('a', 'heat-m2', false, at(360)),
         modAvail('a', 'sauce-m1', false, at(10)), modAvail('a', 'sauce-m2', false, at(10)),
       ],
-      areas: [],
     });
     expect(out[0].blockedProducts.map((b) => b.product.id)).toEqual(['p2', 'p1']);
     expect(out[0].blockedProducts[0].earliestReturn).toBe(at(10));
@@ -496,7 +467,6 @@ describe('buildClosureSummaries — the options gap', () => {
         modAvail('a', 'heat-m1', false, null), modAvail('a', 'heat-m2', false, null),
         modAvail('a', 'sauce-m1', false, at(10)), modAvail('a', 'sauce-m2', false, at(10)),
       ],
-      areas: [],
     });
     expect(out[0].blockedProducts.map((b) => b.product.id)).toEqual(['p2', 'p1']);
   });
@@ -506,7 +476,6 @@ describe('buildClosureSummaries — the options gap', () => {
       ...withGroup,
       availability: [avail('a', 'p2', false)],      // on the board for another reason
       modifierAvailability: [modAvail('a', 'heat-m1', false)],
-      areas: [],
     });
     expect(out[0].closedOptions.map((o) => o.modifier.id)).toEqual(['heat-m1']);
     expect(out[0].blockedProducts).toEqual([]);
@@ -524,7 +493,7 @@ describe('buildClosureSummaries — earliestReturn is Nth-soonest, not first', (
 
   it('a one-pick group returns when the FIRST closed option returns', () => {
     const out = buildClosureSummaries({
-      ...withGroup, availability: [], areas: [],
+      ...withGroup, availability: [],
       modifierAvailability: [
         modAvail('a', 'heat-m1', false, at(30)),
         modAvail('a', 'heat-m2', false, at(10)),
@@ -540,7 +509,7 @@ describe('buildClosureSummaries — earliestReturn is Nth-soonest, not first', (
       modifiers: [modifier('heat-m1', 'heat'), modifier('heat-m2', 'heat'), modifier('heat-m3', 'heat')],
     });
     const out = buildClosureSummaries({
-      ...withGroup, modifierGroups: [two], availability: [], areas: [],
+      ...withGroup, modifierGroups: [two], availability: [],
       modifierAvailability: [
         modAvail('a', 'heat-m1', false, at(10)),
         modAvail('a', 'heat-m2', false, at(30)),
@@ -552,7 +521,7 @@ describe('buildClosureSummaries — earliestReturn is Nth-soonest, not first', (
 
   it('is null when an option that must return has no timer', () => {
     const out = buildClosureSummaries({
-      ...withGroup, availability: [], areas: [],
+      ...withGroup, availability: [],
       modifierAvailability: [
         modAvail('a', 'heat-m1', false, null),
         modAvail('a', 'heat-m2', false, null),
@@ -567,7 +536,7 @@ describe('buildClosureSummaries — earliestReturn is Nth-soonest, not first', (
       ...withGroup,
       products: [product('p1', { modifierGroupIds: ['heat', 'sauce'] })],
       modifierGroups: [heat, sauce],
-      availability: [], areas: [],
+      availability: [],
       modifierAvailability: [
         modAvail('a', 'heat-m1', false, at(10)), modAvail('a', 'heat-m2', false, at(10)),
         modAvail('a', 'sauce-m1', false, at(40)), modAvail('a', 'sauce-m2', false, at(40)),
@@ -585,7 +554,7 @@ describe('optionOnlyBranches', () => {
     // Not board-worthy — every item is still orderable — but "can I get garlic
     // sauce at Jeddah?" is a real call and needs an answer somewhere.
     const out = optionOnlyBranches({
-      ...withGroup, availability: [], areas: [],
+      ...withGroup, availability: [],
       modifierAvailability: [modAvail('a', 'heat-m1', false)],
     });
     expect(out.map((b) => b.branch.id)).toEqual(['a']);
@@ -594,14 +563,14 @@ describe('optionOnlyBranches', () => {
 
   it('skips a branch already on the board, whose panel shows its options', () => {
     const out = optionOnlyBranches({
-      ...withGroup, availability: [avail('a', 'p1', false)], areas: [],
+      ...withGroup, availability: [avail('a', 'p1', false)],
       modifierAvailability: [modAvail('a', 'heat-m1', false)],
     });
     expect(out).toEqual([]);
   });
 
   it('is empty when nothing is closed', () => {
-    expect(optionOnlyBranches({ ...withGroup, availability: [], areas: [], modifierAvailability: [] }))
+    expect(optionOnlyBranches({ ...withGroup, availability: [], modifierAvailability: [] }))
       .toEqual([]);
   });
 });
@@ -612,7 +581,7 @@ describe('nonBlockingOptions', () => {
 
   it('drops options the incident rows already name, so nothing is said twice', () => {
     const out = buildClosureSummaries({
-      ...withGroup, availability: [], areas: [],
+      ...withGroup, availability: [],
       modifierAvailability: [modAvail('a', 'heat-m1', false), modAvail('a', 'heat-m2', false)],
     });
     expect(out[0].closedOptions).toHaveLength(2);
@@ -625,7 +594,7 @@ describe('nonBlockingOptions', () => {
       ...withGroup,
       products: [product('p1', { modifierGroupIds: ['heat'] })],
       modifierGroups: [heat, sauce],
-      availability: [], areas: [],
+      availability: [],
       modifierAvailability: [
         modAvail('a', 'heat-m1', false), modAvail('a', 'heat-m2', false),
         modAvail('a', 'sauce-m1', false),
@@ -647,7 +616,7 @@ describe('pending delivery requests on the board', () => {
     // The thing needing an operator must not be the thing the board omits.
     const out = buildClosureSummaries({
       branches: [branch('a')], products: [], availability: [],
-      modifierGroups: [], modifierAvailability: [], areas: [],
+      modifierGroups: [], modifierAvailability: [],
       pendingRequests: [pending('a')],
     });
     expect(out.map((s) => s.branch.id)).toEqual(['a']);
@@ -657,7 +626,7 @@ describe('pending delivery requests on the board', () => {
   it('leaves a healthy branch off the board when nothing is waiting', () => {
     const out = buildClosureSummaries({
       branches: [branch('a')], products: [], availability: [],
-      modifierGroups: [], modifierAvailability: [], areas: [],
+      modifierGroups: [], modifierAvailability: [],
       pendingRequests: [],
     });
     expect(out).toEqual([]);
@@ -666,7 +635,7 @@ describe('pending delivery requests on the board', () => {
   it('is CRITICAL, so it cannot hide among amber rows', () => {
     const out = buildClosureSummaries({
       branches: [branch('a')], products: [], availability: [],
-      modifierGroups: [], modifierAvailability: [], areas: [],
+      modifierGroups: [], modifierAvailability: [],
       pendingRequests: [pending('a')],
     });
     expect(severityBand(out[0])).toBe('critical');
@@ -679,7 +648,7 @@ describe('pending delivery requests on the board', () => {
         { ...branch('paused'), deliveryTemporarilyClosed: true },
         branch('asking'),
       ],
-      products: [], availability: [], modifierGroups: [], modifierAvailability: [], areas: [],
+      products: [], availability: [], modifierGroups: [], modifierAvailability: [],
       pendingRequests: [pending('asking')],
     });
     expect(out.map((s) => s.branch.id)).toEqual(['asking', 'paused']);
@@ -688,7 +657,7 @@ describe('pending delivery requests on the board', () => {
   it('omitting pendingRequests entirely keeps every existing caller working', () => {
     const out = buildClosureSummaries({
       branches: [branch('a')], products: [], availability: [],
-      modifierGroups: [], modifierAvailability: [], areas: [],
+      modifierGroups: [], modifierAvailability: [],
     });
     expect(out).toEqual([]);
   });
@@ -698,7 +667,7 @@ describe('severityBand', () => {
   const summary = (over: Partial<BranchClosureSummary>): BranchClosureSummary => ({
     branch: branch('a'), closedProducts: [], blockedProducts: [], blockingIncidents: [],
     closedOptions: [], closedTiers: [], sizeBlockedProducts: [], deliveryPaused: false,
-    deliveryUntil: null, disabledAreas: [], pendingRequests: [], severity: 0, ...over,
+    deliveryUntil: null, pendingRequests: [], severity: 0, ...over,
   });
 
   it('treats paused delivery as critical whatever else is true', () => {
@@ -730,7 +699,7 @@ describe('severityBand', () => {
 describe('compareSummaries', () => {
   const at = (over: Partial<BranchClosureSummary>): BranchClosureSummary => ({
     branch: branch('a'), closedProducts: [], blockedProducts: [], blockingIncidents: [],
-    closedOptions: [], closedTiers: [], sizeBlockedProducts: [], deliveryPaused: false, deliveryUntil: null, disabledAreas: [],
+    closedOptions: [], closedTiers: [], sizeBlockedProducts: [], deliveryPaused: false, deliveryUntil: null,
     pendingRequests: [], severity: 0, ...over,
   });
 
@@ -779,7 +748,7 @@ describe('newlyClosedBranchIds', () => {
   ): BranchClosureSummary => ({
     branch: branch(id), closedProducts: [], blockedProducts: [], blockingIncidents: [],
     closedOptions: [], closedTiers: [], sizeBlockedProducts: [], deliveryPaused: false,
-    deliveryUntil: null, disabledAreas: [], pendingRequests: [], severity, ...over,
+    deliveryUntil: null, pendingRequests: [], severity, ...over,
   });
 
   it('reports a branch that has just appeared on the board', () => {

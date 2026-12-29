@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  WEEKDAYS, crossesMidnight, formatWindow, reorder, validateWeek, weekFrom,
+  WEEKDAYS, crossesMidnight, formatWindow, validateWeek, weekFrom,
 } from './workingHours';
 import type { WorkingHoursDay } from '../../../../lib/branchConfigApi';
 
@@ -96,29 +96,5 @@ describe('formatWindow', () => {
     const d = day({ isClosed: true, opensAt: null, closesAt: null });
     expect(formatWindow(d, false)).toBe('Closed');
     expect(formatWindow(d, true)).toBe('مغلق');
-  });
-});
-
-describe('reorder', () => {
-  const items = ['a', 'b', 'c'];
-
-  it('moves an item down and renumbers densely from 1', () => {
-    expect(reorder(items, 0, 1)).toEqual([
-      { item: 'b', sortOrder: 1 }, { item: 'a', sortOrder: 2 }, { item: 'c', sortOrder: 3 },
-    ]);
-  });
-
-  it('moves an item up', () => {
-    expect(reorder(items, 2, -1).map((r) => r.item)).toEqual(['a', 'c', 'b']);
-  });
-
-  it('is a no-op at either edge rather than dropping the item', () => {
-    expect(reorder(items, 0, -1).map((r) => r.item)).toEqual(items);
-    expect(reorder(items, 2, 1).map((r) => r.item)).toEqual(items);
-  });
-
-  it('always renumbers densely, so repeated moves cannot drift into gaps', () => {
-    const out = reorder(['a', 'b', 'c', 'd'], 3, -2);
-    expect(out.map((r) => r.sortOrder)).toEqual([1, 2, 3, 4]);
   });
 });

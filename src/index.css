@@ -208,6 +208,13 @@ body {
 /* Rendered only on paper (see .print-only in the print block below). */
 .print-only { display: none; }
 
+/* Branch names on the shared delivery map. Google draws the label itself, so a
+   class is the only way to give it a halo that stays readable over any tile. */
+.delivery-map-name {
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff, 0 0 6px #fff;
+  white-space: nowrap;
+}
+
 @media print {
   body * {
     visibility: hidden;

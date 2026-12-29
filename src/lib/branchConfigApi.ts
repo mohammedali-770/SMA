@@ -28,16 +28,6 @@ export interface WorkingHoursDay {
   closesAt: string | null;
 }
 
-export interface DeliveryArea {
-  id: string;
-  branchId: string;
-  nameAr: string;
-  nameEn: string | null;
-  sortOrder: number;
-  isDisabled: boolean;
-  disabledUntil: string | null;
-}
-
 function fail(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
 }
@@ -73,66 +63,6 @@ export const branchConfig = {
         closes_at: d.isClosed ? null : d.closesAt,
       })),
     });
-    fail(error);
-  },
-
-  async areas(branchId: string): Promise<DeliveryArea[]> {
-    const { data, error } = await supabase
-      .from('branch_delivery_areas')
-      .select('id, branch_id, name_ar, name_en, sort_order, is_disabled, disabled_until')
-      .eq('branch_id', branchId)
-      .order('sort_order');
-    fail(error);
-    return (data ?? []).map((r) => ({
-      id: r.id as string,
-      branchId: r.branch_id as string,
-      nameAr: r.name_ar as string,
-      nameEn: (r.name_en as string | null) ?? null,
-      sortOrder: r.sort_order as number,
-      isDisabled: r.is_disabled as boolean,
-      disabledUntil: (r.disabled_until as string | null) ?? null,
-    }));
-  },
-
-  /** Every branch's areas, for the call-centre board. */
-  async allAreas(): Promise<DeliveryArea[]> {
-    const { data, error } = await supabase
-      .from('branch_delivery_areas')
-      .select('id, branch_id, name_ar, name_en, sort_order, is_disabled, disabled_until')
-      .order('branch_id')
-      .order('sort_order');
-    fail(error);
-    return (data ?? []).map((r) => ({
-      id: r.id as string,
-      branchId: r.branch_id as string,
-      nameAr: r.name_ar as string,
-      nameEn: (r.name_en as string | null) ?? null,
-      sortOrder: r.sort_order as number,
-      isDisabled: r.is_disabled as boolean,
-      disabledUntil: (r.disabled_until as string | null) ?? null,
-    }));
-  },
-
-  async addArea(branchId: string, nameAr: string, nameEn?: string | null): Promise<void> {
-    const { error } = await supabase.rpc('admin_add_delivery_area', {
-      p_branch_id: branchId,
-      p_name_ar: nameAr,
-      p_name_en: nameEn?.trim() ? nameEn.trim() : null,
-    });
-    fail(error);
-  },
-
-  /** Reorder is a sort_order patch, matching how banners move (BannerRow). */
-  async moveArea(areaId: string, sortOrder: number): Promise<void> {
-    const { error } = await supabase.rpc('admin_update_delivery_area', {
-      p_area_id: areaId,
-      p_sort_order: sortOrder,
-    });
-    fail(error);
-  },
-
-  async deleteArea(areaId: string): Promise<void> {
-    const { error } = await supabase.rpc('admin_delete_delivery_area', { p_area_id: areaId });
     fail(error);
   },
 };

@@ -151,28 +151,25 @@ export function branchServiceOffConfirmMessage(kind: BranchServiceOff, branchNam
 }
 
 /**
- * The live delivery area. Clearing it makes `place_order` refuse every delivery
- * order for the branch ("Delivery area is not configured for this branch.");
- * saving replaces the area at once, and the console keeps no copy of the old one.
+ * Saving the shared delivery map. Every branch named here changes at once, and
+ * the console keeps no copy of the old areas. A branch left with no area makes
+ * `place_order` refuse every delivery order for it ("Delivery area is not
+ * configured for this branch."), so those are named separately.
  */
-export function deliveryZoneConfirmMessage(
-  action: 'save' | 'clear',
-  branchName: string,
-  isRTL: boolean,
-  hasExisting = true,
-): string {
-  if (isRTL) {
-    return action === 'clear'
-      ? `مسح منطقة التوصيل لفرع «${branchName}»؟ سيتم رفض كل طلبات التوصيل لهذا الفرع إلى أن تُحفظ منطقة جديدة.`
-      : hasExisting
-        ? `استبدال منطقة التوصيل الحالية لفرع «${branchName}»؟ ستُقبل طلبات التوصيل داخل المنطقة الجديدة فقط ابتداءً من الآن، ولا يُحتفظ بالمنطقة القديمة.`
-        : `حفظ منطقة التوصيل لفرع «${branchName}»؟ ستُقبل طلبات التوصيل داخل هذه المنطقة ابتداءً من الآن.`;
+export function deliveryMapConfirmMessage(changed: string[], emptied: string[], isRTL: boolean): string {
+  const list = (names: string[]) => names.map((n) => (isRTL ? `«${n}»` : `“${n}”`)).join(isRTL ? '، ' : ', ');
+  const lines: string[] = [];
+  if (changed.length > 0) {
+    lines.push(isRTL
+      ? `حفظ مناطق التوصيل لـ ${list(changed)}؟ ستُقبل طلبات التوصيل داخل المناطق الجديدة فقط ابتداءً من الآن، ولا يُحتفظ بالمناطق القديمة.`
+      : `Save the delivery areas for ${list(changed)}? From now on delivery orders are accepted only inside the new areas, and the old ones are not kept.`);
   }
-  return action === 'clear'
-    ? `Clear the delivery area for “${branchName}”? Every delivery order for this branch is refused until a new area is saved.`
-    : hasExisting
-      ? `Replace the live delivery area for “${branchName}”? From now on delivery orders are accepted only inside the new area, and the old area is not kept.`
-      : `Save the delivery area for “${branchName}”? Delivery orders are accepted inside it from now on.`;
+  if (emptied.length > 0) {
+    lines.push(isRTL
+      ? `بدون أي منطقة: ${list(emptied)}. سيُرفض كل طلب توصيل لها إلى أن تُحفظ منطقة جديدة.`
+      : `Left with no area: ${list(emptied)}. Every delivery order for them is refused until a new area is saved.`);
+  }
+  return lines.join('\n\n');
 }
 
 /**

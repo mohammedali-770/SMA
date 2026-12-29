@@ -1,19 +1,19 @@
 import React, { Suspense, useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Map as MapIcon, Upload } from 'lucide-react';
 
 import { useApp } from '../../context/AppContext';
+import { Button } from '../../design-system/ui/Button';
 import { Text } from '../../design-system/ui/Text';
 import { BranchDataImportPanel } from './BranchDataImportPanel';
 import { PauseDeliveryDialog } from '../ops/PauseDeliveryDialog';
 import { DeliveryReasonCode, opsApi } from '../../lib/opsApi';
-import type { GeoJSONGeometry } from '../../lib/geo';
 import type { Branch } from '../../types';
 import { ADMIN_LOCALES } from './adminLocales';
 import { branchDeletionConfirmation, branchDeletionConfirmed } from './branchDeletion';
 import { BranchCard } from './view/branches/BranchCard';
 
-// Lazy so mapbox-gl loads only when an admin opens the zone editor.
-const DeliveryZoneModal = React.lazy(() => import('./DeliveryZoneModal').then(m => ({ default: m.DeliveryZoneModal })));
+// Lazy so the map code and its street data load only when an admin opens the map.
+const DeliveryMapEditor = React.lazy(() => import('./DeliveryMapEditor').then(m => ({ default: m.DeliveryMapEditor })));
 const BranchEditModal = React.lazy(() => import('./BranchEditModal').then(m => ({ default: m.BranchEditModal })));
 
 /**
@@ -35,7 +35,9 @@ export const BranchPoliciesPanel: React.FC = () => {
   const isAccountant = currentUser.role === 'accountant';
   const t = ADMIN_LOCALES[adminLang];
   const isRTL = adminLang === 'ar';
-  const [zoneBranchId, setZoneBranchId] = useState<string | null>(null);
+  // One map for every branch's delivery areas. A branch card opens it on that
+  // branch; the button above the cards opens it on all of them.
+  const [deliveryMap, setDeliveryMap] = useState<{ branchId: string | null } | null>(null);
   const [editBranchId, setEditBranchId] = useState<string | null>(null);
   const [deletingBranchId, setDeletingBranchId] = useState<string | null>(null);
   // The timed pause needs a promise, a busy flag and somewhere to put a server
@@ -51,7 +53,6 @@ export const BranchPoliciesPanel: React.FC = () => {
   const [subTab, setSubTab] = useState<'branches' | 'import'>('branches');
 
   const zoneForBranch = (branchId: string) => deliveryZones.find(z => z.branchId === branchId && z.isActive);
-  const zoneBranch = branches.find(b => b.id === zoneBranchId) ?? null;
   const editBranch = branches.find(b => b.id === editBranchId) ?? null;
   const pauseBranch = branches.find(b => b.id === pauseBranchId) ?? null;
 
@@ -71,9 +72,6 @@ export const BranchPoliciesPanel: React.FC = () => {
     }
   };
 
-  const handleSaveZone = async (branchId: string, geojson: GeoJSONGeometry) => {
-    await saveBranchDeliveryZone(branchId, geojson);
-  };
   const handleSaveBranch = async (patch: Partial<Branch>) => {
     if (editBranchId) await updateBranchSettings(editBranchId, patch);
   };
@@ -91,7 +89,6 @@ export const BranchPoliciesPanel: React.FC = () => {
     try {
       await deleteBranch(branch.id);
       if (editBranchId === branch.id) setEditBranchId(null);
-      if (zoneBranchId === branch.id) setZoneBranchId(null);
     } catch {
       // AppContext surfaces the server/RLS error in the dashboard write banner.
     } finally {
@@ -135,6 +132,12 @@ export const BranchPoliciesPanel: React.FC = () => {
       ) : null}
 
       {subTab === 'branches' ? (
+      <>
+      <Button
+        label={isRTL ? 'افتح خريطة التوصيل لكل الفروع' : 'Open the delivery map for all branches'}
+        leading={<MapIcon className="size-4" aria-hidden="true" />}
+        onClick={() => setDeliveryMap({ branchId: null })}
+      />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {branches.map((branch) => (
           <BranchCard
@@ -149,12 +152,13 @@ export const BranchPoliciesPanel: React.FC = () => {
             onUpdate={(patch) => updateBranchSettings(branch.id, patch)}
             onToggleProduct={(productId) => toggleProductAvailability(productId, branch.id)}
             onEdit={() => setEditBranchId(branch.id)}
-            onOpenZone={() => setZoneBranchId(branch.id)}
+            onOpenZone={() => setDeliveryMap({ branchId: branch.id })}
             onPauseDelivery={() => { setPauseError(null); setPauseBranchId(branch.id); }}
             onDelete={() => { void handleDeleteBranch(branch); }}
           />
         ))}
       </div>
+      </>
       ) : null}
 
       {pauseBranch && (
@@ -168,15 +172,16 @@ export const BranchPoliciesPanel: React.FC = () => {
         />
       )}
 
-      {zoneBranch && (
+      {deliveryMap && (
         <Suspense fallback={null}>
-          <DeliveryZoneModal
-            branch={zoneBranch}
-            existingZone={zoneForBranch(zoneBranch.id)}
+          <DeliveryMapEditor
+            branches={branches}
+            zones={deliveryZones}
+            focusBranchId={deliveryMap.branchId}
             disabled={isAccountant}
             isRTL={isRTL}
-            onClose={() => setZoneBranchId(null)}
-            onSave={handleSaveZone}
+            onClose={() => setDeliveryMap(null)}
+            onSave={saveBranchDeliveryZone}
             onClear={clearBranchDeliveryZone}
           />
         </Suspense>

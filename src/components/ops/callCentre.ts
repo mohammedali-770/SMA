@@ -8,7 +8,6 @@ import type {
   BranchAvailabilityRow, BranchModifierAvailabilityRow, BranchVariantAvailabilityRow,
   DeliveryRequestRow, OpsReasonCode,
 } from '../../lib/opsApi';
-import type { DeliveryArea } from '../../lib/branchConfigApi';
 import { formatRemaining, groupsForProduct, requiredCount } from './branchConsole';
 
 /**
@@ -151,7 +150,6 @@ export interface BranchClosureSummary {
    * moment delivery comes back.
    */
   deliveryUntil: string | null;
-  disabledAreas: DeliveryArea[];
   /**
    * Delivery-closure requests this branch is waiting on.
    *
@@ -192,7 +190,6 @@ export interface BuildSummariesInput {
   availability: (BranchAvailabilityRow & { branchId: string })[];
   modifierGroups: ModifierGroup[];
   modifierAvailability: (BranchModifierAvailabilityRow & { branchId: string })[];
-  areas: DeliveryArea[];
   /**
    * Price-tier exceptions across every branch. Optional for the same reason as
    * `pendingRequests` — absent means no size is closed anywhere, which is also
@@ -259,7 +256,7 @@ function laterOf(a: string | null, b: string | null): string | null {
  * does not is the failure mode of a dashboard.
  */
 export function buildClosureSummaries(input: BuildSummariesInput): BranchClosureSummary[] {
-  const { branches, products, availability, modifierGroups, modifierAvailability, areas } = input;
+  const { branches, products, availability, modifierGroups, modifierAvailability } = input;
   const productById = new Map(products.map((p) => [p.id, p]));
 
   const closedByBranch = new Map<string, BranchClosureSummary['closedProducts']>();
@@ -325,14 +322,6 @@ export function buildClosureSummaries(input: BuildSummariesInput): BranchClosure
     requestsByBranch.set(req.branchId, list);
   }
 
-  const disabledByBranch = new Map<string, DeliveryArea[]>();
-  for (const area of areas) {
-    if (!area.isDisabled) continue;
-    const list = disabledByBranch.get(area.branchId) ?? [];
-    list.push(area);
-    disabledByBranch.set(area.branchId, list);
-  }
-
   const summaries: BranchClosureSummary[] = [];
   for (const branch of branches) {
     const closedProducts = (closedByBranch.get(branch.id) ?? []).sort(bySoonestReturn);
@@ -363,7 +352,6 @@ export function buildClosureSummaries(input: BuildSummariesInput): BranchClosure
       });
     }
     const closedOptionIds = closedOptionIdsByBranch.get(branch.id) ?? new Set<string>();
-    const disabledAreas = disabledByBranch.get(branch.id) ?? [];
     const deliveryPaused = branch.deliveryTemporarilyClosed ?? false;
     // Only while paused. A stale timestamp on a running branch would render a
     // countdown for something that already came back.
@@ -381,7 +369,7 @@ export function buildClosureSummaries(input: BuildSummariesInput): BranchClosure
     // that needs an operator the one item the board never shows.
     if (closedProducts.length === 0 && blockedProducts.length === 0
         && closedTiers.length === 0 && sizeBlockedProducts.length === 0
-        && !deliveryPaused && disabledAreas.length === 0
+        && !deliveryPaused
         && pendingRequests.length === 0) continue;
 
     summaries.push({
@@ -394,7 +382,6 @@ export function buildClosureSummaries(input: BuildSummariesInput): BranchClosure
       sizeBlockedProducts,
       deliveryPaused,
       deliveryUntil,
-      disabledAreas,
       pendingRequests,
       // A waiting request weighs more than delivery already being off: the
       // paused branch has been dealt with, the waiting one has not.
@@ -402,7 +389,7 @@ export function buildClosureSummaries(input: BuildSummariesInput): BranchClosure
       // wanted that size it is the same disappointment, and a branch whose only
       // fault is one closed size still belongs on the board.
       severity: closedProducts.length + blockedProducts.length + closedTiers.length
-        + sizeBlockedProducts.length + disabledAreas.length
+        + sizeBlockedProducts.length
         + (deliveryPaused ? 5 : 0) + (pendingRequests.length > 0 ? 6 : 0),
     });
   }
