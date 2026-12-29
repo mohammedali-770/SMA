@@ -50,6 +50,7 @@ by EAS **cloud** builds is not set by `.nvmrc`: `apps/mobile/eas.json` has no
 | Vercel builds | `package.json` `engines.node` | Overrides the Vercel project-level Node setting. |
 | `eas-build.yml` | `.nvmrc` | Fires on `workflow_dispatch` or a `mobile-build-*` tag only. |
 | `eas-status.yml` | `.nvmrc` | Read-only EAS query; never starts a build. |
+| `eas-update.yml` | `.nvmrc` | Fires on `workflow_dispatch` only; publishes an app update (`OTA_UPDATES.md`). |
 | `deploy-functions.yml` | n/a | Uses `supabase/setup-cli`; no Node/npm setup. |
 | `design-system.yml`, `docs.yml`, `production-gates.yml`, `dependency-audit-weekly.yml` | `.nvmrc` | Added 2026-11-26 to the table; `design-system.yml` is the job that runs `npm test`. |
 | `change-control.yml` | runner default | No `setup-node` step. |

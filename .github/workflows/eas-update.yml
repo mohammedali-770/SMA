@@ -1,0 +1,156 @@
+name: EAS Update (fix the app without a store build)
+
+# Publishes the app's JavaScript and images to installed 1.x builds, or takes the
+# last published update back. No store review stands between this and customers,
+# so running it is an owner decision each time (CLAUDE.md §5).
+# Full procedure: docs/OTA_UPDATES.md.
+#
+# Never add a push, tag or schedule trigger here: a merge must not reach phones.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'publish, or roll-back the update group named below'
+        type: choice
+        options: [publish, roll-back]
+        default: publish
+      channel:
+        description: 'publish: who gets it. production = every customer on the current store version'
+        type: choice
+        options: [preview, production]
+        default: preview
+      store_commit:
+        description: 'publish: full commit SHA the installed build was made from'
+        type: string
+        required: false
+      group_id:
+        description: 'roll-back: update group ID, from the publish log or expo.dev'
+        type: string
+        required: false
+      message:
+        description: 'What it fixes, in one line'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      # Customers only ever get merged code.
+      - name: Production is published from the default branch only
+        if: ${{ inputs.action == 'publish' && inputs.channel == 'production' && github.ref_name != github.event.repository.default_branch }}
+        working-directory: .
+        run: |
+          echo "::error::Run this from the default branch to publish to production."
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          # The native check compares with the store build's commit.
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+
+      # Before EXPO_TOKEN and the install: a refusal here costs seconds.
+      - name: Check - no native change since the store build
+        if: ${{ inputs.action == 'publish' }}
+        env:
+          STORE_COMMIT: ${{ inputs.store_commit }}
+        run: |
+          set -euo pipefail
+          node scripts/ota-preflight.mjs native "$STORE_COMMIT"
+          {
+            echo "### App changes customers will receive"
+            echo '```'
+            git log --oneline "$STORE_COMMIT"..HEAD -- .
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Setup EAS / Expo
+        uses: expo/expo-github-action@eab7a230208c952974db8c3245cfd78402c7b385 # v9.0.0
+        with:
+          # Same pin as eas-build.yml; bump them together.
+          eas-version: 25.3.0
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      # --ignore-scripts for the reason given in eas-build.yml.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Roll back
+        if: ${{ inputs.action == 'roll-back' }}
+        env:
+          GROUP_ID: ${{ inputs.group_id }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$GROUP_ID" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
+            echo "::error::group_id must be an update group UUID"
+            exit 2
+          fi
+          eas update:rollback "$GROUP_ID" --message "$MESSAGE" --non-interactive
+
+      # The export must see what the store build saw: the EAS production
+      # variables, with eas.json's build.production.env on top. `eas update`
+      # does not read that eas.json block. Both channels use production values:
+      # preview exists to try the exact update before customers get it.
+      # The pulled file holds values and is never printed.
+      - name: Load the store build's public settings
+        if: ${{ inputs.action == 'publish' }}
+        run: |
+          set -euo pipefail
+          eas env:pull production --path .env.local --non-interactive
+          node scripts/ota-preflight.mjs env .env.local
+          jq -r '.build.production.env | to_entries[] | "\(.key)=\(.value)"' eas.json >> "$GITHUB_ENV"
+
+      - name: Export the app
+        if: ${{ inputs.action == 'publish' }}
+        run: |
+          set -euo pipefail
+          npx expo export --platform ios --platform android --source-maps --output-dir dist
+          node scripts/ota-preflight.mjs bundle .env.local dist
+
+      - name: Publish
+        if: ${{ inputs.action == 'publish' }}
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          eas update --channel "$CHANNEL" --environment production --message "$MESSAGE" \
+            --input-dir dist --skip-bundler --non-interactive
+
+      # After the publish on purpose: a Sentry outage must not hold back a fix.
+      # Without the token the update still works; its crash reports are unreadable.
+      - name: Upload source maps to Sentry
+        if: ${{ inputs.action == 'publish' }}
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "::warning::No SENTRY_AUTH_TOKEN repository secret: crash reports from this update will be unreadable (docs/OTA_UPDATES.md)."
+            exit 0
+          fi
+          # sentry-cli arrives with its install script, which npm ci skipped.
+          npm rebuild @sentry/cli
+          npx sentry-expo-upload-sourcemaps dist
