@@ -105,6 +105,7 @@ beforeEach(() => {
     { id: 'alert-1', language: 'en', subject_safe: 'Orders stranded', body_safe: 'Body 1', attempt_count: 1 },
     { id: 'alert-2', language: 'en', subject_safe: 'POS failing', body_safe: 'Body 2', attempt_count: 1 },
   ];
+  db.rpcs.operations_daily_email_data = () => null;
   db.rpcs.finalize_operations_alert_email = () => true;
   db.rpcs.release_operations_alert_email = () => true;
   fetchSpy = vi.fn(async (url: unknown) => {
@@ -300,5 +301,36 @@ describe('operations-alert-dispatch sends', () => {
     expect((await call(SIG)).status).toBe(500);
     expect(db.rpcLog.filter((c) => c.name === 'release_operations_alert_email')).toHaveLength(2);
     expect(finalized()).toEqual([]);
+  });
+
+  it('sends the daily digest as the Arabic email and leaves other alerts as stored', async () => {
+    db.rpcs.operations_daily_email_data = (_db, args) =>
+      args.p_outbox_id === 'alert-1'
+        ? {
+            digest_date: '2026-12-28',
+            opened: 0,
+            recovered: 0,
+            sales: { completed: 1, sales: 10, cancelled: 0, refunded: 0 },
+            systems: [],
+            incidents: [],
+            alerts: [],
+            silenced: false,
+          }
+        : null;
+    expect(await (await call(SIG)).json()).toMatchObject({ sent: 2, failed: 0 });
+    expect(smtp.sends[0].subject).toMatch(/^ =\?UTF-8\?B\?/);
+    expect(smtp.sends[0].content).toBeUndefined();
+    expect(smtp.sends[0].mimeContent).toHaveLength(2);
+    expect(smtp.sends[1]).toMatchObject({ subject: 'POS failing', content: 'Body 2' });
+  });
+
+  it('falls back to the stored text when the email data fails or cannot be drawn', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    db.rpcs.operations_daily_email_data = () => ({ unexpected: true });
+    expect(await (await call(SIG)).json()).toMatchObject({ sent: 2, failed: 0 });
+    db.rpcErrors.operations_daily_email_data = { message: 'missing' };
+    expect(await (await call(SIG)).json()).toMatchObject({ sent: 2, failed: 0 });
+    err.mockRestore();
+    expect(smtp.sends.map((m) => m.content)).toEqual(['Body 1', 'Body 2', 'Body 1', 'Body 2']);
   });
 });

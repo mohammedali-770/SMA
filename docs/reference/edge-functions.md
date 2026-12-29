@@ -71,6 +71,8 @@ Code under `supabase/functions/_shared/` is imported by the functions above and 
 - `_shared/authHook.ts`
 - `_shared/authSendSmsWhatsappHandler.test.ts`
 - `_shared/cors.ts`
+- `_shared/dailyEmail.test.ts`
+- `_shared/dailyEmail.ts`
 - `_shared/deployFunctionsWiring.test.ts`
 - `_shared/emailTestConfigHandler.test.ts`
 - `_shared/emailTestConfigWiring.test.ts`

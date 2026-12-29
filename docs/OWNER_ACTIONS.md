@@ -8329,3 +8329,16 @@ later yourself). How it works: `DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*.
    second order does not get it.
 
 To stop it: Stop on the code. The Arabic of the new strings joins the native read in §35.
+
+## 109. The morning email, in plain Arabic (2026-12-29)
+
+Your request: the daily report was gloomy and unclear; keep what matters and say whether you
+have to act. You approved the sample on 2026-12-29. How it works:
+`OPERATIONS_ALERTS_DIGEST.md`, *The morning email*.
+
+1. **Merge the pull request:** your word. Nothing changes in the email yet.
+2. **Apply `20261228120000_daily_email_data`:** your word, by version (`MIGRATIONS.md` §105).
+3. **Deploy `operations-alert-dispatch`:** your word. The next email at about 8:05 AM is the new one.
+4. **Look at that first email on your phone.** If the new form cannot be drawn, the old text arrives.
+
+The alerts sent the moment a problem happens are still the short English text.
