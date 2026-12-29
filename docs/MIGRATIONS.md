@@ -16,6 +16,10 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-29 (options that start ticked): ONE unapplied file,
+>   `20261230120000_product_default_options`** (written, validated, awaiting approval;
+>   ledger row 160, §107). 198 repository files / 203 live history rows. The bullet below is
+>   the earlier position.
 > - **Current position 2026-12-29 (after the gift-for-everyone apply), read live: 197
 >   repository files / 203 live history rows / 0 unapplied.** `20261229120000` applied
 >   12:34:48 UTC (live `20261229123448`, row 159, §106). No deploy. The bullet below is the
@@ -2227,6 +2231,7 @@ production.
 | 157 | 20261227120000 | first_order_discount | `e6a4b5bc86f7` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-28 12:06:35 UTC, live `20261228120635` | none | none | **APPLIED 2026-12-28 on the owner's card choice naming it by version, after #684 merged as `00bc088`; one call, stored statement equal to the merged file.** Owner request 2026-12-28: a discount on a new customer's first order, once per phone number. The gift is a promo code with the new flag `coupons.first_order_only`; the app sends it by itself. Adds two closed tables, four functions and two triggers on `orders`; redefines `validate_coupon` only (`e2769a9f…` → `b93b7e9f…`). Six functions asserted unmoved, the money path among them. Creates no coupon, so nothing is offered at the apply. No deploy. §104. |
 | 158 | 20261228120000 | daily_email_data | `0adacd80148b` | n/a | n/a | n/a | **B** | ✔ local chain | NOT APPLIED | none | high if `db push` | **WRITTEN 2026-12-29, awaiting approval.** Owner request 2026-12-29: the morning email says plainly whether anything is needed. Adds one read-only `service_role` function, `operations_daily_email_data(uuid)`; redefines nothing and writes no row. Five functions asserted unmoved, the money path among them. An `operations-alert-dispatch` deploy goes with it, in either order. §105. |
 | 159 | 20261229120000 | first_order_gift_for_everyone | `02ee2b0c3645` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-29 12:34:48 UTC, live `20261229123448` | none | none | **APPLIED 2026-12-29 on the owner's card choice naming it by version, after #695 merged as `b0d7a83`.** One call, the merged file sent unchanged; the stored statement hashes to it. Owner decision 2026-12-29: the first-order gift goes to every customer once, earlier customers included. Redefines `first_order_refusal(uuid)` only (`edda9878…` → `0f73fec3…`): an order without a gift code no longer blocks the gift. Six functions asserted unmoved, the money path and `validate_coupon` among them. Creates no coupon. No deploy. §106. |
+| 160 | 20261230120000 | product_default_options | `f66999f84959` | n/a | n/a | n/a | **B** | ✔ local chain | — | apply by version | none | **NOT APPLIED — written 2026-12-29, awaiting approval.** Owner request 2026-12-29: choose, for each product, the options that start ticked in the app. Adds `product_modifier_groups.default_modifier_ids` (empty) and records it in the admin audit. No function redefined; money path asserted unmoved. No deploy. §107. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13555,3 +13560,25 @@ chain; the file applied twice. Three mutants were killed: the old rule (case 12)
 orders (case 13) and no look at claims (case 7).
 
 **Rollback:** re-run section 3 of `20261227120000_first_order_discount.sql`.
+
+## 107. Options that start ticked, per product — WRITTEN 2026-12-29, NOT APPLIED (ledger row 160)
+
+`20261230120000_product_default_options`, sha256 `f66999f84959c64856dcc0c7f4a6d381ec0e850a54157e883b2bca144102c804`,
+86 lines / 4 668 bytes. Owner request 2026-12-29. Steps:
+`docs/OWNER_ACTIONS.md` §112.
+
+**It adds one column,** `product_modifier_groups.default_modifier_ids uuid[]`, empty on every row,
+and re-creates that table's `audit_admin_action` trigger so the audit records the column. The
+existing policies cover it: everyone reads, only an administrator at AAL2 writes.
+
+**It redefines no function.** `place_order`, `compute_order_snapshot`, `insert_order_from_snapshot`,
+`import_lazywait_addon_groups` and `audit_admin_table_change` are asserted unmoved.
+
+**It merges and is applied BEFORE the console and app change that uses it.** A merge deploys the
+console, and its Options tab cannot save without this column. That change is a separate pull
+request. Nothing reads the column until then, so applying this file changes nothing visible.
+
+**Validation:** `supabase/tests/product_default_options_test.sql`, 4 cases, and all 136 suites on
+the full local chain; also applied onto a database that holds rows.
+
+**Rollback:** re-create the trigger from `20261214120000`, then drop the column.
