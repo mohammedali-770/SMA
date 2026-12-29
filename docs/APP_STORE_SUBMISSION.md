@@ -486,7 +486,7 @@ Both directions are checked above.
 | Location | Precise Location | Yes, optional | **Linked** | `addresses.latitude/longitude`; `LocationPickerMap.tsx:226` requests `Accuracy.High` |
 | Location | Coarse Location | Yes, optional | **Linked** | same picker, coarse fallback |
 | Identifiers | User ID | Yes | **Linked** | `profiles.id` |
-| Identifiers | Device ID | Yes, **required** | **Linked** | `push_devices.expo_push_token` |
+| Identifiers | Device ID | Yes, **required** | **Linked** | `push_devices.expo_push_token`. **From the first build that holds app updates (`OTA_UPDATES.md`), add the purpose Analytics:** `expo-updates` sends Expo a random installation ID |
 | Purchases | Purchase History | Yes | **Linked** | `orders`, `order_items`. **No payment instrument** — launch is cash-only; `payment_method` records *how*, not a card. **True only while online payment is off — see "Card payment through Moyasar" below.** **Flagged 2026-11-24: read live, `online_payment_enabled` is `true`, so this condition now fails; the answer to give is the owner's decision (`OWNER_ACTIONS.md` §65), not decided here.** |
 | User Content | Other User Content | Yes, optional | **Linked** | `orders.notes`, `order_items.note` — free-text, printed on the kitchen ticket |
 | Diagnostics | Crash Data | Yes, **required** | **Linked** | Sentry. No user opt-out |

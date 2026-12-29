@@ -48,6 +48,7 @@ An unsatisfied hook is safer than an unauthorized production-branch write.
 - sending a push broadcast, changing push targeting/audience, or turning the push master flag on or off
 - Vercel Production changes
 - EAS/APK/TestFlight/store builds
+- publishing an app update (the `EAS Update` workflow or `eas update`) or rolling one back: it reaches installed apps with no store review, and merging the fix is not approval to publish it (`docs/OTA_UPDATES.md`)
 - releases/tags that change release state
 - destructive GitHub operations (branch deletion, force pushes, destructive ref changes)
 

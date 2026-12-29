@@ -4,6 +4,14 @@
     "slug": "spicy-meal",
     "owner": "spicy-meal",
     "version": "1.1.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c8422901-b27a-40b3-91c7-b6ce99d97936",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "spicymeal",

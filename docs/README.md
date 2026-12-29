@@ -47,6 +47,7 @@ npm run docs:check      # what CI runs: drift + ownership + recorded-hash freshn
 | Run a shift on the admin console | [Staff manual](STAFF_MANUAL.md) |
 | Handle an incident | [Incident response](INCIDENT_RESPONSE.md) |
 | Undo something that shipped | [Rollback](ROLLBACK.md) |
+| Fix the installed app without a store build | [App updates](OTA_UPDATES.md) |
 | Understand an alert I have been paged about | [Operations alerts digest](OPERATIONS_ALERTS_DIGEST.md) · [Health center](OPERATIONS_HEALTH_CENTER.md) |
 | Investigate a stranded or missing order | [Order integrity watchdog](ORDER_INTEGRITY_WATCHDOG.md) · [Order confirmation flow](ORDER_CONFIRMATION_FLOW.md) |
 | Run or change the loyalty programme | [Loyalty](LOYALTY.md) |

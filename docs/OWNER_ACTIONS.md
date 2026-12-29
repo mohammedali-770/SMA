@@ -8360,3 +8360,20 @@ have to act. You approved the sample on 2026-12-29. How it works:
 4. **Look at that first email on your phone.** If the new form cannot be drawn, the old text arrives.
 
 The alerts sent the moment a problem happens are still the short English text.
+
+## 111. Fix the app without a store build (2026-12-29)
+
+Your request, from the daily report: a way to send a fix to the installed apps without
+waiting for the stores. How it works and its limits: `OTA_UPDATES.md`.
+
+1. **Merge the pull request:** your word. Nothing changes on any phone.
+2. **It starts with the next store build**, when you want one. Raise the version in
+   `app.json` first (1.1.0 is already published), and record here the commit both builds
+   were made from.
+3. **With that build, add one purpose in both stores' privacy forms:** Device ID, also
+   used for Analytics (`OTA_UPDATES.md`, *Privacy*).
+4. **Turn on two-step sign-in for the Expo account**, if it is not on: whoever holds the
+   account can send an update to customers.
+5. **Prove it once** on a test build before the first real use: publish to `preview`, see it
+   arrive, roll it back.
+6. After that, each fix you want to send is one approval from you.
