@@ -994,6 +994,35 @@ not only these two lines.
 
 ## 11. App Review notes — name every feature a server switch controls
 
+### The test order: only items the kitchen does not cook (owner rule, 2026-12-29)
+
+A reviewer's order is a real one: it reaches a branch and the branch prepares it.
+On 2026-12-28 Google's reviewer placed SM-2026-000133 (one meal, 25 SAR, pickup at
+Al Jesh): it reached the till, was marked ready, and was later cancelled. The
+owner's rule from now on: **every submission, to either store, tells the reviewer
+to order only a drink, a cookie, ketchup or garlic sauce.** Paste this under "How to test an order":
+
+```text
+Placing an order sends a real ticket to a restaurant, and the branch prepares
+it. If you need to place a test order, please place only one, choose Pickup,
+and choose Cash at the payment step (a card payment is a real charge).
+Please order ONLY one of these items:
+- Drinks (مشروبات): Water, Juice or Kinza
+- Side dishes (أطباق جانبية): Cookie (كوكيز)
+- Sauces (صوصات): Ketchup (كاتشب) or Garlic Sauce (ثوم)
+Please do not order meals, sandwiches or any other food.
+```
+
+- **Why pickup:** the branch minimum applies to delivery orders only, so a 1 SAR
+  item can be ordered for pickup.
+- **On the day,** check that these items are still on the menu under these names.
+  All six were active when read live on 2026-12-29.
+- **Google Play** has no notes field per release. The same text goes in App
+  content > App access, beside the sign-in details (`PLAY_STORE_SUBMISSION.md` §4).
+- It is a request. Nothing in the app stops a reviewer from ordering food.
+
+### The switches
+
 **Opened 2026-11-10.** Guideline **2.5.19** was added on 16 October 2026
 ([news](https://developer.apple.com/news/?id=92th7e5i)), and reads in full:
 

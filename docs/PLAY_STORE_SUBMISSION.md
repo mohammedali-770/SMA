@@ -339,7 +339,14 @@ top of §27:
 - Play keeps the credentials on the app record and reuses them for **every**
   future review, so §27's removal step matters more here than on iOS: deleting
   the Auth entry while Play still holds the credential means the next update is
-  reviewed against a login that no longer works.
+  reviewed against a login that no longer works. **Owner decision 2026-12-29: the
+  number stays, for the next updates of both stores** (`OWNER_ACTIONS.md` §27).
+
+**Say what to order (owner rule, 2026-12-29).** Google's reviewer placed a real
+food order on 2026-12-28 and it reached the branch. Before the next update is
+sent, add the test-order text from `APP_STORE_SUBMISSION.md` §11 to the App access
+instructions: one order, Pickup, Cash, and only a drink, a cookie, ketchup or
+garlic sauce. **Not entered in the Play Console yet.**
 
 **AND ONE THING §27 ASSERTS HAS NOT BEEN VERIFIED FOR A HOSTED PROJECT.** §27
 quotes Supabase — *"When a test phone number requests an OTP, the Auth service
