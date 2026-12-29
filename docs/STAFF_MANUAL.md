@@ -499,10 +499,6 @@ Operations Health → Account deletion shows a "Manual review" count. Administra
 
 **English**
 
-**Options that start ticked** — Menu Management → **Options**. Open a product and tick what the
-customer should find already chosen, such as lettuce and cheese. Free options only. The
-customer can untick them. It works in app versions released after 1.1.0.
-
 **Importing the menu from a spreadsheet** — Menu Management → **Excel/CSV Bulk
 Import**. An accountant can preview a file but cannot commit it.
 

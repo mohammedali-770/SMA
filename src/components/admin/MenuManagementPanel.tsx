@@ -16,7 +16,6 @@ import { Product, Category } from '../../types';
 import { getCSVTemplateData, parseCSVMenu } from '../../utils/calculations';
 import { Price } from '../Price';
 import { ADMIN_LOCALES } from './adminLocales';
-import { DefaultOptionsSection } from './DefaultOptionsSection';
 import { AdminModal } from './view/shared/AdminModal';
 import { deleteCategoryConfirmMessage, deleteProductConfirmMessage } from '../../lib/confirmCopy';
 
@@ -67,7 +66,7 @@ export const MenuManagementPanel: React.FC = () => {
   const isAccountant = currentUser.role === 'accountant';
   const family = useDsFontClass();
 
-  const [menuSubTab, setMenuSubTab] = useState<'categories' | 'products' | 'options' | 'csv'>('products');
+  const [menuSubTab, setMenuSubTab] = useState<'categories' | 'products' | 'csv'>('products');
 
   // Dialogs and edits states
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
@@ -421,7 +420,6 @@ export const MenuManagementPanel: React.FC = () => {
         <div className="flex border-b border-con-line">
           {subTab('products', t.products_tab)}
           {subTab('categories', t.categories_tab)}
-          {subTab('options', t.options_tab)}
           {subTab('csv', t.csv_tab, <FileSpreadsheet className="size-3.5" aria-hidden="true" />)}
         </div>
 
@@ -591,8 +589,6 @@ export const MenuManagementPanel: React.FC = () => {
             </Card>
           </div>
         )}
-
-        {menuSubTab === 'options' && <DefaultOptionsSection />}
 
         {menuSubTab === 'categories' && (
           <div className="space-y-4">

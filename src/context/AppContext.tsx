@@ -179,8 +179,6 @@ interface AppContextType {
   deleteProduct: (id: string) => void;
   /** Earn-side loyalty exclusion. Narrow by design — see adminApi. */
   setProductEarnsPoints: (id: string, earns: boolean) => void;
-  /** Which options of one group start ticked for one product. Resolves once the menu is re-read. */
-  setDefaultOptions: (productId: string, groupId: string, modifierIds: string[]) => Promise<void>;
   toggleProductAvailability: (productId: string, branchId: string) => void;
   isProductAvailableInBranch: (productId: string, branchId: string) => boolean;
   updateBranchSettings: (id: string, updates: Partial<Branch>) => void;
@@ -1174,12 +1172,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       } catch (e) { setWriteError(e instanceof Error ? e.message : String(e)); }
     })();
   };
-  const setDefaultOptions = async (productId: string, groupId: string, modifierIds: string[]) => {
-    try {
-      await adminApi.setDefaultOptions(productId, groupId, modifierIds);
-      await refreshCatalog();
-    } catch (e) { setWriteError(e instanceof Error ? e.message : String(e)); }
-  };
   const deleteProduct = (id: string) => {
     void (async () => {
       try {
@@ -1422,7 +1414,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateProduct,
       deleteProduct,
       setProductEarnsPoints,
-      setDefaultOptions,
       toggleProductAvailability,
       isProductAvailableInBranch,
       updateBranchSettings,

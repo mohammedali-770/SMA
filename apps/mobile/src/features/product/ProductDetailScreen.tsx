@@ -22,7 +22,6 @@ import { useThemeColors } from '../../theme/ThemeProvider';
 import type { Modifier, ModifierGroup, ProductVariant } from '../../types/models';
 import { allTiersClosed, blockingGroups, requiredCount } from '../../lib/orderability';
 import { computeUnitPrice } from '../../utils/format';
-import { defaultOptions } from './defaultOptions';
 
 export function ProductDetailScreen({ productId, cartItemId, suggested }: { productId: string; cartItemId?: string; suggested?: boolean }) {
   const styles = useStyles(); const colors = useThemeColors(); const insets = useSafeAreaInsets();
@@ -48,25 +47,14 @@ export function ProductDetailScreen({ productId, cartItemId, suggested }: { prod
   // A line being edited can name an option the branch has since closed. Drop it
   // from the initial selection rather than carrying it silently: the group then
   // reads as unmet and the customer chooses again, which is the truth.
-  //
-  // null = nothing chosen on this screen yet, so the options the console chose
-  // to start ticked for this product apply. They are derived, not copied into the state: the
-  // menu and the branch's closed options can arrive after this screen opens.
-  // A line being edited keeps exactly what the customer chose for it.
-  const [picked, setPicked] = useState<{ [groupId: string]: Modifier[] } | null>(() => {
-    if (!editingLine) return null;
-    const initial = editingLine.selectedModifiers;
+  const [selected, setSelected] = useState<{ [groupId: string]: Modifier[] }>(() => {
+    const initial = editingLine?.selectedModifiers ?? {};
     const kept: { [groupId: string]: Modifier[] } = {};
     for (const [groupId, mods] of Object.entries(initial)) {
       kept[groupId] = mods.filter((m) => modAvailable(m.id));
     }
     return kept;
   });
-  const defaults = useMemo(
-    () => defaultOptions(product?.defaultModifierIds ?? [], groups, modAvailable),
-    [product, groups, modAvailable],
-  );
-  const selected = picked ?? defaults;
   // The chosen price tier. Lazywait sells "Chicken Wings / Large", so this is a
   // choice about WHAT is being bought, not a modifier on top of it — hence its
   // own state and its own picker above the option groups.
@@ -94,15 +82,14 @@ export function ProductDetailScreen({ productId, cartItemId, suggested }: { prod
   if (loading && !product) return <View style={styles.root}><Header showBack safeTop /><LoadingView label={t('loading')} /></View>;
   if (!product) return <View style={styles.root}><Header showBack safeTop /><ErrorView message={t('somethingWentWrong')} onRetry={() => router.back()} retryLabel={t('back')} /></View>;
 
-  const toggle = (group: ModifierGroup, mod: Modifier) => setPicked((prev) => {
+  const toggle = (group: ModifierGroup, mod: Modifier) => setSelected((prev) => {
     if (!modAvailable(mod.id)) return prev;
-    const base = prev ?? defaults;
-    const current = base[group.id] ?? []; const single = group.maxSelection === 1; const already = current.some((m) => m.id === mod.id);
+    const current = prev[group.id] ?? []; const single = group.maxSelection === 1; const already = current.some((m) => m.id === mod.id);
     let next: Modifier[];
     if (single) next = already && !group.isRequired ? [] : [mod];
     else if (already) next = current.filter((m) => m.id !== mod.id);
     else { if (current.length >= group.maxSelection) return prev; next = [...current, mod]; }
-    return { ...base, [group.id]: next };
+    return { ...prev, [group.id]: next };
   });
   const missingGroups = groups.filter((g) => (selected[g.id] ?? []).length < requiredCount(g));
   // Closed options only stop the sale when a REQUIRED group runs out of them

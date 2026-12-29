@@ -8388,15 +8388,16 @@ waiting for the stores. How it works and its limits: `OTA_UPDATES.md`.
 ## 112. Options that start ticked, for each product (2026-12-29)
 
 Your request: some options, such as lettuce and cheese, start ticked and the customer unticks
-them, and you choose them for each product in the console. How it works: `LAZYWAIT.md`,
-*Options that start ticked*.
+them, and you choose them for each product in the console.
 
-1. **Merge the pull request:** your word. The console gets a new tab, Menu > Options.
+1. **Merge the database change** (pull request #697): your word, given 2026-12-29.
 2. **Apply `20261230120000_product_default_options`:** your word, by version (`MIGRATIONS.md`
-   §107). Until then the new tab shows the options but cannot save.
-3. **Choose the options yourself** in Menu > Options, product by product.
-4. **Build the app for both stores:** your word. Versions 1.0 and 1.1.0 never tick anything.
+   §107). It changes nothing you can see.
+3. **Merge the console and app change,** a second pull request: only after step 2. The console
+   gets a new tab, Menu > Options.
+4. **Choose the options yourself** in Menu > Options, product by product.
+5. **Build the app for both stores:** your word. Versions 1.0 and 1.1.0 never tick anything.
    After it, a change in the console needs no new version.
-5. **Tell the kitchen** before the new version goes out: the ticket lists what the customer
+6. **Tell the kitchen** before the new version goes out: the ticket lists what the customer
    kept. An order from an old version still arrives with nothing ticked, and that does not mean
    "without lettuce".

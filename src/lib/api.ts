@@ -88,11 +88,7 @@ export interface DbProductVariant {
   price: number; calories: number | null; sort_order: number; is_active: boolean;
   lazywait_price_id: string | null;
 }
-export interface DbProductModifierGroup {
-  product_id: string; group_id: string; sort_order: number;
-  /** Options that start ticked for this product. Absent until 20261230120000 is applied. */
-  default_modifier_ids?: string[] | null;
-}
+export interface DbProductModifierGroup { product_id: string; group_id: string; sort_order: number; }
 export interface DbBranchAvailability { branch_id: string; product_id: string; is_available: boolean; }
 export interface DbAppSettings {
   id: boolean; brand_name_en: string; brand_name_ar: string;
@@ -1144,13 +1140,6 @@ export const admin = {
    */
   setProductEarnsPoints: (id: string, earns: boolean) =>
     wrapUpdate('products', id, { earns_loyalty_points: earns }),
-  /** Which options of ONE group start ticked for ONE product in the customer app. */
-  setDefaultOptions: async (productId: string, groupId: string, modifierIds: string[]) => {
-    const { error } = await supabase.from('product_modifier_groups')
-      .update({ default_modifier_ids: modifierIds })
-      .eq('product_id', productId).eq('group_id', groupId);
-    if (error) throw new Error(error.message);
-  },
   deleteProduct: (id: string) => wrapDelete('products', id),
   createCategory: (c: Partial<DbCategory>) => wrapInsert('categories', c),
   updateCategory: (id: string, patch: Partial<DbCategory>) => wrapUpdate('categories', id, patch),

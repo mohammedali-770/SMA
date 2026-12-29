@@ -58,7 +58,7 @@ Screens are thin. Behaviour lives in feature modules, each of which keeps its pu
 | `order` | 6 |
 | `orders` | 17 |
 | `otp` | 7 |
-| `product` | 2 |
+| `product` | 1 |
 | `profile` | 13 |
 | `update` | 3 |
 

@@ -89,11 +89,7 @@ export interface DbProductVariant {
   id: string; product_id: string; name_en: string; name_ar: string;
   price: number; calories: number | null; sort_order: number; is_active: boolean;
 }
-export interface DbProductModifierGroup {
-  product_id: string; group_id: string; sort_order: number;
-  /** Options that start ticked for this product. Absent until 20261230120000 is applied. */
-  default_modifier_ids?: string[] | null;
-}
+export interface DbProductModifierGroup { product_id: string; group_id: string; sort_order: number; }
 export interface DbBranchAvailability { branch_id: string; product_id: string; is_available: boolean; }
 export interface DbBranchModifierAvailability { branch_id: string; modifier_id: string; is_available: boolean; }
 /**
