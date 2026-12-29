@@ -58,6 +58,28 @@ Set each order type deliberately.
 - [ ] required address guidance/landmark behavior is understood by staff;
 - [ ] branch has an agreed operational handling/dispatch process.
 
+**Drawing the delivery areas (one map for every branch, 2026-12-29).** Admin > Branches >
+*Open the delivery map*, or the delivery-area button on a branch card, which opens the same
+map on that branch.
+
+1. *Draw an area*, then tap the map. Each tap adds a pin joined to the one before it; tap the
+   first pin to close the area. A line that cuts another is refused.
+2. Choose the branch. Delivering branches come first, nearest first. A branch can have several
+   areas; two that overlap for the SAME branch are joined into one.
+3. Areas of DIFFERENT branches may overlap. The nearest open branch that covers the address
+   gets the order (`deliveryEligibleBranches` in `src/lib/geo.ts`, the same rule the app uses).
+   *Try a customer* shows the answer for any point.
+4. Red hatching marks residential streets no delivering branch covers, and *No delivery* lists
+   those neighbourhoods. It is an estimate from OpenStreetMap streets around the branches
+   (`src/lib/data/residentialStreets.json`, read 2026-12-29); no order is accepted or refused by it.
+5. **Save** is the only step that reaches customers, and it does so at once. It asks first,
+   names every branch it will change, and writes only those. A branch left with no area is
+   named separately: every delivery order for it is refused until it has one. The old areas
+   are not kept by the console.
+
+There is no limit on size or distance, and the accountant role sees the map without the
+editing tools. The map needs Google Maps (`docs/MAPS.md`).
+
 **Updated 2026-08-27.** The Lazywait integration *used* to treat `delivery_schema_unconfirmed` as a safety block rather than invent an unvalidated provider payload. That block is gone: the delivery payload has been validated against the live POS, and delivery orders now create real tickets. `delivery_schema_unconfirmed` survives only on four historical orders and can no longer be produced. The operational requirement is unchanged and now matters more, not less: do not enable a customer-facing delivery operation unless the branch has a verified current process for handling the resulting orders, because those orders now reach the kitchen.
 
 ## 5. Operating hours / open-close process

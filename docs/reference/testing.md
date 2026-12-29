@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**382 TypeScript test files declaring 5422 test blocks, plus 134 SQL suites.**
+**383 TypeScript test files declaring 5437 test blocks, plus 134 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -335,7 +335,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-164 files, 2189 declared test blocks.
+165 files, 2204 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -349,7 +349,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/CandidateIdentity.test.tsx` | 5 | CandidateIdentity (audit F-X01-002) |
 | `src/components/admin/CompMembersPanel.test.tsx` | 13 | CompMembersPanel |
 | `src/components/admin/CouponsPanel.test.tsx` | 29 | the standing answer to |
-| `src/components/admin/DeliveryZoneModal.test.tsx` | 8 | Clear delivery area |
+| `src/components/admin/DeliveryMapEditor.test.tsx` | 12 | drawing and giving an area to a branch |
 | `src/components/admin/IntegrationCard.payment.test.tsx` | 9 | payment card |
 | `src/components/admin/IntegrationCard.switches.test.tsx` | 16 | Lazywait POS |
 | `src/components/admin/IntegrationCard.test.ts` | 10 | Lazywait base_url placeholder |
@@ -449,10 +449,11 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/lib/consoleAudience.test.ts` | 12 | console audience |
 | `src/lib/consoleLoadApi.test.ts` | 15 | orders.lazywaitMonitor |
 | `src/lib/couponsApi.test.ts` | 46 | normaliseCode — the difference between a working code and a dead one |
+| `src/lib/deliveryMap.test.ts` | 14 | zones and areas |
 | `src/lib/documentLang.test.ts` | 6 | applyDocumentLang |
 | `src/lib/e2eServeDist.test.ts` | 3 | e2e/serve-dist.mjs source patterns |
 | `src/lib/geo.test.ts` | 11 | pointInPolygon (UX pre-check) |
-| `src/lib/googleMaps.test.ts` | 14 | closeRing / openRing — GeoJSON rings are closed, editor paths are open |
+| `src/lib/googleMaps.test.ts` | 11 | closeRing / openRing — GeoJSON rings are closed, editor paths are open |
 | `src/lib/httpsImageUrl.test.ts` | 7 | isHttpsImageUrl mirrors public.is_https_image_url |
 | `src/lib/imageUpload.test.ts` | 21 | fitWithin |
 | `src/lib/immutableAssetNames.test.ts` | 3 | findUnhashedAssets |

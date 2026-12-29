@@ -8312,3 +8312,14 @@ later yourself). How it works: `DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*.
    second order does not get it.
 
 To stop it: Stop on the code. The Arabic of the new strings joins the native read in §35.
+
+## 109. One delivery map for all branches (2026-12-29)
+
+Your request: one map instead of one per branch. How it works: `BRANCH_ONBOARDING.md`,
+*Delivery*. No migration, no function deploy and no app build: the app already sends an
+order to the nearest open branch that covers the address.
+
+1. **Merge the pull request.** The console updates by itself. Your saved areas do not change.
+2. **Open Admin > Branches > Open the delivery map** and check that every area is where you
+   drew it.
+3. **Draw the missing areas yourself**, then Save. Customers get them at once.

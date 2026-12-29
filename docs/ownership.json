@@ -141,7 +141,10 @@
         "src/lib/branchImport.ts",
         "src/lib/branchConfigApi.ts",
         "src/components/admin/BranchDataImportPanel.tsx",
-        "src/components/admin/view/branches/workingHours.ts"
+        "src/components/admin/view/branches/workingHours.ts",
+        "src/components/admin/DeliveryMapEditor.tsx",
+        "src/components/admin/view/branches/DeliveryMapCanvas.tsx",
+        "src/lib/deliveryMap.ts"
       ],
       "docs": [
         "docs/BRANCH_ONBOARDING.md"

@@ -39,6 +39,11 @@ mode suggests it can.
 Google Maps. `EXPO_PUBLIC_MAP_PROVIDER=google` selects it; Mapbox remains
 supported in the code as an alternative but is not configured.
 
+The console's shared delivery map (`src/components/admin/DeliveryMapEditor.tsx`,
+`docs/BRANCH_ONBOARDING.md` §*Delivery*) is **Google only**: with any other provider it
+says that the map needs setting up. The per-branch editor it replaced on 2026-12-29 was
+the only user of `@mapbox/mapbox-gl-draw`, which was removed with it.
+
 ## Required environment variables
 
 | Variable | Value | Why |
