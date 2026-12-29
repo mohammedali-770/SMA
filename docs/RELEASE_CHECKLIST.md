@@ -391,6 +391,10 @@ Re-check these live immediately before submission; do not copy old audit status 
 - [ ] Terms/refund/delete-account/support pages reflect shipped product behavior.
 - [ ] In-app account deletion and public policy are consistent.
 - [ ] Reviewer login/test instructions work and do not expose production secrets.
+- [ ] **Both stores' reviewer instructions say what to order:** one pickup order,
+      cash, and only a drink, a cookie, ketchup or garlic sauce, because the order
+      reaches a branch and is prepared (owner rule 2026-12-29; text in
+      `APP_STORE_SUBMISSION.md` §11).
 - [ ] **Create the App Review test-phone entry.** First verify the number is UNUSED — `select count(*) from auth.users where regexp_replace(coalesce(phone, ''), '\D', '', 'g') = '9665XXXXXXXX';` (digits only, no plus; GoTrue stores the number without one, so the old plus-prefixed form could not match an enrolled number) must return **0**; any non-zero result means the number is already a customer's, so pick another. Run it once for a number you know is enrolled and confirm it returns 1. Whether hosted Auth stores the number without a plus was not run live; confirm with a read-only query on the owner's approval. A number already enrolled signs the reviewer into that person's existing account (orders, saved addresses), because the profile trigger only fires for new users. Then map the fixed code and confirm it signs in. It is a permanent reusable login until removed, so §11 removes it — do not skip that. Detail: `OWNER_ACTIONS.md` §27.
 - [ ] Store metadata, screenshots, support contact and category information are current.
 - [ ] iOS bundle identifier / Android package match production config.
@@ -517,5 +521,6 @@ Do not release when:
 - [ ] Watch Sentry and Operations Health for the agreed observation period.
 - [ ] Confirm expected order/operational signals continue.
 - [ ] Record any release-specific manual configuration change.
+- [ ] **Do not remove the review number after a release** (owner decision 2026-12-29: it stays for later updates, `OWNER_ACTIONS.md` §27). The next item applies only if the owner decides to retire it.
 - [ ] **Remove the App Review test-phone entry** (Authentication → Phone provider), then **verify** it by attempting a sign-in with the same number and code and confirming it is refused. While it exists it is a permanent reusable login to that account, and the pair is printed in the App Store Connect review notes. **Update BOTH stores' copies at the same time** — Play keeps the credentials on the app record and reuses them for every future review, so removing the Auth entry without updating Play means the *next* Play update is reviewed against a login that no longer works. Detail: `OWNER_ACTIONS.md` §27 and `PLAY_STORE_SUBMISSION.md` §4.
 - [ ] If mitigation is required, use `docs/ROLLBACK.md` / `docs/INCIDENT_RESPONSE.md` and prioritize safety over diagnosis.
