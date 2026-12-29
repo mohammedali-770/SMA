@@ -15,22 +15,41 @@ import { DefaultOptionsSection } from './DefaultOptionsSection';
 const setDefaultOptions = vi.fn(async () => {});
 const mod = (id: string, nameEn: string, price = 0) => ({ id, groupId: 'g1', nameEn, nameAr: nameEn, price });
 const group = (over: Record<string, unknown> = {}) => ({
-  id: 'g1', nameEn: 'Sandwich', nameAr: 'Sandwich', minSelection: 0, maxSelection: 3, isRequired: false,
+  id: 'g1',
+  nameEn: 'Sandwich',
+  nameAr: 'Sandwich',
+  minSelection: 0,
+  maxSelection: 3,
+  isRequired: false,
   modifiers: [mod('m1', 'Double', 1), mod('m2', 'Lettuce'), mod('m3', 'Cheese')],
   ...over,
 });
-const product = (id: string, nameEn: string, defaultModifierIds: string[] = []) =>
-  ({ id, nameEn, nameAr: nameEn, categoryId: 'c1', isActive: true, modifierGroupIds: ['g1'], defaultModifierIds });
+const product = (id: string, nameEn: string, defaultModifierIds: string[] = []) => ({
+  id,
+  nameEn,
+  nameAr: nameEn,
+  categoryId: 'c1',
+  isActive: true,
+  modifierGroupIds: ['g1'],
+  defaultModifierIds,
+});
 const show = (over: Record<string, unknown> = {}) => {
   useApp.mockReturnValue({
-    modifierGroups: [group()], categories: [{ id: 'c1', sortOrder: 1 }],
+    modifierGroups: [group()],
+    categories: [{ id: 'c1', sortOrder: 1 }],
     products: [product('p1', 'Coral', ['m3']), product('p2', 'Kids')],
-    currentUser: { role: 'admin' }, adminLang: 'en', setDefaultOptions, ...over,
+    currentUser: { role: 'admin' },
+    adminLang: 'en',
+    setDefaultOptions,
+    ...over,
   });
   render(<DefaultOptionsSection />);
 };
-const box = (item: string, option: RegExp) => within(screen.getByText(item).closest('details')!)
-  .getByRole('checkbox', { name: option, hidden: true }) as HTMLInputElement;
+const box = (item: string, option: RegExp) =>
+  within(screen.getByText(item).closest('details')!).getByRole('checkbox', {
+    name: option,
+    hidden: true,
+  }) as HTMLInputElement;
 
 beforeEach(() => setDefaultOptions.mockClear());
 afterEach(cleanup);
@@ -54,8 +73,15 @@ describe('DefaultOptionsSection', () => {
   });
 
   it('stops at the number of choices the group allows', () => {
-    show({ modifierGroups: [group({ maxSelection: 2, modifiers: [mod('m2', 'Lettuce'), mod('m3', 'Cheese'), mod('m4', 'Onion')] })],
-      products: [product('p1', 'Coral', ['m2', 'm3'])] });
+    show({
+      modifierGroups: [
+        group({
+          maxSelection: 2,
+          modifiers: [mod('m2', 'Lettuce'), mod('m3', 'Cheese'), mod('m4', 'Onion')],
+        }),
+      ],
+      products: [product('p1', 'Coral', ['m2', 'm3'])],
+    });
     expect(box('Coral', /Onion/).disabled).toBe(true);
     expect(box('Coral', /Cheese/).disabled).toBe(false);
   });
