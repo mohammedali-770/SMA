@@ -12,8 +12,16 @@ import {
 } from './dailyEmail.ts';
 
 const SYSTEMS = [
-  'account_deletion', 'branch_availability', 'database_jobs', 'email', 'lazywait',
-  'order_flow', 'order_integrity', 'otp', 'payment', 'push',
+  'account_deletion',
+  'branch_availability',
+  'database_jobs',
+  'email',
+  'lazywait',
+  'order_flow',
+  'order_integrity',
+  'otp',
+  'payment',
+  'push',
 ];
 const quiet = (over: Partial<DailyEmailData> = {}): DailyEmailData => ({
   digest_date: '2026-12-28',
@@ -131,7 +139,10 @@ describe('every problem the server can raise is worded', () => {
   it('covers the health cards, and every button opens a real console tab', () => {
     expect(Object.keys(ALERTS).sort()).toEqual([...SYSTEMS, 'platform'].sort());
     const tabs = ADMIN_NAV.map((n) => n.tab as string);
-    const advice = [...Object.values(RULES), ...Object.values(ALERTS).flatMap((a) => [a.critical, a.warning])];
+    const advice = [
+      ...Object.values(RULES),
+      ...Object.values(ALERTS).flatMap((a) => [a.critical, a.warning]),
+    ];
     for (const a of advice) {
       expect(tabs).toContain(a.tab);
       expect(a.steps.length > 0).toBe(a.act);

@@ -81,10 +81,7 @@ const notAtPos = (title: string): Advice => ({
   act: true,
   title,
   why: 'العميل طلب، والفرع ما عنده خبر.',
-  steps: [
-    'اتصل بالفرع وأعطهم الطلب.',
-    'افتح الربط والتكاملات، وعلى الطلب اضغط "عولج يدوياً".',
-  ],
+  steps: ['اتصل بالفرع وأعطهم الطلب.', 'افتح الربط والتكاملات، وعلى الطلب اضغط "عولج يدوياً".'],
   tab: 'integrations',
   button: 'افتح لوحة التحكم',
 });
@@ -308,18 +305,24 @@ function dayName(iso: string): string {
   const at = new Date(`${iso}T00:00:00Z`);
   const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const months = [
-    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
   ];
   return `${days[at.getUTCDay()]} ${at.getUTCDate()} ${months[at.getUTCMonth()]}`;
 }
 
 const esc = (s: string): string =>
-  s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** An order number is Latin: isolate it, or its dashes reorder in Arabic text. */
 const orderHtml = (s: string): string =>
   esc(s).replace(/^[A-Z0-9-]+/, (m) => `<span dir="ltr" style="unicode-bidi:isolate">${m}</span>`);
@@ -408,7 +411,8 @@ export function renderDailyEmail(d: DailyEmailData): DailyEmail {
     subject = `🔴 ${title}: ${act[0].title}${act.length > 1 ? ' وغيره' : ''}`;
   } else if (unsure) {
     title = 'ما قدرنا نتأكد من كل شيء';
-    sub = 'ما فيه مشكلة مسجلة، بس بعض الفحوصات ما ردت. إذا تكرر هذا بكرة، صوّر الإيميل وأرسله في محادثة المشروع مع Claude.';
+    sub =
+      'ما فيه مشكلة مسجلة، بس بعض الفحوصات ما ردت. إذا تكرر هذا بكرة، صوّر الإيميل وأرسله في محادثة المشروع مع Claude.';
     color = AMBER;
     subject = `🟠 ${title}`;
   } else {
@@ -458,7 +462,13 @@ export function renderDailyEmail(d: DailyEmailData): DailyEmail {
     `</div></body></html>`;
 
   const cardText = (p: Problem) =>
-    [p.title, p.why, ...p.orders, ...p.steps.map((s, i) => `${i + 1}. ${s}`), p.act ? `${CONSOLE_URL}#${p.tab}` : '']
+    [
+      p.title,
+      p.why,
+      ...p.orders,
+      ...p.steps.map((s, i) => `${i + 1}. ${s}`),
+      p.act ? `${CONSOLE_URL}#${p.tab}` : '',
+    ]
       .filter(Boolean)
       .join('\n');
   const text = [
