@@ -1131,7 +1131,7 @@ success line no longer claims more.
 | Tool | Where | Credential in that job | Pinned to |
 | --- | --- | --- | --- |
 | Vercel CLI | `production-gates.yml`, gated deploy job | `VERCEL_TOKEN` | `vercel@65.3.1` |
-| `eas-cli` | `eas-build.yml`, `eas-status.yml` | `EXPO_TOKEN` | `25.3.0` |
+| `eas-cli` | `eas-build.yml`, `eas-status.yml`, `eas-submit.yml`, `eas-update.yml` | `EXPO_TOKEN` | `25.3.0` |
 | Supabase CLI | `deploy-functions.yml`, `function-drift.yml` | `SUPABASE_ACCESS_TOKEN` — never created (`OWNER_ACTIONS.md` §15) | `2.122.0` |
 | Playwright's Chromium headless shell | `production-gates.yml`, build job (`npx --no-install playwright install`) | none | the build named by `@playwright/test` `1.64.1`, exact in `package.json` and the lockfile |
 

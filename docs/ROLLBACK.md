@@ -8,7 +8,7 @@
 | --- | --- |
 | Admin + customer web (`/` and `/app`) | point Vercel Production back to a known reviewed artifact, then revert through a PR |
 | Edge Function | redeploy a known reviewed prior source through the controlled owner-approved workflow |
-| Native iOS/Android | halt rollout / submit a fixed build; there is no instant JS OTA path in the current architecture |
+| Native iOS/Android | halt rollout / submit a fixed build; for a fault in the app's own JavaScript, an app update or its roll-back ([OTA_UPDATES.md](OTA_UPDATES.md)), only on builds made after 2026-12-29 |
 | Database schema | forward corrective migration or approved data restore; no `down` migration path |
 | Live provider/config | use the supported control or separately approved dashboard/provider action |
 
@@ -62,7 +62,9 @@ An incident does **not** automatically authorize changing or redeploying a payme
 
 ## 4. Native mobile rollback
 
-The current mobile architecture does not provide a general-purpose EAS Update/OTA rollback channel.
+**An app update that went wrong** is taken back with the EAS Update workflow (`OTA_UPDATES.md`, *Roll back*), on the owner's approval. Phones follow on their next cold open.
+
+A store build itself cannot be recalled. A fault in its JavaScript can be fixed by an app update if the build holds the update library (builds made after 2026-12-29; 1.1.0 does not).
 
 For a bad store/native build:
 

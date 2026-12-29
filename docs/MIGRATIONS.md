@@ -2739,8 +2739,9 @@ resolves `supabase.rpc('fn', { … })` by the function name AND the argument
 names. Renaming or dropping a parameter of a function a client calls, or adding
 one with no DEFAULT, therefore breaks that call with `PGRST202`. On the customer
 app that break outlives the fix: an installed iOS or Android build keeps the
-call shapes it was built with, because there are no over-the-air updates, until
-a new store build reaches each customer.
+call shapes it was built with until a new store build reaches each customer. An
+app update (`OTA_UPDATES.md`) repairs only the version it is published for, and
+builds made before it was added, 1.1.0 included, cannot receive one.
 
 Until 2026-11-11 nothing caught it for the RPCs clients actually call. Most SQL
 suites call these functions positionally (`manual_only_pos_resend_test.sql`

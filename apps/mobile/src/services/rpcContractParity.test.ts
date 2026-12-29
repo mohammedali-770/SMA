@@ -29,9 +29,10 @@ import { describe, expect, it } from 'vitest';
  *
  * The cost lands hardest on the customer app. The console and the `/app` web
  * export deploy on merge, but an installed iOS or Android build keeps the
- * bundle it was built with: there are no over-the-air updates (no
- * `expo-updates`), so a broken call stays broken on every installed build until
- * a new store build reaches each customer. PGRST202 is also the error that took
+ * bundle it was built with. An app update (docs/OTA_UPDATES.md) can repair only
+ * the store version it is published for, and builds before it cannot receive
+ * one, so a broken call can stay broken until a new store build reaches each
+ * customer. PGRST202 is also the error that took
  * the Admin Dashboard down on 2026-07-29, from a different cause: migrations
  * that had not been applied (`docs/MIGRATIONS.md` §20).
  *

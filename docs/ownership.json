@@ -269,6 +269,17 @@
       ]
     },
     {
+      "id": "ota-updates",
+      "why": "An app update reaches every customer on the matching store version with no review between it and them. The workflow and its checks are the only things that stop a native mismatch or a bundle without its settings, so the runbook has to say exactly what they do.",
+      "sources": [
+        ".github/workflows/eas-update.yml",
+        "apps/mobile/scripts/ota-preflight.mjs"
+      ],
+      "docs": [
+        "docs/OTA_UPDATES.md"
+      ]
+    },
+    {
       "id": "mobile-session-storage",
       "why": "The blob supabase-js persists holds the REFRESH TOKEN — the long-lived credential that mints access tokens until it is revoked. Where it is stored is a security property, not an implementation detail, and it was AsyncStorage until 2026-09-14: app-private, but carried into adb backup, Google auto-backup and unencrypted iTunes backups. Moving it back, loosening the keychain accessibility class, or adding a quiet fallback when the keystore refuses would each undo that with no visible diff outside these files. The chunking exists only because SecureStore caps a value at 2048 bytes and a session exceeds it, so a change to the manifest or the split is a change to whether an interrupted write can leave a half-session.",
       "sources": [
