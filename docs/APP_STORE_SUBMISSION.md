@@ -29,6 +29,9 @@ were rewritten for 1.1.0: card payment ON, loyalty OFF. Record:
 `OWNER_ACTIONS.md` §104 step 5. Sections below that describe the 1.0 listing and
 notes are the 1.0 record.
 
+**Live 2026-12-28:** Apple's public lookup for the Saudi store answers version
+1.1.0, release date 2026-12-28 23:28:39 UTC (read 2026-12-29).
+
 ## 0. Moving to a new App Store Connect account (2026-12-21)
 
 **Owner decision, 2026-12-21:** the iOS app moves to a different App Store

@@ -8240,10 +8240,18 @@ screens (#674, `PAYMENTS.md`).
    - **App Store: still to be read.** App Store Connect was signed out in the
      owner's browser at 17:59 UTC, so the status after *Waiting for Review* was
      not read. The release there is manual and is the owner's word.
+   - **1.1.0 is LIVE on the App Store.** The owner said so on 2026-12-29 at
+     04:41 UTC, and Apple's public lookup for the Saudi store, read at 04:44 UTC,
+     answers version 1.1.0 with release date 2026-12-28 23:28:39 UTC. The
+     description it serves is the one entered for 1.1.0: the card-payment line is
+     there and the loyalty section is not. The release was set to manual; who
+     pressed Release was not read from here.
+   - **Both stores now carry 1.1.0.** The review sign-in is no longer in use by
+     either review; removing it is the owner's step (§27).
 6. **After each store shows 1.1.0,** raise that platform's number in
-   `public/app-version.json` (§100 step 3). **Android is raised to 1.1.0 in the
-   pull request that adds this line**, to be merged once the Play page shows
-   1.1.0. iOS stays at 1.0.0 until the App Store shows 1.1.0.
+   `public/app-version.json` (§100 step 3). **Done for both:** Android was
+   raised on 2026-12-28 after the Play page showed 1.1.0, and iOS on 2026-12-29
+   after the App Store did.
 
 ## 105. Free orders reach the branch at once (2026-12-28)
 
