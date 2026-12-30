@@ -488,9 +488,8 @@ export interface CreateOrderInput {
    * `orders.address_snapshot` — the delivery destination. Required for a
    * delivery order and ignored for pickup.
    *
-   * `latitude`/`longitude` are deliberately NOT part of this type even though
-   * the snapshot carries them: the contract has no coordinate field anywhere
-   * (Q3), so there is nowhere to put them that Lazywait has confirmed.
+   * Its `latitude`/`longitude` go in `location` and `metadata.address.location`
+   * (see `deliveryPoint`).
    */
   deliveryAddress?: DeliveryAddressInput | string | null;
   /**
@@ -541,6 +540,8 @@ export interface DeliveryAddressInput {
   label?: string | null;
   description?: string | null;
   national_short_address?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
 }
 
 export type BuildResult =
@@ -625,6 +626,33 @@ export function formatDeliveryAddress(
   }
   if (!parts.length) return null;
   return parts.join(' · ');
+}
+
+/**
+ * The point the customer picked, or null without a usable one (owner request,
+ * 2026-12-29: drivers need the location).
+ *
+ * WHERE THE FIELD COMES FROM. Create Order's description names no location
+ * field. A delivery order from Lazywait's own app, read back through
+ * `GET /pos/order` on 2026-12-30, holds the point twice: `location` and
+ * `metadata.address.location`, both `{ latitude, longitude }`. Its drivers' app
+ * shows the home icon and the distance for that order, and showed neither for
+ * ours, even with a Google Maps link typed into the address.
+ */
+export function deliveryPoint(
+  addr: DeliveryAddressInput | string | null | undefined,
+): { latitude: number; longitude: number } | null {
+  if (!addr || typeof addr === 'string') return null;
+  // Number(null) and Number('') are 0, which is a real coordinate.
+  const coord = (v: unknown, limit: number): number | null => {
+    if (v == null || String(v).trim() === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
+  };
+  const latitude = coord(addr.latitude, 90);
+  const longitude = coord(addr.longitude, 180);
+  if (latitude == null || longitude == null || (latitude === 0 && longitude === 0)) return null;
+  return { latitude, longitude };
 }
 
 function trimToNull(v: string | null | undefined): string | null {
@@ -1004,7 +1032,16 @@ export function buildCreateOrderPayload(input: CreateOrderInput): BuildResult {
   if (orderDetails) payload.order_details = orderDetails;
 
   // The confirmed contract field. Sent in ADDITION to the note line above.
-  if (deliveryAddress) payload.delivery_address = deliveryAddress;
+  if (deliveryAddress) {
+    payload.delivery_address = deliveryAddress;
+    const point = deliveryPoint(input.deliveryAddress);
+    // Neither field is documented for Create Order, so the worker drops both
+    // and sends the order again if the POS refuses them.
+    if (point) {
+      payload.location = point;
+      payload.metadata = { address: { line1: deliveryAddress, location: point } };
+    }
+  }
 
   // CRM link.
   if (input.customerId != null && String(input.customerId) !== '') {

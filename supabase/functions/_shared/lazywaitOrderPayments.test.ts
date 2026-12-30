@@ -245,3 +245,52 @@ describe('Create Order warnings are kept in the sync log', () => {
     ]);
   });
 });
+
+describe('the delivery point on the ticket', () => {
+  const delivery = (over: Row = {}) =>
+    order({
+      order_type: 'delivery',
+      payment_method: 'cash',
+      payment_status: 'pending',
+      address_snapshot: { label: 'Home', latitude: 26.575, longitude: 50.01 },
+      ...over,
+    });
+  const point = { latitude: 26.575, longitude: 50.01 };
+
+  it('is sent once and logged without the coordinates', async () => {
+    db.rpcs.claim_lazywait_sync_batch = () => [delivery()];
+    await tick();
+    expect(creates).toHaveLength(1);
+    expect(creates[0].location).toEqual(point);
+    const log = recorded().at(-1) as Row;
+    expect((log.p_response as Row).location).toBe('sent');
+    expect(JSON.stringify(log)).not.toContain('26.575');
+  });
+
+  it('is dropped on a 400 and the order still reaches the kitchen', async () => {
+    db.rpcs.claim_lazywait_sync_batch = () => [delivery()];
+    replies = [{ status: 400, body: { message: 'unknown field location' } }, OK];
+    const res = await tick();
+    expect(res.body).toMatchObject({ synced: 1 });
+    expect(creates).toHaveLength(2);
+    expect('location' in creates[1] || 'metadata' in creates[1]).toBe(false);
+    expect(creates[1].delivery_address).toBe('Home');
+    expect(((recorded().at(-1) as Row).p_response as Row).location).toBe('dropped_after_400');
+  });
+
+  it('is not re-sent on a 500, where a ticket may exist', async () => {
+    db.rpcs.claim_lazywait_sync_batch = () => [delivery()];
+    replies = [{ status: 500, body: { message: 'boom' } }];
+    await tick();
+    expect(creates).toHaveLength(1);
+  });
+
+  it('a paid delivery refused twice drops the point, then the payment line', async () => {
+    db.rpcs.claim_lazywait_sync_batch = () => [delivery({ payment_method: 'online', payment_status: 'paid' })];
+    replies = [{ status: 400, body: { message: 'a' } }, { status: 400, body: { message: 'b' } }, OK];
+    await tick();
+    expect(creates).toHaveLength(3);
+    expect('order_payments' in creates[1]).toBe(true);
+    expect('order_payments' in creates[2]).toBe(false);
+  });
+});

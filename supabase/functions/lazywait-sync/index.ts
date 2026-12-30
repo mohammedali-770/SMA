@@ -393,6 +393,8 @@ Deno.serve(async (req: Request) => {
           label?: string | null;
           description?: string | null;
           national_short_address?: string | null;
+          latitude?: number | null;
+          longitude?: number | null;
         } | null) ?? null,
         // Straight from the claimed row — `claim_lazywait_sync_batch` returns
         // `SETOF orders`, so these are the authoritative snapshot values and no
@@ -580,6 +582,18 @@ Deno.serve(async (req: Request) => {
       let res = await lazywaitFetch<{ success?: boolean; order?: Record<string, unknown>; warnings?: unknown }>(lw, {
         method: 'POST', path: '/pos/orders/create', body: built.payload, timeoutMs: 15000,
       });
+      // The delivery point is undocumented too (`deliveryPoint`), and a 400 is a
+      // refusal, so it is dropped first and the order sent again without it.
+      let locationOutcome: string | null = built.payload.location ? 'sent' : null;
+      if (built.payload.location && res.status === 400) {
+        // The status only: the POS message could echo the customer's address.
+        locationOutcome = 'dropped_after_400';
+        delete built.payload.location;
+        delete built.payload.metadata;
+        res = await lazywaitFetch<{ success?: boolean; order?: Record<string, unknown>; warnings?: unknown }>(lw, {
+          method: 'POST', path: '/pos/orders/create', body: built.payload, timeoutMs: 15000,
+        });
+      }
       if (orderPayments && res.status === 400) {
         orderPaymentsOutcome = `dropped_after_400: ${safeErr(res.error || res.text).slice(0, 160)}`;
         delete built.payload.order_payments;
@@ -610,6 +624,7 @@ Deno.serve(async (req: Request) => {
         order_ref: outcome.orderRef,
         warnings: posWarnings(res.data?.warnings),
         order_payments: orderPaymentsOutcome,
+        location: locationOutcome,
       };
       const reqMeta = { order_items_count: mappedItems.length, branch_id: built.payload.branch_id };
 

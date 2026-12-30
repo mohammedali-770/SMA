@@ -310,6 +310,47 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     expect(details).toContain('Ring the bell');
   });
 
+  it('sends the picked point in location and metadata, never in the text', () => {
+    const r = buildCreateOrderPayload({
+      clientId: 'C', branchId: 'B', orderType: 'delivery', customerName: 'A', items,
+      deliveryAddress: { ...addr, latitude: 24.7136, longitude: '46.6753' },
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const point = { latitude: 24.7136, longitude: 46.6753 };
+    const text = 'Home · RIYD2929 · Second gate, third floor';
+    expect(r.payload.location).toEqual(point);
+    expect(r.payload.metadata).toEqual({ address: { line1: text, location: point } });
+    expect(r.payload.delivery_address).toBe(text);
+    expect(String(r.payload.order_details)).toBe(`عنوان التوصيل: ${text}`);
+  });
+
+  it('sends no location without a usable point, nor on a pickup order', () => {
+    for (const [latitude, longitude] of [
+      [null, null], [24.7, null], [null, 46.6], ['', ''], [0, 0], [91, 46], [24, 181], ['abc', 46],
+    ]) {
+      const r = buildCreateOrderPayload({
+        clientId: 'C', branchId: 'B', orderType: 'delivery', customerName: 'A', items,
+        deliveryAddress: { label: 'Home', latitude, longitude },
+      });
+      expect(r.ok && r.payload.delivery_address).toBe('Home');
+      expect(r.ok && 'location' in r.payload).toBe(false);
+      expect(r.ok && 'metadata' in r.payload).toBe(false);
+    }
+    const pickup = buildCreateOrderPayload({
+      clientId: 'C', branchId: 'B', orderType: 'pickup', customerName: 'A', items,
+      deliveryAddress: { ...addr, latitude: 24.7136, longitude: 46.6753 },
+    });
+    expect(pickup.ok && 'location' in pickup.payload).toBe(false);
+  });
+
+  it('a point alone is not an address: the order still blocks', () => {
+    expect(buildCreateOrderPayload({
+      clientId: 'C', branchId: 'B', orderType: 'delivery', customerName: 'A', items,
+      deliveryAddress: { latitude: 24.7136, longitude: 46.6753 },
+    })).toEqual({ ok: false, blockedReason: 'missing_delivery_address' });
+  });
+
   it('puts the destination before the note', () => {
     const r = buildCreateOrderPayload({
       clientId: 'C', branchId: 'B', orderType: 'delivery', customerName: 'A', items,
