@@ -8441,4 +8441,6 @@ tool only.
    - **Android: live 2026-12-30.** Google approved it within 50 minutes; at 06:09 UTC the
      production track and the public Play page both showed 1.2.0. Raised in the pull request that
      adds this line.
-   - **iOS: waiting for review** at 06:09 UTC. It stays at 1.1.0 until the App Store shows 1.2.0.
+   - **iOS: live 2026-12-30, 14:25 UTC**, read from Apple's public lookup for Saudi Arabia. Raised
+     in the pull request that adds this line. Until it merged, iPhone customers on 1.1.0 saw no
+     update message, because the number was still 1.1.0.
