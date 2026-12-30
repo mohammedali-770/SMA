@@ -816,6 +816,21 @@ an `order_item_modifiers` row references a modifier for the life of the order.
 price back out of `price`. Before this import every live modifier was unmapped,
 which is why no ticket has ever carried one. At a 0 price the subtraction is 0.
 
+### Options that start ticked (owner request 2026-12-29)
+
+An administrator chooses, in Menu > Options, which options start ticked for each product. The
+customer can untick them. The choice is stored on the link between the product and its group
+(`product_modifier_groups.default_modifier_ids`), because one group serves many products. The
+import never rewrites a link that stays, so it keeps the choice. If Lazywait takes the group off
+the product and later puts it back, the choice starts empty again.
+
+The app leaves an option unticked when it has a price, when the branch has closed it, or when the
+group allows no more choices. A cart line being edited keeps what the customer chose.
+
+**The POS payload does not change.** The order carries the ticked options as add-ons, as before.
+An unticked option is only absent: the ticket does not say "without lettuce". App versions before
+this change send nothing the customer did not tick, so on their orders absence says nothing.
+
 ### Delivery (enabled 2026-08-27)
 Delivery orders **are synced**, and this is no longer a claim about code:
 **SM-2026-000059 reached the POS as ticket #3 on 2026-08-27 at 10:15 UTC**, 42

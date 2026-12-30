@@ -13564,8 +13564,8 @@ orders (case 13) and no look at claims (case 7).
 ## 107. Options that start ticked, per product — WRITTEN 2026-12-29, NOT APPLIED (ledger row 160)
 
 `20261230120000_product_default_options`, sha256 `f66999f84959c64856dcc0c7f4a6d381ec0e850a54157e883b2bca144102c804`,
-86 lines / 4 668 bytes. Owner request 2026-12-29. Steps:
-`docs/OWNER_ACTIONS.md` §112.
+86 lines / 4 668 bytes. Owner request 2026-12-29. Behaviour:
+`docs/LAZYWAIT.md`, *Options that start ticked*. Steps: `docs/OWNER_ACTIONS.md` §112.
 
 **It adds one column,** `product_modifier_groups.default_modifier_ids uuid[]`, empty on every row,
 and re-creates that table's `audit_admin_action` trigger so the audit records the column. The
