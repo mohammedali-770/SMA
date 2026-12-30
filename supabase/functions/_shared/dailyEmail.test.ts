@@ -48,11 +48,13 @@ describe('the headline answers whether the owner has to act', () => {
   it('says nothing is needed on a quiet day, with the day and the figures', () => {
     const m = renderDailyEmail(quiet());
     expect(m.subject).toBe('✅ ما عليك شيء اليوم');
-    for (const part of ['الاثنين 28 ديسمبر', '166 ريال', 'طلبات مكتملة: 4', 'طلبات ملغية: 6', '2 ريال'])
+    for (const part of ['الاثنين 28 ديسمبر', '166 ريال', 'طلبات مكتملة: 4', 'طلبات ملغاة: 6', '2 ريال'])
       expect(m.text).toContain(part);
     expect(m.text).not.toContain('وش تسوي');
+    // The owner's own correction, 2026-12-30.
+    expect(m.text).toContain('ما اتسجلت أي مشكلة أمس');
     expect(m.html).not.toContain('<a ');
-    expect(m.html).not.toContain('أعمال النظام');
+    expect(m.html).not.toContain('مهام النظام');
   });
 
   it('names the one thing needed, the order, the steps and a button', () => {

@@ -32,9 +32,9 @@
 >   `20261229120000_first_order_gift_for_everyone`** (written, validated, awaiting approval;
 >   ledger row 159, §106). 197 repository files / 202 live history rows, read live 2026-12-29:
 >   `20261228120000` in the bullet below is applied (live `20261229061151`).
-> - **Amended 2026-12-29 (morning email): ONE unapplied file, `20261228120000_daily_email_data`**
->   (written, validated, awaiting approval; ledger row 158, §105). 196 repository files / 201
->   live history rows. The bullet below is the earlier position.
+> - **Position 2026-12-29 (after the morning-email apply), read live: 196 repository files / 202 live
+>   history rows / 0 unapplied.** `20261228120000_daily_email_data` applied 06:11:51 UTC (live
+>   `20261229061151`, row 158, §105). Money path unmoved. Name the next target by version.
 > - **Current position 2026-12-28 (after the first-order gift apply): 195 repository files /
 >   201 live history rows / 0 unapplied.** `20261227120000` applied 12:06:35 UTC (live
 >   `20261228120635`, row 157, §104). No deploy. The bullet below is the earlier position.
@@ -2233,7 +2233,7 @@ production.
 | 155 | 20261225120000 | pos_order_status | `8e45b5a7d364` | 20261228055035 | pos_order_status | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 05:50:35 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply.** Owner request 2026-12-28: the order status follows Lazywait. Redefines `pos_payment_checks_due()` and `request_pos_payment_check(text)`, adds `record_pos_order_state(uuid, text, boolean)`, and the cron job `lazywait-payment-sync` ticks every 30 seconds. Changes no order and sends nothing by itself. Seven functions asserted unmoved, the money path among them. Three deploys followed the same day. §102. |
 | 156 | 20261226120000 | free_order_instant_pos_send | `73e695fa4bd6` | 20261228102207 | free_order_instant_pos_send | = | **B** | ✔ verified live | CONFIRMED | none | high if `db push` | **APPLIED 2026-12-28 10:22:07 UTC on the owner's card choice naming it by version; stored statement equals the merged file; no order changed at the apply.** Owner request 2026-12-28. A free card order (total 0, paid, online) asks `lazywait-sync` to send it at once, through a new AFTER INSERT trigger on `orders`. Adds two functions; redefines nothing. Six functions asserted unmoved, the money path among them. No deploy. §103. |
 | 157 | 20261227120000 | first_order_discount | `e6a4b5bc86f7` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-28 12:06:35 UTC, live `20261228120635` | none | none | **APPLIED 2026-12-28 on the owner's card choice naming it by version, after #684 merged as `00bc088`; one call, stored statement equal to the merged file.** Owner request 2026-12-28: a discount on a new customer's first order, once per phone number. The gift is a promo code with the new flag `coupons.first_order_only`; the app sends it by itself. Adds two closed tables, four functions and two triggers on `orders`; redefines `validate_coupon` only (`e2769a9f…` → `b93b7e9f…`). Six functions asserted unmoved, the money path among them. Creates no coupon, so nothing is offered at the apply. No deploy. §104. |
-| 158 | 20261228120000 | daily_email_data | `0adacd80148b` | n/a | n/a | n/a | **B** | ✔ local chain | NOT APPLIED | none | high if `db push` | **WRITTEN 2026-12-29, awaiting approval.** Owner request 2026-12-29: the morning email says plainly whether anything is needed. Adds one read-only `service_role` function, `operations_daily_email_data(uuid)`; redefines nothing and writes no row. Five functions asserted unmoved, the money path among them. An `operations-alert-dispatch` deploy goes with it, in either order. §105. |
+| 158 | 20261228120000 | daily_email_data | `0adacd80148b` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-29 06:11:51 UTC, live `20261229061151` | none | none | **APPLIED 2026-12-29 06:11:51 UTC** on the owner's card choice naming it by version. Owner request 2026-12-29: the morning email says plainly whether anything is needed. Adds one read-only `service_role` function, `operations_daily_email_data(uuid)`; redefines nothing and writes no row. Five functions asserted unmoved, the money path among them. An `operations-alert-dispatch` deploy goes with it, in either order. §105. |
 | 159 | 20261229120000 | first_order_gift_for_everyone | `02ee2b0c3645` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-29 12:34:48 UTC, live `20261229123448` | none | none | **APPLIED 2026-12-29 on the owner's card choice naming it by version, after #695 merged as `b0d7a83`.** One call, the merged file sent unchanged; the stored statement hashes to it. Owner decision 2026-12-29: the first-order gift goes to every customer once, earlier customers included. Redefines `first_order_refusal(uuid)` only (`edda9878…` → `0f73fec3…`): an order without a gift code no longer blocks the gift. Six functions asserted unmoved, the money path and `validate_coupon` among them. Creates no coupon. No deploy. §106. |
 | 160 | 20261230120000 | product_default_options | `f66999f84959` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-30, reported 04:39 UTC, SQL editor, no history row | none | none | **APPLIED by the owner in the Supabase SQL editor, on their card choice of 2026-12-29 naming it by version, after #697 merged as `0d2f438`.** Owner request 2026-12-29: choose, for each product, the options that start ticked in the app. Adds `product_modifier_groups.default_modifier_ids` (empty) and records it in the admin audit. No function redefined; money path asserted unmoved. No deploy. §107. |
 
@@ -13505,7 +13505,7 @@ No customer path was exercised live: no first-order code exists.
 
 **Rollback** is in the file's header.
 
-## 105. What the morning email is told — WRITTEN 2026-12-29, NOT APPLIED (ledger row 158)
+## 105. What the morning email is told — APPLIED 2026-12-29 (ledger row 158)
 
 `20261228120000_daily_email_data`, sha256 `0adacd80148bfdc2c4773dd78aa4282927d3d05f4595aa482dd49596a043e649`,
 175 lines / 8 055 bytes. Owner request 2026-12-29. Behaviour:
@@ -13520,6 +13520,11 @@ asserted unmoved.
 
 **An order nobody listed is still told.** The stranded-orders alert is left out only when a listed
 POS incident names every stranded order (review of #692: a refund warning alone hid it).
+
+**APPLIED 2026-12-29 06:11:51 UTC**, live `20261229061151`, one call; history 201 → 202. The stored
+statement hashes to the merged file, `place_order` and `compute_order_snapshot` are unmoved, and the
+function answered the last digest row with figures only. A first call timed out on the connector's
+approval prompt; a read showed nothing had landed. `operations-alert-dispatch` v17 followed.
 
 **Applying it alone changes nothing:** only the new `operations-alert-dispatch` calls it.
 
