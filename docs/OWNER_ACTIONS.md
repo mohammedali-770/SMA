@@ -8390,11 +8390,11 @@ waiting for the stores. How it works and its limits: `OTA_UPDATES.md`.
 Your request: some options, such as lettuce and cheese, start ticked and the customer unticks
 them, and you choose them for each product in the console.
 
-1. **Merge the database change** (pull request #697): your word, given 2026-12-29.
-2. **Apply `20261230120000_product_default_options`:** your word, by version (`MIGRATIONS.md`
-   §107). It changes nothing you can see.
-3. **Merge the console and app change,** a second pull request: only after step 2. The console
-   gets a new tab, Menu > Options.
+1. **Merge the database change** (pull request #697): done 2026-12-29.
+2. **Apply `20261230120000_product_default_options`:** done 2026-12-30, by you in the Supabase
+   SQL editor (`MIGRATIONS.md` §107).
+3. **Merge the console and app change** (pull request #698): done 2026-12-30. The console has a
+   new tab, Menu > Options.
 4. **Choose the options yourself** in Menu > Options, product by product.
 5. **Build the app for both stores:** your word. Versions 1.0 and 1.1.0 never tick anything.
    After it, a change in the console needs no new version.
