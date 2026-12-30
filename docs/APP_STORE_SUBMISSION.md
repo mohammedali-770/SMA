@@ -38,7 +38,7 @@ notes are the 1.0 record.
 ticked and the app-update library. It is the first build with `expo-updates`, so App
 Privacy, Device ID, gains the purpose **Analytics** (§4). No permission, purpose string or
 bundle identifier changed. The review notes carry the test-order text of §11. **Sent for review
-2026-12-30** as 1.2.0 (6), manual release. Steps and what was sent: `OWNER_ACTIONS.md` §113.
+2026-12-30** as 1.2.0 (6), automatic release. Steps and what was sent: `OWNER_ACTIONS.md` §113.
 
 ## 0. Moving to a new App Store Connect account (2026-12-21)
 

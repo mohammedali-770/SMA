@@ -8428,10 +8428,13 @@ tool only.
    "Payment is cash only", which was no longer true.
 5. **DONE: sent to both stores, 2026-12-30.** You tried the TestFlight build first: "its good /
    go ahead and submit it for review" (05:04 UTC).
-   - App Store: submitted 05:09 UTC, manual release.
-   - Google Play: submitted about 05:22 UTC, full rollout, managed publishing on.
+   - App Store: submitted 05:09 UTC.
+   - Google Play: submitted about 05:22 UTC, full rollout.
    - Read live before sending: card payment, cash and the first-order gift ON, loyalty OFF, and 25
      product option groups with options that start ticked.
    - Until both reviews end, do not change those switches or the reviewer sign-in.
-   - **Release after approval stays a separate word, per store.** Android was not tried on a phone.
+   - **Both stores release 1.2.0 by themselves once it is approved**, on your word that day (card
+     "Release automatically", then "also Google"). Apple: *Automatically release this version*.
+     Google: managed publishing OFF, so every later approved change also goes live at once.
+   - Android was not tried on a phone.
 6. **After each store shows 1.2.0,** raise that platform's number in `public/app-version.json`.
