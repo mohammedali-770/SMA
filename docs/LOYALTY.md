@@ -243,6 +243,10 @@ the rule is about points, not about discounts. The redemption floor
 
 ---
 
+**If this setting is ever turned off:** points spent on a delivery order do not count as a
+discount against the branch's delivery minimum; a promo code or gift does (`20261231120000`,
+2026-12-30). Decide whether they should before turning it off.
+
 ## 3. Per-item exclusion (`products.earns_loyalty_points`, default TRUE)
 
 > **LIVE IN PRODUCTION since 2026-09-09 06:20:00 UTC.**

@@ -85,6 +85,11 @@ The app's card key now covers every input, and it opens no payment page whose
 session total differs from the screen (`checkoutTotalChanged`). Detail:
 [`PAYMENTS.md`](PAYMENTS.md) §4, "A checkout whose order details changed".
 
+**Also refused: a delivery order under the branch minimum, after the discount** (owner request
+2026-12-30, `20261231120000`). The app blocks it at checkout and says how much to add; if the server
+refuses it, the customer reads the same reason in their language (`errOrderBelowMinimum`). Versions
+without that text show the general error. Rule: `DISCOUNTS_CAMPAIGNS.md`.
+
 ## 3. The states
 
 | State | Meaning | Success hero? | Resend? | Branch number? |
