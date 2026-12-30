@@ -8417,10 +8417,21 @@ today and upload it, do everything).
 store build (§111) and the Snapchat link in Profile. It also carries `node-forge` 1.5.0, a build
 tool only.
 
-1. **Raise the version to 1.2.0** in `apps/mobile/app.json`: this pull request.
-2. **Build both apps** from the merged commit (*EAS Build (mobile)*, all, production). Write the
-   commit here: every later app update needs it as `store_commit` (`OTA_UPDATES.md`).
-3. **Privacy forms:** Device ID also used for Analytics, in both stores (§111 step 3).
-4. **Reviewer notes:** the test-order text in both stores (`APP_STORE_SUBMISSION.md` §11).
-5. **Send to both stores.** Release after approval stays a separate word, per store.
+1. **DONE: raise the version to 1.2.0** in `apps/mobile/app.json` (#699, `f501b5c`).
+2. **DONE: build both apps**, from `f501b5cebebb8657c06fb08e17de8835c02434a5`. **That commit is
+   the `store_commit`** every later app update for 1.2.0 needs (`OTA_UPDATES.md`).
+   - iOS 1.2.0 (6), EAS build `09e0169f-6987-471a-8bed-98f9511501f7`, in TestFlight.
+   - Android 1.2.0 (versionCode 10), EAS build `f9ff772b-e3a5-4938-82ca-9242f8cfd66b`.
+3. **DONE: privacy forms.** Device ID also used for Analytics, in both stores (§111 step 3).
+4. **DONE: reviewer notes.** The test-order text is in both stores (`APP_STORE_SUBMISSION.md`
+   §11). Google's field holds 500 characters, so it carries a short form; it also dropped the old
+   "Payment is cash only", which was no longer true.
+5. **DONE: sent to both stores, 2026-12-30.** You tried the TestFlight build first: "its good /
+   go ahead and submit it for review" (05:04 UTC).
+   - App Store: submitted 05:09 UTC, manual release.
+   - Google Play: submitted about 05:22 UTC, full rollout, managed publishing on.
+   - Read live before sending: card payment, cash and the first-order gift ON, loyalty OFF, and 25
+     product option groups with options that start ticked.
+   - Until both reviews end, do not change those switches or the reviewer sign-in.
+   - **Release after approval stays a separate word, per store.** Android was not tried on a phone.
 6. **After each store shows 1.2.0,** raise that platform's number in `public/app-version.json`.
