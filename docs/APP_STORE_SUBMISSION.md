@@ -32,6 +32,14 @@ notes are the 1.0 record.
 **Live 2026-12-28:** Apple's public lookup for the Saudi store answers version
 1.1.0, release date 2026-12-28 23:28:39 UTC (read 2026-12-29).
 
+## Version 1.2.0 (2026-12-30)
+
+`apps/mobile/app.json` `version` is **1.2.0**. The release holds the options that start
+ticked and the app-update library. It is the first build with `expo-updates`, so App
+Privacy, Device ID, gains the purpose **Analytics** (§4). No permission, purpose string or
+bundle identifier changed. The review notes carry the test-order text of §11. Steps and what
+was sent: `OWNER_ACTIONS.md` §113.
+
 ## 0. Moving to a new App Store Connect account (2026-12-21)
 
 **Owner decision, 2026-12-21:** the iOS app moves to a different App Store

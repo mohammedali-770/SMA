@@ -31,7 +31,7 @@ const APPEARANCE: ThemePreference[] = ['system', 'light', 'dark'];
 // this link, the broadcast channel, is used only while no usable number is saved.
 const SOCIALS = [
   { key: 'instagram', label: 'Instagram', Icon: InstagramIcon, url: 'https://www.instagram.com/spicymeal/' },
-  { key: 'snapchat', label: 'Snapchat', Icon: SnapchatIcon, url: 'https://snapchat.com/t/6I9ziooc' },
+  { key: 'snapchat', label: 'Snapchat', Icon: SnapchatIcon, url: 'https://snapchat.com/t/GcTKw0h0' },
   { key: 'tiktok', label: 'TikTok', Icon: TikTokIcon, url: 'https://www.tiktok.com/@spicymeal' },
   {
     key: 'whatsapp',

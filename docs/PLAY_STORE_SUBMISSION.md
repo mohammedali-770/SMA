@@ -1,5 +1,10 @@
 # Google Play submission — the record, and the route to production
 
+> **Version 1.2.0 (2026-12-30).** `apps/mobile/app.json` `version` is 1.2.0. It is the first
+> build with `expo-updates`, so Data safety, *Device or other IDs*, gains the purpose
+> **Analytics** (§6). App access gains the test-order text (`APP_STORE_SUBMISSION.md` §11).
+> Permissions are unchanged. Steps and what was sent: `OWNER_ACTIONS.md` §113.
+>
 > **Version 1.1.0 (2026-12-28).** `apps/mobile/app.json` `version` is 1.1.0 (it
 > was 1.0.0, live on Play since 2026-12-27). Package name, permissions and every
 > other declaration are unchanged; the versionCode comes from EAS. Steps:

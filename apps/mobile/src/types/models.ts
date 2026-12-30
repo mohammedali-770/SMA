@@ -112,6 +112,8 @@ export interface Product {
    */
   sortOrder: number;
   modifierGroupIds: string[];
+  /** Options that start ticked for this product; the customer can untick them. */
+  defaultModifierIds?: string[];
   /** Orderable price tiers, cheapest-relevant order. Empty = a single price. */
   variants: ProductVariant[];
 }
