@@ -8444,3 +8444,15 @@ tool only.
    - **iOS: live 2026-12-30, 14:25 UTC**, read from Apple's public lookup for Saudi Arabia. Raised
      in the pull request that adds this line. Until it merged, iPhone customers on 1.1.0 saw no
      update message, because the number was still 1.1.0.
+
+## 114. The customer's location for the drivers (2026-12-30)
+
+Your request, 2026-12-29: the location the customer picks does not reach the drivers' app.
+Lazywait has no field for it, so the address we send ends with a Google Maps link. The printed
+invoice does not change, and no new app version is needed.
+
+1. **Merge the pull request** that adds this section.
+2. **Deploy `lazywait-sync`,** on your word.
+3. **Place one delivery test order** and look at it in the drivers' app: does the address show,
+   and does the link open the map?
+4. If the link does not open there, ask Lazywait to add a location field to Create Order.

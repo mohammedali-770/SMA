@@ -842,6 +842,14 @@ answers Q1 — Lazywait **accepts `order_type: "delivery"`**.
 sent; the destination is composed from `orders.address_snapshot`
 (`label · national_short_address · description`).
 
+**The customer's map point goes as a link (built 2026-12-30, not live until
+`lazywait-sync` is deployed; `OWNER_ACTIONS.md` §114).** Lazywait has no coordinate field: its
+Create Order description, read by the owner on 2026-12-30, gives `order_deliveries` only
+`delivery_id`, `delivery_fee` and `delivery_type`. So `delivery_address` ends with a Google Maps
+link to the point the customer picked, for the driver. The link is not added to `order_details`,
+because that is printed. An address with no usable point is sent as before. **Not proven:** that
+the drivers' app shows `delivery_address`, or opens a link inside it.
+
 **Confirmed on a real ticket, 2026-08-27.** SM-2026-000065 (ticket #9) was placed
 with a saved address whose `label` still equals its `description`, so the dedupe
 was genuinely exercised rather than merely present — and the printed DELIVER TO

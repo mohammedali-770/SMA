@@ -310,6 +310,39 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
     expect(details).toContain('Ring the bell');
   });
 
+  it('adds a map link to delivery_address only, never to the printed note', () => {
+    const r = buildCreateOrderPayload({
+      clientId: 'C', branchId: 'B', orderType: 'delivery', customerName: 'A', items,
+      deliveryAddress: { ...addr, latitude: 24.7136, longitude: '46.6753' },
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.payload.delivery_address).toBe(
+      'Home · RIYD2929 · Second gate, third floor · https://www.google.com/maps/search/?api=1&query=24.713600,46.675300',
+    );
+    expect(String(r.payload.order_details)).toBe('عنوان التوصيل: Home · RIYD2929 · Second gate, third floor');
+    expect(r.payload.latitude).toBeUndefined();
+  });
+
+  it('sends no map link without a usable point', () => {
+    for (const [latitude, longitude] of [
+      [null, null], [24.7, null], [null, 46.6], ['', ''], [0, 0], [91, 46], [24, 181], ['abc', 46],
+    ]) {
+      const r = buildCreateOrderPayload({
+        clientId: 'C', branchId: 'B', orderType: 'delivery', customerName: 'A', items,
+        deliveryAddress: { label: 'Home', latitude, longitude },
+      });
+      expect(r.ok && r.payload.delivery_address).toBe('Home');
+    }
+  });
+
+  it('a point alone is not an address: the order still blocks', () => {
+    expect(buildCreateOrderPayload({
+      clientId: 'C', branchId: 'B', orderType: 'delivery', customerName: 'A', items,
+      deliveryAddress: { latitude: 24.7136, longitude: 46.6753 },
+    })).toEqual({ ok: false, blockedReason: 'missing_delivery_address' });
+  });
+
   it('puts the destination before the note', () => {
     const r = buildCreateOrderPayload({
       clientId: 'C', branchId: 'B', orderType: 'delivery', customerName: 'A', items,

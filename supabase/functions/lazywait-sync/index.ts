@@ -393,6 +393,8 @@ Deno.serve(async (req: Request) => {
           label?: string | null;
           description?: string | null;
           national_short_address?: string | null;
+          latitude?: number | null;
+          longitude?: number | null;
         } | null) ?? null,
         // Straight from the claimed row — `claim_lazywait_sync_batch` returns
         // `SETOF orders`, so these are the authoritative snapshot values and no

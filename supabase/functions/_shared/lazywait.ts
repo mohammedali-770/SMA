@@ -488,9 +488,9 @@ export interface CreateOrderInput {
    * `orders.address_snapshot` — the delivery destination. Required for a
    * delivery order and ignored for pickup.
    *
-   * `latitude`/`longitude` are deliberately NOT part of this type even though
-   * the snapshot carries them: the contract has no coordinate field anywhere
-   * (Q3), so there is nowhere to put them that Lazywait has confirmed.
+   * Its `latitude`/`longitude` travel only as a map link inside
+   * `delivery_address` (see `deliveryMapLink`): the contract has no coordinate
+   * field anywhere (Q3).
    */
   deliveryAddress?: DeliveryAddressInput | string | null;
   /**
@@ -541,6 +541,8 @@ export interface DeliveryAddressInput {
   label?: string | null;
   description?: string | null;
   national_short_address?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
 }
 
 export type BuildResult =
@@ -625,6 +627,32 @@ export function formatDeliveryAddress(
   }
   if (!parts.length) return null;
   return parts.join(' · ');
+}
+
+/**
+ * A Google Maps link to the point the customer picked, or null without a usable
+ * point (owner request, 2026-12-29: drivers need the location).
+ *
+ * WHY A LINK. Lazywait's Create Order has no coordinate field: its own
+ * description, read 2026-12-30, gives `order_deliveries` only `delivery_id`,
+ * `delivery_fee` and `delivery_type`. `delivery_address` is free text and the POS
+ * does not print it, so the link goes there and NOT into `order_details`, which
+ * is printed on the invoice.
+ */
+export function deliveryMapLink(
+  addr: DeliveryAddressInput | string | null | undefined,
+): string | null {
+  if (!addr || typeof addr === 'string') return null;
+  // Number(null) and Number('') are 0, which is a real coordinate.
+  const coord = (v: unknown, limit: number): number | null => {
+    if (v == null || String(v).trim() === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
+  };
+  const lat = coord(addr.latitude, 90);
+  const lng = coord(addr.longitude, 180);
+  if (lat == null || lng == null || (lat === 0 && lng === 0)) return null;
+  return `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
 }
 
 function trimToNull(v: string | null | undefined): string | null {
@@ -1004,7 +1032,11 @@ export function buildCreateOrderPayload(input: CreateOrderInput): BuildResult {
   if (orderDetails) payload.order_details = orderDetails;
 
   // The confirmed contract field. Sent in ADDITION to the note line above.
-  if (deliveryAddress) payload.delivery_address = deliveryAddress;
+  // Only this copy carries the map link: `order_details` is printed.
+  if (deliveryAddress) {
+    const mapLink = deliveryMapLink(input.deliveryAddress);
+    payload.delivery_address = mapLink ? `${deliveryAddress} · ${mapLink}` : deliveryAddress;
+  }
 
   // CRM link.
   if (input.customerId != null && String(input.customerId) !== '') {
