@@ -7,11 +7,11 @@
   ],
   "generatedFrom": {
     "suite": "supabase/tests/checkout_preview_parity_test.sql",
-    "migrations": 155,
-    "latestMigration": "20261011120000_drop_push_devices_admin_select.sql",
+    "migrations": 199,
+    "latestMigration": "20261231120000_delivery_minimum_after_discount.sql",
     "functionDefMd5": {
-      "compute_order_snapshot": "22e2d42935459e7bf93abb2941b56325",
-      "place_order": "12b6816d256c29b76edf947ae1a7ea77"
+      "compute_order_snapshot": "300c59c2e7d894a00682985310b340d6",
+      "place_order": "456905395427c2dea28f3ba8601d7971"
     }
   },
   "digest": "096d83735e2ff59d2a1fe9820dca8029",

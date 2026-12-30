@@ -228,14 +228,14 @@ begin
   select md5(pg_get_functiondef(p.oid)) into v_txt
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname = 'place_order';
-  if v_txt is distinct from '389fede58e44087478334480897b2f8e' then
-    raise exception 'CASE 5 FAILED: place_order hashes %, expected 389fede58e44087478334480897b2f8e', coalesce(v_txt, 'NULL');
+  if v_txt is distinct from '456905395427c2dea28f3ba8601d7971' then
+    raise exception 'CASE 5 FAILED: place_order hashes %, expected 456905395427c2dea28f3ba8601d7971', coalesce(v_txt, 'NULL');
   end if;
   select md5(pg_get_functiondef(p.oid)) into v_txt
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname = 'compute_order_snapshot';
-  if v_txt is distinct from '22e2d42935459e7bf93abb2941b56325' then
-    raise exception 'CASE 5 FAILED: compute_order_snapshot hashes %, expected 22e2d42935459e7bf93abb2941b56325', coalesce(v_txt, 'NULL');
+  if v_txt is distinct from '300c59c2e7d894a00682985310b340d6' then
+    raise exception 'CASE 5 FAILED: compute_order_snapshot hashes %, expected 300c59c2e7d894a00682985310b340d6', coalesce(v_txt, 'NULL');
   end if;
   raise notice 'CASE 5 ok: money path untouched';
 end $$;

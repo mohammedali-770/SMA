@@ -55,6 +55,8 @@ export type FailureKind =
   | 'order_points_reserved'
   /** The first-order gift can no longer be used (validate_coupon, 20261227120000). */
   | 'order_gift_refused'
+  /** Goods after the discount are under the branch's delivery minimum (20261231120000). */
+  | 'order_below_minimum'
   /** Anything we have not taught this module to recognise. */
   | 'unknown';
 
@@ -80,6 +82,7 @@ const MESSAGE_KEY: Record<FailureKind, StringKey> = {
   checkout_session_placed: 'checkoutAlreadyPlaced',
   order_points_reserved: 'errOrderPointsReserved',
   order_gift_refused: 'giftEnded',
+  order_below_minimum: 'errOrderBelowMinimum',
   unknown: 'somethingWentWrong',
 };
 
@@ -126,6 +129,8 @@ export function describeFailure(err: unknown): Failure {
                 ? 'order_points_reserved'
                 : /coupon rejected: this offer is (for your first order only|held by a card payment)/.test(s)
                 ? 'order_gift_refused'
+                : /below the branch delivery minimum/.test(s)
+                ? 'order_below_minimum'
                 : /\btls\b|\bssl\b|certificate|secure connection|sslhandshake|cert_authority/.test(s)
                   ? 'network_blocked'
                   : /rate.?limit|too many (requests|attempts|verification codes)|\b429\b|you can only request this after/.test(s)

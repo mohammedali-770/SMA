@@ -25,6 +25,7 @@ export const STRINGS = {
     errOrderQuantityLimit: `You can order up to ${MAX_LINE_QUANTITY} of one item.`,
     // 20261019120000: points held by an open card checkout cannot be spent again.
     errOrderPointsReserved: 'Some of your points are held by a card payment that is still open. Turn off points for this order, or try again once that payment is finished.',
+    errOrderBelowMinimum: 'After the discount, your order is below the delivery minimum. Add more items, or switch to pickup.',
     cancel: 'Cancel',
     close: 'Close',
     back: 'Back',
@@ -491,6 +492,7 @@ export const STRINGS = {
     errOrderQuantityLimit: `يمكنك طلب ${MAX_LINE_QUANTITY} قطعة كحد أقصى من الصنف الواحد.`,
     // NEEDS A NATIVE ARABIC READ (engineering-drafted, 20261019120000).
     errOrderPointsReserved: 'بعض نقاطك محجوزة لعملية دفع بالبطاقة لم تكتمل بعد. أوقف استبدال النقاط في هذا الطلب، أو حاول مرة أخرى بعد انتهاء تلك العملية.',
+    errOrderBelowMinimum: 'طلبك بعد الخصم أقل من الحد الأدنى للتوصيل. أضف أصنافاً أخرى، أو حوّل إلى الاستلام.',
     cancel: 'إلغاء',
     close: 'إغلاق',
     back: 'رجوع',

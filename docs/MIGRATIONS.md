@@ -2236,6 +2236,7 @@ production.
 | 158 | 20261228120000 | daily_email_data | `0adacd80148b` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-29 06:11:51 UTC, live `20261229061151` | none | none | **APPLIED 2026-12-29 06:11:51 UTC** on the owner's card choice naming it by version. Owner request 2026-12-29: the morning email says plainly whether anything is needed. Adds one read-only `service_role` function, `operations_daily_email_data(uuid)`; redefines nothing and writes no row. Five functions asserted unmoved, the money path among them. An `operations-alert-dispatch` deploy goes with it, in either order. §105. |
 | 159 | 20261229120000 | first_order_gift_for_everyone | `02ee2b0c3645` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-29 12:34:48 UTC, live `20261229123448` | none | none | **APPLIED 2026-12-29 on the owner's card choice naming it by version, after #695 merged as `b0d7a83`.** One call, the merged file sent unchanged; the stored statement hashes to it. Owner decision 2026-12-29: the first-order gift goes to every customer once, earlier customers included. Redefines `first_order_refusal(uuid)` only (`edda9878…` → `0f73fec3…`): an order without a gift code no longer blocks the gift. Six functions asserted unmoved, the money path and `validate_coupon` among them. Creates no coupon. No deploy. §106. |
 | 160 | 20261230120000 | product_default_options | `f66999f84959` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-30, reported 04:39 UTC, SQL editor, no history row | none | none | **APPLIED by the owner in the Supabase SQL editor, on their card choice of 2026-12-29 naming it by version, after #697 merged as `0d2f438`.** Owner request 2026-12-29: choose, for each product, the options that start ticked in the app. Adds `product_modifier_groups.default_modifier_ids` (empty) and records it in the admin audit. No function redefined; money path asserted unmoved. No deploy. §107. |
+| 161 | 20261231120000 | delivery_minimum_after_discount | `26242e413de2` | n/a | n/a | n/a | **B** | ✔ local chain | NOT APPLIED | none | none | **Written, validated, awaiting approval.** Owner request 2026-12-30: the delivery minimum is judged after the discount. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `389fede5…` → `45690539…` and `22e2d429…` → `300c59c2…`. No deploy. §108. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13599,3 +13600,32 @@ trigger names it, `anon` reads and cannot write it, and `place_order` (`389fede5
 as before. There is no `schema_migrations` row for it.
 
 **Rollback:** re-create the trigger from `20261214120000`, then drop the column.
+
+## 108. The delivery minimum after the discount — NOT APPLIED (ledger row 161)
+
+`20261231120000_delivery_minimum_after_discount`, sha256 `26242e413de2bf55a8e861657e04acee9f0f61362174b59f425a80f8875f1bb7`,
+77 lines / 3,868 bytes. Owner request 2026-12-30. Behaviour: `docs/DISCOUNTS_CAMPAIGNS.md`,
+*The delivery minimum counts the discount*. Steps: `docs/OWNER_ACTIONS.md` §115.
+
+**It changes one comparison and its message in two functions.** `place_order` (cash) and
+`compute_order_snapshot` (card) now compare `v_subtotal - v_discount` with the branch's
+`min_delivery_order`. Before, both compared `v_subtotal`.
+
+**This is a money-path change, by intent.** `md5(pg_get_functiondef)`:
+
+| Function | Before | After |
+| --- | --- | --- |
+| `place_order` | `389fede58e44087478334480897b2f8e` | `456905395427c2dea28f3ba8601d7971` |
+| `compute_order_snapshot` | `22e2d42935459e7bf93abb2941b56325` | `300c59c2e7d894a00682985310b340d6` |
+
+The file edits the stored definitions in place. It refuses any other pre-image, checks both
+post-images and the grants, and does nothing on a second run.
+
+**It writes no row and needs no deploy.** A card checkout already open is not affected.
+
+**Validation:** `supabase/tests/delivery_minimum_after_discount_test.sql`, 6 cases, each for cash
+and card, on the full local chain. It fails on the old functions (case 1). The file was applied
+twice. The six suites that pin the two hashes carry the new ones. The preview parity table is
+unchanged (same digest).
+
+**Rollback:** the same block with the two pairs of strings swapped.

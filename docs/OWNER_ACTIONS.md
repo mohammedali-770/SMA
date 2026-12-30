@@ -8457,3 +8457,17 @@ printed invoice does not change, and no new app version is needed.
 3. **Place one delivery test order** and look at it in the drivers' app: does the home icon show,
    with the distance from the branch?
 4. If it does not, ask Lazywait which Create Order field sets the customer's location.
+
+## 115. The delivery minimum after the discount (2026-12-30)
+
+Your request, 2026-12-30: the delivery minimum is SAR 25, and an order that a discount takes under
+25 must not get delivery. Until this is live, 28.00 less the 15% gift (23.80) is delivered.
+
+1. **Merge the pull request** that adds this section. The web version of the app follows it.
+2. **Apply `20261231120000_delivery_minimum_after_discount`** (`MIGRATIONS.md` §108). From then on no
+   app version can place such an order. Version 1.2.0 shows only its general error message until
+   step 3.
+3. **Send the update to phones** (`OTA_UPDATES.md`): `store_commit` is
+   `f501b5cebebb8657c06fb08e17de8835c02434a5`. Version 1.2.0 then says why, and how much to add,
+   before the customer tries to order. It would be the first update sent this way, so try it on a
+   test build first. Versions 1.0 and 1.1.0 cannot receive it.

@@ -37,6 +37,14 @@ export interface PreviewInput {
   /** Validated coupon discount, 0 when none applied. */
   couponDiscount: number;
   /**
+   * How the discount grows with the cart, when it is known (the first-order
+   * gift): its percentage, and its cap. Used ONLY to say how much more to add,
+   * because part of what is added is discounted too. Omitted for a typed promo
+   * code, whose terms the app is not given.
+   */
+  couponPercent?: number;
+  couponMaxDiscount?: number | null;
+  /**
    * Loyalty points the app asks the server to redeem: the customer's WHOLE
    * balance with the switch on, 0 with it off. The app cannot ask for part of a
    * balance (`LoyaltyToggle` is on or off), so this is also the balance in the
@@ -111,9 +119,11 @@ export interface PreviewTotals {
    */
   loyaltyBlockedByChannel: boolean;
   total: number;
-  /** True when delivery is selected and the subtotal is under the minimum. */
+  /** Delivery is selected and the goods AFTER the discount are under the minimum. */
   belowMinimum: boolean;
-  /** How much more is needed to reach the minimum; 0 when not below it. */
+  /** The goods alone reach the minimum; the discount is what takes them under. */
+  belowMinimumByDiscount: boolean;
+  /** How much more to add to reach the minimum; 0 when not below it. */
   missingForMinimum: number;
   itemCount: number;
 }
@@ -138,6 +148,24 @@ function halalas(sar: number): number {
  */
 function floorDiv(a: number, b: number): number {
   return (a - (a % b)) / b;
+}
+
+/**
+ * The goods total, in halalas, whose value after the discount reaches the
+ * minimum. With a 15% gift and a minimum of 25.00 that is 29.42, not 25.00 plus
+ * today's discount: adding that would leave the customer short again.
+ */
+function goodsNeeded(
+  minimumH: number,
+  couponH: number,
+  input: Pick<PreviewInput, 'couponPercent' | 'couponMaxDiscount'>,
+): number {
+  const percent = input.couponPercent ?? 0;
+  if (couponH === 0 || percent <= 0 || percent >= 100) return minimumH + couponH;
+  const byPercent = Math.ceil(Number(((minimumH * 100) / (100 - percent)).toFixed(6)));
+  return input.couponMaxDiscount == null
+    ? byPercent
+    : Math.min(byPercent, minimumH + halalas(input.couponMaxDiscount));
 }
 
 /** Per-line total. Exported so the row and the summary cannot disagree. */
@@ -248,9 +276,14 @@ export function computePreviewTotals(input: PreviewInput): PreviewTotals {
 
   // The minimum is judged on goods only — adding a delivery fee to clear the
   // branch minimum would let a customer buy their way past it with the fee.
-  const belowMinimum = isDelivery && subtotal < input.minDeliveryOrder;
+  // Judged AFTER the promo code or first-order gift (owner decision 2026-12-30,
+  // 20261231120000): the server refuses the same carts. `couponDiscount` is 0
+  // for a comped customer, so a comp does not count as a discount here.
+  const minimumH = halalas(input.minDeliveryOrder);
+  const belowMinimum = isDelivery && subtotalH - couponH < minimumH;
+  const belowMinimumByDiscount = belowMinimum && subtotalH >= minimumH;
   const missingForMinimum = belowMinimum
-    ? Number((input.minDeliveryOrder - subtotal).toFixed(2))
+    ? (goodsNeeded(minimumH, couponH, input) - subtotalH) / 100
     : 0;
 
   return {
@@ -265,6 +298,7 @@ export function computePreviewTotals(input: PreviewInput): PreviewTotals {
     loyaltyBlockedByChannel,
     total,
     belowMinimum,
+    belowMinimumByDiscount,
     missingForMinimum,
     itemCount,
   };
