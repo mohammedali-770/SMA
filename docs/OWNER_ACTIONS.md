@@ -8447,12 +8447,13 @@ tool only.
 
 ## 114. The customer's location for the drivers (2026-12-30)
 
-Your request, 2026-12-29: the location the customer picks does not reach the drivers' app.
-Lazywait has no field for it, so the address we send ends with a Google Maps link. The printed
-invoice does not change, and no new app version is needed.
+Your request, 2026-12-29: the location the customer picks does not reach the drivers' app. A map
+link in the address did not work (your test, 2026-12-30): it showed as text only. Lazywait's own
+orders carry the point in a field its description does not mention, so we now send that field. The
+printed invoice does not change, and no new app version is needed.
 
 1. **Merge the pull request** that adds this section.
 2. **Deploy `lazywait-sync`,** on your word.
-3. **Place one delivery test order** and look at it in the drivers' app: does the address show,
-   and does the link open the map?
-4. If the link does not open there, ask Lazywait to add a location field to Create Order.
+3. **Place one delivery test order** and look at it in the drivers' app: does the home icon show,
+   with the distance from the branch?
+4. If it does not, ask Lazywait which Create Order field sets the customer's location.
