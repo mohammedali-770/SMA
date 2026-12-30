@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**386 TypeScript test files declaring 5442 test blocks, plus 136 SQL suites.**
+**386 TypeScript test files declaring 5445 test blocks, plus 136 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -511,7 +511,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-89 files, 1574 declared test blocks.
+89 files, 1577 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -535,7 +535,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/emailTestConfigHandler.test.ts` | 11 | email-test-config admin gate |
 | `supabase/functions/_shared/emailTestConfigWiring.test.ts` | 7 | email-test-config validates the SMTP endpoint before connecting |
 | `supabase/functions/_shared/functionRegion.test.ts` | 3 | internalFunctionUrl |
-| `supabase/functions/_shared/lazywait.test.ts` | 107 | buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08-24) |
+| `supabase/functions/_shared/lazywait.test.ts` | 110 | buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08-24) |
 | `supabase/functions/_shared/lazywaitApi.test.ts` | 50 | request serialization — paths/methods/query |
 | `supabase/functions/_shared/lazywaitBaseUrlWiring.test.ts` | 11 | %s base-URL guard |
 | `supabase/functions/_shared/lazywaitCancelledGate.test.ts` | 2 | lazywait-sync, told %s by the gate |
