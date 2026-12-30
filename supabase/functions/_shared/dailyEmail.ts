@@ -68,7 +68,7 @@ const AREAS: Array<{ id: Area; label: string; systems: string[] }> = [
   { id: 'branches', label: 'الفروع والمنيو', systems: ['branch_availability'] },
   // Shown only when something is wrong with it: "background jobs" means nothing
   // to a reader on a day it works.
-  { id: 'system', label: 'أعمال النظام الداخلية', systems: ['database_jobs', 'account_deletion'] },
+  { id: 'system', label: 'مهام النظام الداخلية', systems: ['database_jobs', 'account_deletion'] },
 ];
 
 /** The states a card may read on a day with nothing wrong. */
@@ -104,7 +104,7 @@ export const RULES: Record<string, Advice> = {
   UNPAID_ORDER_DEAD_LETTER: notAtPos('طلب ما وصل للكاشير'),
   PAID_ORDER_AWAITING_PAYMENT: notAtPos('طلب مدفوع واقف وما راح للكاشير'),
   POS_CONFIRMATION_REQUIRED: {
-    ...notAtPos('طلب مو أكيد إنه وصل للكاشير'),
+    ...notAtPos('طلب ما تأكدنا إنه وصل للكاشير'),
     why: 'أرسلنا الطلب وما جانا تأكيد من الكاشير.',
     steps: [
       'اتصل بالفرع واسألهم: هل الطلب عندكم؟ إذا لا، أعطهم إياه.',
@@ -112,8 +112,8 @@ export const RULES: Record<string, Advice> = {
     ],
   },
   SYNCED_WITHOUT_USABLE_REFERENCE: {
-    ...notAtPos('طلب انرسل للكاشير بدون رقم'),
-    why: 'النظام يقول إنه انرسل، بس الكاشير ما رد برقم للطلب.',
+    ...notAtPos('طلب أرسلناه للكاشير وما جانا رقمه'),
+    why: 'النظام أرسل الطلب، بس الكاشير ما رد برقم له.',
     steps: ['اتصل بالفرع وتأكد إن الطلب عندهم.', SEND_TO_CLAUDE],
   },
   REFERENCE_WITH_NON_SYNCED_STATE: {
@@ -124,18 +124,18 @@ export const RULES: Record<string, Advice> = {
   OVERDUE_SYNC_RETRY: {
     ...notAtPos('إرسال طلب للكاشير متأخر'),
     act: false,
-    why: 'النظام يعيد الإرسال لوحده، ولو ما ضبط يوصلك تنبيه.',
+    why: 'النظام يعيد الإرسال لوحده، وإذا ما نجح يوصلك تنبيه.',
     steps: [],
   },
   ABANDONED_AWAITING_PAYMENT: {
-    ...payment('طلب ما اكتمل دفعه', 'العميل ما كمل الدفع، وما انسحب منه شيء.', []),
+    ...payment('طلب ما اكتمل دفعه', 'العميل ما كمّل الدفع، وما انخصم منه شيء.', []),
     act: false,
   },
   REFUND_FAILED: payment('مبلغ ما رجع للعميل', 'الاسترجاع التلقائي وقف وما كمل.', [
-    'افتح حساب ميسر، ودور على الدفعة، وتأكد إن المبلغ ما رجع.',
+    'افتح حساب ميسر، ودوّر على الدفعة، وتأكد إن المبلغ ما رجع.',
     'إذا ما رجع، رجّعه من ميسر بيدك.',
   ]),
-  REFUND_STUCK: payment('استرجاع مبلغ متأخر', 'النظام يحاول من أكثر من يوم وما ضبط.', [
+  REFUND_STUCK: payment('استرجاع مبلغ متأخر', 'النظام يحاول من أكثر من يوم وما نجح.', [
     PAYMENTS_CARD,
     SEND_TO_CLAUDE,
   ]),
@@ -143,19 +143,19 @@ export const RULES: Record<string, Advice> = {
     PAYMENTS_CARD,
     'خذ رقم الدفعة منها، ورجّع الدفعة الثانية من حساب ميسر.',
   ]),
-  MULTIPLE_SUCCESSFUL_CAPTURES: payment('عميل انسحب منه أكثر من مرة', 'فيه أكثر من دفعة على نفس الطلب.', [
+  MULTIPLE_SUCCESSFUL_CAPTURES: payment('عميل انخصم منه المبلغ أكثر من مرة', 'فيه أكثر من دفعة على نفس الطلب.', [
     'افتح حساب ميسر وشوف دفعات هذا الطلب.',
-    'خل دفعة وحدة، ورجّع الزايدة.',
+    'خلّ دفعة وحدة، ورجّع الزايدة.',
   ]),
-  PAYMENT_VERIFICATION_MISMATCH: payment('دفعة ما تطابق أي طلب', 'انسحب مبلغ وما قدرنا نربطه بطلب.', [
+  PAYMENT_VERIFICATION_MISMATCH: payment('دفعة ما تطابق أي طلب', 'انخصم مبلغ من عميل وما قدرنا نربطه بطلب.', [
     PAYMENTS_CARD,
     'تأكد منها في حساب ميسر، وبعدها رجّع المبلغ للعميل.',
   ]),
-  PAYMENT_CONFIRMATION_FAILED: payment('عميل دفع وطلبه ما تأكد', 'المبلغ انسحب، والطلب ما انسجل مدفوع.', [
+  PAYMENT_CONFIRMATION_FAILED: payment('عميل دفع وطلبه ما تأكد', 'المبلغ انخصم، والطلب ما اتسجل إنه مدفوع.', [
     PAYMENTS_CARD,
-    'إذا فيه طلب، افتحه واضغط إعادة التحقق من ميسر. إذا ما فيه طلب، رجّع المبلغ من ميسر.',
+    'إذا فيه طلب، افتحه واضغط "إعادة التحقق من الدفع عبر Moyasar". إذا ما فيه طلب، رجّع المبلغ من ميسر.',
   ]),
-  CAPTURED_PAYMENT_WITHOUT_ORDER: payment('دفعة بدون طلب', 'المبلغ انسحب وما له طلب مدفوع.', [
+  CAPTURED_PAYMENT_WITHOUT_ORDER: payment('دفعة بدون طلب', 'المبلغ انخصم وما له طلب مدفوع.', [
     PAYMENTS_CARD,
     SEND_TO_CLAUDE,
   ]),
@@ -201,9 +201,9 @@ export const ALERTS: Record<string, { critical: Advice; warning: Advice }> = (()
       note(alert('orders', 'الربط مع الكاشير أبطأ من العادة', 'النظام يعيد المحاولة لوحده.')),
     ),
     order_flow: both(
-      alert('orders', 'ما فيه طلبات مثل العادة', 'الطلبات وقفت في وقت يكون فيه طلب.', [
-        'افتح التطبيق وجرب تسوي طلب.',
-        'إذا ما ضبط، صوّر الشاشة وأرسلها في محادثة المشروع مع Claude.',
+      alert('orders', 'الطلبات وقفت على غير العادة', 'ما جانا أي طلب في وقت العادة يجينا فيه طلبات.', [
+        'افتح التطبيق وجرّب تسوي طلب.',
+        'إذا ما نجح، صوّر الشاشة وأرسلها في محادثة المشروع مع Claude.',
       ]),
       note(alert('orders', 'الطلبات أقل من العادة', 'ممكن يكون يوم هادي، ونتابعه.')),
     ),
@@ -218,7 +218,7 @@ export const ALERTS: Record<string, { critical: Advice; warning: Advice }> = (()
     ),
     otp: both(
       alert('messages', 'رموز الدخول ما توصل للعملاء', 'العميل الجديد ما يقدر يدخل التطبيق.'),
-      note(alert('messages', 'بعض رموز الدخول ما وصلت', 'العميل يقدر يطلب رمز ثاني.')),
+      note(alert('messages', 'بعض رموز الدخول ما وصلت', 'العميل يقدر يطلب رمز جديد.')),
     ),
     email: both(
       alert('messages', 'إيميلات التنبيهات فيها عطل', 'ممكن ما يوصلك تنبيه لو صارت مشكلة.'),
@@ -226,13 +226,13 @@ export const ALERTS: Record<string, { critical: Advice; warning: Advice }> = (()
     ),
     branch_availability: both(
       alert('branches', 'أصناف مقفلة وما رجعت تفتح', 'خلص وقت الإيقاف والأصناف للحين مقفلة على العميل.', [
-        'خل الفرع يفتح الأصناف من شاشته.',
+        'خلّ الفرع يفتح الأصناف من شاشته.',
         SEND_TO_CLAUDE,
       ]),
       note(alert('branches', 'رجوع بعض الأصناف متأخر', 'النظام يرجعها لوحده.')),
     ),
     database_jobs: both(
-      alert('system', 'عمل داخلي في النظام وقف', 'ما يظهر للعميل على طول، بس يحتاج إصلاح.'),
+      alert('system', 'مهمة داخلية في النظام وقفت', 'ما يلاحظها العميل على طول، بس تحتاج إصلاح.'),
     ),
     account_deletion: both(
       alert('system', 'طلبات حذف الحسابات واقفة', 'فيه عميل طلب حذف حسابه وما اكتمل، وله مدة نظامية.'),
@@ -242,7 +242,7 @@ export const ALERTS: Record<string, { critical: Advice; warning: Advice }> = (()
   };
 })();
 // The database filling up is a warning that nothing but a person resolves.
-const DATABASE_SIZE = alert('system', 'مساحة قاعدة البيانات قربت تخلص', 'إذا امتلأت يوقف استقبال الطلبات.');
+const DATABASE_SIZE = alert('system', 'مساحة قاعدة البيانات قربت تخلص', 'إذا امتلأت يتوقف استقبال الطلبات.');
 const unknownAlert = alert('system', 'تنبيه يحتاج مراجعة', 'النظام فتح تنبيه.');
 
 interface Problem extends Advice {
@@ -412,7 +412,7 @@ export function renderDailyEmail(d: DailyEmailData): DailyEmail {
   } else if (unsure) {
     title = 'ما قدرنا نتأكد من كل شيء';
     sub =
-      'ما فيه مشكلة مسجلة، بس بعض الفحوصات ما ردت. إذا تكرر هذا بكرة، صوّر الإيميل وأرسله في محادثة المشروع مع Claude.';
+      'ما فيه مشكلة مسجلة، بس بعض الفحوص ما اكتملت. إذا تكرر هذا بكرة، صوّر الإيميل وأرسله في محادثة المشروع مع Claude.';
     color = AMBER;
     subject = `🟠 ${title}`;
   } else {
@@ -421,7 +421,7 @@ export function renderDailyEmail(d: DailyEmailData): DailyEmail {
       ? 'التطبيق شغال، وفيه ملاحظة للعلم فقط.'
       : d.opened > 0
         ? 'صارت مشكلة أمس وانحلت، والتطبيق شغال الآن.'
-        : 'التطبيق شغال، وما انسجلت أي مشكلة أمس.';
+        : 'التطبيق شغال، وما اتسجلت أي مشكلة أمس.';
     color = GREEN;
     subject = `✅ ${title}`;
   }
@@ -430,7 +430,7 @@ export function renderDailyEmail(d: DailyEmailData): DailyEmail {
   const sales: Array<[string, string]> = [
     ['طلبات مكتملة', count(d.sales.completed)],
     ['المبيعات', riyals(d.sales.sales)],
-    ['طلبات ملغية', count(d.sales.cancelled)],
+    ['طلبات ملغاة', count(d.sales.cancelled)],
     ['مبالغ رجعت للعملاء', riyals(d.sales.refunded)],
   ];
   const foot = 'لو صارت مشكلة كبيرة خلال اليوم، يوصلك إيميل وقتها بدون ما تنتظر هذا التقرير.';

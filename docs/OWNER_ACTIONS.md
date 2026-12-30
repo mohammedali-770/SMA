@@ -8367,7 +8367,10 @@ have to act. You approved the sample on 2026-12-29. How it works:
 3. ~~Deploy `operations-alert-dispatch`~~ **Done 2026-12-29 06:15 UTC**, version 17,
    `verify_jwt` false, all 9 files read back byte-identical. The email of 2026-12-30, about
    8:05 AM, is the first new one.
-4. **Look at that first email on your phone.** If the new form cannot be drawn, the old text arrives.
+4. ~~Look at that first email on your phone~~ **Done 2026-12-30.** It was sent at 08:05 Riyadh on
+   the first attempt, in the new form, and you received it. You found spelling mistakes in the
+   Arabic («انسجلت» should be «اتسجلت»), so every sentence was read again and corrected.
+5. **Deploy `operations-alert-dispatch` again** for the corrected words, after the merge.
 
 The alerts sent the moment a problem happens are still the short English text.
 
