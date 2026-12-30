@@ -8390,14 +8390,31 @@ waiting for the stores. How it works and its limits: `OTA_UPDATES.md`.
 Your request: some options, such as lettuce and cheese, start ticked and the customer unticks
 them, and you choose them for each product in the console.
 
-1. **Merge the database change** (pull request #697): your word, given 2026-12-29.
-2. **Apply `20261230120000_product_default_options`:** your word, by version (`MIGRATIONS.md`
-   §107). It changes nothing you can see.
-3. **Merge the console and app change,** a second pull request: only after step 2. The console
-   gets a new tab, Menu > Options.
+1. **Merge the database change** (pull request #697): done 2026-12-29.
+2. **Apply `20261230120000_product_default_options`:** done 2026-12-30, by you in the Supabase
+   SQL editor (`MIGRATIONS.md` §107).
+3. **Merge the console and app change** (pull request #698): done 2026-12-30. The console has a
+   new tab, Menu > Options.
 4. **Choose the options yourself** in Menu > Options, product by product.
-5. **Build the app for both stores:** your word. Versions 1.0 and 1.1.0 never tick anything.
-   After it, a change in the console needs no new version.
+5. **Build the app for both stores:** version 1.2.0, §113. Versions 1.0 and 1.1.0 never tick
+   anything. After it, a change in the console needs no new version.
 6. **Tell the kitchen** before the new version goes out: the ticket lists what the customer
    kept. An order from an old version still arrives with nothing ticked, and that does not mean
    "without lettuce".
+
+## 113. App version 1.2.0, to both stores (2026-12-30)
+
+Your words, 2026-12-30: "راح نسوي اصدار جديد اليوم نرفعه سوي كل شي" (we make a new version
+today and upload it, do everything).
+
+**What 1.2.0 holds, beyond 1.1.0:** options that start ticked (§112), app updates without a
+store build (§111) and the Snapchat link in Profile. It also carries `node-forge` 1.5.0, a build
+tool only.
+
+1. **Raise the version to 1.2.0** in `apps/mobile/app.json`: this pull request.
+2. **Build both apps** from the merged commit (*EAS Build (mobile)*, all, production). Write the
+   commit here: every later app update needs it as `store_commit` (`OTA_UPDATES.md`).
+3. **Privacy forms:** Device ID also used for Analytics, in both stores (§111 step 3).
+4. **Reviewer notes:** the test-order text in both stores (`APP_STORE_SUBMISSION.md` §11).
+5. **Send to both stores.** Release after approval stays a separate word, per store.
+6. **After each store shows 1.2.0,** raise that platform's number in `public/app-version.json`.
