@@ -8438,3 +8438,7 @@ tool only.
      Google: managed publishing OFF, so every later approved change also goes live at once.
    - Android was not tried on a phone.
 6. **After each store shows 1.2.0,** raise that platform's number in `public/app-version.json`.
+   - **Android: live 2026-12-30.** Google approved it within 50 minutes; at 06:09 UTC the
+     production track and the public Play page both showed 1.2.0. Raised in the pull request that
+     adds this line.
+   - **iOS: waiting for review** at 06:09 UTC. It stays at 1.1.0 until the App Store shows 1.2.0.

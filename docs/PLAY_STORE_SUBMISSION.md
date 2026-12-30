@@ -3,7 +3,8 @@
 > **Version 1.2.0 (2026-12-30).** `apps/mobile/app.json` `version` is 1.2.0. It is the first
 > build with `expo-updates`, so Data safety, *Device or other IDs*, gains the purpose
 > **Analytics** (§6). App access gains the test-order text (`APP_STORE_SUBMISSION.md` §11).
-> Permissions are unchanged. **Sent for review 2026-12-30** (versionCode 10). **Managed publishing
+> Permissions are unchanged. **Sent for review and live
+> the same day, 2026-12-30** (versionCode 10). **Managed publishing
 > is OFF since 2026-12-30**, on the owner's word: an approved change goes live by itself, with no
 > Publish click. Notes below that say it is on are older. Steps and what was sent:
 > `OWNER_ACTIONS.md` §113.
