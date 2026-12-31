@@ -2932,6 +2932,13 @@ call is not awaited and its failure is ignored. The mark (`CartItem.suggested`) 
 order body, the line id or the idempotency key, so it cannot change, delay or duplicate an
 order. The console report that reads it: `OWNER_ACTIONS.md` §101, `MIGRATIONS.md` §101.
 
+**The strip puts side dishes first (owner request 2026-12-31).** It shows up to eight: the six
+the owner named (béchamel, mutabbal, hummus, cookies, cheese sticks, jalapeño), then others from
+the same section. A dish already in the cart or unavailable at the branch is left out. Other
+items appear only when fewer than three side dishes can be ordered. The list is
+`features/cart/suggestionFocus.ts`. It reaches phones with the next store build or app update
+(`OTA_UPDATES.md`).
+
 ## The customer's name, asked once at checkout (2026-12-28)
 
 An account with no name is asked for one at its first checkout, and never at sign-up or
