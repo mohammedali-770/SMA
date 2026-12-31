@@ -3,7 +3,8 @@ import { internalFunctionUrl } from '../_shared/functionRegion.ts';
 import { adminClient } from '../_shared/supabaseClient.ts';
 import { getProviderConfig } from '../_shared/secrets.ts';
 import {
-  buildCreateOrderPayload, classifyCreateOrderResult, computePosNextAttempt, lazywaitFetch,
+  buildCreateOrderPayload, classifyCreateOrderResult, computePosNextAttempt, FALLBACK_SOURCE,
+  lazywaitFetch,
   mapOrderItemRows, MAX_POS_ATTEMPTS, ORDER_ITEM_SELECT,
   resolveLazywaitBaseUrl, shouldResendCreateOrder, STALE_SYNC_TIMEOUT_MINUTES,
   timingSafeEqual, type LazywaitConfig,
@@ -582,8 +583,19 @@ Deno.serve(async (req: Request) => {
       let res = await lazywaitFetch<{ success?: boolean; order?: Record<string, unknown>; warnings?: unknown }>(lw, {
         method: 'POST', path: '/pos/orders/create', body: built.payload, timeoutMs: 15000,
       });
+      // Whether Lazywait takes a name of our own in `source` is not documented,
+      // so a 400 sends the order again under the name it always had. First of
+      // the three, because it is the only one that loses nothing on the ticket.
+      let sourceOutcome = 'sent';
+      if (res.status === 400) {
+        sourceOutcome = 'fallback_after_400';
+        built.payload.source = FALLBACK_SOURCE;
+        res = await lazywaitFetch<{ success?: boolean; order?: Record<string, unknown>; warnings?: unknown }>(lw, {
+          method: 'POST', path: '/pos/orders/create', body: built.payload, timeoutMs: 15000,
+        });
+      }
       // The delivery point is undocumented too (`deliveryPoint`), and a 400 is a
-      // refusal, so it is dropped first and the order sent again without it.
+      // refusal, so it is dropped next and the order sent again without it.
       let locationOutcome: string | null = built.payload.location ? 'sent' : null;
       if (built.payload.location && res.status === 400) {
         // The status only: the POS message could echo the customer's address.
@@ -625,6 +637,7 @@ Deno.serve(async (req: Request) => {
         warnings: posWarnings(res.data?.warnings),
         order_payments: orderPaymentsOutcome,
         location: locationOutcome,
+        source: sourceOutcome,
       };
       const reqMeta = { order_items_count: mappedItems.length, branch_id: built.payload.branch_id };
 

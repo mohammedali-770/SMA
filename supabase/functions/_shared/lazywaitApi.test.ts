@@ -305,7 +305,7 @@ describe('serializeCreateOrder — GATED delivery assumptions (allowAssumedField
     // Still an invention — the contract has no coordinate field at all.
     expect(p.latitude).toBe(24.7136);
     expect(p.longitude).toBe(46.6753);
-    expect(p.source).toBe('LWAPI');
+    expect(p.source).toBe('Spicy Meal App');
   });
 
   it('NEVER emits server-owned identity fields, even via extraAssumedFields', () => {
