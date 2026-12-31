@@ -2241,6 +2241,7 @@ production.
 | 159 | 20261229120000 | first_order_gift_for_everyone | `02ee2b0c3645` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-29 12:34:48 UTC, live `20261229123448` | none | none | **APPLIED 2026-12-29 on the owner's card choice naming it by version, after #695 merged as `b0d7a83`.** One call, the merged file sent unchanged; the stored statement hashes to it. Owner decision 2026-12-29: the first-order gift goes to every customer once, earlier customers included. Redefines `first_order_refusal(uuid)` only (`edda9878…` → `0f73fec3…`): an order without a gift code no longer blocks the gift. Six functions asserted unmoved, the money path and `validate_coupon` among them. Creates no coupon. No deploy. §106. |
 | 160 | 20261230120000 | product_default_options | `f66999f84959` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-30, reported 04:39 UTC, SQL editor, no history row | none | none | **APPLIED by the owner in the Supabase SQL editor, on their card choice of 2026-12-29 naming it by version, after #697 merged as `0d2f438`.** Owner request 2026-12-29: choose, for each product, the options that start ticked in the app. Adds `product_modifier_groups.default_modifier_ids` (empty) and records it in the admin audit. No function redefined; money path asserted unmoved. No deploy. §107. |
 | 161 | 20261231120000 | delivery_minimum_after_discount | `26242e413de2` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 03:41:30 UTC, live `20261231034130` | none | none | **APPLIED on the owner's card choice naming it by version, after #704 merged as `974ccac`.** Owner request 2026-12-30: the delivery minimum is judged after the discount. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `389fede5…` → `45690539…` and `22e2d429…` → `300c59c2…`. No deploy. §108. |
+| 162 | 20261231130000 | pos_cancel_cancels_order | `bb1b8fbbcdc1` | n/a | n/a | n/a | **B** | ✔ local chain | no | none | high if `db push` | **WRITTEN, VALIDATED, NOT APPLIED.** Owner request 2026-12-31: an order cancelled in Lazywait is cancelled in the app, and a paid card order is refunded. Redefines `record_pos_order_state(uuid, text, boolean)` only; eight functions asserted unmoved, the money path among them. No deploy. §109. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13639,3 +13640,35 @@ twice. The six suites that pin the two hashes carry the new ones. The preview pa
 unchanged (same digest).
 
 **Rollback:** the same block with the two pairs of strings swapped.
+
+## 109. An order cancelled in Lazywait — WRITTEN, NOT APPLIED (ledger row 162)
+
+`20261231130000_pos_cancel_cancels_order`, sha256 `bb1b8fbbcdc16ae39c78d07fbc3479fc870216b3390280f6c04d372409192a5f`,
+279 lines / 14,203 bytes. Owner request 2026-12-31. Behaviour: `docs/LAZYWAIT.md`, *Order status
+from Lazywait*. Steps: `docs/OWNER_ACTIONS.md` §116.
+
+**It redefines one function,** `record_pos_order_state(uuid, text, boolean)`. When Lazywait answers
+`canceled`, `cancelled`, `void` or `voided` for an order that is not `delivered`, the order becomes
+`cancelled`, the points it spent and its coupon use are returned, and the existing "Order cancelled"
+message is named. Before, the word was stored and nothing moved. The existing trigger
+`set_order_refund_enrollment` then refunds a paid card order.
+
+`md5(pg_get_functiondef)`: `e1a89f09acecfde276087937445ad962` (read live 2026-12-31, and the only
+body it accepts apart from its own) to `47ec068367eb5f8cbb74383cbc7b599d`. Stored body
+`md5(prosrc)` `4055f8949c38a648fc84a3cb28e3477a`, 6,651 characters.
+
+**Money path untouched, asserted:** `place_order` `45690539…`, `compute_order_snapshot` `300c59c2…`,
+and six more.
+
+**It writes no row and needs no deploy.** `lazywait-payment-sync` sends whatever message the
+database names, and `push-dispatch` already has the copy. Read live 2026-12-31 before writing it:
+two app orders stood `canceled` in Lazywait, one already cancelled here and one `delivered`, which
+stays so. Read again before applying: an open order that Lazywait already shows as cancelled is
+cancelled, and refunded if paid by card, at its next check.
+
+**Validation:** `supabase/tests/pos_cancel_cancels_order_test.sql`, 7 cases with the real refund,
+audit and guard triggers, on the full local chain (200 files, 138 suites, none failing). It fails on
+the old function (case 1). The file was applied twice.
+
+**Rollback:** re-run section 3 of `20261225120000` with `create or replace`. Cancelled orders and
+refunds stay.

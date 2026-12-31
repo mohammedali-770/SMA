@@ -115,8 +115,9 @@ begin
   perform pg_temp.mk('cancelled', '{"status":"cancelled"}');
   perform pg_temp.eq('CASE 3a', pg_temp.say('cancelled', 'delivered', true), 'cancelled|-');
   perform pg_temp.mk('poscancel');
-  perform pg_temp.eq('CASE 3b', pg_temp.say('poscancel', 'canceled', true), 'received|-');
-  perform pg_temp.eq('CASE 3c', (select payment_status::text || lazywait_status from public.orders o join t_ids t on t.id = o.id where t.k = 'poscancel'), 'pendingcanceled');
+  -- 'refunded' is not a cancellation. Cancellations: pos_cancel_cancels_order_test.sql.
+  perform pg_temp.eq('CASE 3b', pg_temp.say('poscancel', 'refunded', true), 'received|-');
+  perform pg_temp.eq('CASE 3c', (select payment_status::text || lazywait_status from public.orders o join t_ids t on t.id = o.id where t.k = 'poscancel'), 'pendingrefunded');
   perform pg_temp.mk('unsynced', '{"sync":"blocked"}');
   perform pg_temp.eq('CASE 3d', pg_temp.say('unsynced', 'ready'), 'received|-');
   perform pg_temp.mk('refund', '{"refund":"pending","method":"online","pay":"paid"}');
