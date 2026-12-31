@@ -7,14 +7,14 @@
   ],
   "generatedFrom": {
     "suite": "supabase/tests/checkout_preview_parity_test.sql",
-    "migrations": 202,
-    "latestMigration": "20261231150000_gift_order_earns_no_points.sql",
+    "migrations": 203,
+    "latestMigration": "20261231160000_no_points_with_another_discount.sql",
     "functionDefMd5": {
-      "compute_order_snapshot": "083cf57660bd493fd988003637c840e8",
-      "place_order": "e0b2a9b8bb27320c8520ef02c9e489bd"
+      "compute_order_snapshot": "6681f97631bdf293b980134f75f13db5",
+      "place_order": "799b8f80ff0d5ffdaa4966190eeb714a"
     }
   },
-  "digest": "096d83735e2ff59d2a1fe9820dca8029",
+  "digest": "1b24f73039453fbc0da3ac12df63bd52",
   "branch": {
     "deliveryFee": 15,
     "minDeliveryOrder": 40
@@ -379,17 +379,22 @@
     },
     {
       "n": 12,
-      "name": "15% coupon, points on: 212 whole points fit 21.25, 0.05 left (the PG-05 remainder)",
+      "name": "points on, SAR 21.25: 212 whole points fit, 0.05 left (the PG-05 remainder)",
       "orderType": "pickup",
       "comped": false,
       "lines": [
         {
-          "product": "p2500",
-          "unitPrice": 25,
+          "product": "p1295",
+          "unitPrice": 12.95,
           "quantity": 1
+        },
+        {
+          "product": "p415",
+          "unitPrice": 4.15,
+          "quantity": 2
         }
       ],
-      "coupon": "SEEDPCT15",
+      "coupon": null,
       "requestedPoints": 300,
       "balance": 300,
       "settings": {
@@ -398,10 +403,10 @@
         "pickupOnly": true
       },
       "server": {
-        "subtotal": 25,
+        "subtotal": 21.25,
         "deliveryFee": 0,
-        "couponDiscount": 3.75,
-        "discountAmount": 3.75,
+        "couponDiscount": null,
+        "discountAmount": 0,
         "loyaltyPointsRedeemed": 212,
         "loyaltyDiscountAmount": 21.2,
         "total": 0.05,
@@ -411,7 +416,7 @@
     },
     {
       "n": 13,
-      "name": "15% coupon takes SAR 11.00 to 9.35: 93 points fit, none used",
+      "name": "15% coupon, points off, SAR 11.00: 9.35 to pay",
       "orderType": "pickup",
       "comped": false,
       "lines": [
@@ -422,7 +427,7 @@
         }
       ],
       "coupon": "SEEDPCT15",
-      "requestedPoints": 150,
+      "requestedPoints": 0,
       "balance": 150,
       "settings": {
         "minPointsToRedeem": 100,

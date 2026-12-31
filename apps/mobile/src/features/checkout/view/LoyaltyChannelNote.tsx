@@ -6,6 +6,9 @@
  * `app_settings.loyalty_pickup_only` is on
  * (supabase/migrations/20260907120000_loyalty_pickup_only.sql).
  *
+ * It also stands in for the toggle while the order has another discount: points
+ * and a discount are never used together (20261231160000).
+ *
  * The alternative was to hide the toggle and show nothing. A customer who holds
  * a redeemable balance and is shown nothing reads it as the app having lost
  * their points, so this says both halves out loud: why the discount is not

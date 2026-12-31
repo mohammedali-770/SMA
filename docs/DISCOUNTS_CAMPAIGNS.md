@@ -906,8 +906,9 @@ used a gift. Each customer gets it once, on the next order.
 - The phone number is remembered as a keyed hash, so deleting the account and signing up
   again with the same number does not give a second gift. The number itself is not kept.
 - A comped customer is not offered it.
-- The order that uses it earns no loyalty points (owner request 2026-12-31, `20261231150000`, not
-  applied yet; `LOYALTY.md` §3d).
+- The order that uses it earns no loyalty points (owner request 2026-12-31, `20261231150000`;
+  `LOYALTY.md` §3d), and no points can be spent on an order with a promo code or gift discount
+  (`20261231160000`, not applied yet; `LOYALTY.md` §3e).
 
 **What the customer sees.** A card on the menu, for a guest too, and a card at checkout.
 At checkout the discount is in the total with no code typed. Under the minimum the card says

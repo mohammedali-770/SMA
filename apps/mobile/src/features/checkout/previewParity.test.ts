@@ -94,11 +94,9 @@ describe('checkout preview matches compute_order_snapshot (PG-31)', () => {
     const pg31 = fixture.cases.find((c) => c.n === 2);
     expect(pg31?.server).toMatchObject({ subtotal: 8, loyaltyPointsRedeemed: 0, total: 8 });
     expect(pg31?.requestedPoints).toBeGreaterThanOrEqual(pg31?.settings.minPointsToRedeem ?? Infinity);
-    // And the PG-05 shape: a percentage coupon leaves 0.05 after 212 whole
-    // points. Trimming it from the case table and regenerating would otherwise
+    // And the PG-05 shape: 0.05 left after 212 whole points. Trimming it from the case table and regenerating would otherwise
     // keep every check green with the remainder case gone.
     const pg05 = fixture.cases.find((c) => c.n === 12);
-    expect(pg05?.coupon).not.toBeNull();
     expect(pg05?.server).toMatchObject({ loyaltyPointsRedeemed: 212, total: 0.05 });
   });
 
@@ -171,8 +169,14 @@ describe('CheckoutScreen hands the preview what the server rule needs', () => {
   it('asks for the whole balance or nothing, which is what the parity carts assume', () => {
     expect(call).toContain('loyaltyPoints: redeemingPoints,');
     expect(screen).toContain(
-      'const redeemingPoints = redeemPoints && loyaltyEnabled && loyaltyChannelOk ? availablePoints : 0;',
+      'const redeemingPoints = redeemPoints && loyaltyEnabled && loyaltyChannelOk && !pointsBlockedByDiscount\n    ? availablePoints : 0;',
     );
+  });
+
+  it('asks for no points, and says why, while the order has another discount', () => {
+    expect(screen).toContain('const pointsBlockedByDiscount = couponDiscount > 0;');
+    expect(screen).toContain('{loyaltyChannelOk && !pointsBlockedByDiscount ? (');
+    expect(screen).toContain("title={t(loyaltyChannelOk ? 'loyaltyNoOtherDiscount' : 'loyaltyPickupOnly')}");
   });
 
   it('says why when the switch is on and the order is too small for any points', () => {

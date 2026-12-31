@@ -37,7 +37,7 @@
 -- ends in ROLLBACK.
 -- ============================================================================
 \set ON_ERROR_STOP on
-\set parity_expected_digest '096d83735e2ff59d2a1fe9820dca8029'
+\set parity_expected_digest '1b24f73039453fbc0da3ac12df63bd52'
 
 begin;
 
@@ -148,10 +148,12 @@ insert into parity_case (n, name, customer, order_type, lines, coupon, requested
        'eater',  'pickup',   '[["p415",2],["p175",1]]', null,      150,   150, 100, 0.10,   true),
   (11, '15% coupon, points off: 25.00 less 3.75 is 21.25',
        'eater',  'pickup',   '[["p2500",1]]',           'SEEDPCT15',  0,  300, 100, 0.10,   true),
-  (12, '15% coupon, points on: 212 whole points fit 21.25, 0.05 left (the PG-05 remainder)',
-       'eater',  'pickup',   '[["p2500",1]]',           'SEEDPCT15', 300, 300, 100, 0.10,   true),
-  (13, '15% coupon takes SAR 11.00 to 9.35: 93 points fit, none used',
-       'eater',  'pickup',   '[["p1100",1]]',           'SEEDPCT15', 150, 150, 100, 0.10,   true),
+  -- Until 20261231160000 this was the same 21.25 reached by a 15% coupon. Points
+  -- and another discount are now refused together, so the cart itself is 21.25.
+  (12, 'points on, SAR 21.25: 212 whole points fit, 0.05 left (the PG-05 remainder)',
+       'eater',  'pickup',   '[["p1295",1],["p415",2]]', null,      300,   300, 100, 0.10,   true),
+  (13, '15% coupon, points off, SAR 11.00: 9.35 to pay',
+       'eater',  'pickup',   '[["p1100",1]]',           'SEEDPCT15',   0, 150, 100, 0.10,   true),
   (14, 'points on, SAR 64.00 with 500 points: all 500 used, 14.00 left',
        'eater',  'pickup',   '[["p3200",2]]',           null,      500,   500, 100, 0.10,   true),
   (15, 'delivery while points are pickup only: no points',

@@ -25,6 +25,7 @@ export const STRINGS = {
     errOrderQuantityLimit: `You can order up to ${MAX_LINE_QUANTITY} of one item.`,
     // 20261019120000: points held by an open card checkout cannot be spent again.
     errOrderPointsReserved: 'Some of your points are held by a card payment that is still open. Turn off points for this order, or try again once that payment is finished.',
+    errOrderPointsWithDiscount: 'Points can’t be used with another discount. Turn off points, or remove the promo code.',
     errOrderBelowMinimum: 'After the discount, your order is below the delivery minimum. Add more items, or switch to pickup.',
     cancel: 'Cancel',
     close: 'Close',
@@ -211,6 +212,8 @@ export const STRINGS = {
     pointsAvailable: 'points available',
     loyaltyPickupOnly: 'Points are earned and redeemed on pickup orders only.',
     loyaltyPickupOnlyBalance: 'Your points are safe — switch to pickup to spend them.',
+    loyaltyNoOtherDiscount: 'Points can’t be used with another discount.',
+    loyaltyNoOtherDiscountBalance: 'Your points are safe for another order.',
     // Under the points switch when it is on and the server will use no points:
     // fewer than the minimum fit this order. {amount} is the total before
     // points from which they do (minimum x point value), e.g. 10.00. It names
@@ -492,6 +495,7 @@ export const STRINGS = {
     errOrderQuantityLimit: `يمكنك طلب ${MAX_LINE_QUANTITY} قطعة كحد أقصى من الصنف الواحد.`,
     // NEEDS A NATIVE ARABIC READ (engineering-drafted, 20261019120000).
     errOrderPointsReserved: 'بعض نقاطك محجوزة لعملية دفع بالبطاقة لم تكتمل بعد. أوقف استبدال النقاط في هذا الطلب، أو حاول مرة أخرى بعد انتهاء تلك العملية.',
+    errOrderPointsWithDiscount: 'لا يمكن استخدام النقاط مع خصم آخر. أوقف استبدال النقاط، أو احذف كود الخصم.',
     errOrderBelowMinimum: 'طلبك بعد الخصم أقل من الحد الأدنى للتوصيل. أضف أصنافاً أخرى، أو حوّل إلى الاستلام.',
     cancel: 'إلغاء',
     close: 'إغلاق',
@@ -653,6 +657,8 @@ export const STRINGS = {
     pointsAvailable: 'نقطة متاحة',
     loyaltyPickupOnly: 'تُكتسب النقاط وتُستبدل في طلبات الاستلام فقط.',
     loyaltyPickupOnlyBalance: 'نقاطك محفوظة — اختر الاستلام لاستخدامها.',
+    loyaltyNoOtherDiscount: 'لا يمكن استخدام النقاط مع خصم آخر.',
+    loyaltyNoOtherDiscountBalance: 'نقاطك محفوظة لطلب آخر.',
     loyaltyOrderTooSmall: 'يمكن استخدام النقاط عندما يبلغ الإجمالي قبل خصم النقاط {amount} ريال أو أكثر.',
     loyaltyChannelChanged: 'لم يعد استبدال النقاط متاحاً في طلبات التوصيل. نقاطك محفوظة — راجع الإجمالي الجديد ثم أكّد مرة أخرى.',
     loyaltyRedemptionChanged: 'تغيّرت شروط استخدام النقاط أثناء إتمام طلبك، فتغيّر خصم النقاط. نقاطك محفوظة — راجع الإجمالي الجديد ثم أكّد مرة أخرى.',

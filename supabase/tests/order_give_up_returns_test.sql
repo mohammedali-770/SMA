@@ -62,7 +62,14 @@ begin
   perform set_config('test.is_admin', 'false', true);
   v_snap := public.compute_order_snapshot(p_uid, 'b0000000-0000-0000-0000-000000000001'::uuid, 'pickup',
     jsonb_build_array(jsonb_build_object('product_id', 'a0000000-0000-0000-0000-000000000001', 'quantity', p_qty)),
-    null, p_coupon, p_points);
+    null, case when p_points = 0 then p_coupon end, p_points);
+  -- Points and a code together are refused since 20261231160000. An order made
+  -- before it can hold both, so the code is laid over the points snapshot here.
+  if p_points > 0 and p_coupon is not null then
+    v_snap := v_snap || (select jsonb_build_object('coupon_code', c.code, 'coupon_code_raw', c.code,
+                                                     'discount_amount', c.value)
+                           from public.coupons c where c.code = p_coupon);
+  end if;
   return public.insert_order_from_snapshot(p_uid, v_snap, 'online', 'paid', gen_random_uuid(), 'test');
 end $$;
 
