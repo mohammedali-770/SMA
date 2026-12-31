@@ -5,14 +5,31 @@ import { pickSuggestions, type ScoreContext, type SuggestionCandidate } from './
 import { EMPTY_STATE } from './suggestionState';
 
 const NAMED = [...FOCUS_PRODUCT_IDS];
-const ctx: ScoreContext = { state: EMPTY_STATE, cartCategoryIds: ['meals'], cartSubtotal: 48, catalogSize: 40, curation: () => 0.5 };
+const ctx: ScoreContext = {
+  state: EMPTY_STATE,
+  cartCategoryIds: ['meals'],
+  cartSubtotal: 48,
+  catalogSize: 40,
+  curation: () => 0.5,
+};
 
 function item(id: string, categoryId: string, price: number): SuggestionCandidate {
   return {
-    addability: 'one-tap', rank: 0,
+    addability: 'one-tap',
+    rank: 0,
     product: {
-      id, categoryId, price, nameEn: id, nameAr: id, descriptionEn: '', descriptionAr: '', imageUrl: '',
-      calories: 0, isActive: true, modifierGroupIds: [], variants: [],
+      id,
+      categoryId,
+      price,
+      nameEn: id,
+      nameAr: id,
+      descriptionEn: '',
+      descriptionAr: '',
+      imageUrl: '',
+      calories: 0,
+      isActive: true,
+      modifierGroupIds: [],
+      variants: [],
     },
   };
 }
@@ -31,7 +48,11 @@ describe('side dishes focus', () => {
   });
 
   it('a better score never lifts another item above a side dish', () => {
-    expect(pick([...others, ...sides], () => 1).slice(0, 4).sort()).toEqual(['s1', 's2', 's3', 's4']);
+    expect(
+      pick([...others, ...sides], () => 1)
+        .slice(0, 4)
+        .sort(),
+    ).toEqual(['s1', 's2', 's3', 's4']);
   });
 
   it('with fewer than three side dishes left, other items fill up to the ordinary three', () => {
