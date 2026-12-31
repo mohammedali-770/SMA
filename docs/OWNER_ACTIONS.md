@@ -8571,11 +8571,11 @@ does: `MIGRATIONS.md` §114.
 3. **To take a delivery order later than that on one night**, resume delivery for Safwa in the console
    after 02:35.
 
-## 121. Show closed branches, marked closed (2026-12-31)
+## 123. Show closed branches, marked closed (2026-12-31)
 
 A customer wrote on launch day that changing the branch does not work. The change itself works; what
 the app did was hide every branch outside its working hours. This shows them, greyed, with "مغلق", and
-they still cannot be chosen. Rules: `MIGRATIONS.md` §115.
+they still cannot be chosen. Rules: `MIGRATIONS.md` §117.
 
 1. ☐ **Merge the pull request.** This changes nothing in the app.
 2. ☐ **Apply `20270102120000_show_closed_branches`**, by version. It reaches every phone the next time the
