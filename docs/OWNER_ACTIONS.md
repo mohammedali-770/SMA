@@ -8560,7 +8560,18 @@ Read the same day, still open and each your decision:
   emails are sent from Supabase itself.
 - ☐ **A practice restore** (`BACKUP_RECOVERY.md` §6).
 
-## 120. The app's own name in Lazywait's reports (2026-12-31)
+## 120. Safwa stops taking delivery orders at 02:30 (2026-12-31)
+
+Your request: the last delivery order at Safwa is at 02:30, and pickup goes on until 03:00. What it
+does: `MIGRATIONS.md` §114.
+
+1. ☑ **Merge, and apply `20270101130000_safwa_delivery_night_cutoff`**: approved on your card,
+   2026-12-31 23:44 Riyadh time.
+2. ☐ **The first night is checked** after 02:30 on 2027-01-01: delivery paused, pickup open.
+3. **To take a delivery order later than that on one night**, resume delivery for Safwa in the console
+   after 02:35.
+
+## 121. The app's own name in Lazywait's reports (2026-12-31)
 
 Your request, 2026-12-31, after Lazywait called you: app orders should stand out in Lazywait's
 reports, under the source name `Spicy Meal App`. Today they come as `LWAPI`, mixed with the orders of
@@ -8570,8 +8581,9 @@ Lazywait's own app. Rules: `LAZYWAIT.md`, *Create Order payload*.
    deliveries would leave the "LazyWait app" class in Delivery drivers.
 2. ☐ **Merge the pull request** that adds this section. It changes nothing live.
 3. ☐ **Deploy `lazywait-sync`,** on your word, while the branches are closed. No app version is needed.
-4. ☐ **Place one pickup and one delivery test order** before opening. Each must reach the till, print,
-   and show `Spicy Meal App` as its source in Lazywait. The delivery must show in the drivers' app.
+4. ☐ **One pickup and one delivery test order** go straight to Lazywait's test branch `###` after the
+   deploy, and must show `Spicy Meal App` as their source. They do not prove that a till prints the
+   order or that the drivers' app shows it, so watch the first real orders of the day.
 5. **If anything is wrong,** `lazywait-sync` goes back to the version before it.
 
 Orders sent before the change keep `LWAPI`. A report that spans the change shows both names.

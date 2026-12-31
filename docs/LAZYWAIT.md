@@ -409,7 +409,7 @@ instead of the live config row.) Field-by-field state:
   "order_details": "<orders.notes>", "source": "Spicy Meal App" }
 ```
 - **`source` is the name Lazywait's reports group the order under. Built 2026-12-31, not live until
-  `lazywait-sync` is deployed (`OWNER_ACTIONS.md` §120); until then it is `LWAPI`.** Lazywait asked
+  `lazywait-sync` is deployed (`OWNER_ACTIONS.md` §121); until then it is `LWAPI`.** Lazywait asked
   the owner for this. `LWAPI` is every caller of their API: on 2026-12-31 their report counted 286
   settled `LWAPI` orders when this app had sent 207, so the two could not be told apart. Not
   documented: whether any text is accepted. A 400 means no ticket exists, so the worker sends the
