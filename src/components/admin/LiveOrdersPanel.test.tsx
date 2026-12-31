@@ -412,4 +412,20 @@ describe('filtering', () => {
     fireEvent.change(screen.getByLabelText('Search orders'), { target: { value: 'zzz' } });
     expect(screen.getByText('No incoming orders yet.')).toBeTruthy();
   });
+
+  it('shows when each order was placed, in Riyadh time and Latin digits', async () => {
+    // 21:30 UTC is 00:30 the NEXT day in Riyadh, so a UTC slice is caught too.
+    mockContext({ adminLang: 'ar', orders: [makeOrder({ createdAt: '2026-12-30T21:30:00.000Z' })] });
+    render(<LiveOrdersPanel />);
+    expect(await screen.findByText('التاريخ والوقت')).toBeTruthy();
+    expect(screen.getByText('00:30')).toBeTruthy();
+    expect(screen.getByText('2026-12-31')).toBeTruthy();
+  });
+
+  it('an order with no usable time still renders its row', async () => {
+    mockContext({ orders: [makeOrder({ createdAt: '' })] });
+    render(<LiveOrdersPanel />);
+    expect(await screen.findByText('SM-1042')).toBeTruthy();
+    expect(screen.getByText('—')).toBeTruthy();
+  });
 });

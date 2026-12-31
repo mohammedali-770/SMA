@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**386 TypeScript test files declaring 5454 test blocks, plus 141 SQL suites.**
+**386 TypeScript test files declaring 5456 test blocks, plus 141 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -344,7 +344,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `src/`
 
-165 files, 2176 declared test blocks.
+165 files, 2178 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -368,7 +368,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `src/components/admin/LazywaitPanel.test.tsx` | 16 | LazywaitPanel |
 | `src/components/admin/LegalDocumentsPanel.save.test.tsx` | 11 | Save |
 | `src/components/admin/LegalDocumentsPanel.test.tsx` | 1 | requires-acceptance control |
-| `src/components/admin/LiveOrdersPanel.test.tsx` | 25 | permission gate |
+| `src/components/admin/LiveOrdersPanel.test.tsx` | 27 | permission gate |
 | `src/components/admin/LoyaltyCampaignsPanel.test.tsx` | 3 | LoyaltyCampaignsPanel — the dates in the list |
 | `src/components/admin/loyaltyCampaignState.test.ts` | 10 | campaignState |
 | `src/components/admin/LoyaltyLedgerSection.test.tsx` | 14 | LoyaltyLedgerSection |
