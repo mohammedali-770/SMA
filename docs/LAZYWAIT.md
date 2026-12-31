@@ -1786,7 +1786,8 @@ more often (*Order status from Lazywait*).
 
 The branch and the driver work in Lazywait. Each step they mark there now moves the app's
 order and tells the customer. Owner request 2026-12-28. **Live since that day**, 05:57 UTC
-(`OWNER_ACTIONS.md` §102). The cancellation row is **not live yet**: `OWNER_ACTIONS.md` §116.
+(`OWNER_ACTIONS.md` §102). The cancellation row is live since 2026-12-31 05:09 UTC and not yet
+seen on a real order: `OWNER_ACTIONS.md` §116.
 
 | When | App status | Message |
 |---|---|---|

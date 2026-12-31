@@ -1100,8 +1100,8 @@ decides which, not the worker:
   cancelled and paid enrols one refund for the full captured amount when a
   `paid` `payment_records` row exists, the total is above zero and the order
   has no refund yet. That covers an administrator cancelling a paid order, a
-  cashier cancelling it in Lazywait once `20261231130000` is applied (owner's
-  choice 2026-12-31, `LAZYWAIT.md`), and
+  cashier cancelling it in Lazywait (live since 2026-12-31, `20261231130000`, the
+  owner's choice that day, `LAZYWAIT.md`), and
   a captured payment confirmed onto an order already cancelled. A cash order, an
   unpaid order, a comped order (total 0) and an order with no paid payment row
   are never sent to Moyasar. An order cancelled before the apply is **not**
