@@ -8501,3 +8501,23 @@ Steps 1 and 2 were done on one card choice naming both.
 **What it does not cover.** An order already completed here stays completed. A pickup cash order
 completes when it is paid, and a paid order nobody marks completes after 45 minutes (pickup) or 90
 (delivery). SM-2026-000150 is not corrected.
+
+## 117. The gift starts again for everyone (2026-12-31)
+
+Your words, 2026-12-31: make sure each person takes the discount once only, not on more than one
+order; and from now everybody has it, also those who already used it. Rules:
+`DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*.
+
+**Once per person, read live 2026-12-31 05:19 UTC:** 13 orders carried the gift, by 12 customers.
+Two of the 13 were cancelled, and no customer has two live gift orders.
+
+1. **Merge the pull request** that holds `20261231140000_first_order_gift_restart`.
+2. **Apply `20261231140000`** (`MIGRATIONS.md` §110). From that moment a customer who used the
+   gift before 05:17:54 UTC on 2026-12-31 has it once more, and a customer who used it after has
+   used it. It deletes the old phone claims. No deploy and no app version.
+3. **Try it** with an account that used the gift before: the card is back, the next order gets
+   15%, and the order after that does not.
+
+**Still open.** Two card payments of one customer, opened and paid at the same time, can both
+carry the gift. To start the gift again another time, ask: it is one database call, on your word.
+

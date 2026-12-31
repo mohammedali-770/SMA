@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **200**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261231130000_pos_cancel_cancels_order.sql`.
+Migration files in the repository: **201**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261231140000_first_order_gift_restart.sql`.
 
 ## Tables
 
@@ -50,6 +50,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `coupons` | `20260707120400_coupons.sql` | 1 | 1 |
 | `first_order_claim_key` | `20261227120000_first_order_discount.sql` | 0 | **none declared** |
 | `first_order_claims` | `20261227120000_first_order_discount.sql` | 0 | **none declared** |
+| `first_order_gift_restart` | `20261231140000_first_order_gift_restart.sql` | 0 | **none declared** |
 | `homepage_banners` | `20260712130000_homepage_banners.sql` | 2 | 5 |
 | `integration_settings` | `20260707121000_integration_settings.sql` | 2 | **none declared** |
 | `integration_sync_logs` | `20260707121300_payments_and_sync.sql` | 0 | 1 |
@@ -223,7 +224,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `finalize_pos_sync_notification` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
 | `first_order_offer` | 1 | `20261227120000_first_order_discount.sql` |
 | `first_order_phone_key` | 1 | `20261227120000_first_order_discount.sql` |
-| `first_order_refusal` | 2 | `20261229120000_first_order_gift_for_everyone.sql` |
+| `first_order_refusal` | 3 | `20261231140000_first_order_gift_restart.sql` |
 | `guard_address_delete_live_checkout` | 1 | `20260801120100_checkout_session_address_fk_set_null.sql` |
 | `guard_catalog_delete_open_checkout` | 1 | `20261021120000_catalog_delete_open_checkout_guard.sql` |
 | `guard_order_progress_refund` | 2 | `20261208120000_order_give_up_returns.sql` |
@@ -352,6 +353,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `requeue_lazywait_order` | 7 | `20261213120000_requeue_refund_wording.sql` |
 | `resolve_account_deletion_request` | 1 | `20260810120000_account_deletion_manual_review_resolution.sql` |
 | `resolve_branch_delivery_request` | 1 | `20260916120000_branch_delivery_requests.sql` |
+| `restart_first_order_gift` | 1 | `20261231140000_first_order_gift_restart.sql` |
 | `return_order_give_up` | 1 | `20261208120000_order_give_up_returns.sql` |
 | `run_lazywait_snooze_sync_if_due` | 2 | `20261223120000_lazywait_snooze_closed_pause.sql` |
 | `run_loyalty_expiry` | 1 | `20260909120000_loyalty_expiry.sql` |

@@ -878,12 +878,12 @@ and by the app.
 - Loyalty points are not counted. They cannot be spent on delivery while they are pickup only; if
   that changes, this rule needs a decision.
 
-## The first-order gift (2026-12-28, NOT LIVE)
+## The first-order gift (2026-12-28, LIVE since 2026-12-29)
 
 Owner request 2026-12-28: a discount on a customer's first order, by itself, once per phone
 number, with no wallet. **Owner decision 2026-12-29: 15%, no minimum, for every customer,
 earlier customers included.** The rule for earlier customers is `20261229120000`, applied
-2026-12-29 (`MIGRATIONS.md` §106). **No gift code exists, so nothing is offered:** the owner creates it. Steps:
+2026-12-29 (`MIGRATIONS.md` §106). **Live:** the owner created the code on 2026-12-29 (read live 2026-12-31: one active gift code, 15%, no minimum). Steps:
 `OWNER_ACTIONS.md` §108. First migration: `MIGRATIONS.md` §104.
 
 **It is a promo code with a box ticked.** In Promo Codes, *First-order gift* marks a code.
@@ -894,6 +894,11 @@ Stop ends it.
 
 **Who gets it (from `20261229120000`).** A signed-in customer with a phone number who has not
 used a gift. Each customer gets it once, on the next order.
+- **Owner decision 2026-12-31: the gift starts again for everybody**, also customers who used
+  it. A use before the restart moment, 2026-12-31 05:17:54 UTC, does not count; a use after it
+  is that customer's one use (`20261231140000`, `MIGRATIONS.md` §110, not applied yet;
+  `OWNER_ACTIONS.md` §117). Another restart is one call of `restart_first_order_gift`, on the
+  owner's word.
 - An order placed without the gift does not count: one from before the offer, one from app
   version 1.0, or one with another promo code.
 - A cancelled gift order, or one the system gave up on, gives the gift back.

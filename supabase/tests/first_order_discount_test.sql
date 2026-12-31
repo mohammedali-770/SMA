@@ -25,6 +25,9 @@
 --           code, is offered the gift and gets it once (20261229120000).
 --   CASE 13 a percentage gift with no minimum works on a small order, and a
 --           customer who used an earlier gift code gets no second gift.
+--   CASE 14 after a restart, a customer who used the gift before it gets it
+--           once more and no second time; a restart never moves back or into
+--           the future (20261231140000).
 -- ============================================================================
 begin;
 
@@ -224,7 +227,44 @@ begin
   r := pg_temp.cash(h, 'FODPCT');
   perform pg_temp.must(r = 'Coupon rejected: This offer is for your first order only'
     and pg_temp.offer(h) ->> 'reason' = 'used', 'CASE 13 FAILED: a second gift under a new code: ' || r);
-  raise notice 'first_order_discount: 13 cases passed';
+  -- CASE 14: the gift starts again. h and i used it two hours ago. The restart
+  -- the migration made is put aside first, so the case does not depend on the clock.
+  update public.first_order_gift_restart set counts_from = '-infinity';
+  update public.orders set created_at = created_at - interval '2 hours' where customer_id in (h, i);
+  insert into public.first_order_claims (phone_key, order_id, used_at)
+  values (public.first_order_phone_key(i), null, now() - interval '2 hours');
+  perform pg_temp.must(pg_temp.offer(h) ->> 'reason' = 'used' and pg_temp.offer(i) ->> 'reason' = 'used',
+    'CASE 14 FAILED: the setup is not refused');
+  begin
+    perform public.restart_first_order_gift(clock_timestamp() + interval '1 hour');
+    raise exception 'CASE 14 FAILED: a restart in the future was accepted';
+  exception when others then
+    if sqlerrm like 'CASE 14 FAILED%' then raise; end if;
+  end;
+  perform pg_temp.must(public.restart_first_order_gift(now() - interval '1 hour') = 1,
+    'CASE 14 FAILED: the old claim was not removed');
+  begin
+    perform public.restart_first_order_gift(now() - interval '3 hours');
+    raise exception 'CASE 14 FAILED: the restart moved back';
+  exception when others then
+    if sqlerrm like 'CASE 14 FAILED%' then raise; end if;
+  end;
+  perform pg_temp.must((pg_temp.offer(h) ->> 'available')::boolean and (pg_temp.offer(i) ->> 'available')::boolean,
+    'CASE 14 FAILED: an earlier user is not offered the gift again: ' || pg_temp.offer(h)::text);
+  r := pg_temp.cash(h, 'FODPCT');
+  perform pg_temp.must(r ~ '^[0-9a-f-]{36}$', 'CASE 14 FAILED: ' || r);
+  select * into o from public.orders where id = r::uuid;
+  perform pg_temp.must(o.discount_amount = 9 and o.total = 51
+    and (select count(*) from public.first_order_claims where order_id = o.id) = 1, 'CASE 14 FAILED: the gift order after the restart');
+  r := pg_temp.cash(h, 'FODPCT');
+  perform pg_temp.must(r = 'Coupon rejected: This offer is for your first order only'
+    and pg_temp.offer(h) ->> 'reason' = 'used', 'CASE 14 FAILED: a second gift after the restart: ' || r);
+  -- With the claim gone, the order after the restart still refuses.
+  delete from public.first_order_claims;
+  r := pg_temp.cash(h, 'FODPCT');
+  perform pg_temp.must(r = 'Coupon rejected: This offer is for your first order only',
+    'CASE 14 FAILED: the order after the restart does not count: ' || r);
+  raise notice 'first_order_discount: 14 cases passed';
 end $$;
 
 rollback;
