@@ -8058,16 +8058,20 @@ Steps 1 to 3 were done on one card choice naming all of them.
    `lazywait-webhook` v17 (06:01 UTC) deployed, `verify_jwt` false on all three, every file
    read back byte-identical. No order had come in yet, so no step has been seen on a real
    order: that is step 6.
-4. **In Lazywait, *Modules & Webhooks*, *Orders*:** add `order.updated` and `order.completed`
+4. **Done 2026-12-28 07:53 UTC, by the owner** (a new *Orders* webhook with the three events and its
+   own secret, because Lazywait cannot edit one; the old one deleted). The step was: **In Lazywait,
+   *Modules & Webhooks*, *Orders*:** add `order.updated` and `order.completed`
    beside `order.paid`, after step 3. Before it, each till order would leave a log row here. The
    link works without them, up to about 2 minutes later.
-5. **In Lazywait, *Modules & Webhooks*, *Driver App*:** add a webhook with both events and the
+5. **Done 2026-12-28 07:48 UTC, by the owner.** The step was: **In Lazywait, *Modules & Webhooks*,
+   *Driver App*:** add a webhook with both events and the
    same callback URL as the *Orders* one, authentication "None (signature only)". Then save the
    secret it shows, once, in our console: *Integrations*, *Lazywait*, *Driver App Webhook
    Secret*. Only after step 3. It makes "Delivered" arrive in seconds instead of up to about
    2 minutes.
 6. **Check with one pickup and one delivery order.** Mark them ready, and pick up and deliver the
-   second in the drivers' app.
+   second in the drivers' app. **Partly seen by 2026-12-31 on real orders:** ready, on the way and
+   collected were sent. A delivery marked delivered by the driver has not been seen yet.
 7. **Tell the branches and drivers.** A step nobody marks in Lazywait sends no message.
 
 **Two effects to know.** A pickup order paid at the branch completes at
@@ -8484,9 +8488,11 @@ Before this, the app order stayed open, or completed itself: SM-2026-000150 was 
 on 2026-12-30 and shows here as delivered and paid. For an order paid by card you chose "Cancel it
 and refund the card". Rules: `LAZYWAIT.md`, *Order status from Lazywait*.
 
-1. **Merge the pull request** that adds this section.
-2. **Apply `20261231130000_pos_cancel_cancels_order`** (`MIGRATIONS.md` §109). No deploy and no app
-   version is needed.
+Steps 1 and 2 were done on one card choice naming both.
+
+1. **Done 2026-12-31:** #706 merged as `04353d3`.
+2. **Done 2026-12-31 05:09:20 UTC:** `20261231130000_pos_cancel_cancels_order` applied
+   (`MIGRATIONS.md` §109). It changed no order. No deploy and no app version was needed.
 3. **Check with one cash order:** place it, cancel it in Lazywait, and see it cancelled in our
    console within about 2 minutes, with the "Order cancelled" message on the phone.
 4. **Tell the cashiers:** cancelling an app order in Lazywait tells the customer at once and, if it
