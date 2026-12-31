@@ -17,7 +17,7 @@ Set and verify the current branch fields in the admin UI/source schema, includin
 
 Do not activate a branch simply because the row exists. Complete POS/menu/delivery verification first.
 
-**Once migration `20270102120000` is applied** (written 2026-12-31, `MIGRATIONS.md` §114), customers see a branch that
+**Once migration `20270102120000` is applied** (written 2026-12-31, `MIGRATIONS.md` §115), customers see a branch that
 is closed and has a latitude and longitude, marked closed; they cannot order from it. A closed branch with no location
 stays hidden, so set the location only when customers may see the branch.
 
@@ -96,6 +96,7 @@ editing tools. The map needs Google Maps (`docs/MAPS.md`).
 - A branch a person closes stays closed until a person opens it. The hours then take over again.
 - To keep a branch closed that has already closed for the night, open it and close it again.
 - A branch a person opens outside its hours stays open until its next closing time.
+- Safwa alone also stops delivery at 02:30 every night and resumes it at 11:30, while pickup follows its working hours (`20270101130000`, `MIGRATIONS.md` §114).
 - A branch with no opening hours, or with all seven days marked closed, is opened and closed by hand. A new branch starts closed: save its hours, then open it once.
 
 Checklist:

@@ -2258,7 +2258,8 @@ production.
 | 164 | 20261231150000 | gift_order_earns_no_points | `609e75fbfaca` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:51:39 UTC, live `20261231055139` | none | none | **APPLIED on the owner's card choice naming it by version, after #710 merged as `c9913b4`.** Owner request 2026-12-31: the order with the first-order discount stays out of the loyalty points. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `45690539…` → `e0b2a9b8…` and `300c59c2…` → `083cf576…`; no price changes. No deploy. §111. |
 | 165 | 20261231160000 | no_points_with_another_discount | `74443f086603` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:58:24 UTC, live `20261231055824` | none | none | **APPLIED on the owner's card choice naming it by version, after #711 merged as `a5811c6`.** Owner rule 2026-12-31: loyalty points are never used with another discount. Edits `place_order` and `compute_order_snapshot` in place: an order that asks for both is refused. **MONEY PATH MOVES BY INTENT:** `e0b2a9b8…` → `799b8f80…` and `083cf576…` → `6681f976…`; no price changes. No deploy. §112. |
 | 166 | 20270101120000 | live_data_safety_lock | `505e3e260554` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: one wrong command must not delete the live data. Refuses `DROP`, `TRUNCATE` and mass `DELETE` unless the transaction unlocks first. Money path untouched (asserted). No deploy. §113. |
-| 167 | 20270102120000 | show_closed_branches | `37d928f46985` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** A customer sees a closed branch that has a location, marked closed, instead of not seeing it. Adds one SELECT policy on `branches`; no function, row or grant changes, and the server still refuses an order for a closed branch (asserted). No deploy. §114. |
+| 167 | 20270101130000 | safwa_delivery_night_cutoff | `f2de960b4004` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED at merge; approved by the owner on a card, by version, 2026-12-31 20:44 UTC.** Safwa takes its last delivery order at 02:30 every night; pickup goes on until 03:00. One function and one cron job. Money path untouched (asserted). No deploy. §114. |
+| 168 | 20270102120000 | show_closed_branches | `37d928f46985` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** A customer sees a closed branch that has a location, marked closed, instead of not seeing it. Adds one SELECT policy on `branches`; no function, row or grant changes, and the server still refuses an order for a closed branch (asserted). No deploy. §115. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13867,10 +13868,31 @@ the probe settles it at the apply.
 
 **Rollback:** in the file's header.
 
-## 114. Closed branches are shown, marked closed — NOT APPLIED (ledger row 167)
+## 114. Safwa's last delivery order at 02:30 (ledger row 167)
+
+`20270101130000_safwa_delivery_night_cutoff`, sha256 `f2de960b40045647a46b92e1d6c2989e749342cf9056fa567524def29329fa2d`,
+109 lines / 5,310 bytes. Owner request 2026-12-31. Steps: `docs/OWNER_ACTIONS.md` §120.
+
+**What it does.** The cron job `safwa-delivery-night-cutoff` (`30-34 23 * * *` UTC, 02:30-02:34 in
+Riyadh) calls the new `pause_delivery_until(branch, '11:30')`, which sets the delivery pause the console
+already uses. `branch_availability_sweep` resumes delivery at 11:30, before the branch opens at 12:00.
+Pickup and the working hours do not change.
+
+**Its rules.** A pause with no end, or a later one, is kept. A person who resumes delivery after 02:34
+is left alone until the next night. Each pause is logged in `branch_delivery_events`, so an
+administrator who turned on console notifications gets one every night.
+
+**It writes no branch row on apply, redefines no function and needs no deploy.** It does not depend on
+`20270101120000`, which can be applied before or after it. Another time, or another branch, is another
+`cron.schedule` call; there is no console field for it.
+
+**Validation:** the whole chain and every suite on a local copy, and
+`supabase/tests/safwa_delivery_night_cutoff_test.sql`. **Rollback:** in the file's header.
+
+## 115. Closed branches are shown, marked closed — NOT APPLIED (ledger row 168)
 
 `20270102120000_show_closed_branches`, sha256 `37d928f469855d67edebf9ffae10318c21b276b524463cbc5e74b93f3e8f89fe`,
-93 lines / 4,259 bytes. Steps: `docs/OWNER_ACTIONS.md` §120.
+93 lines / 4,259 bytes. Steps: `docs/OWNER_ACTIONS.md` §121.
 
 **Why.** Branches close by themselves outside their working hours (§96), and row security showed a
 customer only active branches. A branch that opens at 17:00 was therefore missing from the app at

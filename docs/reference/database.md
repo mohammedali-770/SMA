@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **205**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20270102120000_show_closed_branches.sql`.
+Migration files in the repository: **206**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20270102120000_show_closed_branches.sql`.
 
 ## Tables
 
@@ -319,6 +319,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `otp_increment_attempt` | 1 | `20260710140000_whatsapp_otp.sql` |
 | `otp_release_send` | 1 | `20260831130000_otp_login_rate_limit.sql` |
 | `otp_reserve_send` | 1 | `20260831130000_otp_login_rate_limit.sql` |
+| `pause_delivery_until` | 1 | `20270101130000_safwa_delivery_night_cutoff.sql` |
 | `payments_needing_attention_internal` | 1 | `20261013120000_payment_refund_visibility.sql` |
 | `place_customer_order` | 4 | `20261024120000_cash_order_input_match_expired_session_lookup.sql` |
 | `place_order` | 21 | `20261209120000_card_coupon_reservation.sql` |
