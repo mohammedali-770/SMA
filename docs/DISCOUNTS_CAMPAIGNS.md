@@ -866,7 +866,7 @@ shipping every order's coupon code to the browser to be counted there.
 ## The delivery minimum counts the discount (2026-12-30)
 
 Owner request 2026-12-30. A branch's delivery minimum is compared with the goods **after** the promo
-code or first-order gift, by the server (`20261231120000`, `MIGRATIONS.md` §108, **not applied yet**)
+code or first-order gift, by the server (`20261231120000`, `MIGRATIONS.md` §108, applied 2026-12-31)
 and by the app.
 
 - With a minimum of 25.00 and the 15% gift, the goods must reach 29.41. At 28.00 the customer pays
