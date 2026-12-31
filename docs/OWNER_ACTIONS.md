@@ -8523,3 +8523,17 @@ Steps 1 and 2 were done on one card choice naming both.
 **Still open.** Two card payments of one customer, opened and paid at the same time, can both
 carry the gift. To start the gift again another time, ask: it is one database call, on your word.
 
+## 118. Loyalty on, with no points on the gift order (2026-12-31)
+
+Your question, 2026-12-31: can we switch loyalty on now, and leave the first order, the one with the
+discount, out of the points? Rule: `LOYALTY.md` §3d. No app version is needed.
+
+1. **Merge the pull request** that adds this section.
+2. **Apply `20261231150000_gift_order_earns_no_points`** (`MIGRATIONS.md` §111).
+3. **Publish the new offers and loyalty terms** (Admin, legal documents). The live v2.2 says a point
+   is worth 0.10 SAR and is added when the order is placed. Both are wrong now.
+   The four changes for v2.3, both languages, are drafted in the project files,
+   `loyalty-terms/offers-loyalty-terms-v2.3-changes.md`.
+4. **Switch loyalty on:** Admin, Settings, Loyalty Program. Only after steps 2 and 3.
+5. **Check with two pickup orders** from an account that does not order free: the one with the gift
+   shows no points, the next one shows them, and they reach the balance when it is completed.
