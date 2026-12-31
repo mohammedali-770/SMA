@@ -114,7 +114,7 @@ describe('lazywait-payment-sync', () => {
     expect(fetchLog).toHaveLength(1);
   });
 
-  it.each(['preparing', 'ready', 'out_for_delivery', 'delivered'])(
+  it.each(['preparing', 'ready', 'out_for_delivery', 'delivered', 'cancelled'])(
     'sends the one message the database names: %s',
     async (step) => {
       db.rpcs.record_pos_order_state = () => ({ paid: false, status: step, notify: step });

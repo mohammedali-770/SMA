@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **199**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261231120000_delivery_minimum_after_discount.sql`.
+Migration files in the repository: **200**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261231130000_pos_cancel_cancels_order.sql`.
 
 ## Tables
 
@@ -336,7 +336,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `record_lazywait_sync` | 3 | `20260721130000_lazywait_synced_ref_guard.sql` |
 | `record_order_suggestions` | 1 | `20261224120000_suggestion_sales.sql` |
 | `record_order_sync` | 1 | `20260707121300_payments_and_sync.sql` |
-| `record_pos_order_state` | 1 | `20261225120000_pos_order_status.sql` |
+| `record_pos_order_state` | 2 | `20261231130000_pos_cancel_cancels_order.sql` |
 | `record_pos_payment` | 1 | `20261220120000_pos_payment_status.sql` |
 | `record_whatsapp_message` | 1 | `20260710140000_whatsapp_otp.sql` |
 | `refund_retry_delay` | 1 | `20261016120000_refund_retry_backoff.sql` |

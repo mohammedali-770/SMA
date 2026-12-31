@@ -1785,8 +1785,8 @@ more often (*Order status from Lazywait*).
 ## Order status from Lazywait
 
 The branch and the driver work in Lazywait. Each step they mark there now moves the app's
-order and tells the customer. Owner request 2026-12-28. **Not live yet**: steps in
-`OWNER_ACTIONS.md` §102.
+order and tells the customer. Owner request 2026-12-28. **Live since that day**, 05:57 UTC
+(`OWNER_ACTIONS.md` §102). The cancellation row is **not live yet**: `OWNER_ACTIONS.md` §116.
 
 | When | App status | Message |
 |---|---|---|
@@ -1797,6 +1797,7 @@ order and tells the customer. Owner request 2026-12-28. **Not live yet**: steps 
 | The driver or the cashier marks it delivered (`delivered`) | `delivered` | Delivery "Delivered", pickup "Collected" |
 | A **pickup cash** order is paid at the branch | `delivered`, at once | "Collected" (and no "Payment received") |
 | A **delivery cash** order is paid | unchanged | "Payment received" |
+| The cashier cancels it (`canceled`) before it is `delivered` | `cancelled` | "Order cancelled" |
 
 **How it works.** The payment check above does it, with the same request: `GET /pos/order`
 returns `order_status_id` beside `is_paid`. The job ticks every 30 seconds. An
@@ -1810,8 +1811,16 @@ key. `record_pos_order_state` applies the rules and names the one message to sen
 **Rules.**
 
 - Forward only, never backwards. A skipped step sends no message of its own.
-- Nothing moves on a cancelled, refunded or given-up order, or on an online order that is
-  not paid. **A cancellation in Lazywait does not cancel the app's order.**
+- Nothing moves forward on a cancelled, refunded or given-up order, or on an online order
+  that is not paid.
+- **A cancellation in Lazywait cancels the app's order** (owner request 2026-12-31,
+  `20261231130000`). The points it spent and its coupon use come back, as when an
+  administrator cancels. **A paid card order is refunded in full through Moyasar**, without
+  anyone confirming: the owner chose this on a card that day, knowing that a cashier's
+  mistaken cancel also returns the money. It cannot be reopened.
+- That cancellation is not followed once the order is `delivered`: a pickup cash order from
+  the moment it is paid, any other paid order after the automatic completion. The money is
+  then returned by hand. Lazywait's `refunded` moves nothing at any time.
 - One message a look. When a step and a payment are found together, the step wins, except
   that "Payment received" wins over "Preparing".
 - A step found more than 3 hours after the order was placed is recorded without a message.

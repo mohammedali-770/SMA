@@ -8476,3 +8476,22 @@ change in #705 is merged, 1.2.0 can no longer receive an update without the stor
    `f501b5cebebb8657c06fb08e17de8835c02434a5`. Version 1.2.0 then says why, and how much to add,
    before the customer tries to order. It would be the first update sent this way, so try it on a
    test build first. Versions 1.0 and 1.1.0 cannot receive it.
+
+## 116. An order cancelled in Lazywait (2026-12-31)
+
+Your request, 2026-12-31: when the cashier cancels an order in Lazywait, our system must show it.
+Before this, the app order stayed open, or completed itself: SM-2026-000150 was cancelled in Lazywait
+on 2026-12-30 and shows here as delivered and paid. For an order paid by card you chose "Cancel it
+and refund the card". Rules: `LAZYWAIT.md`, *Order status from Lazywait*.
+
+1. **Merge the pull request** that adds this section.
+2. **Apply `20261231130000_pos_cancel_cancels_order`** (`MIGRATIONS.md` §109). No deploy and no app
+   version is needed.
+3. **Check with one cash order:** place it, cancel it in Lazywait, and see it cancelled in our
+   console within about 2 minutes, with the "Order cancelled" message on the phone.
+4. **Tell the cashiers:** cancelling an app order in Lazywait tells the customer at once and, if it
+   was paid by card, returns the money. It cannot be undone.
+
+**What it does not cover.** An order already completed here stays completed. A pickup cash order
+completes when it is paid, and a paid order nobody marks completes after 45 minutes (pickup) or 90
+(delivery). SM-2026-000150 is not corrected.

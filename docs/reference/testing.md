@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**386 TypeScript test files declaring 5453 test blocks, plus 137 SQL suites.**
+**386 TypeScript test files declaring 5453 test blocks, plus 138 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -149,6 +149,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/place_order_modifier_availability_test.sql`
 - `supabase/tests/place_order_variants_test.sql`
 - `supabase/tests/platform_rollup_suppression_test.sql`
+- `supabase/tests/pos_cancel_cancels_order_test.sql`
 - `supabase/tests/pos_failed_never_connected_test.sql`
 - `supabase/tests/pos_order_status_test.sql`
 - `supabase/tests/pos_payment_status_test.sql`
