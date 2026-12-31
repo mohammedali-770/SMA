@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**386 TypeScript test files declaring 5461 test blocks, plus 142 SQL suites.**
+**387 TypeScript test files declaring 5467 test blocks, plus 143 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -105,6 +105,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/lazywait_sync_health_summary_test.sql`
 - `supabase/tests/lazywait_sync_scheduler_test.sql`
 - `supabase/tests/lazywait_variant_import_test.sql`
+- `supabase/tests/link_lost_pos_orders_test.sql`
 - `supabase/tests/live_data_safety_lock_test.sql`
 - `supabase/tests/loyalty_earn_on_settlement_test.sql`
 - `supabase/tests/loyalty_earn_snapshot_path_test.sql`
@@ -517,7 +518,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `supabase/functions/`
 
-89 files, 1586 declared test blocks.
+90 files, 1592 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -550,9 +551,10 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `supabase/functions/_shared/lazywaitConnectFailure.test.ts` | 15 | classifyConnectFailure — only a PROVEN never-connected failure is reported |
 | `supabase/functions/_shared/lazywaitCrm.test.ts` | 10 | matchCrmCustomer |
 | `supabase/functions/_shared/lazywaitGateLogWiring.test.ts` | 6 | lazywait-sync: a gate refusal that writes no row logs the order id |
+| `supabase/functions/_shared/lazywaitLink.test.ts` | 4 | linkFacts |
 | `supabase/functions/_shared/lazywaitOrderPayments.test.ts` | 17 | a card order certain to be paid |
 | `supabase/functions/_shared/lazywaitPaidLookupDeferral.test.ts` | 7 | a card-paid order whose payment lookup fails is deferred, never sent unpaid |
-| `supabase/functions/_shared/lazywaitPaymentSyncHandler.test.ts` | 11 | lazywait-payment-sync |
+| `supabase/functions/_shared/lazywaitPaymentSyncHandler.test.ts` | 13 | lazywait-payment-sync |
 | `supabase/functions/_shared/lazywaitReapWithoutWorkerWiring.test.ts` | 2 | the SQL reap matches the worker |
 | `supabase/functions/_shared/lazywaitSnooze.test.ts` | 7 | readLazywaitSnoozes |
 | `supabase/functions/_shared/lazywaitSnoozeSyncHandler.test.ts` | 7 | lazywait-snooze-sync |

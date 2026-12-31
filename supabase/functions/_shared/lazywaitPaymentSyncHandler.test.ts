@@ -36,6 +36,7 @@ beforeEach(() => {
   db.rpcs.claim_pos_payment_checks = () => [
     { order_id: ORDER_ID, lazywait_ref: REF, lazywait_branch_id: 'b1' },
   ];
+  db.rpcs.claim_pos_link_checks = () => [];
   db.rpcs.record_pos_order_state = () => ({ paid: true, status: null, notify: 'payment_received' });
   order = () => jsonResponse({ order_ref: REF, order_status_id: 'confirmed', is_paid: true, total: 26 });
   push = () => jsonResponse({ status: 'ok', send_status: 'sent', sent: 1 });
@@ -63,7 +64,7 @@ describe('lazywait-payment-sync', () => {
   it('records a paid order and tells the customer once', async () => {
     const res = await call();
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'ok', checked: 1, paid: 1, moved: 0, notified: 1, failed: 0 });
+    expect(res.body).toEqual({ status: 'ok', checked: 1, paid: 1, moved: 0, notified: 1, failed: 0, linked: 0 });
     expect(recorded()).toEqual([
       { name: 'record_pos_order_state', args: { p_order_id: ORDER_ID, p_pos_status: 'confirmed', p_paid: true } },
     ]);
@@ -126,7 +127,7 @@ describe('lazywait-payment-sync', () => {
 
   it('counts a failed lookup and records nothing', async () => {
     order = () => jsonResponse({ is_paid: true, order_ref: REF }, 500);
-    expect((await call()).body).toMatchObject({ paid: 0, failed: 1 });
+    expect((await call()).body).toMatchObject({ paid: 0, failed: 1, linked: 0 });
     expect(recorded()).toEqual([]);
   });
 
@@ -140,7 +141,7 @@ describe('lazywait-payment-sync', () => {
 
   it('keeps the payment when the message fails', async () => {
     push = () => jsonResponse({ error: 'boom' }, 500);
-    expect((await call()).body).toMatchObject({ status: 'ok', paid: 1, notified: 0, failed: 0 });
+    expect((await call()).body).toMatchObject({ status: 'ok', paid: 1, notified: 0, failed: 0, linked: 0 });
   });
 
   it('contacts nobody when no order is due', async () => {
@@ -162,5 +163,31 @@ describe('lazywait-payment-sync', () => {
     db.rows('integration_settings')[0].enabled = false;
     expect((await call()).body).toEqual({ status: 'disabled' });
     expect(db.rpcLog).toHaveLength(0);
+  });
+});
+
+describe('an order whose Create Order answer was lost', () => {
+  const unread = { order_id: ORDER_ID, ref: 'LOST0001', lazywait_branch_id: 'b1' };
+  const checks = () => db.rpcLog.filter((c) => c.name === 'record_pos_link_check');
+  beforeEach(() => {
+    db.rpcs.claim_pos_payment_checks = () => [];
+    db.rpcs.claim_pos_link_checks = () => [unread];
+    db.rpcs.record_pos_link_check = () => 'linked';
+    order = () => jsonResponse({ order_ref: 'LOST0001', order_number: '#146', total: 26 });
+  });
+
+  it('reads the noted reference once, lets the database decide, and sends nothing', async () => {
+    const res = await call();
+    expect(res.body).toMatchObject({ status: 'ok', linked: 1 });
+    expect(fetchLog.map((c) => c.method)).toEqual(['GET']);
+    expect(checks()).toHaveLength(1);
+    expect(checks()[0].args).toMatchObject({ p_order_id: ORDER_ID, p_ref: 'LOST0001', p_facts: { number: '#146' } });
+  });
+  it('records nothing when the lookup fails or answers with another order', async () => {
+    order = () => jsonResponse({ errorKey: 'NOT_FOUND' }, 404);
+    expect((await call()).body).toMatchObject({ linked: 0 });
+    order = () => jsonResponse({ order_ref: 'SOMEONE-ELSE' });
+    expect((await call()).body).toMatchObject({ linked: 0 });
+    expect(checks()).toHaveLength(0);
   });
 });
