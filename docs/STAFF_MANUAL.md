@@ -6,7 +6,7 @@
 
 **English**
 
-Keep **Live Orders** open during service. Open an order to see the receipt, customer guidance and current POS/sync state.
+Keep **Live Orders** open during service. Open an order to see the receipt, customer guidance and current POS/sync state. The **Date & Time** column shows when the order was placed, in Riyadh time.
 
 Follow only the status actions the console allows. **Delivered** and **Cancelled** are terminal states; do not choose them casually.
 
@@ -16,7 +16,7 @@ If a customer note is shown, treat it as operationally important. It may include
 
 **العربية**
 
-أبقِ شاشة **الطلبات المباشرة** مفتوحة أثناء العمل. افتح الطلب لمراجعة الفاتورة، ملاحظات العميل، وحالة المزامنة مع نقطة البيع.
+أبقِ شاشة **الطلبات المباشرة** مفتوحة أثناء العمل. افتح الطلب لمراجعة الفاتورة، ملاحظات العميل، وحالة المزامنة مع نقطة البيع. عمود **التاريخ والوقت** يعرض وقت إنشاء الطلب بتوقيت الرياض.
 
 استخدم فقط حالات الطلب التي يسمح بها النظام. حالتا **تم التسليم** و**ملغي** نهائيتان، فلا تختارهما إلا عند التأكد.
 

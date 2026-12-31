@@ -17,6 +17,7 @@ import { Text } from '../../../../design-system/ui/Text';
 import { orderDisplayNumber } from '../../../../lib/mappers';
 import { paymentDisplayState } from '../../../../lib/payment';
 import type { Order } from '../../../../types';
+import { formatRiyadhDateTimeSeconds } from '../../../../utils/calculations';
 import { Price } from '../../../Price';
 import { ADMIN_LOCALES } from '../../adminLocales';
 import { orderStatusTone, paymentTone, syncStateOf, syncTone } from './ordersView';
@@ -44,7 +45,7 @@ export function OrdersTable({
 }) {
   const t = ADMIN_LOCALES[adminLang];
   const isRTL = adminLang === 'ar';
-  const headers = [t.order_id, t.customer, t.branch, t.total_sar, t.status, t.sync, t.actions];
+  const headers = [t.order_id, t.order_time, t.customer, t.branch, t.total_sar, t.status, t.sync, t.actions];
 
   return (
     <div className="overflow-x-auto">
@@ -63,6 +64,9 @@ export function OrdersTable({
             const d = orderDisplayNumber(order);
             const hasPhone = !!(order.customerPhone && order.customerPhone.trim());
             const sync = syncStateOf(order);
+            // Riyadh wall time, whatever the device's zone. An order with no usable
+            // time reads "—" and has no second part.
+            const [placedDate, placedTime] = formatRiyadhDateTimeSeconds(order.createdAt).split(' ');
             return (
               <tr key={order.id} className="border-t border-con-line">
                 <td className={TD}>
@@ -70,6 +74,13 @@ export function OrdersTable({
                   {d.secondary && (
                     <Text variant="caption" tone="tertiary" numeric as="p">{d.secondary}</Text>
                   )}
+                </td>
+
+                <td className={`${TD} whitespace-nowrap`}>
+                  {placedTime && (
+                    <Text variant="label" numeric as="p">{placedTime.slice(0, 5)}</Text>
+                  )}
+                  <Text variant="caption" tone="tertiary" numeric as="p">{placedDate}</Text>
                 </td>
 
                 <td className={TD}>
