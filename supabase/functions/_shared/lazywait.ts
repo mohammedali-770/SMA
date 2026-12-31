@@ -474,6 +474,12 @@ export interface CreateOrderInput {
   orderType: 'pickup' | 'delivery' | string;
   customerName: string;
   items: CreateOrderItemInput[];
+  /**
+   * orders.order_number, sent as `metadata.app_order_number` so a ticket whose
+   * reply never reached us can be found by our own number. Lazywait stores
+   * `metadata` as given (read back 2026-12-31); nothing prints it.
+   */
+  appOrderNumber?: string | null;
   /** orders.notes — the order-level kitchen note. Contract field: `order_details`. */
   orderDetails?: string | null;
   /** profiles.lazywait_customer_id — the CRM link. Contract field: `customer_id`. */
@@ -1048,6 +1054,11 @@ export function buildCreateOrderPayload(input: CreateOrderInput): BuildResult {
       payload.location = point;
       payload.metadata = { address: { line1: deliveryAddress, location: point } };
     }
+  }
+
+  const appOrderNumber = trimToNull(input.appOrderNumber);
+  if (appOrderNumber) {
+    payload.metadata = { ...(payload.metadata as Record<string, unknown> | undefined), app_order_number: appOrderNumber };
   }
 
   // CRM link.
