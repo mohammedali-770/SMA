@@ -1471,14 +1471,14 @@ drives the real handlers and finds no POS request on any confirmation, and
 2. `lazywait-payment-sync`, every 30 seconds, reads up to 8 noted orders with `GET /pos/order` under that
    branch, each once, or up to three times if the read fails.
 3. The database compares and links. **Our own number in `metadata` decides when the ticket carries one.**
-   Otherwise phone, type, total, items with quantities and the time (1 minute before to 10 minutes after we
+   Otherwise phone, type, total (within 0.05: the till rounds again), items with quantities and the time (1 minute before to 10 minutes after we
    sent it) must all agree, and only one order may fit once every noted reference is read.
 4. The number, the confirmation message, the status and the payment then follow as for any order.
 
 No order is ever sent from here. No match, or two: nothing is linked and the staff warning stays. It depends
 on Lazywait sending an event for the order after it is created (`order.updated`, `order.paid` or
-`order.completed`); that is not proven for the moment of creation, so `order.created` is worth adding to the
-webhook. `/pos/orders/active-orders` answered 400 and `/pos/orders/changes` 500, both
+`order.completed`); that is not proven for the moment of creation, so the webhook function now also takes
+`order.created`, once it is deployed and the event is added in Lazywait. `/pos/orders/active-orders` answered 400 and `/pos/orders/changes` 500, both
 `APPS_ORDERS_LIST_FAILED`, on 2026-12-31, so no list is used.
 
 ## Webhook receiver (`lazywait-webhook`)

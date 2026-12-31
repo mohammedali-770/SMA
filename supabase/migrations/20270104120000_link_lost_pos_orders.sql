@@ -15,7 +15,7 @@
 --
 -- WHAT COUNTS AS OURS. Our own order number in `metadata`, when the ticket carries
 -- one: equal links, different never does. Without it ALL of: phone, order type,
--- total, items with their quantities, created from 1 minute before to 10 minutes
+-- total (within 0.05), items with their quantities, created from 1 minute before to 10 minutes
 -- after we sent it, not cancelled, and a reference no other order holds. Exactly
 -- one such order, with no reference left unread. Two or none: nothing is linked,
 -- and the existing "awaiting POS verification" warning stays for staff.
@@ -161,7 +161,8 @@ begin
       and right(regexp_replace(v_o.customer_phone, '\D', '', 'g'), 9)
           = right(regexp_replace(p_facts ->> 'phone', '\D', '', 'g'), 9)
       and p_facts ->> 'order_type' = v_o.order_type::text
-      and abs((p_facts ->> 'total')::numeric - v_o.total) < 0.01
+      -- The till recomputes: 28.90 came back as 28.91 (2 of 10 read, 2026-12-31).
+      and abs((p_facts ->> 'total')::numeric - v_o.total) <= 0.05
       and v_ours = v_theirs
       and (p_facts ->> 'created_at')::timestamptz
           between v_o.pos_create_attempted_at - interval '1 minute'

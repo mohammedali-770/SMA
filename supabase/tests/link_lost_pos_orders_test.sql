@@ -71,7 +71,8 @@ begin
   perform pg_temp.eq('CASE 1b', (select count(*)::text from public.claim_pos_link_checks()), '0');
   update public.orders set lazywait_sync_state = 'confirmation_required' where id = (select id from t_ids where k = 'one');
   perform pg_temp.eq('CASE 1c', (select ref || lazywait_branch_id from public.claim_pos_link_checks()), v_ref || '1LWB1');
-  perform pg_temp.eq('CASE 1d', pg_temp.look('one', v_ref || '1'), 'linked');
+  -- One halala apart, as the till rounded real orders.
+  perform pg_temp.eq('CASE 1d', pg_temp.look('one', v_ref || '1', '{"total":45.91}'), 'linked');
   perform pg_temp.eq('CASE 1e', pg_temp.state('one'), 'synced|' || v_ref || '1|#146');
   perform pg_temp.eq('CASE 1f', (select string_agg(status || send_status, ',') from public.notification_log
                                   where order_id = (select id from t_ids where k = 'one')), 'pos_confirmedpending');

@@ -8591,3 +8591,5 @@ Rules: `LAZYWAIT.md`, *Create Order payload*, and `MIGRATIONS.md` §115.
 6. ☐ **Apply `20270104120000_link_lost_pos_orders`**, by version, then **deploy `lazywait-payment-sync`,** on
    your word. An order whose answer was lost then finds its own number, usually within a minute or two of
    Lazywait's first event for it. When nothing fits exactly, staff keep today's warning and link it by hand.
+7. ☐ Optional, faster: **deploy `lazywait-webhook`** on your word, then add a new Orders webhook in Lazywait that
+   includes `order.created`.
