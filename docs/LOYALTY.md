@@ -408,12 +408,10 @@ earns on what is paid.
 
 Spending points on a gift order: §3e.
 
-**Before switching loyalty on, the published terms must change** (§7): v2.2 says a point is worth
-0.10 SAR (0.05 since 2026-12-31 05:28 UTC), that points are added when the order is placed (they are
-added when it is completed), and nothing about the gift or §3e. Steps: `OWNER_ACTIONS.md` §118. Migration:
+**The published terms say this since v2.3** (2026-12-31 05:59 UTC, §7). Steps: `OWNER_ACTIONS.md` §118. Migration:
 `MIGRATIONS.md` §111. Suite: `supabase/tests/gift_order_earns_no_points_test.sql`.
 
-## 3e. Points and another discount are never used together — owner rule 2026-12-31 (`20261231160000`, NOT APPLIED YET)
+## 3e. Points and another discount are never used together — owner rule 2026-12-31 (`20261231160000`, applied the same day 05:58 UTC)
 
 The owner's words: points cannot be used with any other discount, a promo code, a campaign or
 anything else. One order has the points discount or another discount, never both.
@@ -860,7 +858,12 @@ PGHOST=/tmp PGPORT=55432 PGUSER=postgres PGPASSWORD=postgres PGDATABASE=postgres
 > and contact clauses intact, and all nine sections present in both languages.
 
 The binding document is `public.legal_documents`, row `offers_loyalty_terms` —
-now **version 2.2, effective 9 September 2026, active**. The 2.0 → 2.1 history
+now **version 2.3, effective 31 December 2026, active**, published at 05:59:15 UTC that day on the
+owner's card choice. Against v2.2 it changes five things, in both languages: points are added after
+the order is completed; a point is worth 0.05 SAR; the first-order gift's order earns nothing; a
+paragraph describes the gift; and points cannot be used with another discount. The lines were
+replaced one by one, each matched exactly once, so the rest is v2.2's text. Read back afterwards;
+the figures match live `app_settings`. The quoted v2.2 text and figures above are history. The 2.0 → 2.1 history
 below remains accurate about those corrections. The engineering draft
 that should eventually replace it wholesale, with the reasoning behind every
 clause, is [`legal/OFFERS_LOYALTY_TERMS_DRAFT.md`](legal/OFFERS_LOYALTY_TERMS_DRAFT.md).

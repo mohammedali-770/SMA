@@ -640,7 +640,7 @@ them without an owner decision:
 - advance in-app notice before the value of already-earned loyalty points is reduced.
 
 **Coupled to live settings.** `offers_loyalty_terms` states the current loyalty economics — 1 point per SAR,
-0.10 SAR per point, 100-point redemption minimum. These are `app_settings` columns an admin can change
+0.05 SAR per point (v2.3, 2026-12-31), 100-point redemption minimum. These are `app_settings` columns an admin can change
 (`points_per_riyal`, `discount_per_point`, `min_points_to_redeem`). Changing them in the console makes the
 published document wrong; update the document in the same action.
 
@@ -8530,14 +8530,13 @@ discount, out of the points? Rules: `LOYALTY.md` §3d and §3e.
 
 1. **Done 2026-12-31:** #710 merged, and `20261231150000_gift_order_earns_no_points` applied at
    05:51 UTC (`MIGRATIONS.md` §111).
-2. **Merge the pull request with your second rule** (points are never used with another discount,
-   `LOYALTY.md` §3e), **then apply `20261231160000_no_points_with_another_discount`**
-   (`MIGRATIONS.md` §112). The note at checkout reaches phones with the next store version; until
-   then such an order is refused with the general error, and nothing is charged.
-3. **Publish the new offers and loyalty terms** (Admin, legal documents). The live v2.2 says a point
-   is worth 0.10 SAR and is added when the order is placed. Both are wrong now.
-   The five changes for v2.3, both languages, are drafted in the project files,
-   `loyalty-terms/offers-loyalty-terms-v2.3-changes.md`.
-4. **Switch loyalty on:** Admin, Settings, Loyalty Program. Only after steps 2 and 3.
+2. **Done 2026-12-31:** #711 merged, and `20261231160000_no_points_with_another_discount` applied at
+   05:58 UTC (points are never used with another discount: `LOYALTY.md` §3e, `MIGRATIONS.md` §112).
+   The note at checkout reaches phones with the next store version; until then such an order is
+   refused with the general error, and nothing is charged.
+3. **Done 2026-12-31:** offers and loyalty terms v2.3 published at 05:59 UTC, both languages
+   (`LOYALTY.md` §7). The plain copy inside the public legal page updates with the next web build.
+4. **Switch loyalty on:** Admin, Settings, Loyalty Program. Keep the figures as they are: the
+   terms state them (1 point per SAR, 0.05 SAR a point, 100 minimum, pickup only).
 5. **Check with two pickup orders** from an account that does not order free: the one with the gift
    shows no points, the next one shows them, and they reach the balance when it is completed.

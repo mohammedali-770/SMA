@@ -23,6 +23,10 @@ other document got the same treatment.
 > repository** — the owner-side list is `OWNER_ACTIONS.md` §47.15 and gaps PG-08,
 > PG-15 and PG-22 in `readiness/20261113-card-payments-gaps.md`.
 >
+> **Updated 2026-12-31 — `offers_loyalty_terms` is now version 2.3**: points are
+> added after completion, a point is worth 0.05 SAR, and the first-order gift and
+> the "no points with another discount" rule are described ([`LOYALTY.md`](LOYALTY.md) §7).
+>
 > **Updated 2026-12-28 — the four documents that said "cash only" are
 > republished with card payment:** `payment_policy` 2.1,
 > `cancellation_refund_policy` 2.1, `terms_conditions` 2.1 and `privacy_policy`

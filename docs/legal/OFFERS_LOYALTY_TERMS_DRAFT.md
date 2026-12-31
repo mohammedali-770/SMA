@@ -1,6 +1,9 @@
 # Offers & Loyalty Terms — engineering draft
 
-> # ⚠️ SUPERSEDED IN PART — v2.2 IS PUBLISHED AND LIVE
+> # ⚠️ SUPERSEDED IN PART — v2.3 IS PUBLISHED AND LIVE
+>
+> **v2.3 replaced v2.2 on 2026-12-31** with five changes, listed in
+> [`LOYALTY.md`](../LOYALTY.md) §7. The v2.2 text and notes below are history.
 >
 > **`offers_loyalty_terms` v2.2 went live 2026-09-09 07:56:15 UTC**, effective
 > 9 September 2026, on explicit owner approval. The sections below are the draft
