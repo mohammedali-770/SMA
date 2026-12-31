@@ -908,7 +908,7 @@ used a gift. Each customer gets it once, on the next order.
 - A comped customer is not offered it.
 - The order that uses it earns no loyalty points (owner request 2026-12-31, `20261231150000`;
   `LOYALTY.md` §3d), and no points can be spent on an order with a promo code or gift discount
-  (`20261231160000`, not applied yet; `LOYALTY.md` §3e).
+  (`20261231160000`, applied the same day; `LOYALTY.md` §3e).
 
 **What the customer sees.** A card on the menu, for a guest too, and a card at checkout.
 At checkout the discount is in the total with no code typed. Under the minimum the card says
