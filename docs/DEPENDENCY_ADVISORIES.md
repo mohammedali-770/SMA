@@ -1054,6 +1054,21 @@ pull request, whatever it changed.
 **Not checked:** an EAS build. The store builds of 1.1.0 were made before this
 change, with 1.4.5.
 
+### 4.24 `ws` and `js-yaml` — denial of service — HIGH (mobile tree) — RESOLVED 2026-12-31
+
+| Field | Value |
+| --- | --- |
+| **Advisories** | `ws` GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525; `js-yaml` GHSA-2xrw-5p2q-h55j |
+| **Was** | `ws` 7.5.14 and 8.23.0, `js-yaml` 4.3.2; absent from the web tree's findings |
+| **Reached through** | Metro, `@expo/cli`, the React Native dev tools and `eslint`: build and dev tooling |
+| **Fix** | Lockfile only: `ws` 7.5.16 and 8.23.4 (both 2026-12-18), `js-yaml` 4.3.3 (2026-12-06). Same publishers, same dependencies, inside every parent's range |
+
+First seen red on 2026-12-31, on the default branch and on #705.
+
+**Merging a lockfile change ends app updates without a store build for the version now in the
+stores**, because `ota-preflight.mjs` counts the lockfile as a native input. Send any update that
+1.2.0 needs before this merges.
+
 ## 5. Adding or extending an exception
 
 Do not silence an advisory by lowering `--audit-level`, adding `--omit`, or

@@ -8461,7 +8461,12 @@ printed invoice does not change, and no new app version is needed.
 ## 115. The delivery minimum after the discount (2026-12-30)
 
 Your request, 2026-12-30: the delivery minimum is SAR 25, and an order that a discount takes under
-25 must not get delivery. Until this is live, 28.00 less the 15% gift (23.80) is delivered.
+25 must not get delivery. Before this, 28.00 less the 15% gift (23.80) was delivered.
+
+**State 2026-12-31:** steps 1 and 2 are done (#704, `974ccac`; applied 03:41:30 UTC). Step 3: you
+chose not to send it now. The clear message goes out with the next store version. Once the lockfile
+change in #705 is merged, 1.2.0 can no longer receive an update without the store
+(`DEPENDENCY_ADVISORIES.md` §4.24).
 
 1. **Merge the pull request** that adds this section. The web version of the app follows it.
 2. **Apply `20261231120000_delivery_minimum_after_discount`** (`MIGRATIONS.md` §108). From then on no
