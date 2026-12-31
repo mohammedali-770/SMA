@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **203**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20261231160000_no_points_with_another_discount.sql`.
+Migration files in the repository: **204**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20270101120000_live_data_safety_lock.sql`.
 
 ## Tables
 
@@ -20,6 +20,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 
 | Table | Created in | Later migrations altering it | RLS policies |
 | --- | --- | --- | --- |
+| `_safety_lock_probe` | `20270101120000_live_data_safety_lock.sql` | 0 | **none declared** |
 | `account_deletion_requests` | `20260715120000_account_deletion.sql` | 0 | 2 |
 | `account_deletion_resolution_audit` | `20260810120000_account_deletion_manual_review_resolution.sql` | 0 | 1 |
 | `addresses` | `20260707120300_addresses.sql` | 0 | 2 |
@@ -358,6 +359,8 @@ A function defined by more than one migration has been redefined; the last defin
 | `run_lazywait_snooze_sync_if_due` | 2 | `20261223120000_lazywait_snooze_closed_pause.sql` |
 | `run_loyalty_expiry` | 1 | `20260909120000_loyalty_expiry.sql` |
 | `run_pos_payment_sync_if_due` | 1 | `20261220120000_pos_payment_status.sql` |
+| `safety` | 1 | `20270101120000_live_data_safety_lock.sql` |
+| `safety_unlock` | 1 | `20270101120000_live_data_safety_lock.sql` |
 | `save_admin_push_subscription` | 1 | `20260927120000_admin_push_subscriptions.sql` |
 | `set_branch_delivery_pause` | 1 | `20260820120500_branch_delivery_rpcs.sql` |
 | `set_branch_delivery_zone` | 1 | `20260710120000_delivery_zones.sql` |
