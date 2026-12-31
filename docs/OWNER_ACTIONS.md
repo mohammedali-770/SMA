@@ -8532,6 +8532,8 @@ discount, out of the points? Rule: `LOYALTY.md` §3d. No app version is needed.
 2. **Apply `20261231150000_gift_order_earns_no_points`** (`MIGRATIONS.md` §111).
 3. **Publish the new offers and loyalty terms** (Admin, legal documents). The live v2.2 says a point
    is worth 0.10 SAR and is added when the order is placed. Both are wrong now.
+   The four changes for v2.3, both languages, are drafted in the project files,
+   `loyalty-terms/offers-loyalty-terms-v2.3-changes.md`.
 4. **Switch loyalty on:** Admin, Settings, Loyalty Program. Only after steps 2 and 3.
 5. **Check with two pickup orders** from an account that does not order free: the one with the gift
    shows no points, the next one shows them, and they reach the balance when it is completed.
