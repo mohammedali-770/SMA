@@ -16,6 +16,10 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Current position 2026-12-31 (after the gift-restart apply), read live: 201 repository
+>   files / 206 live history rows / 0 unapplied.** `20261231140000` applied 05:26:11 UTC (live
+>   `20261231052611`, row 163, §110). Money path unmoved. No deploy. The bullet below is the
+>   earlier position.
 > - **Amended 2026-12-31 (the gift starts again): ONE unapplied file,
 >   `20261231140000_first_order_gift_restart`** (row 163, §110). 201 repository files / 205 live
 >   history rows. It deletes the phone claims older than its restart moment. Money path
@@ -2250,7 +2254,7 @@ production.
 | 160 | 20261230120000 | product_default_options | `f66999f84959` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-30, reported 04:39 UTC, SQL editor, no history row | none | none | **APPLIED by the owner in the Supabase SQL editor, on their card choice of 2026-12-29 naming it by version, after #697 merged as `0d2f438`.** Owner request 2026-12-29: choose, for each product, the options that start ticked in the app. Adds `product_modifier_groups.default_modifier_ids` (empty) and records it in the admin audit. No function redefined; money path asserted unmoved. No deploy. §107. |
 | 161 | 20261231120000 | delivery_minimum_after_discount | `26242e413de2` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 03:41:30 UTC, live `20261231034130` | none | none | **APPLIED on the owner's card choice naming it by version, after #704 merged as `974ccac`.** Owner request 2026-12-30: the delivery minimum is judged after the discount. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `389fede5…` → `45690539…` and `22e2d429…` → `300c59c2…`. No deploy. §108. |
 | 162 | 20261231130000 | pos_cancel_cancels_order | `bb1b8fbbcdc1` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:09:20 UTC, live `20261231050920` | none | none | **APPLIED on the owner's card choice naming it by version, after #706 merged as `04353d3`.** Owner request 2026-12-31: an order cancelled in Lazywait is cancelled in the app, and a paid card order is refunded. Redefines `record_pos_order_state(uuid, text, boolean)` only; eight functions asserted unmoved, the money path among them. No deploy. §109. |
-| 163 | 20261231140000 | first_order_gift_restart | `5f11cd21dc3b` | n/a | n/a | n/a | **B** | ✔ local chain | NOT APPLIED | none | none | **Written, validated, awaiting approval.** Owner decision 2026-12-31: the first-order gift starts again for everybody from 05:17:54 UTC that day, and stays once per person. Redefines `first_order_refusal(uuid)` only; adds the one-row table `first_order_gift_restart` and `restart_first_order_gift(timestamptz)`; deletes the phone claims older than the restart. Six functions asserted unmoved, the money path among them. No deploy. §110. |
+| 163 | 20261231140000 | first_order_gift_restart | `5f11cd21dc3b` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:26:11 UTC, live `20261231052611` | none | none | **APPLIED on the owner's card choice naming it by version, after #708 merged as `9ebbc3f`.** Owner decision 2026-12-31: the first-order gift starts again for everybody from 05:17:54 UTC that day, and stays once per person. Redefines `first_order_refusal(uuid)` only; adds the one-row table `first_order_gift_restart` and `restart_first_order_gift(timestamptz)`; deletes the phone claims older than the restart. Six functions asserted unmoved, the money path among them. No deploy. §110. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13689,7 +13693,16 @@ the old function (case 1). The file was applied twice.
 **Rollback:** re-run section 3 of `20261225120000` with `create or replace`. Cancelled orders and
 refunds stay.
 
-## 110. The first-order gift starts again — NOT APPLIED (ledger row 163)
+## 110. The first-order gift starts again — APPLIED 2026-12-31 (ledger row 163)
+
+**Applied 2026-12-31 05:26:11 UTC**, live version `20261231052611`, on the owner's card choice naming
+it by version, after #708 merged as `9ebbc3f`. One call, the merged file unchanged: the stored
+statement is 10,245 bytes with the merged file's sha256. Live history **205 → 206**. Read
+afterwards: `first_order_refusal` is `a3c836494b07b0dd2b4f5f4507770f4d`; `validate_coupon`
+(`b93b7e9f…`) and the money path (`45690539…` / `300c59c2…`) are unmoved; the restart moment is
+`2026-12-31 05:17:54+00`; `first_order_claims` went from 11 rows to 0; `authenticated` cannot
+execute `restart_first_order_gift`. All 11 customers with a live gift order from before the
+restart are no longer refused. No gift order was placed between the restart moment and the apply.
 
 `20261231140000_first_order_gift_restart`, sha256 `5f11cd21dc3b4c40dfdcf9374e1adf6794d578fca3c69927254f8ead5dbeb6c8`,
 209 lines / 10,245 bytes. Owner decision 2026-12-31 05:17 UTC, two parts: each person takes the
