@@ -409,14 +409,14 @@ instead of the live config row.) Field-by-field state:
   "order_details": "<orders.notes>", "source": "Spicy Meal App" }
 ```
 - **`source` is the name Lazywait's reports group the order under. Built 2026-12-31, not live until
-  `lazywait-sync` is deployed (`OWNER_ACTIONS.md` §120); until then it is `LWAPI`.** Lazywait asked
+  `lazywait-sync` is deployed (`OWNER_ACTIONS.md` §121); until then it is `LWAPI`.** Lazywait asked
   the owner for this. `LWAPI` is every caller of their API: on 2026-12-31 their report counted 286
   settled `LWAPI` orders when this app had sent 207, so the two could not be told apart. Not
   documented: whether any text is accepted. A 400 means no ticket exists, so the worker sends the
   order once more as `LWAPI` and logs `source: fallback_after_400`; otherwise the log says `sent`.
   The ERP reads the same text, so its change goes live first.
 - **Our own order number goes in `metadata.app_order_number` (built 2026-12-31, not live until
-  `lazywait-sync` is deployed, `OWNER_ACTIONS.md` §121).** It is there so a ticket whose reply never
+  `lazywait-sync` is deployed, `OWNER_ACTIONS.md` §122).** It is there so a ticket whose reply never
   reached us can be found by our number: SM-2026-000410 timed out at 15 s on 2026-12-31, while
   Lazywait created it as #146 about 30 s after it was sent. Lazywait stores `metadata` as given: the
   delivery point sent there was read back on SM-2026-000154. The first 400 drops the number together
@@ -1463,7 +1463,7 @@ drives the real handlers and finds no POS request on any confirmation, and
 ## Linking an order whose answer was lost
 
 *Built 2026-12-31, not live until `20270104120000` is applied and `lazywait-payment-sync` is deployed
-(`OWNER_ACTIONS.md` §121).* When Create Order times out, the order is never sent again, so it waits at
+(`OWNER_ACTIONS.md` §122).* When Create Order times out, the order is never sent again, so it waits at
 `confirmation_required` and the customer sees no number. Now it is found:
 
 1. While an order of ours waits (sent in the last hour, no reference), each signed Lazywait order event whose

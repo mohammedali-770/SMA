@@ -8560,7 +8560,18 @@ Read the same day, still open and each your decision:
   emails are sent from Supabase itself.
 - ☐ **A practice restore** (`BACKUP_RECOVERY.md` §6).
 
-## 120. The app's own name in Lazywait's reports (2026-12-31)
+## 120. Safwa stops taking delivery orders at 02:30 (2026-12-31)
+
+Your request: the last delivery order at Safwa is at 02:30, and pickup goes on until 03:00. What it
+does: `MIGRATIONS.md` §114.
+
+1. ☑ **Merge, and apply `20270101130000_safwa_delivery_night_cutoff`**: approved on your card,
+   2026-12-31 23:44 Riyadh time.
+2. ☐ **The first night is checked** after 02:30 on 2027-01-01: delivery paused, pickup open.
+3. **To take a delivery order later than that on one night**, resume delivery for Safwa in the console
+   after 02:35.
+
+## 121. The app's own name in Lazywait's reports (2026-12-31)
 
 Your request, 2026-12-31, after Lazywait called you: app orders should stand out in Lazywait's
 reports, under the source name `Spicy Meal App`. Today they come as `LWAPI`, mixed with the orders of
@@ -8576,12 +8587,12 @@ Lazywait's own app. Rules: `LAZYWAIT.md`, *Create Order payload*.
 
 Orders sent before the change keep `LWAPI`. A report that spans the change shows both names.
 
-## 121. Our order number on the Lazywait ticket, and shorter numbers (2026-12-31)
+## 122. Our order number on the Lazywait ticket, and shorter numbers (2026-12-31)
 
 Your requests, 2026-12-31, after SM-2026-000410 reached the branch as #146 but the customer saw no number.
 Rules: `LAZYWAIT.md`, *Create Order payload*, and `MIGRATIONS.md` §115.
 
-1. ☐ **Finish §120 first.** It changes the same function, and this builds on it.
+1. ☐ **Finish §121 first.** It changes the same function, and this builds on it.
 2. ☐ **Merge the pull request.** This changes nothing live.
 3. ☐ **Deploy `lazywait-sync`,** on your word, while the branches are closed. Each ticket then carries our
    number. If Lazywait refuses it, the order is sent again without it.
