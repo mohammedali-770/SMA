@@ -8540,3 +8540,22 @@ discount, out of the points? Rules: `LOYALTY.md` §3d and §3e.
    terms state them (1 point per SAR, 0.05 SAR a point, 100 minimum, pickup only).
 5. **Check with two pickup orders** from an account that does not order free: the one with the gift
    shows no points, the next one shows them, and they reach the balance when it is completed.
+
+## 119. A safety lock on the live database (2026-12-31)
+
+Your question, 2026-12-31: the app is live, so what protects it from an accidental change? You chose
+to build the database lock first. What it refuses and what it does not: `MIGRATIONS.md` §113.
+
+1. ☐ **Merge the pull request.** This changes nothing in the live database.
+2. ☐ **Apply `20270101120000_live_data_safety_lock`**, by version, while the branches are closed.
+3. **Afterwards**, a refused command says `SAFETY LOCK: refused to ...`. If it was intended, run
+   `select public.safety_unlock('why');` first, in the same run.
+
+Read the same day, still open and each your decision:
+
+- ☐ **Two-factor on your Supabase login.** The Team page shows it off, and it is the only owner.
+- ☐ **Supabase tools in your Claude connector settings:** ask before each change, block pausing the
+  project. The repository's guard hook does not see connector calls.
+- ☐ **An outside check of the ordering server.** Sentry watches only the console website, and the alert
+  emails are sent from Supabase itself.
+- ☐ **A practice restore** (`BACKUP_RECOVERY.md` §6).

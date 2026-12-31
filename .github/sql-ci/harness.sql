@@ -104,3 +104,23 @@ $$;
 -- the wire — so the MIGRATION CHAIN now needs them too, and this file is loaded
 -- after the chain has already run.
 -- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
+-- Safety-lock harness override (20270101120000).
+--
+-- Production refuses to drop a live function, or to delete an order or a
+-- settings row, unless the transaction unlocks first. Twenty suites do exactly
+-- that to clean up their own fixtures, so those parts are switched off here. The
+-- other limits (customers, menu, branches, points, addresses) STAY ON, so a
+-- product function that crossed one would fail its own suite.
+-- live_data_safety_lock_test.sql switches everything back on and tests the real
+-- lock, and also checks that no product function deletes from the tables below.
+-- ---------------------------------------------------------------------------
+alter event trigger safety_lock_on_drop disable;
+alter table public.orders               disable trigger safety_lock_rows;
+alter table public.order_items          disable trigger safety_lock_rows;
+alter table public.order_item_modifiers disable trigger safety_lock_rows;
+alter table public.order_refunds        disable trigger safety_lock_rows;
+alter table public.integration_settings disable trigger safety_lock_rows;
+alter table public.order_integrity_config disable trigger safety_lock_rows;
+alter table public.branch_working_hours disable trigger safety_lock_rows;

@@ -1,5 +1,11 @@
 # Backup and Recovery
 
+> **Read 2026-12-31, newer than everything below: daily backups exist.** The dashboard's **Database →
+> Backups** page listed eight, from 24 to 30 December 2026, each with a Restore button, so §2a step 1
+> is done and the statements below that no backup is confirmed are history. Stored files (photos) are
+> not in them. **Still true: no restore has ever been rehearsed**, so how long one takes is not known,
+> and up to a day of orders can be lost.
+
 > **Current position 2026-12-15: the organisation is on Supabase Pro, and no
 > backup has yet been confirmed.** Read live about 05:21 UTC, read-only, by an
 > agent session through the Supabase connector: organisation "Spicy Meal Org" is

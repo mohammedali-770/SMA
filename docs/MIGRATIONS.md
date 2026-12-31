@@ -2257,6 +2257,7 @@ production.
 | 163 | 20261231140000 | first_order_gift_restart | `5f11cd21dc3b` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:26:11 UTC, live `20261231052611` | none | none | **APPLIED on the owner's card choice naming it by version, after #708 merged as `9ebbc3f`.** Owner decision 2026-12-31: the first-order gift starts again for everybody from 05:17:54 UTC that day, and stays once per person. Redefines `first_order_refusal(uuid)` only; adds the one-row table `first_order_gift_restart` and `restart_first_order_gift(timestamptz)`; deletes the phone claims older than the restart. Six functions asserted unmoved, the money path among them. No deploy. §110. |
 | 164 | 20261231150000 | gift_order_earns_no_points | `609e75fbfaca` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:51:39 UTC, live `20261231055139` | none | none | **APPLIED on the owner's card choice naming it by version, after #710 merged as `c9913b4`.** Owner request 2026-12-31: the order with the first-order discount stays out of the loyalty points. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `45690539…` → `e0b2a9b8…` and `300c59c2…` → `083cf576…`; no price changes. No deploy. §111. |
 | 165 | 20261231160000 | no_points_with_another_discount | `74443f086603` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:58:24 UTC, live `20261231055824` | none | none | **APPLIED on the owner's card choice naming it by version, after #711 merged as `a5811c6`.** Owner rule 2026-12-31: loyalty points are never used with another discount. Edits `place_order` and `compute_order_snapshot` in place: an order that asks for both is refused. **MONEY PATH MOVES BY INTENT:** `e0b2a9b8…` → `799b8f80…` and `083cf576…` → `6681f976…`; no price changes. No deploy. §112. |
+| 166 | 20270101120000 | live_data_safety_lock | `505e3e260554` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: one wrong command must not delete the live data. Refuses `DROP`, `TRUNCATE` and mass `DELETE` unless the transaction unlocks first. Money path untouched (asserted). No deploy. §113. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13816,3 +13817,51 @@ the new ones. Two of the 23 preview-parity carts combined a coupon with points a
 the digest moved to `1b24f730…`.
 
 **Rollback:** the same block with the two strings and the two hashes swapped.
+
+## 113. The safety lock on live data — NOT APPLIED (ledger row 166)
+
+`20270101120000_live_data_safety_lock`, sha256 `505e3e26055434ef2e31a21f2c8204cbd0c62f432a3166c28350b1d9699d646d`,
+295 lines / 13,258 bytes. Owner request 2026-12-31, the app being live: protect Supabase from an
+accidental change that would stop the service. Steps: `docs/OWNER_ACTIONS.md` §119.
+
+**What it refuses, whoever runs it**, the SQL editor and the Supabase connector included:
+
+- `DROP` of a table, column, function, view, type, sequence or schema in `public`, and `DROP EXTENSION`;
+- `TRUNCATE` of 31 business tables, `auth.users` included;
+- a `DELETE` over the table's limit on 29 of them. The limit is **0** for orders, their items and
+  refunds, and for the settings rows; a few rows, or one customer or one branch at a time, elsewhere.
+  The list with every limit is section 5 of the file.
+
+**To do one on purpose, in the same transaction** (one SQL editor run, one `apply_migration` call):
+
+```sql
+select public.safety_unlock('why');
+```
+
+It ends with that transaction, and no app role may call it. **Every later migration that drops
+something in `public` needs this line**, a function dropped to change its signature included.
+`create or replace function`, new tables, columns and indexes do not. Owner approval is needed as
+before: the unlock is not an approval.
+
+**What it does not cover, stated rather than implied:** `UPDATE`, renames, a wrong function body, a
+dropped policy or trigger, a stopped cron job, or a project paused or deleted in the dashboard. It
+stops accidents, not somebody who means it.
+
+**Normal work stays under every limit.** Read live 2026-12-31: the 18 cron jobs, every function body
+that deletes, the Edge Functions and the console's delete buttons. The suite also fails if a function
+in `public` ever deletes from a table whose limit is 0.
+
+**It writes no row, changes no existing function and needs no deploy.** It adds the schema `safety`
+(closed to app roles) with three trigger functions, `public.safety_unlock`, one event trigger and 60
+table triggers. It waits at most 3 seconds for any table and otherwise gives up, so apply it while the
+branches are closed. Before finishing it tries to drop a probe table and to delete the settings row on
+that database, and refuses to land unless both are refused.
+
+**Validation:** the whole chain and every suite on a local copy, and
+`supabase/tests/live_data_safety_lock_test.sql`. The harness switches part of the lock off for the
+other suites, whose clean-ups delete orders and drop functions. **Not provable locally:** the local
+server runs as a superuser, and Supabase's `postgres` is not one. Supabase documents that `postgres`
+may create event triggers ([Event Triggers](https://supabase.com/docs/guides/database/postgres/event-triggers));
+the probe settles it at the apply.
+
+**Rollback:** in the file's header.
