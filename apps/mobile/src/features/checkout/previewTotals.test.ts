@@ -72,6 +72,38 @@ describe('computePreviewTotals — quantity changes move every dependent number'
     expect(r.belowMinimum).toBe(true);
   });
 
+  it('judges the minimum after the discount (owner decision 2026-12-30)', () => {
+    // 28.00 less a 15% gift is 23.80, under 25.00. Adding 1.20 would not be
+    // enough, because it is discounted too: the goods must reach 29.42.
+    const gift = { ...base, minDeliveryOrder: 25, couponPercent: 15 };
+    const under = computePreviewTotals({ ...gift, items: [line(28, 1)], couponDiscount: 4.2 });
+    expect(under).toMatchObject({ belowMinimum: true, belowMinimumByDiscount: true, missingForMinimum: 1.42 });
+
+    // 29.42 less 4.41 is 25.01; 29.41 less 4.41 is exactly 25.00, and passes.
+    for (const price of [29.41, 29.42]) {
+      const ok = computePreviewTotals({ ...gift, items: [line(price, 1)], couponDiscount: 4.41 });
+      expect(ok).toMatchObject({ belowMinimum: false, belowMinimumByDiscount: false, missingForMinimum: 0 });
+    }
+
+    // Under the minimum before any discount: not the discount's doing.
+    const small = computePreviewTotals({ ...gift, items: [line(20, 1)], couponDiscount: 3 });
+    expect(small).toMatchObject({ belowMinimum: true, belowMinimumByDiscount: false, missingForMinimum: 9.42 });
+  });
+
+  it('says how much is missing for a capped, a fixed and an unknown discount', () => {
+    const at = (extra: object) =>
+      computePreviewTotals({ ...base, minDeliveryOrder: 25, items: [line(26, 1)], couponDiscount: 3, ...extra });
+    // Capped at 3.00: 28.00 is enough, not 29.42.
+    expect(at({ couponPercent: 15, couponMaxDiscount: 3 }).missingForMinimum).toBe(2);
+    expect(at({}).missingForMinimum).toBe(2);
+  });
+
+  it('ignores the discount for pickup and for a comped customer', () => {
+    const cart = { ...base, minDeliveryOrder: 25, items: [line(28, 1)], couponDiscount: 4.2 };
+    expect(computePreviewTotals({ ...cart, orderType: 'pickup' }).belowMinimum).toBe(false);
+    expect(computePreviewTotals({ ...cart, comped: true }).belowMinimum).toBe(false);
+  });
+
   it('charges no delivery fee and applies no minimum for pickup', () => {
     const r = computePreviewTotals({ ...base, items: [line(20, 1)], orderType: 'pickup' });
     expect(r.deliveryFee).toBe(0);

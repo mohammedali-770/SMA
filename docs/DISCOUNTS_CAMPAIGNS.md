@@ -863,6 +863,21 @@ gated on `is_admin()` (role **and** AAL2), returning `{CODE: count}`. No new
 column exposure, and the aggregate is computed in the database rather than by
 shipping every order's coupon code to the browser to be counted there.
 
+## The delivery minimum counts the discount (2026-12-30)
+
+Owner request 2026-12-30. A branch's delivery minimum is compared with the goods **after** the promo
+code or first-order gift, by the server (`20261231120000`, `MIGRATIONS.md` §108, **not applied yet**)
+and by the app.
+
+- With a minimum of 25.00 and the 15% gift, the goods must reach 29.41. At 28.00 the customer pays
+  23.80, so delivery is refused.
+- The app says that the discount is the reason, how much to add, and that pickup is open. The amount
+  to add allows for the gift applying to the added items too.
+- The delivery fee does not count. Pickup has no minimum.
+- A comp is not a discount here: a comped customer's goods are judged at their full value.
+- Loyalty points are not counted. They cannot be spent on delivery while they are pickup only; if
+  that changes, this rule needs a decision.
+
 ## The first-order gift (2026-12-28, NOT LIVE)
 
 Owner request 2026-12-28: a discount on a customer's first order, by itself, once per phone

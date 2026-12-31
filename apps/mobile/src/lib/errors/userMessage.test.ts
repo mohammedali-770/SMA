@@ -196,3 +196,12 @@ describe('card checkout session refusals from begin_checkout_session', () => {
     );
   });
 });
+
+describe('delivery minimum refusal (20261231120000)', () => {
+  it.each([
+    'Order total after discount is below the branch delivery minimum of 25.00',
+    'Order subtotal is below the branch delivery minimum of 25.00',
+  ])('%s', (sentence) => {
+    expect(describeFailure(new Error(sentence)).messageKey).toBe('errOrderBelowMinimum');
+  });
+});

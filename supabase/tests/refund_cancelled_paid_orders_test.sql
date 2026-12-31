@@ -353,11 +353,11 @@ begin
     raise exception 'CASE 11 FAILED: order_refund_due moved';
   end if;
   if (select md5(pg_get_functiondef('public.place_order(uuid, public.order_type, jsonb, uuid, text, text, integer, uuid, text)'::regprocedure)))
-       is distinct from '389fede58e44087478334480897b2f8e' then
+       is distinct from '456905395427c2dea28f3ba8601d7971' then
     raise exception 'CASE 11 FAILED: place_order moved';
   end if;
   if (select md5(pg_get_functiondef('public.compute_order_snapshot(uuid, uuid, public.order_type, jsonb, uuid, text, integer)'::regprocedure)))
-       is distinct from '22e2d42935459e7bf93abb2941b56325' then
+       is distinct from '300c59c2e7d894a00682985310b340d6' then
     raise exception 'CASE 11 FAILED: compute_order_snapshot moved';
   end if;
   raise notice 'CASE 11 ok: no client role executes either trigger; order_refund_due and the money path unchanged';

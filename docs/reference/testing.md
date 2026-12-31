@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**386 TypeScript test files declaring 5449 test blocks, plus 136 SQL suites.**
+**386 TypeScript test files declaring 5453 test blocks, plus 137 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -76,6 +76,7 @@ The same job ends with `.github/sql-ci/existing-data.sh`: the change's migration
 - `supabase/tests/customer_push_device_counts_test.sql`
 - `supabase/tests/daily_email_data_test.sql`
 - `supabase/tests/db_advisor_hardening_test.sql`
+- `supabase/tests/delivery_minimum_after_discount_test.sql`
 - `supabase/tests/discounts_campaigns_test.sql`
 - `supabase/tests/drop_push_devices_admin_select_test.sql`
 - `supabase/tests/drop_tap_payment_rpcs_test.sql`
@@ -201,7 +202,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-131 files, 1683 declared test blocks.
+131 files, 1687 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -249,7 +250,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/features/checkout/pendingSessionPointerWiring.test.ts` | 9 | the client constant is the sentence the server really sends |
 | `apps/mobile/src/features/checkout/pendingSessionStore.test.ts` | 13 | savePendingSession keeps a checkout tied to the cart it was begun for |
 | `apps/mobile/src/features/checkout/previewParity.test.ts` | 8 | checkout preview matches compute_order_snapshot (PG-31) |
-| `apps/mobile/src/features/checkout/previewTotals.test.ts` | 51 | lineTotal |
+| `apps/mobile/src/features/checkout/previewTotals.test.ts` | 54 | lineTotal |
 | `apps/mobile/src/features/checkout/vatLabel.test.ts` | 8 | the checkout VAT label carries the configured rate |
 | `apps/mobile/src/features/checkout/view/paymentStatusDialog.test.tsx` | 9 | payment dialog actions |
 | `apps/mobile/src/features/checkout/webviewPolicy.test.ts` | 19 | decideNavigation — allow (Moyasar hosted page and 3-D Secure) |
@@ -298,7 +299,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/lib/chunkedSecureStorage.test.ts` | 15 | splitByUtf8Bytes |
 | `apps/mobile/src/lib/env.test.ts` | 11 | SUPABASE_PUBLIC_KEY |
 | `apps/mobile/src/lib/errors/orderRefusalWiring.test.ts` | 3 | order refusal wiring |
-| `apps/mobile/src/lib/errors/userMessage.test.ts` | 15 | describeFailure |
+| `apps/mobile/src/lib/errors/userMessage.test.ts` | 16 | describeFailure |
 | `apps/mobile/src/lib/functionRegion.test.ts` | 4 | regionalFunction |
 | `apps/mobile/src/lib/maps.test.ts` | 10 | hasUsableCoordinates |
 | `apps/mobile/src/lib/navigationLatch.test.ts` | 12 | createNavigationLatch |

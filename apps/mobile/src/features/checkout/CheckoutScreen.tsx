@@ -5,7 +5,7 @@
  * fast feedback:
  *   - Order type is NOT preselected; the customer picks delivery or pickup.
  *   - The branch must be open (is_active) to place an order.
- *   - Delivery requires meeting the branch minimum.
+ *   - Delivery requires meeting the branch minimum, after any discount.
  * The idempotency key from the cart store makes a retried submit safe.
  *
  * This file owns STATE AND DECISIONS ONLY. Every piece of layout lives in
@@ -547,6 +547,8 @@ export function CheckoutScreen() {
     deliveryFee: selectedBranch?.deliveryFee ?? 0,
     minDeliveryOrder: selectedBranch?.minDeliveryOrder ?? 0,
     couponDiscount,
+    couponPercent: gift.code && giftOffer?.type === 'percentage' ? giftOffer.value : undefined,
+    couponMaxDiscount: gift.code ? giftOffer?.maxDiscount : undefined,
     loyaltyPoints: redeemingPoints,
     // Both from `loyaltySettings`: the fresh copy when one has been read.
     discountPerPoint: loyaltySettings.discountPerPoint,
@@ -681,7 +683,9 @@ export function CheckoutScreen() {
         // previous `formatSAR(...)` here printed the letters "SAR" — the one
         // thing the design system forbids for a visible amount.
         return {
-          title: pick('Your order is below the delivery minimum', 'طلبك أقل من الحد الأدنى للتوصيل'),
+          title: totals.belowMinimumByDiscount
+            ? pick('After the discount, your order is below the delivery minimum', 'طلبك بعد الخصم أقل من الحد الأدنى للتوصيل')
+            : pick('Your order is below the delivery minimum', 'طلبك أقل من الحد الأدنى للتوصيل'),
           amount: totals.missingForMinimum,
           amountLabel: pick('Still needed', 'المتبقي'),
           action: pick('Add more items, or switch to pickup.', 'أضف أصنافاً أخرى، أو حوّل إلى الاستلام.'),
@@ -713,7 +717,7 @@ export function CheckoutScreen() {
       default:
         return null;
     }
-  }, [selectedBranch, branchOpen, orderType, totals.belowMinimum, lang, t, paymentBlocked, paymentMethod, pick,
+  }, [selectedBranch, branchOpen, orderType, totals.belowMinimum, totals.belowMinimumByDiscount, lang, t, paymentBlocked, paymentMethod, pick,
       deliveryBlockReason, totals.missingForMinimum, cart.items.length, requiresDescription, descCheck, missingName]);
 
   const canPlace = canSubmitOrder({
