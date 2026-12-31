@@ -8559,3 +8559,17 @@ Read the same day, still open and each your decision:
 - ☐ **An outside check of the ordering server.** Sentry watches only the console website, and the alert
   emails are sent from Supabase itself.
 - ☐ **A practice restore** (`BACKUP_RECOVERY.md` §6).
+
+## 120. Show closed branches, marked closed (2026-12-31)
+
+A customer wrote on launch day that changing the branch does not work. The change itself works; what
+the app did was hide every branch outside its working hours. This shows them, greyed, with "مغلق", and
+they still cannot be chosen. Rules: `MIGRATIONS.md` §114.
+
+1. ☐ **Merge the pull request.** This changes nothing in the app.
+2. ☐ **Apply `20270102120000_show_closed_branches`**, by version. It reaches every phone the next time the
+   app reads the branches, with no store release.
+3. ☐ **Check on a phone** before 17:00: Order type, Pickup. Tarout is in the list, marked closed, and
+   "###" is not.
+
+**From then on, giving a branch its location makes customers see it**, also while it is closed.
