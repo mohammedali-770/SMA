@@ -295,19 +295,10 @@ export function scoreCandidate(
   return { ...c, features, score: positive - W_FATIGUE * features.fatigue };
 }
 
-/**
- * `focus`, when given, ranks BEFORE the score: a higher tier always comes first
- * and the score decides only within a tier. Focused products are exempt from
- * the category cap and may fill `focusSlots`; anything else still stops at
- * `slots`, so with nothing in focus the strip is exactly the ordinary one.
- */
 export function pickSuggestions(
   candidates: readonly SuggestionCandidate[],
   ctx: ScoreContext,
-  opts?: {
-    slots?: number; maxPerCategory?: number; epsilon?: number; random?: () => number;
-    focus?: (product: Product) => number; focusSlots?: number;
-  },
+  opts?: { slots?: number; maxPerCategory?: number; epsilon?: number; random?: () => number },
 ): ScoredSuggestion[] {
   if (candidates.length === 0) return [];
 
@@ -315,8 +306,6 @@ export function pickSuggestions(
   const maxPerCategory = opts?.maxPerCategory ?? MAX_PER_CATEGORY;
   const epsilon = opts?.epsilon ?? EXPLORATION_EPSILON;
   const random = opts?.random ?? Math.random;
-  const focus = opts?.focus ?? (() => 0);
-  const focusSlots = opts?.focusSlots ?? slots;
 
   // EXACTLY one draw per candidate, in candidate-array order, no conditionals.
   // That contract is what lets a test script the draws as a plain array.
@@ -329,16 +318,11 @@ export function pickSuggestions(
 
   // Tie-break by product id, never array order: `sort_order` defaults to 0 and
   // PostgREST leaves ties unspecified, so array position is not stable.
-  scored.sort((l, r) => focus(r.product) - focus(l.product) || r.ranked - l.ranked || (l.product.id < r.product.id ? -1 : l.product.id > r.product.id ? 1 : 0));
+  scored.sort((l, r) => r.ranked - l.ranked || (l.product.id < r.product.id ? -1 : l.product.id > r.product.id ? 1 : 0));
 
   const picked: ScoredSuggestion[] = [];
   const perCategory = new Map<string, number>();
   for (const s of scored) {
-    // Sorted by tier, so every focused product is seen before any other.
-    if (focus(s.product) > 0) {
-      if (picked.length < focusSlots) picked.push(s);
-      continue;
-    }
     if (picked.length >= slots) break;
     const used = perCategory.get(s.product.categoryId) ?? 0;
     if (used >= maxPerCategory) continue;

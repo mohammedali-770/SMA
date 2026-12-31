@@ -4,17 +4,17 @@
  * persistence lives in `suggestionStore.ts`.
  *
  * THE SLATE IS PINNED, NOT REFILLED. It is generated once per cart visit and
- * then only ever shrinks: accepting a card removes it and the others
- * stay put, until the strip disappears. Re-picking a replacement the
+ * then only ever shrinks: accepting a card removes it and the remaining two
+ * stay put, then one, then the strip disappears. Re-picking a replacement the
  * instant a card is tapped makes the row feel like it is fighting the
  * customer — the thing they just chose is replaced by something they did not,
- * under their finger. A fresh set is generated next time they open
+ * under their finger. A fresh set of three is generated next time they open
  * the cart.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useCart, useCatalog, useOrderContext } from '../../store';
-import { FOCUS_SLOTS, focusTier } from './suggestionFocus';
+import { suggestibleProducts } from './suggestionFocus';
 import {
   MIN_RENDER,
   eligibleCandidates,
@@ -94,8 +94,9 @@ export function useCartSuggestions(): {
     if (seen && seen.branch === selectedBranchId && seen.products === products) return;
     generatedFor.current = { branch: selectedBranchId, products };
 
+    const pool = suggestibleProducts(products);
     const candidates = eligibleCandidates({
-      products,
+      products: pool,
       branchId: selectedBranchId,
       cartProductIds: new Set(cartRef.current.map((it) => it.product.id)),
       excludedProductIds: removedRef.current,
@@ -107,8 +108,8 @@ export function useCartSuggestions(): {
       state: readSuggestions(Date.now()),
       cartCategoryIds: [...new Set(cartRef.current.map((it) => it.product.categoryId))],
       cartSubtotal: subtotalRef.current,
-      catalogSize: products.length,
-    }, { focus: focusTier, focusSlots: FOCUS_SLOTS });
+      catalogSize: pool.length,
+    });
     // A strip that opens with one lone card reads as broken. Shrinking DOWN to
     // one is fine — that is the customer working through the row.
     setSlate(picked.length >= MIN_RENDER ? picked : []);
@@ -134,9 +135,9 @@ export function useCartSuggestions(): {
     // through removedTick; cart.items only matters via cartProductKey.
   }, [slate, cartProductKey, removedTick, selectedBranchId, isOrderable, cart.items.length]);
 
-  // Keyed on the PINNED slate, not the shrinking rendered subset: the
+  // Keyed on the PINNED slate, not the shrinking rendered subset: the three
   // cards were shown once, so they are charged once. Sorted so a re-pick that
-  // reorders an unchanged set cannot bill a second impression.
+  // reorders an unchanged trio cannot bill a second impression.
   const slateKey = slate.map((s) => s.product.id).sort().join('|');
 
   const noteSlateVisible = useCallback(() => setOnScreen(true), []);
