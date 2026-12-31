@@ -524,12 +524,6 @@ export function CheckoutScreen() {
   // snapshot and this screen is the only place that needs the fresher one.
   const loyaltyPickupOnly = loyaltySettings.pickupOnly;
   const loyaltyChannelOk = !loyaltyPickupOnly || orderType === 'pickup';
-  // Read at BOTH use sites below, so switching from pickup to delivery with the
-  // toggle already on cannot leave a stale redemption in the preview or, worse,
-  // in what is submitted. `loyaltyEnabled` too, so that loyalty switched off,
-  // or a minimum raised above the balance, mid-checkout cannot leave points in
-  // either.
-  const redeemingPoints = redeemPoints && loyaltyEnabled && loyaltyChannelOk ? availablePoints : 0;
   // THE FIRST-ORDER GIFT. A promo code the app sends by itself for a customer
   // who has never ordered (first_order_offer, 20261227120000). It goes in the
   // order's one code slot, so a promo code the customer applied replaces it.
@@ -538,6 +532,16 @@ export function CheckoutScreen() {
   const gift = giftForOrder(giftOffer, cart.subtotal, { promoApplied, comped });
   const couponDiscount = promoApplied ? couponResult.discount : gift.discount;
   const orderCode = promoApplied ? couponCode.trim() : gift.code;
+  // Points cannot be spent together with another discount: the gift or a promo
+  // code (owner decision 2026-12-31). The server refuses it (20261231160000).
+  const pointsBlockedByDiscount = couponDiscount > 0;
+  // Read at BOTH use sites below, so switching from pickup to delivery, or
+  // applying a code, with the toggle already on cannot leave a stale redemption
+  // in the preview or, worse, in what is submitted. `loyaltyEnabled` too, so
+  // that loyalty switched off, or a minimum raised above the balance,
+  // mid-checkout cannot leave points in either.
+  const redeemingPoints = redeemPoints && loyaltyEnabled && loyaltyChannelOk && !pointsBlockedByDiscount
+    ? availablePoints : 0;
 
   // The input is kept, not only the result, so submission can recompute the
   // same summary with the settings it re-reads (decideLoyaltyRedemptionChange).
@@ -1437,7 +1441,7 @@ export function CheckoutScreen() {
 
           {loyaltyEnabled ? (
             <Section>
-              {loyaltyChannelOk ? (
+              {loyaltyChannelOk && !pointsBlockedByDiscount ? (
                 <LoyaltyToggle
                   on={redeemPoints}
                   // Turning it on re-reads the settings and the balance, so the
@@ -1457,8 +1461,8 @@ export function CheckoutScreen() {
                 // reads it as the app having lost their points. Say why, and say
                 // the points are still there.
                 <LoyaltyChannelNote
-                  title={t('loyaltyPickupOnly')}
-                  balanceLine={`${formatCount(availablePoints)} ${t('pointsAvailable')} — ${t('loyaltyPickupOnlyBalance')}`}
+                  title={t(loyaltyChannelOk ? 'loyaltyNoOtherDiscount' : 'loyaltyPickupOnly')}
+                  balanceLine={`${formatCount(availablePoints)} ${t('pointsAvailable')} — ${t(loyaltyChannelOk ? 'loyaltyNoOtherDiscountBalance' : 'loyaltyPickupOnlyBalance')}`}
                 />
               )}
             </Section>

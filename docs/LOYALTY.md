@@ -399,21 +399,40 @@ an app string and is still wrong for that case.
 
 Suite: `supabase/tests/order_give_up_returns_test.sql`.
 
-## 3d. The first-order gift's order earns nothing — owner request 2026-12-31 (`20261231150000`, NOT APPLIED YET)
+## 3d. The first-order gift's order earns nothing — owner request 2026-12-31 (`20261231150000`, applied the same day 05:51 UTC)
 
 An order that uses the first-order gift (a code with `coupons.first_order_only`) earns **0** points.
 The checkout shows no "You'll earn" line for it, because the figure comes from the same function.
 The customer's next pickup order earns as usual, and an order with an ordinary promo code still
 earns on what is paid.
 
-**Spending points on a gift order is not refused.** The request is about earning, and the app works
-out the points discount itself, so refusing it needs an app version. It is rare: the gift goes on a
-customer's next order by itself, before they hold points. It can happen after another gift restart.
+Spending points on a gift order: §3e.
 
 **Before switching loyalty on, the published terms must change** (§7): v2.2 says a point is worth
 0.10 SAR (0.05 since 2026-12-31 05:28 UTC), that points are added when the order is placed (they are
-added when it is completed), and nothing about the gift. Steps: `OWNER_ACTIONS.md` §118. Migration:
+added when it is completed), and nothing about the gift or §3e. Steps: `OWNER_ACTIONS.md` §118. Migration:
 `MIGRATIONS.md` §111. Suite: `supabase/tests/gift_order_earns_no_points_test.sql`.
+
+## 3e. Points and another discount are never used together — owner rule 2026-12-31 (`20261231160000`, NOT APPLIED YET)
+
+The owner's words: points cannot be used with any other discount, a promo code, a campaign or
+anything else. One order has the points discount or another discount, never both.
+
+- **Server.** `place_order` and `compute_order_snapshot` refuse an order that would spend points and
+  has a promo code or gift discount: *"Loyalty points cannot be used with another discount."* The
+  `campaigns` discount table is not read when an order is priced. If it ever is, its amount must
+  go through the same check.
+- **App (the next store version, and the web app on merge).** While a gift or a promo code gives a
+  discount, checkout shows a note in place of the points switch: points can't be used with another
+  discount, and the balance is safe. It sends no points (`CheckoutScreen.tsx`, `previewTotals.ts`).
+- **Version 1.2.0 and older** still offer the switch. An order with both is refused with the app's
+  general error, and nothing is charged. It works once the points switch is off.
+- **The gift goes on by itself**, so a customer who still has it cannot spend points on that order.
+- **Earning does not change:** an order with an ordinary promo code earns on what is paid; one with
+  the gift earns nothing (§3d). A points multiplier (§3c) is not a discount.
+
+The Arabic lines are engineering-drafted. Migration: `MIGRATIONS.md` §112. Suite:
+`supabase/tests/no_points_with_another_discount_test.sql`.
 
 ## 4. Expiry — a fixed calendar reset (`loyalty_expiry_enabled`, default OFF)
 

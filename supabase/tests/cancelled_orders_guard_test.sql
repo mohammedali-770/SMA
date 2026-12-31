@@ -680,11 +680,11 @@ declare
   v_sig text;
 begin
   if (select md5(pg_get_functiondef('public.place_order(uuid, public.order_type, jsonb, uuid, text, text, integer, uuid, text)'::regprocedure)))
-       is distinct from 'e0b2a9b8bb27320c8520ef02c9e489bd' then
+       is distinct from '799b8f80ff0d5ffdaa4966190eeb714a' then
     raise exception 'CASE 14 FAILED: place_order moved';
   end if;
   if (select md5(pg_get_functiondef('public.compute_order_snapshot(uuid, uuid, public.order_type, jsonb, uuid, text, integer)'::regprocedure)))
-       is distinct from '083cf57660bd493fd988003637c840e8' then
+       is distinct from '6681f97631bdf293b980134f75f13db5' then
     raise exception 'CASE 14 FAILED: compute_order_snapshot moved';
   end if;
 

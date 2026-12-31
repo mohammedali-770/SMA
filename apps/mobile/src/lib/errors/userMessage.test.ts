@@ -95,6 +95,7 @@ describe('order refusals from place_customer_order', () => {
     ['You have placed 10 orders in the last hour. Please try again later.', 'order_hourly_limit', 'errOrderHourlyLimit'],
     ['order_items_quantity_max: at most 50 of one item per order line.', 'order_quantity_limit', 'errOrderQuantityLimit'],
     ['Some of your loyalty points are held by a card payment that is still open. Order without points, or try again after that payment finishes.', 'order_points_reserved', 'errOrderPointsReserved'],
+    ['Loyalty points cannot be used with another discount. Turn off points, or remove the promo code.', 'order_points_with_discount', 'errOrderPointsWithDiscount'],
   ] as const;
 
   it.each(REFUSALS)('maps %j to its own copy', (raw, kind, key) => {
@@ -136,6 +137,14 @@ describe('order refusals from place_customer_order', () => {
       "message = 'Some of your loyalty points are held by a card payment that is still open. Order without points, or try again after that payment finishes.',",
     );
     expect(sql).toContain("hint    = 'loyalty_points_reserved';");
+  });
+
+  it('matches the points-with-a-discount refusal 20261231160000 raises', () => {
+    const sql = readFileSync(
+      resolve(__dirname, '../../../../../supabase/migrations/20261231160000_no_points_with_another_discount.sql'),
+      'utf8',
+    );
+    expect(sql).toContain('Loyalty points cannot be used with another discount. Turn off points, or remove the promo code.');
   });
 
   it('leaves other order errors on the generic apology, as before', () => {

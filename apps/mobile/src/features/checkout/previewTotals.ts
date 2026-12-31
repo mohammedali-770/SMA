@@ -237,7 +237,10 @@ export function computePreviewTotals(input: PreviewInput): PreviewTotals {
   const perPointUnits = Math.round(input.discountPerPoint * 10000);
   const minPoints = Number.isFinite(input.minPointsToRedeem) ? input.minPointsToRedeem : Infinity;
   const requested = Math.max(0, Math.floor(input.loyaltyPoints || 0));
-  const redeeming = !comped && channelOk && requested > 0 && perPointUnits > 0;
+  // Points are never spent together with another discount (owner decision
+  // 2026-12-31): the server refuses such an order (20261231160000), so the
+  // screen asks for none and shows none.
+  const redeeming = !comped && channelOk && couponH === 0 && requested > 0 && perPointUnits > 0;
 
   let loyaltyPointsRedeemed = 0;
   let loyaltyDiscountH = 0;

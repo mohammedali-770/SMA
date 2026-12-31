@@ -8526,13 +8526,17 @@ carry the gift. To start the gift again another time, ask: it is one database ca
 ## 118. Loyalty on, with no points on the gift order (2026-12-31)
 
 Your question, 2026-12-31: can we switch loyalty on now, and leave the first order, the one with the
-discount, out of the points? Rule: `LOYALTY.md` §3d. No app version is needed.
+discount, out of the points? Rules: `LOYALTY.md` §3d and §3e.
 
-1. **Merge the pull request** that adds this section.
-2. **Apply `20261231150000_gift_order_earns_no_points`** (`MIGRATIONS.md` §111).
+1. **Done 2026-12-31:** #710 merged, and `20261231150000_gift_order_earns_no_points` applied at
+   05:51 UTC (`MIGRATIONS.md` §111).
+2. **Merge the pull request with your second rule** (points are never used with another discount,
+   `LOYALTY.md` §3e), **then apply `20261231160000_no_points_with_another_discount`**
+   (`MIGRATIONS.md` §112). The note at checkout reaches phones with the next store version; until
+   then such an order is refused with the general error, and nothing is charged.
 3. **Publish the new offers and loyalty terms** (Admin, legal documents). The live v2.2 says a point
    is worth 0.10 SAR and is added when the order is placed. Both are wrong now.
-   The four changes for v2.3, both languages, are drafted in the project files,
+   The five changes for v2.3, both languages, are drafted in the project files,
    `loyalty-terms/offers-loyalty-terms-v2.3-changes.md`.
 4. **Switch loyalty on:** Admin, Settings, Loyalty Program. Only after steps 2 and 3.
 5. **Check with two pickup orders** from an account that does not order free: the one with the gift

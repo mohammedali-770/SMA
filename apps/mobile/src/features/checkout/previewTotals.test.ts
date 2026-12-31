@@ -170,21 +170,20 @@ describe('computePreviewTotals — discounts', () => {
     expect(r.total).toBe(10); // the delivery fee still stands
   });
 
-  it('caps loyalty at what remains after the coupon', () => {
-    // Pickup, so the cap is the goods after the coupon and nothing else.
-    const r = computePreviewTotals({
-      ...base, orderType: 'pickup', items: [line(20, 1)], couponDiscount: 15, loyaltyPoints: 100,
-      discountPerPoint: 1,
-    });
-    expect(r.couponDiscount).toBe(15);
-    expect(r.loyaltyDiscount).toBe(5); // not 100
-    expect(r.loyaltyPointsRedeemed).toBe(5); // whole points that fit, not the balance
-    expect(r.total).toBe(0);
+  it('spends no points on an order that has another discount (20261231160000)', () => {
+    // The server refuses points together with a promo code or the gift, so the
+    // summary must not promise them.
+    const cart = { ...base, orderType: 'pickup' as const, items: [line(20, 1)], loyaltyPoints: 100, discountPerPoint: 0.05 };
+    const both = computePreviewTotals({ ...cart, couponDiscount: 3 });
+    expect(both).toMatchObject({ couponDiscount: 3, loyaltyDiscount: 0, loyaltyPointsRedeemed: 0, total: 17 });
+    expect(both.loyaltyOrderTooSmall).toBe(false);
+    // Without the code, the same points are used.
+    expect(computePreviewTotals(cart)).toMatchObject({ loyaltyDiscount: 5, loyaltyPointsRedeemed: 100, total: 15 });
   });
 
   it('lets points cover the delivery fee too, as the server does', () => {
-    // The server caps points at `v_pre_loyalty` = subtotal + delivery fee -
-    // coupon. This preview used to cap them at the goods alone and so showed
+    // The server caps points at `v_pre_loyalty` = subtotal + delivery fee, less
+    // any promo code (none can be here with points). This preview used to cap them at the goods alone and so showed
     // 10.00 still to pay here, where the server charges 0.00. Reachable only
     // with `loyalty_pickup_only` off, since a delivery order redeems nothing
     // while it is on; parity case 16 measures it against the real function.
@@ -193,12 +192,11 @@ describe('computePreviewTotals — discounts', () => {
     // is about the CAP, not the channel. Without it the assertion would pass on
     // a loyaltyDiscount of 0 for the wrong reason and stop guarding the cap.
     const r = computePreviewTotals({
-      ...base, items: [line(20, 1)], couponDiscount: 15, loyaltyPoints: 100,
+      ...base, items: [line(20, 1)], loyaltyPoints: 100,
       discountPerPoint: 1, loyaltyPickupOnly: false,
     });
-    expect(r.couponDiscount).toBe(15);
-    expect(r.loyaltyDiscount).toBe(15); // 20 goods + 10 delivery - 15 coupon
-    expect(r.loyaltyPointsRedeemed).toBe(15);
+    expect(r.loyaltyDiscount).toBe(30); // 20 goods + 10 delivery, not 20
+    expect(r.loyaltyPointsRedeemed).toBe(30);
     expect(r.total).toBe(0);
   });
 
@@ -314,14 +312,6 @@ describe('computePreviewTotals — whole points and the redemption minimum (PG-3
     expect(t.loyaltyPointsRedeemed).toBe(100);
     expect(t.loyaltyDiscount).toBe(10);
     expect(t.total).toBe(0.05);
-  });
-
-  it('judges the minimum after a coupon, not before', () => {
-    // 11.00 less 15% is 9.35, which fits 93 points: none are used.
-    const t = computePreviewTotals({ ...live, items: [line(11, 1)], couponDiscount: 1.65, loyaltyPoints: 150 });
-    expect(t.loyaltyPointsRedeemed).toBe(0);
-    expect(t.total).toBe(9.35);
-    expect(t.loyaltyOrderTooSmall).toBe(true);
   });
 
   it('takes no more points than the customer holds', () => {
@@ -445,14 +435,14 @@ describe('computePreviewTotals — comped customers', () => {
     expect(t.total).toBe(0);
   });
 
-  it('still applies both for a customer who is not comped', () => {
+  it('still applies the coupon for a customer who is not comped', () => {
     const t = computePreviewTotals({
       ...base, items: [line(20, 2)], couponDiscount: 10,
       loyaltyPoints: 100, discountPerPoint: 0.1, loyaltyPickupOnly: false,
     });
     expect(t.couponDiscount).toBe(10);
-    expect(t.loyaltyDiscount).toBe(10);
-    expect(t.total).toBe(30);
+    expect(t.loyaltyDiscount).toBe(0); // never with another discount
+    expect(t.total).toBe(40);
   });
 
   it('never reports a negative comp on an empty cart', () => {

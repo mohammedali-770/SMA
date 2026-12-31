@@ -2255,7 +2255,8 @@ production.
 | 161 | 20261231120000 | delivery_minimum_after_discount | `26242e413de2` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 03:41:30 UTC, live `20261231034130` | none | none | **APPLIED on the owner's card choice naming it by version, after #704 merged as `974ccac`.** Owner request 2026-12-30: the delivery minimum is judged after the discount. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `389fede5…` → `45690539…` and `22e2d429…` → `300c59c2…`. No deploy. §108. |
 | 162 | 20261231130000 | pos_cancel_cancels_order | `bb1b8fbbcdc1` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:09:20 UTC, live `20261231050920` | none | none | **APPLIED on the owner's card choice naming it by version, after #706 merged as `04353d3`.** Owner request 2026-12-31: an order cancelled in Lazywait is cancelled in the app, and a paid card order is refunded. Redefines `record_pos_order_state(uuid, text, boolean)` only; eight functions asserted unmoved, the money path among them. No deploy. §109. |
 | 163 | 20261231140000 | first_order_gift_restart | `5f11cd21dc3b` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:26:11 UTC, live `20261231052611` | none | none | **APPLIED on the owner's card choice naming it by version, after #708 merged as `9ebbc3f`.** Owner decision 2026-12-31: the first-order gift starts again for everybody from 05:17:54 UTC that day, and stays once per person. Redefines `first_order_refusal(uuid)` only; adds the one-row table `first_order_gift_restart` and `restart_first_order_gift(timestamptz)`; deletes the phone claims older than the restart. Six functions asserted unmoved, the money path among them. No deploy. §110. |
-| 164 | 20261231150000 | gift_order_earns_no_points | `609e75fbfaca` | n/a | n/a | n/a | **B** | ✔ local chain | NOT APPLIED | none | none | **Written, validated, awaiting approval.** Owner request 2026-12-31: the order with the first-order discount stays out of the loyalty points. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `45690539…` → `e0b2a9b8…` and `300c59c2…` → `083cf576…`; no price changes. No deploy. §111. |
+| 164 | 20261231150000 | gift_order_earns_no_points | `609e75fbfaca` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:51:39 UTC, live `20261231055139` | none | none | **APPLIED on the owner's card choice naming it by version, after #710 merged as `c9913b4`.** Owner request 2026-12-31: the order with the first-order discount stays out of the loyalty points. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `45690539…` → `e0b2a9b8…` and `300c59c2…` → `083cf576…`; no price changes. No deploy. §111. |
+| 165 | 20261231160000 | no_points_with_another_discount | `74443f086603` | n/a | n/a | n/a | **B** | ✔ local chain | NOT APPLIED | none | none | **Written, validated, awaiting approval.** Owner rule 2026-12-31: loyalty points are never used with another discount. Edits `place_order` and `compute_order_snapshot` in place: an order that asks for both is refused. **MONEY PATH MOVES BY INTENT:** `e0b2a9b8…` → `799b8f80…` and `083cf576…` → `6681f976…`; no price changes. No deploy. §112. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13742,7 +13743,12 @@ moves back, and the comparison reversed (case 13). The file was applied twice.
 gift order count again. The deleted claims do not come back; the orders that carried the gift
 still refuse those customers while their accounts exist.
 
-## 111. The first-order gift's order earns no points — NOT APPLIED (ledger row 164)
+## 111. The first-order gift's order earns no points — APPLIED 2026-12-31 (ledger row 164)
+
+**APPLIED 2026-12-31 05:51:39 UTC**, live version `20261231055139`, on the owner's card choice naming
+it by version, after #710 merged as `c9913b4`; one call. Read afterwards: 207 history rows, the
+stored statement hashes to the merged file, both functions carry the hashes below, and
+`loyalty_enabled` is still false.
 
 `20261231150000_gift_order_earns_no_points`, sha256 `609e75fbfacaca6edcde16065e721abd857ca057d66d3989c5788fec5aabb572`,
 74 lines / 3,685 bytes. Owner request 2026-12-31: switch loyalty on, and leave the first order, the
@@ -13771,5 +13777,37 @@ keeps the points it was opened with.
 cash, card and the checkout figure. It fails on the old functions and on each function changed
 alone. The file was applied twice. The six suites that pin the two hashes carry the new ones, and
 the preview parity answers are unchanged (same digest).
+
+**Rollback:** the same block with the two strings and the two hashes swapped.
+
+## 112. No points together with another discount — NOT APPLIED (ledger row 165)
+
+`20261231160000_no_points_with_another_discount`, sha256 `74443f08660392a3ac44062aaf3ef800341cb9cf9a0df37c17ed215536ac1cee`,
+82 lines / 4,052 bytes. Owner rule 2026-12-31: points are never used with another discount, whether a
+promo code, the gift or a campaign. Behaviour: `docs/LOYALTY.md` §3e. Steps:
+`docs/OWNER_ACTIONS.md` §118.
+
+**It adds one refusal to the points step of two functions.** `place_order` (cash) and
+`compute_order_snapshot` (card) raise `Loyalty points cannot be used with another discount.` when an
+order would spend points and also has a discount. It refuses instead of dropping the points, because
+the installed app works out its own total and would show less than the server charges.
+
+**This is a money-path change, by intent.** `md5(pg_get_functiondef)`:
+
+| Function | Before | After |
+| --- | --- | --- |
+| `place_order` | `e0b2a9b8bb27320c8520ef02c9e489bd` | `799b8f80ff0d5ffdaa4966190eeb714a` |
+| `compute_order_snapshot` | `083cf57660bd493fd988003637c840e8` | `6681f97631bdf293b980134f75f13db5` |
+
+The file edits the stored definitions in place, after §111, whose post-images are its pre-images. It
+refuses any other pre-image, checks both post-images and the grants, and does nothing on a second run.
+
+**It writes no row, needs no deploy and does not switch loyalty on.** Every order that spends no
+points, or has no other discount, is priced as before. A card checkout already open keeps its price.
+
+**Validation:** `supabase/tests/no_points_with_another_discount_test.sql`, 6 cases on cash and card;
+it fails on the old functions. The file was applied twice. The six suites that pin the hashes carry
+the new ones. Two of the 23 preview-parity carts combined a coupon with points and were changed, so
+the digest moved to `1b24f730…`.
 
 **Rollback:** the same block with the two strings and the two hashes swapped.

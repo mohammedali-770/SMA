@@ -13,7 +13,8 @@
 --   CASE 4  no code: 60 points.
 --   CASE 5  the gift order writes no ledger row and moves no balance, also once
 --           delivered; the same customer's next order earns and is credited.
---   CASE 6  points can still be spent on a gift order; it earns nothing.
+--
+-- Spending points on a gift order: no_points_with_another_discount_test.sql.
 -- ============================================================================
 begin;
 
@@ -112,16 +113,7 @@ begin
     raise exception 'CASE 5 FAILED: the next order credited %', (select loyalty_points from public.profiles where id = v);
   end if;
 
-  -- CASE 6
-  v := pg_temp.mk(22, 100);
-  o := pg_temp.cash(v, 'GNPGIFT', 100);
-  if o.loyalty_points_redeemed is distinct from 100 or o.loyalty_discount_amount is distinct from 5.00
-     or o.loyalty_points_earned is distinct from 0 or o.total is distinct from 46.00 then
-    raise exception 'CASE 6 FAILED: redeemed %, off %, earned %, total %',
-      o.loyalty_points_redeemed, o.loyalty_discount_amount, o.loyalty_points_earned, o.total;
-  end if;
-
-  raise notice 'gift_order_earns_no_points: 6 cases passed';
+  raise notice 'gift_order_earns_no_points: 5 cases passed';
 end $$;
 
 rollback;

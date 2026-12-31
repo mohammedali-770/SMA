@@ -53,6 +53,8 @@ export type FailureKind =
    * (place_order and the points-covered checkout, 20261019120000).
    */
   | 'order_points_reserved'
+  /** Points asked for on an order that has another discount (20261231160000). */
+  | 'order_points_with_discount'
   /** The first-order gift can no longer be used (validate_coupon, 20261227120000). */
   | 'order_gift_refused'
   /** Goods after the discount are under the branch's delivery minimum (20261231120000). */
@@ -81,6 +83,7 @@ const MESSAGE_KEY: Record<FailureKind, StringKey> = {
   checkout_session_open: 'checkoutEarlierPaymentOpen',
   checkout_session_placed: 'checkoutAlreadyPlaced',
   order_points_reserved: 'errOrderPointsReserved',
+  order_points_with_discount: 'errOrderPointsWithDiscount',
   order_gift_refused: 'giftEnded',
   order_below_minimum: 'errOrderBelowMinimum',
   unknown: 'somethingWentWrong',
@@ -127,6 +130,8 @@ export function describeFailure(err: unknown): Failure {
               ? 'checkout_session_placed'
               : /loyalty points are held by a card payment that is still open/.test(s)
                 ? 'order_points_reserved'
+                : /loyalty points cannot be used with another discount/.test(s)
+                ? 'order_points_with_discount'
                 : /coupon rejected: this offer is (for your first order only|held by a card payment)/.test(s)
                 ? 'order_gift_refused'
                 : /below the branch delivery minimum/.test(s)

@@ -1883,6 +1883,11 @@ redeemed on pickup orders only"* alongside their balance. Full detail, including
 the measured justification and how an administrator turns the rule off:
 [`LOYALTY.md`](LOYALTY.md) §2.
 
+The same note stands in for the toggle while a promo code or the first-order gift
+gives a discount: points and another discount are never used together, and the
+server refuses an order that asks for both (`20261231160000`,
+[`LOYALTY.md`](LOYALTY.md) §3e).
+
 ## 10a-ter. The checkout now states what the order will earn
 
 Since `20260908120000_loyalty_item_exclusion`, checkout shows a single line —
