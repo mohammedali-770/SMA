@@ -415,6 +415,12 @@ instead of the live config row.) Field-by-field state:
   documented: whether any text is accepted. A 400 means no ticket exists, so the worker sends the
   order once more as `LWAPI` and logs `source: fallback_after_400`; otherwise the log says `sent`.
   The ERP reads the same text, so its change goes live first.
+- **Our own order number goes in `metadata.app_order_number` (built 2026-12-31, not live until
+  `lazywait-sync` is deployed, `OWNER_ACTIONS.md` §121).** It is there so a ticket whose reply never
+  reached us can be found by our number: SM-2026-000410 timed out at 15 s on 2026-12-31, while
+  Lazywait created it as #146 about 30 s after it was sent. Lazywait stores `metadata` as given: the
+  delivery point sent there was read back on SM-2026-000154. The first 400 drops the number together
+  with our `source` name and sends the order again, so a refused number cannot stop an order.
 - `order_details` carries the delivery address line (delivery only) and the
   customer's own kitchen note. **Since 2026-11-24 the customer's note is itself
   labelled** (F-X10-001), so it cannot pass for a system line:

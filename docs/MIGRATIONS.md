@@ -2258,6 +2258,7 @@ production.
 | 164 | 20261231150000 | gift_order_earns_no_points | `609e75fbfaca` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:51:39 UTC, live `20261231055139` | none | none | **APPLIED on the owner's card choice naming it by version, after #710 merged as `c9913b4`.** Owner request 2026-12-31: the order with the first-order discount stays out of the loyalty points. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `45690539…` → `e0b2a9b8…` and `300c59c2…` → `083cf576…`; no price changes. No deploy. §111. |
 | 165 | 20261231160000 | no_points_with_another_discount | `74443f086603` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:58:24 UTC, live `20261231055824` | none | none | **APPLIED on the owner's card choice naming it by version, after #711 merged as `a5811c6`.** Owner rule 2026-12-31: loyalty points are never used with another discount. Edits `place_order` and `compute_order_snapshot` in place: an order that asks for both is refused. **MONEY PATH MOVES BY INTENT:** `e0b2a9b8…` → `799b8f80…` and `083cf576…` → `6681f976…`; no price changes. No deploy. §112. |
 | 166 | 20270101120000 | live_data_safety_lock | `505e3e260554` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: one wrong command must not delete the live data. Refuses `DROP`, `TRUNCATE` and mass `DELETE` unless the transaction unlocks first. Money path untouched (asserted). No deploy. §113. |
+| 168 | 20270103120000 | short_order_numbers | `cc0718d5439f` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: a new order is numbered `SM-424` instead of `SM-2027-000424`. Existing orders keep their numbers. Money path untouched (asserted). No deploy. §115. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13863,5 +13864,31 @@ other suites, whose clean-ups delete orders and drop functions. **Not provable l
 server runs as a superuser, and Supabase's `postgres` is not one. Supabase documents that `postgres`
 may create event triggers ([Event Triggers](https://supabase.com/docs/guides/database/postgres/event-triggers));
 the probe settles it at the apply.
+
+**Rollback:** in the file's header.
+
+## 115. Shorter order numbers — NOT APPLIED (ledger row 168)
+
+`20270103120000_short_order_numbers`, sha256 `cc0718d5439fdfc5126481db762cecb9d2ee0fede7b1b9cb60f0e5e899f54971`,
+96 lines / 3,783 bytes. Steps: `docs/OWNER_ACTIONS.md` §121. (Row 167 and §114 belong to
+`20270102120000`, in its own pull request.)
+
+**What it does.** A new order is numbered `SM-` and the next number of the same sequence, padded to three
+digits: `SM-424`. The owner chose the format on a card, 2026-12-31. The sequence is not reset and the
+UNIQUE constraint stays, so no number repeats across years.
+
+**Existing orders keep `SM-2026-…`.** No row is written.
+
+**The two functions that keep our number out of loyalty text a customer can read** knew it by its shape, so
+they learn the new shape as well as the old one: `text_has_internal_order_number` and
+`loyalty_safe_reason`. Without this, `SM-424` typed in a points adjustment would reach the customer.
+
+**Who reads the format.** Searched on 2026-12-31: nothing in the app, the console, the Edge Functions or the
+ERP (`spicymeal.wms.com`) parses it.
+
+**Validation:** the whole chain on a local copy; `supabase/tests/short_order_numbers_test.sql`; and the
+suites that pinned the old format, updated to the new one.
+
+**It drops nothing** in `public`, so it needs no `safety_unlock` (§113).
 
 **Rollback:** in the file's header.

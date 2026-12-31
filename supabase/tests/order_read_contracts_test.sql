@@ -12,10 +12,11 @@
 -- ============================================================================
 begin;
 
--- The generated shape of the internal id: SM-<4-digit year>-<6+ digits>.
+-- The generated shape of the internal id: SM-<3+ digits>, or SM-<year>-<6 digits>
+-- on orders before 20270103120000.
 create or replace function pg_temp.has_sm_number(p text)
 returns boolean language sql immutable as $$
-  select p is not null and p ~ 'SM-[0-9]{4}-[0-9]{4,}';
+  select p is not null and p ~ 'SM-([0-9]{4}-)?[0-9]{3,}';
 $$;
 
 -- Run a statement as a role with a given identity and report the SQLSTATE.
@@ -598,7 +599,7 @@ begin
   perform set_config('test.is_admin', 'false', true);
   set local role authenticated;
   execute format(
-    'select count(*)::int from public.orders where (%s) ~ ''SM-[0-9]{4}-[0-9]{4,}''', v_cols)
+    'select count(*)::int from public.orders where (%s) ~ ''SM-([0-9]{4}-)?[0-9]{3,}''', v_cols)
     into v_bad;
   reset role;
 

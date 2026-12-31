@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **204**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20270101120000_live_data_safety_lock.sql`.
+Migration files in the repository: **205**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20270103120000_short_order_numbers.sql`.
 
 ## Tables
 
@@ -265,7 +265,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `loyalty_multiplier_for` | 1 | `20260910120000_loyalty_multipliers.sql` |
 | `loyalty_next_expiry_on` | 1 | `20260909120000_loyalty_expiry.sql` |
 | `loyalty_points_reserved` | 1 | `20261019120000_loyalty_points_reservation.sql` |
-| `loyalty_safe_reason` | 1 | `20260724130000_loyalty_reason_no_order_number.sql` |
+| `loyalty_safe_reason` | 2 | `20270103120000_short_order_numbers.sql` |
 | `mark_phone_verified` | 2 | `20260827100000_comp_members_by_phone.sql` |
 | `normalize_branch_availability` | 1 | `20260820110000_branch_availability_snooze.sql` |
 | `normalize_branch_delivery_pause` | 1 | `20260820120000_branch_delivery_control.sql` |
@@ -370,7 +370,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `set_loyalty_expiry_next_run` | 1 | `20260909120000_loyalty_expiry.sql` |
 | `set_loyalty_safe_reason` | 2 | `20260724190000_loyalty_reason_history_safe.sql` |
 | `set_modifier_snooze` | 1 | `20260820140000_branch_modifier_availability.sql` |
-| `set_order_number` | 4 | `20261023120000_payment_records_retention_and_limits.sql` |
+| `set_order_number` | 5 | `20270103120000_short_order_numbers.sql` |
 | `set_order_refund_enrollment` | 3 | `20261018120000_refund_cancelled_paid_orders.sql` |
 | `set_payment_settings` | 1 | `20260709140000_payment_methods.sql` |
 | `set_pos_sync_deadline` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
@@ -388,7 +388,7 @@ A function defined by more than one migration has been redefined; the last defin
 | `stamp_payment_record_ts` | 1 | `20260712120000_tap_payments.sql` |
 | `tap_begin_payment_attempt` | 2 | `20260724180000_tap_reference_order_opaque.sql` |
 | `tap_begin_session_attempt` | 2 | `20260712170000_checkout_sessions_hardening.sql` |
-| `text_has_internal_order_number` | 1 | `20260724130000_loyalty_reason_no_order_number.sql` |
+| `text_has_internal_order_number` | 2 | `20270103120000_short_order_numbers.sql` |
 | `track_first_order_claim` | 1 | `20261227120000_first_order_discount.sql` |
 | `upsert_integration_settings` | 4 | `20260710170000_email_integration.sql` |
 | `validate_coupon` | 3 | `20261227120000_first_order_discount.sql` |
