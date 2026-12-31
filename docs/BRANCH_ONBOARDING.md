@@ -92,6 +92,7 @@ editing tools. The map needs Google Maps (`docs/MAPS.md`).
 - A branch a person closes stays closed until a person opens it. The hours then take over again.
 - To keep a branch closed that has already closed for the night, open it and close it again.
 - A branch a person opens outside its hours stays open until its next closing time.
+- Safwa alone also stops delivery at 02:30 every night and resumes it at 11:30, while pickup follows its working hours (`20270101130000`, `MIGRATIONS.md` §114).
 - A branch with no opening hours, or with all seven days marked closed, is opened and closed by hand. A new branch starts closed: save its hours, then open it once.
 
 Checklist:
