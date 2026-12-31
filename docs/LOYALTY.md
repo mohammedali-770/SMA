@@ -3,7 +3,8 @@
 **Read live 2026-12-28: `loyalty_enabled` is `false`.** An administrator switched
 the programme off in the console on 2026-12-27 at 08:35 UTC, so no customer sees
 points while it stays off, and both store pages dropped their loyalty text and
-picture that day (`OWNER_ACTIONS.md` §104 step 5). The status line and the table
+picture that day (`OWNER_ACTIONS.md` §104 step 5). Read again 2026-12-31: still `false`, and
+`discount_per_point` is now 0.05, so the rebate is 5%. The status line and the table
 in §1 below describe the programme as it was while on; re-read the setting before
 relying on either.
 
@@ -397,6 +398,22 @@ customer's "Your payment will be refunded automatically" line on a 0.00 order is
 an app string and is still wrong for that case.
 
 Suite: `supabase/tests/order_give_up_returns_test.sql`.
+
+## 3d. The first-order gift's order earns nothing — owner request 2026-12-31 (`20261231150000`, NOT APPLIED YET)
+
+An order that uses the first-order gift (a code with `coupons.first_order_only`) earns **0** points.
+The checkout shows no "You'll earn" line for it, because the figure comes from the same function.
+The customer's next pickup order earns as usual, and an order with an ordinary promo code still
+earns on what is paid.
+
+**Spending points on a gift order is not refused.** The request is about earning, and the app works
+out the points discount itself, so refusing it needs an app version. It is rare: the gift goes on a
+customer's next order by itself, before they hold points. It can happen after another gift restart.
+
+**Before switching loyalty on, the published terms must change** (§7): v2.2 says a point is worth
+0.10 SAR (0.05 since 2026-12-31 05:28 UTC), that points are added when the order is placed (they are
+added when it is completed), and nothing about the gift. Steps: `OWNER_ACTIONS.md` §118. Migration:
+`MIGRATIONS.md` §111. Suite: `supabase/tests/gift_order_earns_no_points_test.sql`.
 
 ## 4. Expiry — a fixed calendar reset (`loyalty_expiry_enabled`, default OFF)
 
