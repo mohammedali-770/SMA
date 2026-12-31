@@ -16,6 +16,10 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2026-12-31 (the gift starts again): ONE unapplied file,
+>   `20261231140000_first_order_gift_restart`** (row 163, §110). 201 repository files / 205 live
+>   history rows. It deletes the phone claims older than its restart moment. Money path
+>   untouched. No deploy. The bullet below is the earlier position.
 > - **Current position 2026-12-31 (after the Lazywait-cancel apply), read live: 200
 >   repository files / 205 live history rows / 0 unapplied.** `20261231130000` applied 05:09:20
 >   UTC (live `20261231050920`, row 162, §109). Money path unmoved. No deploy. The bullet below
@@ -2246,6 +2250,7 @@ production.
 | 160 | 20261230120000 | product_default_options | `f66999f84959` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-30, reported 04:39 UTC, SQL editor, no history row | none | none | **APPLIED by the owner in the Supabase SQL editor, on their card choice of 2026-12-29 naming it by version, after #697 merged as `0d2f438`.** Owner request 2026-12-29: choose, for each product, the options that start ticked in the app. Adds `product_modifier_groups.default_modifier_ids` (empty) and records it in the admin audit. No function redefined; money path asserted unmoved. No deploy. §107. |
 | 161 | 20261231120000 | delivery_minimum_after_discount | `26242e413de2` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 03:41:30 UTC, live `20261231034130` | none | none | **APPLIED on the owner's card choice naming it by version, after #704 merged as `974ccac`.** Owner request 2026-12-30: the delivery minimum is judged after the discount. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `389fede5…` → `45690539…` and `22e2d429…` → `300c59c2…`. No deploy. §108. |
 | 162 | 20261231130000 | pos_cancel_cancels_order | `bb1b8fbbcdc1` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:09:20 UTC, live `20261231050920` | none | none | **APPLIED on the owner's card choice naming it by version, after #706 merged as `04353d3`.** Owner request 2026-12-31: an order cancelled in Lazywait is cancelled in the app, and a paid card order is refunded. Redefines `record_pos_order_state(uuid, text, boolean)` only; eight functions asserted unmoved, the money path among them. No deploy. §109. |
+| 163 | 20261231140000 | first_order_gift_restart | `5f11cd21dc3b` | n/a | n/a | n/a | **B** | ✔ local chain | NOT APPLIED | none | none | **Written, validated, awaiting approval.** Owner decision 2026-12-31: the first-order gift starts again for everybody from 05:17:54 UTC that day, and stays once per person. Redefines `first_order_refusal(uuid)` only; adds the one-row table `first_order_gift_restart` and `restart_first_order_gift(timestamptz)`; deletes the phone claims older than the restart. Six functions asserted unmoved, the money path among them. No deploy. §110. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13683,3 +13688,42 @@ the old function (case 1). The file was applied twice.
 
 **Rollback:** re-run section 3 of `20261225120000` with `create or replace`. Cancelled orders and
 refunds stay.
+
+## 110. The first-order gift starts again — NOT APPLIED (ledger row 163)
+
+`20261231140000_first_order_gift_restart`, sha256 `5f11cd21dc3b4c40dfdcf9374e1adf6794d578fca3c69927254f8ead5dbeb6c8`,
+209 lines / 10,245 bytes. Owner decision 2026-12-31 05:17 UTC, two parts: each person takes the
+gift once only, and from now everybody has it, also those who already used it. Behaviour:
+`docs/DISCOUNTS_CAMPAIGNS.md`, *The first-order gift*. Steps: `docs/OWNER_ACTIONS.md` §117.
+
+**What it does.**
+- A one-row table, `first_order_gift_restart`, holds the moment the gift last started again
+  (`counts_from`). Closed to every client role.
+- `first_order_refusal(uuid)` counts a gift order only when it was created at or after that
+  moment. Nothing else in it changes. `md5(pg_get_functiondef)`:
+  `0f73fec329a5718c8d1c1402948fb864` (read live 2026-12-31) to `a3c836494b07b0dd2b4f5f4507770f4d`.
+- `restart_first_order_gift(timestamptz)`, service role only, moves the moment forward and
+  deletes the phone claims older than it. It refuses a moment in the future or earlier than the
+  current one.
+- The file calls it once with `2026-12-31 05:17:54+00`, the owner's message. A gift used after
+  that moment is that customer's one use.
+
+**It writes rows.** One row in the new table, and it deletes the rows of `first_order_claims`
+older than the restart. Read live 2026-12-31 05:19 UTC: 11 claims, all older; 13 gift orders by 12
+customers, 2 of them cancelled; no customer with two live gift orders. No order, coupon or profile
+is touched.
+
+**Money path untouched, asserted:** `place_order`, `compute_order_snapshot`, `validate_coupon`,
+`first_order_offer`, `track_first_order_claim` and `first_order_phone_key` are recorded before and
+compared after. No deploy and no app change.
+
+**What it does not close.** Two card payments of one customer, opened and paid at the same time,
+can both carry the gift.
+
+**Validation:** `supabase/tests/first_order_discount_test.sql`, now 14 cases, on the full local
+chain (201 files). Case 14 fails on four mutants: the old rule, claims not removed, a restart that
+moves back, and the comparison reversed (case 13). The file was applied twice.
+
+**Rollback:** `update public.first_order_gift_restart set counts_from = '-infinity'` makes every
+gift order count again. The deleted claims do not come back; the orders that carried the gift
+still refuse those customers while their accounts exist.
