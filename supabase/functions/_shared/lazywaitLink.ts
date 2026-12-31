@@ -16,12 +16,16 @@ export function linkFacts(data: unknown, ref: string): Record<string, unknown> |
     order_type: text(order.order_type),
     total: finite(order.total),
     items: Array.isArray(order.order_items)
-      ? order.order_items.map(record).map((i) => ({ id: text(i.menu_item_id), quantity: finite(i.quantity) ?? 0 }))
+      ? order.order_items
+          .map(record)
+          .map((i) => ({ id: text(i.menu_item_id), quantity: finite(i.quantity) ?? 0 }))
       : [],
     created_at: instant(order.order_date),
     number: text(order.order_number),
-    cancelled: order.is_void === true || order.is_refund === true
-      || /cancel|void|refund/i.test(text(order.order_status_id) ?? ''),
+    cancelled:
+      order.is_void === true ||
+      order.is_refund === true ||
+      /cancel|void|refund/i.test(text(order.order_status_id) ?? ''),
   };
 }
 
