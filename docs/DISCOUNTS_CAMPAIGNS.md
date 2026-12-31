@@ -896,7 +896,7 @@ Stop ends it.
 used a gift. Each customer gets it once, on the next order.
 - **Owner decision 2026-12-31: the gift starts again for everybody**, also customers who used
   it. A use before the restart moment, 2026-12-31 05:17:54 UTC, does not count; a use after it
-  is that customer's one use (`20261231140000`, `MIGRATIONS.md` §110, not applied yet;
+  is that customer's one use (`20261231140000`, `MIGRATIONS.md` §110, applied 2026-12-31 05:26:11 UTC;
   `OWNER_ACTIONS.md` §117). Another restart is one call of `restart_first_order_gift`, on the
   owner's word.
 - An order placed without the gift does not count: one from before the offer, one from app
