@@ -183,7 +183,7 @@ every other field is optional. What `buildCreateOrderPayload` sends today:
   "customer_id": "<profiles.lazywait_customer_id>",
   "customer_cell": "541234567", "country_code": "+966",
   "order_details": "<orders.notes>",
-  "source": "LWAPI" }
+  "source": "Spicy Meal App" }
 ```
 
 ### Confirmed by the contract, promoted out of the assumed gate

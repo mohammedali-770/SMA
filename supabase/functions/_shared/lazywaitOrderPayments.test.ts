@@ -164,13 +164,13 @@ describe('a card order certain to be paid', () => {
   });
 
   it('a 400 with the payment line is retried ONCE without it, and the order still reaches the POS', async () => {
-    replies.push({ status: 400, body: { message: 'Invalid order_payments' } });
+    replies.push({ status: 400, body: { message: 'source' } }, { status: 400, body: { message: 'Invalid order_payments' } });
     const res = await tick();
     expect(res.body).toMatchObject({ claimed: 1, synced: 1 });
-    expect(creates).toHaveLength(2);
-    expect(creates[0].order_payments).toBeDefined();
-    expect(creates[1].order_payments).toBeUndefined();
-    expect(creates[1].is_paid).toBe(true);
+    expect(creates).toHaveLength(3);
+    expect(creates[1].order_payments).toBeDefined();
+    expect(creates[2].order_payments).toBeUndefined();
+    expect(creates[2].is_paid).toBe(true);
     const log = recorded();
     expect(log).toHaveLength(1);
     expect((log[0].p_patch as Row).lazywait_sync_state).toBe('synced');
@@ -179,10 +179,10 @@ describe('a card order certain to be paid', () => {
     );
   });
 
-  it('a second 400 is not retried again: two POSTs at most', async () => {
-    replies.push({ status: 400, body: { message: 'bad' } }, { status: 400, body: { message: 'still bad' } });
+  it('a third 400 is not retried again: three POSTs at most', async () => {
+    replies.push({ status: 400, body: { message: 'source' } }, { status: 400, body: { message: 'bad' } }, { status: 400, body: { message: 'still bad' } });
     await tick();
-    expect(creates).toHaveLength(2);
+    expect(creates).toHaveLength(3);
     const log = recorded()[0];
     expect((log.p_patch as Row).lazywait_sync_state).toBe('blocked');
     // The log still says the payment line was dropped, and why.
@@ -197,11 +197,11 @@ describe('a card order certain to be paid', () => {
 });
 
 describe('anything not certain to be paid gets no payment line', () => {
-  it('a cash order: no line, and a 400 is not retried', async () => {
+  it('a cash order: no line, and a 400 is retried only for the source', async () => {
     db.rpcs.claim_lazywait_sync_batch = () => [order({ payment_method: 'cash', payment_status: 'pending' })];
-    replies.push({ status: 400, body: { message: 'bad' } });
+    replies.push({ status: 400, body: { message: 'source' } }, { status: 400, body: { message: 'bad' } });
     await tick();
-    expect(creates).toHaveLength(1);
+    expect(creates).toHaveLength(2);
     expect(creates[0].order_payments).toBeUndefined();
     expect(creates[0].is_paid).toBeUndefined();
     expect((recorded()[0].p_response as Row).order_payments).toBeNull();
@@ -269,12 +269,12 @@ describe('the delivery point on the ticket', () => {
 
   it('is dropped on a 400 and the order still reaches the kitchen', async () => {
     db.rpcs.claim_lazywait_sync_batch = () => [delivery()];
-    replies = [{ status: 400, body: { message: 'unknown field location' } }, OK];
+    replies = [{ status: 400, body: { message: 'source' } }, { status: 400, body: { message: 'unknown field location' } }, OK];
     const res = await tick();
     expect(res.body).toMatchObject({ synced: 1 });
-    expect(creates).toHaveLength(2);
-    expect('location' in creates[1] || 'metadata' in creates[1]).toBe(false);
-    expect(creates[1].delivery_address).toBe('Home');
+    expect(creates).toHaveLength(3);
+    expect('location' in creates[2] || 'metadata' in creates[2]).toBe(false);
+    expect(creates[2].delivery_address).toBe('Home');
     expect(((recorded().at(-1) as Row).p_response as Row).location).toBe('dropped_after_400');
   });
 
@@ -285,12 +285,36 @@ describe('the delivery point on the ticket', () => {
     expect(creates).toHaveLength(1);
   });
 
-  it('a paid delivery refused twice drops the point, then the payment line', async () => {
+  it('a paid delivery refused three times drops the name, the point, then the payment line', async () => {
     db.rpcs.claim_lazywait_sync_batch = () => [delivery({ payment_method: 'online', payment_status: 'paid' })];
-    replies = [{ status: 400, body: { message: 'a' } }, { status: 400, body: { message: 'b' } }, OK];
+    replies = [{ status: 400, body: { message: 'source' } }, { status: 400, body: { message: 'a' } }, { status: 400, body: { message: 'b' } }, OK];
     await tick();
-    expect(creates).toHaveLength(3);
-    expect('order_payments' in creates[1]).toBe(true);
-    expect('order_payments' in creates[2]).toBe(false);
+    expect(creates).toHaveLength(4);
+    expect('order_payments' in creates[2]).toBe(true);
+    expect('order_payments' in creates[3]).toBe(false);
+  });
+});
+
+describe('the name the order is reported under', () => {
+  it('is our own, sent once, and logged', async () => {
+    await tick();
+    expect(creates).toHaveLength(1);
+    expect(creates[0].source).toBe('Spicy Meal App');
+    expect((recorded()[0].p_response as Row).source).toBe('sent');
+  });
+
+  it('goes back to LWAPI on a 400, and nothing else on the ticket is lost', async () => {
+    replies.push({ status: 400, body: { message: 'Invalid source' } });
+    const res = await tick();
+    expect(res.body).toMatchObject({ claimed: 1, synced: 1 });
+    expect(creates).toHaveLength(2);
+    expect(creates[1]).toEqual({ ...creates[0], source: 'LWAPI' });
+    expect((recorded()[0].p_response as Row).source).toBe('fallback_after_400');
+  });
+
+  it('is not re-sent on a 500, where a ticket may exist', async () => {
+    replies.push({ status: 500, body: { message: 'boom' } });
+    await tick();
+    expect(creates).toHaveLength(1);
   });
 });
