@@ -8546,8 +8546,10 @@ discount, out of the points? Rules: `LOYALTY.md` §3d and §3e.
 Your question, 2026-12-31: the app is live, so what protects it from an accidental change? You chose
 to build the database lock first. What it refuses and what it does not: `MIGRATIONS.md` §113.
 
-1. ☐ **Merge the pull request.** This changes nothing in the live database.
-2. ☐ **Apply `20270101120000_live_data_safety_lock`**, by version, while the branches are closed.
+1. ☑ **Merge the pull request:** #713, done 2026-12-31.
+2. ☑ **Apply `20270101120000_live_data_safety_lock`:** done 2027-01-01 by you in the Supabase SQL
+   editor, and checked after it (`MIGRATIONS.md` §113). On your card choice the missing history row was
+   added the same morning.
 3. **Afterwards**, a refused command says `SAFETY LOCK: refused to ...`. If it was intended, run
    `select public.safety_unlock('why');` first, in the same run.
 
@@ -8605,3 +8607,17 @@ Rules: `LAZYWAIT.md`, *Create Order payload*, and `MIGRATIONS.md` §115.
    Lazywait's first event for it. When nothing fits exactly, staff keep today's warning and link it by hand.
 7. ☐ Optional, faster: **deploy `lazywait-webhook`** on your word, then add a new Orders webhook in Lazywait that
    includes `order.created`.
+
+## 123. Show closed branches, marked closed (2026-12-31)
+
+A customer wrote on launch day that changing the branch does not work. The change itself works; what
+the app did was hide every branch outside its working hours. This shows them, greyed, with "مغلق", and
+they still cannot be chosen. Rules: `MIGRATIONS.md` §117.
+
+1. ☐ **Merge the pull request.** This changes nothing in the app.
+2. ☐ **Apply `20270102120000_show_closed_branches`**, by version. It reaches every phone the next time the
+   app reads the branches, with no store release.
+3. ☐ **Check on a phone** before 17:00: Order type, Pickup. Tarout is in the list, marked closed, and
+   "###" is not.
+
+**From then on, giving a branch its location makes customers see it**, also while it is closed.
