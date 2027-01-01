@@ -8605,3 +8605,17 @@ Rules: `LAZYWAIT.md`, *Create Order payload*, and `MIGRATIONS.md` §115.
    Lazywait's first event for it. When nothing fits exactly, staff keep today's warning and link it by hand.
 7. ☐ Optional, faster: **deploy `lazywait-webhook`** on your word, then add a new Orders webhook in Lazywait that
    includes `order.created`.
+
+## 123. Show closed branches, marked closed (2026-12-31)
+
+A customer wrote on launch day that changing the branch does not work. The change itself works; what
+the app did was hide every branch outside its working hours. This shows them, greyed, with "مغلق", and
+they still cannot be chosen. Rules: `MIGRATIONS.md` §117.
+
+1. ☐ **Merge the pull request.** This changes nothing in the app.
+2. ☐ **Apply `20270102120000_show_closed_branches`**, by version. It reaches every phone the next time the
+   app reads the branches, with no store release.
+3. ☐ **Check on a phone** before 17:00: Order type, Pickup. Tarout is in the list, marked closed, and
+   "###" is not.
+
+**From then on, giving a branch its location makes customers see it**, also while it is closed.

@@ -12,7 +12,7 @@ Tables, functions, policies and triggers **as declared by the migrations in this
 
 > This is a source-derived index, not a live schema dump. It is built by reading migration text, so it shows what the repository declares. For what Production actually holds — including migration-history rows that have no file here — see the dated read-only snapshot in [`../OWNER_ACTIONS.md`](../OWNER_ACTIONS.md) and [`../MIGRATION_RECONCILIATION_20260812.md`](../MIGRATION_RECONCILIATION_20260812.md). Never reconcile the two by applying anything.
 
-Migration files in the repository: **207**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20270104120000_link_lost_pos_orders.sql`.
+Migration files in the repository: **208**. Earliest `20260707120000_extensions_enums_helpers.sql`, latest `20270104120000_link_lost_pos_orders.sql`.
 
 ## Tables
 
@@ -41,7 +41,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `branch_schedule_state` | `20261219120000_branch_hours_open_close.sql` | 0 | **none declared** |
 | `branch_variant_availability` | `20260923120000_branch_variant_availability.sql` | 0 | 2 |
 | `branch_working_hours` | `20260820120000_branch_delivery_control.sql` | 0 | 1 |
-| `branches` | `20260707120200_catalog.sql` | 3 | 3 |
+| `branches` | `20260707120200_catalog.sql` | 3 | 4 |
 | `campaign_redemptions` | `20260728120000_discounts_campaigns.sql` | 0 | 1 |
 | `campaigns` | `20260728120000_discounts_campaigns.sql` | 0 | 5 |
 | `categories` | `20260707120200_catalog.sql` | 1 | 3 |
