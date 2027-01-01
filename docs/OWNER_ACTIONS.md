@@ -8617,10 +8617,11 @@ A customer wrote on launch day that changing the branch does not work. The chang
 the app did was hide every branch outside its working hours. This shows them, greyed, with "مغلق", and
 they still cannot be chosen. Rules: `MIGRATIONS.md` §117.
 
-1. ☐ **Merge the pull request.** This changes nothing in the app.
-2. ☐ **Apply `20270102120000_show_closed_branches`**, by version. It reaches every phone the next time the
+1. ☑ **Merge the pull request:** #715, done 2027-01-01.
+2. ☑ **Apply `20270102120000_show_closed_branches`:** done 2027-01-01 by you in the Supabase SQL editor,
+   and checked after it (`MIGRATIONS.md` §117). It reaches every phone the next time the
    app reads the branches, with no store release.
-3. ☐ **Check on a phone** before 17:00: Order type, Pickup. Tarout is in the list, marked closed, and
+3. ☐ **Check on a phone** between 12:00 and 17:00: Order type, Pickup. Tarout is in the list, marked closed, and
    "###" is not.
 
 **From then on, giving a branch its location makes customers see it**, also while it is closed.
