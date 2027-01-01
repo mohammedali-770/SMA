@@ -406,8 +406,15 @@ instead of the live config row.) Field-by-field state:
   "customer_name": "<profile.full_name|Guest>",
   "customer_id": "<profiles.lazywait_customer_id>",
   "customer_cell": "541234567", "country_code": "+966",
-  "order_details": "<orders.notes>", "source": "LWAPI" }
+  "order_details": "<orders.notes>", "source": "Spicy Meal App" }
 ```
+- **`source` is the name Lazywait's reports group the order under. Built 2026-12-31, not live until
+  `lazywait-sync` is deployed (`OWNER_ACTIONS.md` §121); until then it is `LWAPI`.** Lazywait asked
+  the owner for this. `LWAPI` is every caller of their API: on 2026-12-31 their report counted 286
+  settled `LWAPI` orders when this app had sent 207, so the two could not be told apart. Not
+  documented: whether any text is accepted. A 400 means no ticket exists, so the worker sends the
+  order once more as `LWAPI` and logs `source: fallback_after_400`; otherwise the log says `sent`.
+  The ERP reads the same text, so its change goes live first.
 - `order_details` carries the delivery address line (delivery only) and the
   customer's own kitchen note. **Since 2026-11-24 the customer's note is itself
   labelled** (F-X10-001), so it cannot pass for a system line:

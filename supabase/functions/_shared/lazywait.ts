@@ -42,7 +42,14 @@ export interface LazywaitConfig {
  */
 export const DEFAULT_BASE_URL = 'https://apiv2.lazywait.com/v1';
 export const MAX_SYNC_ATTEMPTS = 8;
-export const SOURCE = 'LWAPI';
+/**
+ * The order's `source`: the name Lazywait's sales reports group it under. `LWAPI`
+ * is every caller of their API, their own app included, so our orders could not
+ * be told apart. Our ERP reads this exact text too (`lwstore.js`, `dtrules.js`).
+ */
+export const SOURCE = 'Spicy Meal App';
+/** Sent once instead, if the POS answers 400 to an order carrying `SOURCE`. */
+export const FALLBACK_SOURCE = 'LWAPI';
 
 // ---------------------------------------------------------------------------
 // Customer-confirmation lifecycle: retry budget + fixed schedule

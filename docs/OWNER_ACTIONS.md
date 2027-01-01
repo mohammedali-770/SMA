@@ -8571,6 +8571,23 @@ does: `MIGRATIONS.md` §114.
 3. **To take a delivery order later than that on one night**, resume delivery for Safwa in the console
    after 02:35.
 
+## 121. The app's own name in Lazywait's reports (2026-12-31)
+
+Your request, 2026-12-31, after Lazywait called you: app orders should stand out in Lazywait's
+reports, under the source name `Spicy Meal App`. Today they come as `LWAPI`, mixed with the orders of
+Lazywait's own app. Rules: `LAZYWAIT.md`, *Create Order payload*.
+
+1. ☐ **Merge and put live the ERP change first.** The ERP knows our orders by `LWAPI`. Without it, app
+   deliveries would leave the "LazyWait app" class in Delivery drivers.
+2. ☐ **Merge the pull request** that adds this section. It changes nothing live.
+3. ☐ **Deploy `lazywait-sync`,** on your word, while the branches are closed. No app version is needed.
+4. ☐ **One pickup and one delivery test order** go straight to Lazywait's test branch `###` after the
+   deploy, and must show `Spicy Meal App` as their source. They do not prove that a till prints the
+   order or that the drivers' app shows it, so watch the first real orders of the day.
+5. **If anything is wrong,** `lazywait-sync` goes back to the version before it.
+
+Orders sent before the change keep `LWAPI`. A report that spans the change shows both names.
+
 ## 123. Show closed branches, marked closed (2026-12-31)
 
 A customer wrote on launch day that changing the branch does not work. The change itself works; what

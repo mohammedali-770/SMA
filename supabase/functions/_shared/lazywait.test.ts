@@ -15,7 +15,7 @@ import {
 const items = [{ menuItemId: 'ITEM_1', name: 'Burger', quantity: 2, unitPrice: 25 }];
 
 describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08-24)', () => {
-  it('builds the confirmed pickup payload with server-trusted fields + source LWAPI', () => {
+  it('builds the confirmed pickup payload with server-trusted fields + our own source name', () => {
     const r = buildCreateOrderPayload({ clientId: 'C', branchId: 'B', orderType: 'pickup', customerName: 'Ahmed', items });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -24,7 +24,7 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
       order_items: [{
         menu_item_id: 'ITEM_1', name: 'Burger', names: { en: 'Burger' }, quantity: 2, price: 25,
       }],
-      customer_name: 'Ahmed', source: 'LWAPI',
+      customer_name: 'Ahmed', source: 'Spicy Meal App',
     });
     // Nothing the contract does not carry, and no totals (see the Q9 note).
     expect(JSON.stringify(r.payload))
@@ -69,7 +69,7 @@ describe('buildCreateOrderPayload — confirmed contract (owner-supplied 2026-08
         }],
       }],
       customer_name: 'Ahmed',
-      source: 'LWAPI',
+      source: 'Spicy Meal App',
       order_details: 'ملاحظة العميل / CUSTOMER NOTE: Ring the bell twice',
       customer_id: 'CRM_42',
       customer_cell: '541234567',
