@@ -7,6 +7,8 @@
 --   4. Our own number decides, both ways.
 --   5. Events are noted only while an order waits, never for a reference we hold.
 --   6. An unreadable reference is tried three times, and does not block for ever.
+--   7. A last try still on its way counts as unread; if it never answers, the match is read again.
+--   8. Two waiting orders never share a reference, and look-alikes of ours link nothing.
 -- ============================================================================
 begin;
 create temp table t_ids (k text primary key, id uuid);
@@ -32,6 +34,13 @@ begin
   insert into t_ids values (p_key, v_id);
   set local session_replication_role = origin;
   return v_id;
+end $$;
+
+create function pg_temp.phone(p_key text, p_phone text) returns void language plpgsql as $$
+begin
+  set local session_replication_role = replica;
+  update public.orders set customer_phone = p_phone where id = (select id from t_ids where k = p_key);
+  set local session_replication_role = origin;
 end $$;
 
 create function pg_temp.facts(p_patch jsonb default '{}') returns jsonb language sql as $$
@@ -108,6 +117,7 @@ begin
   perform pg_temp.eq('CASE 3b', pg_temp.look('two', v_ref || '4', '{"number":"#147"}'), 'ambiguous');
   perform pg_temp.eq('CASE 3c', pg_temp.state('two'), 'confirmation_required|-|-');
   -- The stranger is read last: the earlier match links with ITS OWN number.
+  perform pg_temp.phone('two', '+966500000003');
   perform pg_temp.mk('three');
   insert into public.pos_link_checks (order_id, ref)
     select id, v_ref || n from t_ids, generate_series(5, 6) n where k = 'three';
@@ -135,6 +145,33 @@ begin
   perform pg_temp.eq('CASE 6a', (select string_agg(ref, ',') from public.claim_pos_link_checks()), v_ref || '7');
   perform pg_temp.eq('CASE 6b', (select count(*)::text from public.claim_pos_link_checks()), '0');
   perform pg_temp.eq('CASE 6c', pg_temp.look('six', v_ref || '7'), 'linked');
+
+  -- CASE 7: both on their third try. The first answer waits for the second.
+  perform pg_temp.mk('seven');
+  insert into public.pos_link_checks (order_id, ref, tries, tried_at)
+    select id, v_ref || n, 3, now() from t_ids, generate_series(10, 11) n where k = 'seven';
+  perform pg_temp.eq('CASE 7a', pg_temp.look('seven', v_ref || '10'), 'match');
+  perform pg_temp.eq('CASE 7b', (select count(*)::text from public.pos_link_checks_due()), '0');
+  -- The second never answered: the match is read again, and decides.
+  update public.pos_link_checks set tried_at = now() - interval '61 seconds' where ref in (v_ref || '10', v_ref || '11');
+  perform pg_temp.eq('CASE 7c', (select string_agg(ref, ',') from public.claim_pos_link_checks()), v_ref || '10');
+  perform pg_temp.eq('CASE 7d', pg_temp.look('seven', v_ref || '10'), 'linked');
+
+  -- CASE 8: a cached match that another order took meanwhile is not used again.
+  perform pg_temp.mk('eight');
+  perform pg_temp.mk('nine');
+  insert into public.pos_link_checks (order_id, ref)
+    select id, v_ref || n from t_ids, generate_series(12, 13) n where k in ('eight', 'nine');
+  perform pg_temp.eq('CASE 8a', pg_temp.look('eight', v_ref || '12'), 'match');
+  perform pg_temp.eq('CASE 8b', pg_temp.look('nine', v_ref || '12', '{"app_order_number":"SM-nine"}'), 'linked');
+  perform pg_temp.eq('CASE 8c', pg_temp.look('eight', v_ref || '13', '{"cancelled":true}'), 'other');
+  perform pg_temp.eq('CASE 8d', pg_temp.state('eight'), 'confirmation_required|-|-');
+  -- Two of ours look the same: one ticket is nobody's until one of them is settled.
+  perform pg_temp.mk('ten', 'syncing');
+  insert into public.pos_link_checks (order_id, ref) select id, v_ref || '14' from t_ids where k = 'eight';
+  perform pg_temp.eq('CASE 8e', pg_temp.look('eight', v_ref || '14'), 'ambiguous');
+  perform pg_temp.phone('ten', '+966500000004');
+  perform pg_temp.eq('CASE 8f', pg_temp.look('eight', v_ref || '14'), 'linked');
   raise notice 'link_lost_pos_orders: all cases passed';
 end $$;
 rollback;

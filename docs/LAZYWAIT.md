@@ -1473,6 +1473,8 @@ drives the real handlers and finds no POS request on any confirmation, and
 3. The database compares and links. **Our own number in `metadata` decides when the ticket carries one.**
    Otherwise phone, type, total (within 0.05: the till rounds again), items with quantities and the time (1 minute before to 10 minutes after we
    sent it) must all agree, and only one order may fit once every noted reference is read.
+   A read still on its way counts as unread for a minute after it started. A ticket another order of ours took
+   meanwhile no longer counts, and two waiting orders of ours that look the same link nothing.
 4. The number, the confirmation message, the status and the payment then follow as for any order.
 
 No order is ever sent from here. No match, or two: nothing is linked and the staff warning stays. It depends

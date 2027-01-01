@@ -17,15 +17,17 @@
 -- one: equal links, different never does. Without it ALL of: phone, order type,
 -- total (within 0.05), items with their quantities, created from 1 minute before to 10 minutes
 -- after we sent it, not cancelled, and a reference no other order holds. Exactly
--- one such order, with no reference left unread. Two or none: nothing is linked,
--- and the existing "awaiting POS verification" warning stays for staff.
+-- one such order, with no reference left unread, and no second waiting order of
+-- ours that looks the same. Otherwise nothing is linked, and the existing
+-- "awaiting POS verification" warning stays for staff.
 --
 -- IT NEVER SENDS AN ORDER, and never touches one that already has a reference.
 --
 -- WHAT THIS FILE CHANGES
 --   1. NEW public.pos_link_checks: one row per waiting order and reference. No
 --      customer data. Closed to client roles.
---   2. NEW pos_orders_awaiting_link(), claim_pos_link_checks(int),
+--   2. NEW pos_orders_awaiting_link(), pos_link_check_open(),
+--      pos_link_checks_due(), claim_pos_link_checks(int),
 --      record_pos_link_check(uuid, text, jsonb).
 --   3. request_pos_payment_check(text): a reference that is not ours is noted while
 --      an order waits. Its answer and everything else are as before.
@@ -36,7 +38,7 @@
 --
 -- ROLLBACK (linked orders stay linked): re-run request_pos_payment_check from
 -- 20261225120000 and run_pos_payment_sync_if_due from 20261220120000 with
--- "create or replace", then drop the three functions and the table.
+-- "create or replace", then drop the five new functions and the table.
 --
 -- Apply by version, never as "the outstanding migrations" (CLAUDE.md section 8).
 
@@ -95,6 +97,36 @@ $$;
 comment on function public.pos_orders_awaiting_link() is
   'Orders sent to the POS in the last hour with no reference back. service_role only.';
 
+create function public.pos_link_check_open(p public.pos_link_checks)
+returns boolean
+language sql stable set search_path = public
+as $$
+  -- Not answered yet: tries are left, or the last one may still be on its way.
+  select p.result is null and (p.tries < 3 or p.tried_at > now() - interval '1 minute')
+$$;
+comment on function public.pos_link_check_open(public.pos_link_checks) is
+  'Whether a noted reference can still turn out to be the order. service_role only.';
+
+create function public.pos_link_checks_due()
+returns table (order_id uuid, ref text, lazywait_branch_id text, tries smallint, seen_at timestamptz)
+language sql stable security definer set search_path = public
+as $$
+  select c.order_id, c.ref, w.lazywait_branch_id, c.tries, c.seen_at
+    from public.pos_link_checks c
+    join public.pos_orders_awaiting_link() w on w.order_id = c.order_id
+   where w.sync_state = 'confirmation_required'
+     and (c.tried_at is null or c.tried_at < now() - interval '20 seconds')
+     and ((c.result is null and c.tries < 3)
+          -- A match that waited for the others is read again once they are settled:
+          -- a last try that failed answers nobody, so nothing else would decide.
+          or (c.result = 'match' and c.tries < 6
+              and not exists (select 1 from public.pos_link_checks x
+                               where x.order_id = c.order_id and x.ref <> c.ref
+                                 and (x.result = 'match' or public.pos_link_check_open(x)))))
+$$;
+comment on function public.pos_link_checks_due() is
+  'References to read now for orders waiting for their number. service_role only.';
+
 create function public.claim_pos_link_checks(p_limit integer default 8)
 returns table (order_id uuid, ref text, lazywait_branch_id text)
 language plpgsql security definer set search_path = public
@@ -104,13 +136,9 @@ begin
   perform pg_advisory_xact_lock(hashtext('claim_pos_link_checks'));
   return query
   with due as (
-    select c.order_id, c.ref, w.lazywait_branch_id
-      from public.pos_link_checks c
-      join public.pos_orders_awaiting_link() w on w.order_id = c.order_id
-     where w.sync_state = 'confirmation_required'
-       and c.result is null and c.tries < 3
-       and (c.tried_at is null or c.tried_at < now() - interval '20 seconds')
-     order by c.tries, c.seen_at
+    select d.order_id, d.ref, d.lazywait_branch_id
+      from public.pos_link_checks_due() d
+     order by d.tries, d.seen_at
      limit least(greatest(coalesce(p_limit, 8), 1), 15)
   ), taken as (
     update public.pos_link_checks c set tries = c.tries + 1, tried_at = clock_timestamp()
@@ -137,6 +165,8 @@ declare
   v_exact  boolean := false;
   v_n      integer;
 begin
+  -- One at a time: two waiting orders must not take the same reference.
+  perform pg_advisory_xact_lock(hashtext('record_pos_link_check'));
   select * into v_o from public.orders where id = p_order_id for update;
   if v_o.id is null
      or not exists (select 1 from public.pos_orders_awaiting_link() w
@@ -183,13 +213,25 @@ begin
   -- second look-alike is seen before anything is linked.
   if not (v_ok and v_exact) then
     if exists (select 1 from public.pos_link_checks c
-                where c.order_id = p_order_id and c.result is null and c.tries < 3) then
+                where c.order_id = p_order_id and public.pos_link_check_open(c)) then
       return case when v_ok then 'match' else 'other' end;
     end if;
+    -- An earlier match may have become another order's reference since.
+    update public.pos_link_checks c set result = 'other', number = null
+     where c.order_id = p_order_id and c.result = 'match'
+       and exists (select 1 from public.orders x where x.lazywait_ref = c.ref);
     select count(*) into v_n from public.pos_link_checks c
      where c.order_id = p_order_id and c.result = 'match';
     if v_n = 0 then return 'other'; end if;
     if v_n > 1 then return 'ambiguous'; end if;
+    -- Two orders of ours that look the same and both wait: it could be either's.
+    if exists (select 1 from public.pos_orders_awaiting_link() w join public.orders x on x.id = w.order_id
+                where x.id <> p_order_id and x.order_type = v_o.order_type
+                  and abs(x.total - v_o.total) <= 0.05
+                  and right(regexp_replace(x.customer_phone, '\D', '', 'g'), 9)
+                      = right(regexp_replace(v_o.customer_phone, '\D', '', 'g'), 9)) then
+      return 'ambiguous';
+    end if;
     select c.ref, c.number into p_ref, v_app_no from public.pos_link_checks c
      where c.order_id = p_order_id and c.result = 'match';
   else
@@ -268,10 +310,7 @@ declare
   v_request_id     bigint;
 begin
   if not exists (select 1 from public.pos_payment_checks_due())
-     and not exists (
-       select 1 from public.pos_link_checks c
-         join public.pos_orders_awaiting_link() w on w.order_id = c.order_id
-        where w.sync_state = 'confirmation_required' and c.result is null and c.tries < 3) then
+     and not exists (select 1 from public.pos_link_checks_due()) then
     return false;
   end if;
 
@@ -306,9 +345,13 @@ $$;
 -- 5. Grants, and the outcome checked
 -- ---------------------------------------------------------------------------
 revoke all on function public.pos_orders_awaiting_link() from public, anon, authenticated;
+revoke all on function public.pos_link_check_open(public.pos_link_checks) from public, anon, authenticated;
+revoke all on function public.pos_link_checks_due() from public, anon, authenticated;
 revoke all on function public.claim_pos_link_checks(integer) from public, anon, authenticated;
 revoke all on function public.record_pos_link_check(uuid, text, jsonb) from public, anon, authenticated;
 grant execute on function public.pos_orders_awaiting_link() to service_role;
+grant execute on function public.pos_link_check_open(public.pos_link_checks) to service_role;
+grant execute on function public.pos_link_checks_due() to service_role;
 grant execute on function public.claim_pos_link_checks(integer) to service_role;
 grant execute on function public.record_pos_link_check(uuid, text, jsonb) to service_role;
 
@@ -323,6 +366,8 @@ begin
       raise exception 'VERIFY: % can reach pos_link_checks', v_role;
     end if;
     foreach v_sig in array array['public.pos_orders_awaiting_link()',
+                                 'public.pos_link_check_open(public.pos_link_checks)',
+                                 'public.pos_link_checks_due()',
                                  'public.claim_pos_link_checks(integer)',
                                  'public.record_pos_link_check(uuid,text,jsonb)',
                                  'public.request_pos_payment_check(text)',
@@ -339,7 +384,7 @@ begin
   if public.record_pos_link_check(gen_random_uuid(), 'no-such-ref', '{}') is distinct from 'not_waiting' then
     raise exception 'VERIFY: an unknown order was accepted';
   end if;
-  perform * from public.pos_orders_awaiting_link();
+  perform * from public.pos_link_checks_due();
   for r in
     select pre.key as sig, pre.value as h, md5(pg_get_functiondef(p.oid)) as now_h
       from jsonb_each_text(current_setting('sma_20270104120000.preimage')::jsonb) pre

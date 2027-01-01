@@ -327,6 +327,8 @@ A function defined by more than one migration has been redefined; the last defin
 | `place_order` | 21 | `20261209120000_card_coupon_reservation.sql` |
 | `point_in_active_delivery_zone` | 1 | `20260710120000_delivery_zones.sql` |
 | `pos_confirmation_channel_active` | 1 | `20260724120000_order_confirmation_state_machine.sql` |
+| `pos_link_check_open` | 1 | `20270104120000_link_lost_pos_orders.sql` |
+| `pos_link_checks_due` | 1 | `20270104120000_link_lost_pos_orders.sql` |
 | `pos_next_attempt_at` | 1 | `20260721120000_lazywait_confirmation_lifecycle.sql` |
 | `pos_orders_awaiting_link` | 1 | `20270104120000_link_lost_pos_orders.sql` |
 | `pos_payment_checks_due` | 2 | `20261225120000_pos_order_status.sql` |

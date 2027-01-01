@@ -2260,7 +2260,7 @@ production.
 | 166 | 20270101120000 | live_data_safety_lock | `505e3e260554` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: one wrong command must not delete the live data. Refuses `DROP`, `TRUNCATE` and mass `DELETE` unless the transaction unlocks first. Money path untouched (asserted). No deploy. §113. |
 | 167 | 20270101130000 | safwa_delivery_night_cutoff | `f2de960b4004` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED at merge; approved by the owner on a card, by version, 2026-12-31 20:44 UTC.** Safwa takes its last delivery order at 02:30 every night; pickup goes on until 03:00. One function and one cron job. Money path untouched (asserted). No deploy. §114. |
 | 168 | 20270103120000 | short_order_numbers | `cc0718d5439f` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: a new order is numbered `SM-424` instead of `SM-2027-000424`. Existing orders keep their numbers. Money path untouched (asserted). No deploy. §115. |
-| 169 | 20270104120000 | link_lost_pos_orders | `9dd52c65acc3` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: an order whose POS answer was lost finds its own Lazywait number. Money path untouched (asserted). A `lazywait-payment-sync` deploy follows it. §116. |
+| 169 | 20270104120000 | link_lost_pos_orders | `af1031638ef4` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: an order whose POS answer was lost finds its own Lazywait number. Money path untouched (asserted). A `lazywait-payment-sync` deploy follows it. §116. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13917,11 +13917,11 @@ suites that pinned the old format, updated to the new one.
 
 ## 116. An order whose POS answer was lost finds its number — NOT APPLIED (ledger row 169)
 
-`20270104120000_link_lost_pos_orders`, sha256 `9dd52c65acc3927a52069fe006d2b3ca0e2e84fbd4d06686dc0022e9f2b4a35d`,
-350 lines / 16,715 bytes. Rules: `docs/LAZYWAIT.md`, *Linking an order whose answer was lost*. Steps:
+`20270104120000_link_lost_pos_orders`, sha256 `af1031638ef45d85a36407146d87a23742de733ea5a5091c1c869a2a24849fcc`,
+395 lines / 19,501 bytes. Rules: `docs/LAZYWAIT.md`, *Linking an order whose answer was lost*. Steps:
 `docs/OWNER_ACTIONS.md` §122.
 
-**What it adds:** the closed table `pos_link_checks` (references only, no customer data) and three
+**What it adds:** the closed table `pos_link_checks` (references only, no customer data) and five
 `service_role` functions. **What it redefines:** `request_pos_payment_check` (notes a reference that is not
 ours while an order waits) and `run_pos_payment_sync_if_due` (also starts for an unread reference). Five
 functions are asserted unmoved, the money path and `record_lazywait_sync` among them.
@@ -13931,6 +13931,9 @@ function deployed first would only log a failed claim and carry on.
 
 **Validation:** `supabase/tests/link_lost_pos_orders_test.sql` on the local chain, 14 single differences
 each refused among its cases. **On real data, read only, 2026-12-31:** 10 of our orders were read back from
-Lazywait and compared, with these rules, against every order in the app: 10 right links, 0 wrong. **It drops nothing**, so it needs no `safety_unlock` (§113).
+Lazywait and compared, with these rules, against every order in the app: 10 right links, 0 wrong. Two
+refusals were added after that reading, from the review of #717: a last read still on its way counts as unread,
+and a reference another order took, or a second waiting order of ours that looks the same, links nothing.
+**It drops nothing**, so it needs no `safety_unlock` (§113).
 
 **Rollback:** in the file's header.
