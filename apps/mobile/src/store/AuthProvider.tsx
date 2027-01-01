@@ -1,6 +1,6 @@
 /**
- * Auth/session state, backed by Supabase Auth (GoTrue) with the RN AsyncStorage
- * session store configured in lib/supabase.ts. Mirrors the web app's model:
+ * Auth/session state, backed by Supabase Auth (GoTrue) with the device
+ * keystore session store configured in lib/supabase.ts. Mirrors the web app's model:
  * GoTrue is the authentication source; `profiles.role` is the authorization
  * source. The customer app expects role === 'customer' but does not gate on it
  * (staff simply have no admin UI here).
@@ -24,6 +24,8 @@ export interface AuthValue {
   status: AuthStatus;
   userId: string | null;
   profile: UserProfile | null;
+  /** False only after a launch without a connection, until the session refreshes. */
+  sessionReady: boolean;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -35,6 +37,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('loading');
   const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [sessionReady, setSessionReady] = useState(false);
   const mounted = useRef(true);
 
   // Source of truth for the cached profile; `profile` state mirrors it for
@@ -96,16 +99,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     mounted.current = true;
 
-    // Initial session check (reads the persisted AsyncStorage session).
+    // Initial session check (reads the session kept in the device keystore).
     (async () => {
       try {
-        const session = await auth.getSession();
+        const session = await auth.startSession();
         if (!mounted.current) return;
-        if (session?.user?.id) {
-          setUserId(session.user.id);
-          dispatch({ type: 'auth_user', userId: session.user.id });
-          await loadProfile();
-          if (mounted.current) setStatus('signed_in');
+        if (session) {
+          setUserId(session.userId);
+          // Only ever raised here: an auth event may already have confirmed it.
+          if (session.ready) setSessionReady(true);
+          dispatch({ type: 'auth_user', userId: session.userId });
+          // Without a connection the profile cannot load yet; do not hold the app.
+          if (session.ready) await loadProfile();
+          else void loadProfile();
+          if (mounted.current && cacheRef.current.userId === session.userId) setStatus('signed_in');
         } else {
           setStatus('signed_out');
         }
@@ -123,6 +130,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: sub } = auth.onChange((uid) => {
       if (!mounted.current) return;
       setUserId(uid);
+      setSessionReady(!!uid);
       if (uid) {
         setStatus('signed_in');
         // Refetch only when the user actually changed or nothing is cached.
@@ -158,12 +166,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearRetry();
     dispatch({ type: 'signed_out' });
     setUserId(null);
+    setSessionReady(false);
     setStatus('signed_out');
   }, [clearRetry, dispatch]);
 
   const value = useMemo<AuthValue>(
-    () => ({ status, userId, profile, refreshProfile: loadProfile, signOut }),
-    [status, userId, profile, loadProfile, signOut],
+    () => ({ status, userId, profile, sessionReady, refreshProfile: loadProfile, signOut }),
+    [status, userId, profile, sessionReady, loadProfile, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

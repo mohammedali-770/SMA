@@ -476,6 +476,36 @@ re-login. The one exception is adoption — if the keystore refuses *there*, the
 existing session is returned and left in place, because deleting a working
 session in order to protect it helps nobody, and the next launch retries.
 
+**Amended 2027-01-01 (owner request: the app must not sign anybody out by
+itself).** Nothing above about WHERE the session lives changed. What could lose a
+good session did, and each case is a test:
+
+- **Reads and writes take turns.** supabase-js reads the session for every
+  request, also while a refresh writes the next one. Such a read could find an
+  entry missing and delete the session just written.
+- **The new session goes to a second set of entries** (`<key>.b.0`, …) and the
+  manifest names the set (`s`). Before, entries were overwritten in place, so an
+  app killed during a write was left with a mix of two sessions, and the
+  "manifest is written last" promise above did not hold.
+- **An entry the keystore fails to read is read again** (after 50 and 200 ms) and
+  never deletes the session. Only an entry that is really absent does.
+- **Only Auth can end a session** (`refreshGuardFetch.ts`). supabase-js deletes
+  it on any failed refresh that is not a network error or a 5xx, so a 429 or a
+  gateway's HTML page (seen 2026-12-31) signed the customer out. Those now count
+  as "try again". A revoked, banned or deleted account is still signed out.
+- **Opening the app without a connection keeps the customer signed in**
+  (`startSession.ts`); the app used to show the guest screens until the refresh
+  succeeded.
+- **The storage name is fixed** (`AUTH_SESSION_STORAGE_KEY`). It used to be
+  derived from the Supabase address, so a custom domain or a changed library
+  default would have signed everybody out at the next app update. Never change
+  it, nor the entry names of the first set, the keychain options or the adoption
+  path: `staySignedIn.test.ts` holds them, and runs the real supabase-js client.
+
+A version older than this one cannot read the second set, so going BACK to an
+older version signs the customer out. Stores do not do that; rolling back an app
+update (`OTA_UPDATES.md`) past this change would.
+
 **Visible consequence, so it is not later filed as a bug:** restoring a phone
 from a backup signs the customer out. That is correct for a credential.
 

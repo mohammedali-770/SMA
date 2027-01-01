@@ -320,6 +320,8 @@ export const STRINGS = {
     arabic: 'العربية',
     english: 'English',
     signOut: 'Sign out',
+    signOutTitle: 'Sign out?',
+    signOutBody: 'To sign in again, you will need a new code on WhatsApp.',
     phone: 'Phone',
     role: 'Role',
 
@@ -743,6 +745,8 @@ export const STRINGS = {
     arabic: 'العربية',
     english: 'English',
     signOut: 'تسجيل الخروج',
+    signOutTitle: 'تسجيل الخروج؟',
+    signOutBody: 'لتسجيل الدخول مرة أخرى ستحتاج إلى رمز جديد عبر واتساب.',
     phone: 'الجوال',
     role: 'الصلاحية',
 

@@ -17,6 +17,7 @@ import { whatsappLink } from '../../lib/supportContact';
 import { catalog as catalogApi } from '../../services/api';
 import { useAddressBook, useAuth, useCatalog } from '../../store';
 import { SignInPrompt } from '../auth/SignInPrompt';
+import { ConfirmDialog } from '../checkout/view/Dialog';
 import { signOutFailureCopy, signOutFailureSurface } from '../auth/signOutFailure';
 import { expiryNotice } from './loyaltyExpiry';
 import { useTheme, type ThemePreference } from '../../theme/ThemeProvider';
@@ -97,7 +98,10 @@ export function ProfileScreen() {
   // stopped being the only way in.
   // Shown inline on the web, where Alert.alert does nothing (F-DELTA-10-001).
   const [signOutFailed, setSignOutFailed] = React.useState(false);
-  const onSignOut = async () => {
+  // Two steps (owner request 2027-01-01): signing back in costs a WhatsApp code.
+  const [confirmingSignOut, setConfirmingSignOut] = React.useState(false);
+  const confirmSignOut = async () => {
+    setConfirmingSignOut(false);
     setSignOutFailed(false);
     try {
       await signOut();
@@ -232,7 +236,7 @@ export function ProfileScreen() {
           />
           {signedIn ? (
             <Pressable
-              onPress={onSignOut}
+              onPress={() => setConfirmingSignOut(true)}
               accessibilityRole="button"
               accessibilityLabel={t('signOut')}
               style={({ pressed }) => [s.signOut, rtlRow, pressed && s.pressed]}
@@ -291,6 +295,15 @@ export function ProfileScreen() {
           </Text>
         </View>
       </ScrollView>
+      <ConfirmDialog
+        visible={confirmingSignOut}
+        title={t('signOutTitle')}
+        message={t('signOutBody')}
+        confirmLabel={t('signOut')}
+        cancelLabel={t('cancel')}
+        onConfirm={() => { void confirmSignOut(); }}
+        onCancel={() => setConfirmingSignOut(false)}
+      />
     </Screen>
   );
 }
