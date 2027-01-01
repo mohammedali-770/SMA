@@ -279,11 +279,10 @@ begin
 end $$;
 
 -- ===========================================================================
--- B1. Order numbers below one million keep the existing six-digit format.
+-- B1. Order numbers are padded to three digits (20270103120000).
 -- ===========================================================================
 do $$
 declare
-  v_year text := to_char(now() at time zone 'Asia/Riyadh', 'YYYY');
   v_o    public.orders;
   v_got  text[] := '{}';
   v      bigint;
@@ -297,10 +296,10 @@ begin
       p_payment_method => 'cash');
     v_got := v_got || v_o.order_number;
   end loop;
-  if v_got is distinct from array['SM-' || v_year || '-000007', 'SM-' || v_year || '-000059', 'SM-' || v_year || '-999999'] then
+  if v_got is distinct from array['SM-007', 'SM-059', 'SM-999999'] then
     raise exception 'CASE B1 FAILED: got %', v_got;
   end if;
-  raise notice 'CASE B1 ok: % keep six digits', v_got;
+  raise notice 'CASE B1 ok: %', v_got;
 end $$;
 
 -- ===========================================================================
@@ -309,7 +308,6 @@ end $$;
 -- ===========================================================================
 do $$
 declare
-  v_year text := to_char(now() at time zone 'Asia/Riyadh', 'YYYY');
   v_o    public.orders;
   v_nums text[] := '{}';
   i      int;
@@ -325,8 +323,8 @@ begin
     end if;
     v_nums := v_nums || v_o.order_number;
   end loop;
-  if v_nums[1] is distinct from 'SM-' || v_year || '-1000000'
-     or v_nums[11] is distinct from 'SM-' || v_year || '-1000010' then
+  if v_nums[1] is distinct from 'SM-1000000'
+     or v_nums[11] is distinct from 'SM-1000010' then
     raise exception 'CASE B2 FAILED: got % .. %', v_nums[1], v_nums[11];
   end if;
   if (select count(distinct n) from unnest(v_nums) n) <> 11 then
@@ -346,7 +344,7 @@ begin
   v_o := public.place_order('b0000000-0000-0000-0000-000000000001', 'pickup',
     '[{"product_id":"a0000000-0000-0000-0000-000000000003","quantity":1}]'::jsonb,
     p_payment_method => 'cash');
-  if v_o.order_number is distinct from 'SM-' || to_char(now() at time zone 'Asia/Riyadh', 'YYYY') || '-123456789' then
+  if v_o.order_number is distinct from 'SM-123456789' then
     raise exception 'CASE B3 FAILED: got %', v_o.order_number;
   end if;
   raise notice 'CASE B3 ok: %', v_o.order_number;

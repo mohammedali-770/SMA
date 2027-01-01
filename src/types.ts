@@ -196,7 +196,7 @@ export function orderLineLabel(item: OrderItem, isRTL: boolean): string {
 
 export interface Order {
   id: string;
-  orderNumber: string; // format: SM-2026-XXXXXX
+  orderNumber: string; // SM-424; orders before 2027-01 are SM-2026-000424
   customerId: string;
   customerName: string;
   customerPhone: string;

@@ -1,8 +1,8 @@
 -- ============================================================================
--- RLS init-plans, the live board's id set, and the order-number year
+-- RLS init-plans, the live board's id set
 -- (migration 20261006120000_rls_initplan_live_board_order_year.sql).
 --
--- Cases 1, 3, 4 and 5 FAIL on the chain before that migration and pass with
+-- Cases 1, 3 and 4 FAIL on the chain before that migration and pass with
 -- it. Case 2 passes on both, which is its point: the rewrite changes no
 -- visible row. Each case raises 'CASE n FAILED: ...', so the harness run
 -- (ON_ERROR_STOP) aborts non-zero. To see every case on an older chain, run
@@ -16,8 +16,7 @@
 --   CASE 3  P01#2  the plan calls is_staff() once, as an InitPlan
 --   CASE 4  P01#3  the live board returns the same orders, in the same order,
 --                  for every p_limit, behind the same gate; one UNION id set
---   CASE 5  R06#5  the order-number year is the Riyadh year, whatever the
---                  session time zone; 2026-12-31 21:30 UTC is SM-2027
+--   CASE 5  removed: the order number has no year since 20270103120000
 --
 -- One transaction, rolled back.
 -- ============================================================================
@@ -349,64 +348,7 @@ begin
 end $$;
 
 
--- ---------------------------------------------------------------------------
--- CASE 5 — the order-number year is the Riyadh year
--- ---------------------------------------------------------------------------
--- now() is the transaction's start and cannot be moved, so the STORED body is
--- run with now() replaced by a fixed instant, as a trigger on a scratch table.
--- Everything else in it, nextval() included, runs as written.
-do $$
-declare
-  v_src text := (select prosrc from pg_proc where oid = 'public.set_order_number()'::regprocedure);
-  v_got text;
-  v_order uuid := gen_random_uuid();
-  r record;
-  z text;
-begin
-  if (length(v_src) - length(replace(v_src, 'now()', ''))) / length('now()') <> 1 then
-    raise exception 'CASE 5 FAILED: set_order_number does not call now() exactly once';
-  end if;
-  create temporary table t_numbered (order_number text);
-
-  foreach z in array array['UTC', 'Asia/Riyadh', 'America/Los_Angeles'] loop
-    perform set_config('TimeZone', z, true);
-    for r in
-      select * from (values
-        ('2026-12-31 21:30:00+00', 'SM-2027-'),  -- 00:30 on 1 January in Riyadh
-        ('2026-12-31 20:59:59+00', 'SM-2026-'),  -- 23:59:59 on 31 December in Riyadh
-        ('2025-12-31 21:00:00+00', 'SM-2026-'),  -- midnight in Riyadh, to the second
-        ('2027-01-01 00:00:00+00', 'SM-2027-'),
-        ('2026-07-01 12:00:00+00', 'SM-2026-')
-      ) as x(at_utc, prefix)
-    loop
-      execute format(
-        'create or replace function pg_temp.numbered_at() returns trigger language plpgsql as %L',
-        replace(v_src, 'now()', format('timestamptz %L', r.at_utc)));
-      drop trigger if exists numbered on t_numbered;
-      create trigger numbered before insert on t_numbered
-        for each row execute function pg_temp.numbered_at();
-      insert into t_numbered values (null) returning order_number into v_got;
-      if v_got is null or v_got !~ ('^' || r.prefix || '[0-9]{6}$') then
-        raise exception 'CASE 5 FAILED: with TimeZone %, an order placed at % UTC is numbered %, expected %NNNNNN',
-          z, r.at_utc, coalesce(v_got, 'NULL'), r.prefix;
-      end if;
-    end loop;
-  end loop;
-  perform set_config('TimeZone', 'UTC', true);
-
-  -- The real trigger on the real table still numbers an order, today.
-  set local session_replication_role = replica;
-  alter table public.orders enable always trigger set_orders_number;
-  insert into public.orders (id, order_number, branch_id, order_type, subtotal, total)
-  values (v_order, null, (select id from public.branches order by id limit 1), 'pickup', 10, 10);
-  alter table public.orders enable trigger set_orders_number;
-  set local session_replication_role = origin;
-  select order_number into v_got from public.orders where id = v_order;
-  if v_got is null or v_got !~ ('^SM-' || to_char(now() at time zone 'Asia/Riyadh', 'YYYY') || '-[0-9]{6}$') then
-    raise exception 'CASE 5 FAILED: the orders trigger numbered a new order %', coalesce(v_got, 'NULL');
-  end if;
-
-  raise notice 'CASE 5 ok: 2026-12-31 21:30 UTC is SM-2027 in three session time zones; the real trigger gave %', v_got;
-end $$;
+-- CASE 5, the Riyadh year in the order number, went with the year itself
+-- (20270103120000; short_order_numbers_test.sql).
 
 rollback;

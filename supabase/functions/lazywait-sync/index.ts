@@ -381,6 +381,7 @@ Deno.serve(async (req: Request) => {
         // app's name.
         customerName: crm.customer?.name ?? String(order.customer_name ?? 'Guest'),
         items: mappedItems,
+        appOrderNumber: (order.order_number as string | null) ?? null,
         orderDetails: (order.notes as string | null) ?? null,
         isPaid: posIsPaid,
         customerId: crmCustomerId,
@@ -586,10 +587,14 @@ Deno.serve(async (req: Request) => {
       // Whether Lazywait takes a name of our own in `source` is not documented,
       // so a 400 sends the order again under the name it always had. First of
       // the three, because it is the only one that loses nothing on the ticket.
+      // Our own order number goes in the same step: the kitchen never sees it.
       let sourceOutcome = 'sent';
       if (res.status === 400) {
         sourceOutcome = 'fallback_after_400';
         built.payload.source = FALLBACK_SOURCE;
+        const { app_order_number: _dropped, ...kept } = (built.payload.metadata ?? {}) as Record<string, unknown>;
+        if (Object.keys(kept).length) built.payload.metadata = kept;
+        else delete built.payload.metadata;
         res = await lazywaitFetch<{ success?: boolean; order?: Record<string, unknown>; warnings?: unknown }>(lw, {
           method: 'POST', path: '/pos/orders/create', body: built.payload, timeoutMs: 15000,
         });
