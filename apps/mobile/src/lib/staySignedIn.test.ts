@@ -41,7 +41,13 @@ async function openApp(reply: () => Promise<Response>, guarded = true) {
   };
   const fetch = guarded ? guardSessionRefresh(reply) : reply;
   const client = createClient(PRODUCTION_URL, 'anon', {
-    auth: { storage, storageKey: AUTH_SESSION_STORAGE_KEY, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+    auth: {
+      storage,
+      storageKey: AUTH_SESSION_STORAGE_KEY,
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: false,
+    },
     global: { fetch },
   });
   const events: string[] = [];
@@ -166,7 +172,9 @@ describe('signing out from Profile', () => {
   it('takes two steps: the button asks, and only the dialog signs out', () => {
     const src = readFileSync(resolve(__dirname, '../features/profile/ProfileScreen.tsx'), 'utf8');
     expect(src).toContain('onPress={() => setConfirmingSignOut(true)}');
-    expect(src).toMatch(/visible=\{confirmingSignOut\}[\s\S]*onConfirm=\{\(\) => \{ void confirmSignOut\(\); \}\}/);
+    expect(src).toMatch(
+      /visible=\{confirmingSignOut\}[\s\S]*onConfirm=\{\(\) => \{ void confirmSignOut\(\); \}\}/,
+    );
     expect(src.match(/await signOut\(\)/g)).toHaveLength(1);
   });
 });

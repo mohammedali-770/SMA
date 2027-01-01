@@ -37,9 +37,7 @@ export function isAuthRefusal(status: number, body: string): boolean {
   if (LATER_STATUSES.has(status)) return false;
   try {
     const data = JSON.parse(body) as Record<string, unknown> | null;
-    return (
-      !!data && [data.error_code, data.code, data.error].some((c) => typeof c === 'string' && c !== '')
-    );
+    return !!data && [data.error_code, data.code, data.error].some((c) => typeof c === 'string' && c !== '');
   } catch {
     return false;
   }
