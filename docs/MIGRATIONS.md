@@ -16,6 +16,11 @@
 > - **Repository files:** `ls supabase/migrations/*.sql | wc -l` gives **170**
 >   (169 when this block was derived; `20261201120000` and `20261202120000` were
 >   both written and applied 2026-11-30).
+> - **Amended 2027-01-01 (fewer Lazywait checks): THREE unapplied files,
+>   `20270103120000_short_order_numbers`, `20270104120000_link_lost_pos_orders` and
+>   `20270105120000_fewer_lazywait_checks`** (rows 168, 169 and 171). 209 repository files / 211
+>   live history rows. The third is independent of the others. Money path untouched. No deploy
+>   for it. The bullet below is an earlier position.
 > - **Current position 2026-12-31 (after the gift-restart apply), read live: 201 repository
 >   files / 206 live history rows / 0 unapplied.** `20261231140000` applied 05:26:11 UTC (live
 >   `20261231052611`, row 163, §110). Money path unmoved. No deploy. The bullet below is the
@@ -2262,6 +2267,7 @@ production.
 | 168 | 20270103120000 | short_order_numbers | `cc0718d5439f` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: a new order is numbered `SM-424` instead of `SM-2027-000424`. Existing orders keep their numbers. Money path untouched (asserted). No deploy. §115. |
 | 169 | 20270104120000 | link_lost_pos_orders | `af1031638ef4` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: an order whose POS answer was lost finds its own Lazywait number. Money path untouched (asserted). A `lazywait-payment-sync` deploy follows it. §116. |
 | 170 | 20270102120000 | show_closed_branches | `37d928f46985` | n/a | n/a | n/a | **B** | ✔ local chain | 2027-01-01, about 06:37 UTC, SQL editor; history row `20270102120000` added 06:39 UTC | none | none | **APPLIED by the owner in the Supabase SQL editor, on their card choices of 2026-12-31 (naming it by version) and 2027-01-01, after #715 merged as `0d3315a`.** A customer sees a closed branch that has a location, marked closed, instead of not seeing it. Adds one SELECT policy on `branches`; no function, row or grant changes, and the server still refuses an order for a closed branch (asserted). No deploy. §117. |
+| 171 | 20270105120000 | fewer_lazywait_checks | `3b523fe038be` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2027-01-01: fewer order checks in Lazywait. Redefines `pos_payment_checks_due()` and `claim_pos_payment_checks(integer)`, and adds the column `pos_payment_checks.looks`. Money path untouched (asserted). No deploy. §118. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -14019,3 +14025,30 @@ open. It drops nothing but its own name, so it needs no `safety_unlock` (§113),
 before or after `20270101120000`.
 
 **Rollback:** `drop policy branches_select_closed_public on public.branches;`
+
+## 118. Fewer order checks in Lazywait — NOT APPLIED (ledger row 171)
+
+`20270105120000_fewer_lazywait_checks`, sha256 `3b523fe038bee663e1370829d7f37b6bc49f152c48a70c84ac5320aa8aad8839`,
+218 lines / 11,156 bytes. Rules and measurements: `docs/LAZYWAIT.md`, *How often an order is read*. Steps:
+`docs/OWNER_ACTIONS.md` §124.
+
+**Why.** About 10,500 order checks a day against a plan of 100,000 requests a month, and 224 refusals (429) on
+2027-01-01.
+
+**What it redefines,** signatures and grants unchanged:
+
+- `pos_payment_checks_due()`: the timer becomes 30 minutes since the last look in an order's first 3 hours; the
+  second look after an event is skipped when the first changed the order and no cash payment is missing; orders
+  an event just named go first;
+- `claim_pos_payment_checks(integer)`: at most 40 reads in any minute. A second read of the same order counts too,
+  so each row keeps its reads of the last minute in a new column, `pos_payment_checks.looks` (empty at the apply).
+
+It refuses to apply unless both bodies are the ones live on 2027-01-01 (`a475d016…`, `e4e9e4f9…`). Five functions
+are asserted unmoved, the money path among them. It changes no order and drops nothing, so it needs no
+`safety_unlock` (§113). **No deploy.** It is independent of rows 168 and 169, in either order.
+
+**Validation:** the whole chain and all 146 suites on a local copy; `supabase/tests/fewer_lazywait_checks_test.sql`,
+which 8 single differences each fail; `pos_order_status_test.sql` and `pos_payment_status_test.sql` moved to the
+new times.
+
+**Rollback:** in the file's header.

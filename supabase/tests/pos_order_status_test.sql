@@ -12,7 +12,7 @@
 --   5. Older than 3 hours: recorded, no message.
 --   6. Points are added once, on delivered only.
 --   7. The timer: a first look 20 seconds after the POS took the order, then every
---      2 minutes, then every 10, then not at all.
+--      30 minutes, then not at all (fewer_lazywait_checks_test.sql has the rest).
 --   8. An event may name any waiting order of ours, and only those.
 --   9. No client role can call it.
 -- ============================================================================
@@ -175,15 +175,15 @@ begin
   perform pg_temp.mk('a_fresh', '{"age":"15 seconds"}');
   perform pg_temp.mk('b_first', '{"age":"25 seconds"}');
   perform pg_temp.mk('c_justsynced', '{"age":"9 minutes","synced":"15 seconds"}');
-  perform pg_temp.mk('d_wait', '{"age":"1 hour"}');       perform pg_temp.checked('d_wait', '1 minute');
-  perform pg_temp.mk('e_again', '{"age":"1 hour"}');      perform pg_temp.checked('e_again', '2 minutes');
-  perform pg_temp.mk('f_slow', '{"age":"2 hours"}');      perform pg_temp.checked('f_slow', '9 minutes');
-  perform pg_temp.mk('g_slow', '{"age":"2 hours"}');      perform pg_temp.checked('g_slow', '11 minutes');
+  perform pg_temp.mk('d_wait', '{"age":"1 hour"}');       perform pg_temp.checked('d_wait', '29 minutes');
+  perform pg_temp.mk('e_again', '{"age":"1 hour"}');      perform pg_temp.checked('e_again', '31 minutes');
+  perform pg_temp.mk('f_slow', '{"age":"2 hours"}');      perform pg_temp.checked('f_slow', '29 minutes');
+  perform pg_temp.mk('g_slow', '{"age":"2 hours"}');      perform pg_temp.checked('g_slow', '31 minutes');
   perform pg_temp.mk('h_card', '{"method":"online","pay":"paid"}');
   perform pg_temp.mk('i_cardunpaid', '{"method":"online"}');
   perform pg_temp.mk('j_cardold', '{"method":"online","pay":"paid","age":"4 hours"}');
   perform pg_temp.mk('k_done', '{"status":"delivered","pay":"paid"}');
-  perform pg_temp.mk('l_doneunpaid', '{"status":"delivered","age":"20 minutes"}');
+  perform pg_temp.mk('l_doneunpaid', '{"status":"delivered","age":"31 minutes"}');
   perform pg_temp.mk('m_doneunpaid', '{"status":"delivered","age":"10 minutes"}');
   perform pg_temp.mk('n_cancelled', '{"status":"cancelled"}');
   perform pg_temp.eq('CASE 7', pg_temp.due(), 'b_first,e_again,g_slow,h_card,l_doneunpaid');

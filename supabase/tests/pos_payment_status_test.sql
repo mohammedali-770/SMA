@@ -6,7 +6,7 @@
 -- already delivered: since 20261225120000 an open order is also due for its STATUS
 -- (pos_order_status_test.sql), so only a delivered one shows the payment rules alone.
 --   1. Only a waiting, synced, recent CASH order is ever due.
---   2. The timer: not before 15 minutes, every 15 minutes for 3 hours, then
+--   2. The timer: not before 30 minutes, every 30 minutes for 3 hours, then
 --      every 3 hours, and never after 48 hours.
 --   3. A claim stamps the order, so a second claim takes nothing; the limit
 --      holds, and an order an event named goes first.
@@ -77,13 +77,13 @@ begin
   select id, 'Pay test', 'Pay test', 'LWB1' from t_ids where k = 'branch';
 
   -- ---- CASE 1 --------------------------------------------------------------
-  perform pg_temp.mk('ok', '20 minutes');
-  perform pg_temp.mk('online', '20 minutes', '{"method":"online"}');
-  perform pg_temp.mk('paid', '20 minutes', '{"pay":"paid"}');
-  perform pg_temp.mk('cancelled', '20 minutes', '{"status":"cancelled"}');
-  perform pg_temp.mk('unsynced', '20 minutes', '{"sync":"pending"}');
-  perform pg_temp.mk('noref', '20 minutes', '{"ref":null}');
-  perform pg_temp.mk('delivered', '20 minutes', '{"status":"delivered"}');
+  perform pg_temp.mk('ok', '40 minutes');
+  perform pg_temp.mk('online', '40 minutes', '{"method":"online"}');
+  perform pg_temp.mk('paid', '40 minutes', '{"pay":"paid"}');
+  perform pg_temp.mk('cancelled', '40 minutes', '{"status":"cancelled"}');
+  perform pg_temp.mk('unsynced', '40 minutes', '{"sync":"pending"}');
+  perform pg_temp.mk('noref', '40 minutes', '{"ref":null}');
+  perform pg_temp.mk('delivered', '40 minutes', '{"status":"delivered"}');
   if pg_temp.due() <> 'delivered,ok' then raise exception 'CASE 1 FAILED: %', pg_temp.due(); end if;
   update public.branches set lazywait_branch_id = null;
   if pg_temp.due() <> '' then raise exception 'CASE 1 FAILED: no POS branch'; end if;
@@ -91,10 +91,10 @@ begin
   delete from public.orders;  delete from t_ids where k <> 'branch';
 
   -- ---- CASE 2 --------------------------------------------------------------
-  perform pg_temp.mk('a_new', '14 minutes');
-  perform pg_temp.mk('b_first', '16 minutes');
-  perform pg_temp.mk('c_soon', '1 hour');      perform pg_temp.checked('c_soon', '14 minutes');
-  perform pg_temp.mk('d_again', '1 hour');     perform pg_temp.checked('d_again', '16 minutes');
+  perform pg_temp.mk('a_new', '29 minutes');
+  perform pg_temp.mk('b_first', '31 minutes');
+  perform pg_temp.mk('c_soon', '1 hour');      perform pg_temp.checked('c_soon', '29 minutes');
+  perform pg_temp.mk('d_again', '1 hour');     perform pg_temp.checked('d_again', '31 minutes');
   perform pg_temp.mk('e_late', '5 hours');     perform pg_temp.checked('e_late', '2 hours');
   perform pg_temp.mk('f_later', '9 hours');    perform pg_temp.checked('f_later', '3 hours 1 minute');
   perform pg_temp.mk('g_never', '5 hours');
@@ -104,7 +104,7 @@ begin
   end if;
 
   -- ---- CASE 3 --------------------------------------------------------------
-  perform pg_temp.checked('c_soon', '14 minutes', '1 minute');
+  perform pg_temp.checked('c_soon', '29 minutes', '1 minute');
   select order_id into v_id from public.claim_pos_payment_checks(1);
   if v_id is distinct from (select id from t_ids where k = 'c_soon') then
     raise exception 'CASE 3 FAILED: the event order did not go first';
@@ -119,7 +119,7 @@ begin
   delete from t_ids where k <> 'branch';
 
   -- ---- CASE 8 --------------------------------------------------------------
-  perform pg_temp.mk('due', '20 minutes');
+  perform pg_temp.mk('due', '40 minutes');
   v_n := pg_temp.sent();
   if public.run_pos_payment_sync_if_due() then raise exception 'CASE 8 FAILED: no row'; end if;
   insert into public.integration_settings (provider_type, provider_name, enabled, secret_config)
