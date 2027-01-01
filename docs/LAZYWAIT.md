@@ -855,15 +855,20 @@ answers Q1 — Lazywait **accepts `order_type: "delivery"`**.
 sent; the destination is composed from `orders.address_snapshot`
 (`label · national_short_address · description`).
 
-**The customer's map point goes in `location` (built 2026-12-30, not live until
-`lazywait-sync` is deployed; `OWNER_ACTIONS.md` §114).** Create Order's description names no
+**The customer's map point goes in `location` (live since 2026-12-30,
+`lazywait-sync` v40; `OWNER_ACTIONS.md` §114).** Create Order's description names no
 location field. A delivery order from Lazywait's own app, read back that day through
 `GET /pos/order` on the owner's approval, holds the point twice: `location` and
 `metadata.address.location`, each `{ latitude, longitude }`. We send both. Tried first: a Google
 Maps link typed into the address. The drivers' app showed it as plain text, with no home icon and
 no distance. If the POS answers 400, nothing was created, so the worker sends the order once more
-without the two fields and logs `location: dropped_after_400`. **Not proven until a test order:**
-that Create Order stores them.
+without the two fields and logs `location: dropped_after_400`.
+
+**Proven 2027-01-01.** At first Lazywait accepted the order but stored only
+`metadata.address.location`: a test order of 2026-12-31 read back with `location: null`, and the
+drivers' app showed no home icon. Lazywait confirmed that day that Create Order did not save
+`location` yet, that our request was right, and that they would fix it. On 2027-01-01 the owner saw
+the home icon and the distance on a test delivery order. Nothing changed on our side between the two.
 
 **Confirmed on a real ticket, 2026-08-27.** SM-2026-000065 (ticket #9) was placed
 with a saved address whose `label` still equals its `description`, so the dedupe

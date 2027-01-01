@@ -8456,11 +8456,14 @@ link in the address did not work (your test, 2026-12-30): it showed as text only
 orders carry the point in a field its description does not mention, so we now send that field. The
 printed invoice does not change, and no new app version is needed.
 
-1. **Merge the pull request** that adds this section.
-2. **Deploy `lazywait-sync`,** on your word.
-3. **Place one delivery test order** and look at it in the drivers' app: does the home icon show,
-   with the distance from the branch?
-4. If it does not, ask Lazywait which Create Order field sets the customer's location.
+**Done 2027-01-01. Nothing is left for you here.**
+
+1. ☑ **Merged** (#703, `144c64a`) and `lazywait-sync` **deployed** as version 40, 2026-12-30
+   19:47 UTC, on your card. All 9 files read back identical; `verify_jwt` is still false.
+2. ☑ **First test, 2026-12-31: no home icon.** Lazywait accepted the order but did not save
+   `location`. They answered that our request was right and that they would fix their side.
+3. ☑ **Second test, 2027-01-01: the home icon and the distance show** in the drivers' app. We
+   changed nothing in between.
 
 ## 115. The delivery minimum after the discount (2026-12-30)
 

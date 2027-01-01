@@ -72,10 +72,11 @@ order is still never marked `synced` unless the POS actually accepts it.
    **`order_deliveries[]`** array, empty in the example and undocumented — that
    is almost certainly where delivery actually lives, and its element shape is
    the missing piece.~~
-3. **Answered in part, 2026-12-30.** The field description names no coordinate
+3. **ANSWERED 2027-01-01.** The field description names no coordinate
    field, but an order from Lazywait's own app holds `location` and
-   `metadata.address.location`. We send both once `lazywait-sync` is deployed;
-   a test order must show that they are stored (`LAZYWAIT.md`, *Delivery*).
+   `metadata.address.location`. We send both since 2026-12-30. Lazywait
+   fixed its side afterwards, and the drivers' app showed the home icon and the
+   distance on a test order of 2027-01-01 (`LAZYWAIT.md`, *Delivery*).
    Original question below.
 
    Can we send customer latitude/longitude? The contract contains **no
