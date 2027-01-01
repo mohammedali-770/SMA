@@ -19,7 +19,8 @@
  *    drawn only when the customer asks for it, because every mounted map is one
  *    billed Google load (docs/MAPS.md).
  * 2. Change view — the other SAVED locations, as radio rows. Changing means
- *    picking a different saved location; it does not mean editing one.
+ *    picking a different saved location; it does not mean editing one. The
+ *    branch follows the location (`../locationChange`).
  * 3. Creating or editing a location happens in location settings
  *    (`/profile/addresses`), the one screen that owns it, reached from the row
  *    under the list.
@@ -79,6 +80,9 @@ export function DeliveryLocationSection({
   onStartChange,
   onCancelChange,
   onConfirmChange,
+  confirming,
+  changeError,
+  branchNotice,
   onManageLocations,
   addresses,
   selectedAddressId,
@@ -97,6 +101,12 @@ export function DeliveryLocationSection({
   onStartChange: () => void;
   onCancelChange: () => void;
   onConfirmChange: () => void;
+  /** Finding the branch that serves the picked location. */
+  confirming: boolean;
+  /** Why the picked location was not taken; the order keeps the one it had. */
+  changeError: string | null;
+  /** Shown after a change that moved the order to another branch. */
+  branchNotice: { title: string; body: string } | null;
   onManageLocations: () => void;
   addresses: SavedAddress[];
   selectedAddressId: string | null;
@@ -145,9 +155,11 @@ export function DeliveryLocationSection({
           <RowChevron tone="tertiary" />
         </Pressable>
 
+        {changeError ? <Notice title={changeError} tone="blocking" /> : null}
+
         <View style={{ gap: space.s2 }}>
-          <Button label={labels.confirm} onPress={onConfirmChange} variant="primary" disabled={!selectedAddressId} />
-          <Button label={labels.cancel} onPress={onCancelChange} variant="ghost" size="md" />
+          <Button label={labels.confirm} onPress={onConfirmChange} variant="primary" disabled={!selectedAddressId} loading={confirming} />
+          <Button label={labels.cancel} onPress={onCancelChange} variant="ghost" size="md" disabled={confirming} />
         </View>
       </View>
     );
@@ -205,6 +217,8 @@ export function DeliveryLocationSection({
       ) : (
         <Notice title={labels.missing} tone="blocking" />
       )}
+
+      {branchNotice ? <Notice title={branchNotice.title} action={branchNotice.body} tone="info" /> : null}
 
       {/* Warning, never a block: delivering to an address you are not standing
           at is the normal case, not an error. */}

@@ -50,7 +50,7 @@ Screens are thin. Behaviour lives in feature modules, each of which keeps its pu
 | `account` | 2 |
 | `auth` | 6 |
 | `cart` | 11 |
-| `checkout` | 34 |
+| `checkout` | 35 |
 | `legal` | 2 |
 | `menu` | 5 |
 | `notifications` | 11 |

@@ -175,6 +175,7 @@ function FixtureProviderInner({
       browseOnly: false,
       context: options.invalidContext ? null : context,
       setContext: noop,
+      setDelivery: noop,
       clear: noop,
       refresh: noop,
     } as unknown as OrderContextValue;
