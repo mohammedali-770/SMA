@@ -2257,7 +2257,7 @@ production.
 | 163 | 20261231140000 | first_order_gift_restart | `5f11cd21dc3b` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:26:11 UTC, live `20261231052611` | none | none | **APPLIED on the owner's card choice naming it by version, after #708 merged as `9ebbc3f`.** Owner decision 2026-12-31: the first-order gift starts again for everybody from 05:17:54 UTC that day, and stays once per person. Redefines `first_order_refusal(uuid)` only; adds the one-row table `first_order_gift_restart` and `restart_first_order_gift(timestamptz)`; deletes the phone claims older than the restart. Six functions asserted unmoved, the money path among them. No deploy. §110. |
 | 164 | 20261231150000 | gift_order_earns_no_points | `609e75fbfaca` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:51:39 UTC, live `20261231055139` | none | none | **APPLIED on the owner's card choice naming it by version, after #710 merged as `c9913b4`.** Owner request 2026-12-31: the order with the first-order discount stays out of the loyalty points. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `45690539…` → `e0b2a9b8…` and `300c59c2…` → `083cf576…`; no price changes. No deploy. §111. |
 | 165 | 20261231160000 | no_points_with_another_discount | `74443f086603` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:58:24 UTC, live `20261231055824` | none | none | **APPLIED on the owner's card choice naming it by version, after #711 merged as `a5811c6`.** Owner rule 2026-12-31: loyalty points are never used with another discount. Edits `place_order` and `compute_order_snapshot` in place: an order that asks for both is refused. **MONEY PATH MOVES BY INTENT:** `e0b2a9b8…` → `799b8f80…` and `083cf576…` → `6681f976…`; no price changes. No deploy. §112. |
-| 166 | 20270101120000 | live_data_safety_lock | `505e3e260554` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: one wrong command must not delete the live data. Refuses `DROP`, `TRUNCATE` and mass `DELETE` unless the transaction unlocks first. Money path untouched (asserted). No deploy. §113. |
+| 166 | 20270101120000 | live_data_safety_lock | `505e3e260554` | n/a | n/a | n/a | **B** | ✔ local chain | 2027-01-01, between 06:24:45 and 06:25:04 UTC, SQL editor, no history row | none | none | **APPLIED by the owner in the Supabase SQL editor, on their card choices of 2026-12-31 (naming it by version) and 2027-01-01, after #713 merged as `d5262b0`.** Owner request 2026-12-31: one wrong command must not delete the live data. Refuses `DROP`, `TRUNCATE` and mass `DELETE` unless the transaction unlocks first. Money path unmoved. No deploy. §113. |
 | 167 | 20270101130000 | safwa_delivery_night_cutoff | `f2de960b4004` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 20:57:43 UTC, live `20261231205743` | none | none | **APPLIED on the owner's card choice naming it by version, after #718 merged as `87ff609`.** Safwa takes its last delivery order at 02:30 every night; pickup goes on until 03:00. One function and one cron job. Money path untouched (asserted). No deploy. §114. |
 | 168 | 20270103120000 | short_order_numbers | `cc0718d5439f` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: a new order is numbered `SM-424` instead of `SM-2027-000424`. Existing orders keep their numbers. Money path untouched (asserted). No deploy. §115. |
 | 169 | 20270104120000 | link_lost_pos_orders | `af1031638ef4` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: an order whose POS answer was lost finds its own Lazywait number. Money path untouched (asserted). A `lazywait-payment-sync` deploy follows it. §116. |
@@ -13821,7 +13821,22 @@ the digest moved to `1b24f730…`.
 
 **Rollback:** the same block with the two strings and the two hashes swapped.
 
-## 113. The safety lock on live data — NOT APPLIED (ledger row 166)
+## 113. The safety lock on live data (ledger row 166)
+
+**APPLIED 2027-01-01, between 06:24:45 and 06:25:04 UTC, by the owner in the Supabase SQL editor**
+("Run without RLS"; the warning was about the file's own temporary table), with every branch closed and
+no order open. The connector's approval prompt had timed out unanswered twice that morning, and a read
+after each showed nothing had landed. Read back at 06:25:20 UTC:
+
+- the event trigger and the 31 + 29 table triggers are enabled, and the table, limit and column of all
+  60 hash to the list computed from the merged file (`8eb9f002…`);
+- the four stored bodies equal the merged file with the editor's CRLF line endings;
+- no app role can unlock, and the probe table is gone;
+- 359 orders as before, and the money path is unmoved (`799b8f80…` / `6681f976…`).
+
+The file's own probe also settled the one point that could not be proven locally: Supabase's
+`postgres` may create the event trigger, and the drop of a table was refused. The editor writes no
+history row, so the live count did not move (209).
 
 `20270101120000_live_data_safety_lock`, sha256 `505e3e26055434ef2e31a21f2c8204cbd0c62f432a3166c28350b1d9699d646d`,
 295 lines / 13,258 bytes. Owner request 2026-12-31, the app being live: protect Supabase from an
