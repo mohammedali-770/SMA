@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useCart, useCatalog, useOrderContext } from '../../store';
+import { suggestibleProducts } from './suggestionFocus';
 import {
   MIN_RENDER,
   eligibleCandidates,
@@ -93,8 +94,9 @@ export function useCartSuggestions(): {
     if (seen && seen.branch === selectedBranchId && seen.products === products) return;
     generatedFor.current = { branch: selectedBranchId, products };
 
+    const pool = suggestibleProducts(products);
     const candidates = eligibleCandidates({
-      products,
+      products: pool,
       branchId: selectedBranchId,
       cartProductIds: new Set(cartRef.current.map((it) => it.product.id)),
       excludedProductIds: removedRef.current,
@@ -106,7 +108,7 @@ export function useCartSuggestions(): {
       state: readSuggestions(Date.now()),
       cartCategoryIds: [...new Set(cartRef.current.map((it) => it.product.categoryId))],
       cartSubtotal: subtotalRef.current,
-      catalogSize: products.length,
+      catalogSize: pool.length,
     });
     // A strip that opens with one lone card reads as broken. Shrinking DOWN to
     // one is fine — that is the customer working through the row.
