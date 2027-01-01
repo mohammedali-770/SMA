@@ -267,6 +267,10 @@ suite asserts it by placing a real order with an area disabled.
 cron job every minute, moves `is_active` when a branch's hours start or end, and
 reopens only a branch it closed itself (`branch_schedule_state`).
 
+A customer reads only active branches. Migration `20270102120000` (written 2026-12-31, not applied;
+`MIGRATIONS.md` §117) also lets them read a closed branch that has a location, so the app can show it
+marked closed. Ordering does not change: the server refuses a branch that is not active.
+
 Working hours are one window per weekday; a `closes_at` at or before `opens_at`
 means the window **crosses midnight** (12:00 → 02:00), which is normal for a
 late-night branch and must not be "fixed" as inverted data. Do not confuse this

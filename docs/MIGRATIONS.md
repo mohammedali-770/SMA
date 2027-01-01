@@ -2257,10 +2257,11 @@ production.
 | 163 | 20261231140000 | first_order_gift_restart | `5f11cd21dc3b` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:26:11 UTC, live `20261231052611` | none | none | **APPLIED on the owner's card choice naming it by version, after #708 merged as `9ebbc3f`.** Owner decision 2026-12-31: the first-order gift starts again for everybody from 05:17:54 UTC that day, and stays once per person. Redefines `first_order_refusal(uuid)` only; adds the one-row table `first_order_gift_restart` and `restart_first_order_gift(timestamptz)`; deletes the phone claims older than the restart. Six functions asserted unmoved, the money path among them. No deploy. §110. |
 | 164 | 20261231150000 | gift_order_earns_no_points | `609e75fbfaca` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:51:39 UTC, live `20261231055139` | none | none | **APPLIED on the owner's card choice naming it by version, after #710 merged as `c9913b4`.** Owner request 2026-12-31: the order with the first-order discount stays out of the loyalty points. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `45690539…` → `e0b2a9b8…` and `300c59c2…` → `083cf576…`; no price changes. No deploy. §111. |
 | 165 | 20261231160000 | no_points_with_another_discount | `74443f086603` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:58:24 UTC, live `20261231055824` | none | none | **APPLIED on the owner's card choice naming it by version, after #711 merged as `a5811c6`.** Owner rule 2026-12-31: loyalty points are never used with another discount. Edits `place_order` and `compute_order_snapshot` in place: an order that asks for both is refused. **MONEY PATH MOVES BY INTENT:** `e0b2a9b8…` → `799b8f80…` and `083cf576…` → `6681f976…`; no price changes. No deploy. §112. |
-| 166 | 20270101120000 | live_data_safety_lock | `505e3e260554` | n/a | n/a | n/a | **B** | ✔ local chain | 2027-01-01, between 06:24:45 and 06:25:04 UTC, SQL editor, no history row | none | none | **APPLIED by the owner in the Supabase SQL editor, on their card choices of 2026-12-31 (naming it by version) and 2027-01-01, after #713 merged as `d5262b0`.** Owner request 2026-12-31: one wrong command must not delete the live data. Refuses `DROP`, `TRUNCATE` and mass `DELETE` unless the transaction unlocks first. Money path unmoved. No deploy. §113. |
+| 166 | 20270101120000 | live_data_safety_lock | `505e3e260554` | n/a | n/a | n/a | **B** | ✔ local chain | 2027-01-01, between 06:24:45 and 06:25:04 UTC, SQL editor; history row `20270101120000` added 06:33 UTC | none | none | **APPLIED by the owner in the Supabase SQL editor, on their card choices of 2026-12-31 (naming it by version) and 2027-01-01, after #713 merged as `d5262b0`.** Owner request 2026-12-31: one wrong command must not delete the live data. Refuses `DROP`, `TRUNCATE` and mass `DELETE` unless the transaction unlocks first. Money path unmoved. No deploy. §113. |
 | 167 | 20270101130000 | safwa_delivery_night_cutoff | `f2de960b4004` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 20:57:43 UTC, live `20261231205743` | none | none | **APPLIED on the owner's card choice naming it by version, after #718 merged as `87ff609`.** Safwa takes its last delivery order at 02:30 every night; pickup goes on until 03:00. One function and one cron job. Money path untouched (asserted). No deploy. §114. |
 | 168 | 20270103120000 | short_order_numbers | `cc0718d5439f` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: a new order is numbered `SM-424` instead of `SM-2027-000424`. Existing orders keep their numbers. Money path untouched (asserted). No deploy. §115. |
 | 169 | 20270104120000 | link_lost_pos_orders | `af1031638ef4` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: an order whose POS answer was lost finds its own Lazywait number. Money path untouched (asserted). A `lazywait-payment-sync` deploy follows it. §116. |
+| 170 | 20270102120000 | show_closed_branches | `37d928f46985` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** A customer sees a closed branch that has a location, marked closed, instead of not seeing it. Adds one SELECT policy on `branches`; no function, row or grant changes, and the server still refuses an order for a closed branch (asserted). No deploy. §117. |
 
 Reconciliation check: the rows above detail **144 repository rows, 142 of which
 carry a live version** (**recomputed 2026-12-10 from the table itself**; the figure before it, 141 / 138, was written 2026-12-03 when row 141 was added unapplied and was not moved when rows 141 to 144 were applied or added; 140 / 138 earlier the same day, when row 140 was marked applied; 140 / 137 earlier the same day, when row 140 was added unapplied; 139 / 137 earlier the same day, when row 139 was marked applied; 139 / 136 earlier the same day, when row 139 was added unapplied; 138 / 136 earlier the same day, when row 138 was marked applied; 138 / 135 earlier the same day, when row 138 was added unapplied; 137 / 135 earlier the same day, when row 137 was marked applied; 137 / 134 earlier the same day, when row 137 was added unapplied; 136 / 134 on 2026-12-02, when rows 135 and 136 were marked applied; 136 / 132 earlier the same day, when row 136 was added unapplied; 135 / 132 earlier the same day, when row 135 was added; 134 / 132 earlier the same day, when row 134 was marked applied; 134 / 131 earlier the same day, when it was added unapplied; 133 / 131 earlier the same day, when row 133 was marked applied; row 133 had been added unapplied on 2026-12-01 without this figure moving, so 133 / 130 was never written down; before that it was 132 / 130, recomputed 2026-11-30; the figure
@@ -13836,7 +13837,9 @@ after each showed nothing had landed. Read back at 06:25:20 UTC:
 
 The file's own probe also settled the one point that could not be proven locally: Supabase's
 `postgres` may create the event trigger, and the drop of a table was refused. The editor writes no
-history row, so the live count did not move (209).
+history row. On the owner's card choice one was added at 06:33 UTC, with the filename's version, the
+name `live_data_safety_lock` and no `statements`, as for row 146 (209 to 210 rows). `supabase migration
+repair` was not used.
 
 `20270101120000_live_data_safety_lock`, sha256 `505e3e26055434ef2e31a21f2c8204cbd0c62f432a3166c28350b1d9699d646d`,
 295 lines / 13,258 bytes. Owner request 2026-12-31, the app being live: protect Supabase from an
@@ -13958,3 +13961,49 @@ and a reference another order took, or a second waiting order of ours that looks
 **It drops nothing**, so it needs no `safety_unlock` (§113).
 
 **Rollback:** in the file's header.
+
+## 117. Closed branches are shown, marked closed — NOT APPLIED (ledger row 170)
+
+`20270102120000_show_closed_branches`, sha256 `37d928f469855d67edebf9ffae10318c21b276b524463cbc5e74b93f3e8f89fe`,
+93 lines / 4,259 bytes. Steps: `docs/OWNER_ACTIONS.md` §123.
+
+**Why.** Branches close by themselves outside their working hours (§96), and row security showed a
+customer only active branches. A branch that opens at 17:00 was therefore missing from the app at
+16:36, with nothing to say it exists. On 2026-12-31 a customer wrote that changing the branch does not
+work. Seven branches were missing at that moment; that this is what the customer met is likely, not
+proven.
+
+**What it does.** One more SELECT policy on `branches`, `branches_select_closed_public`, for guests and
+customers: a branch that is closed **and has a location**. Nothing else changes: the policies for open
+branches and for staff are untouched, no function is defined, no row is written.
+
+- **A closed branch with no location stays hidden.** That keeps the test branch "###" out, and a new
+  branch nobody has set up. Giving a branch its location is now what makes customers see it
+  (`BRANCH_ONBOARDING.md` §1).
+- A branch closed by hand is shown closed too.
+- A closed branch shows the same columns an open one already shows.
+- When every branch is closed the app shows its notice, as before, not a list.
+
+**No store release is needed.** App 1.1.0 and 1.2.0 already draw a closed branch greyed, with "مغلق",
+and do not let it be chosen; the code of the branch list is the same in both.
+
+**It cannot let an order in.** `place_order` and `compute_order_snapshot` read the branch themselves and
+refuse one that is not active. The file refuses to apply if either refusal is gone.
+
+**Validation:**
+
+- the whole chain and all 142 suites on a local copy, with none failing;
+- `supabase/tests/show_closed_branches_test.sql`: who sees what, and an order for a closed branch refused
+  for cash and card, pickup and delivery, then accepted once the branch opens. Five deliberate breaks
+  (no policy, no location rule, half a location, a customer allowed to edit, the server's refusal
+  removed) each fail it;
+- the web builds of 1.1.0 and 1.2.0 in a browser, signed in as an invented customer with every write
+  stopped before it left the machine: two closed branches in the list could not be tapped; a branch that
+  closed while the customer was on the payment page left the confirm button off, with a message; no
+  page error. **Not seen on a phone.**
+
+**It takes a brief lock on `branches`** and gives up after 3 seconds, so it is safe while the branches are
+open. It drops nothing but its own name, so it needs no `safety_unlock` (§113), and it can be applied
+before or after `20270101120000`.
+
+**Rollback:** `drop policy branches_select_closed_public on public.branches;`

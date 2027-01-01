@@ -17,6 +17,10 @@ Set and verify the current branch fields in the admin UI/source schema, includin
 
 Do not activate a branch simply because the row exists. Complete POS/menu/delivery verification first.
 
+**Once migration `20270102120000` is applied** (written 2026-12-31, `MIGRATIONS.md` §117), customers see a branch that
+is closed and has a latitude and longitude, marked closed; they cannot order from it. A closed branch with no location
+stays hidden, so set the location only when customers may see the branch.
+
 ## 2. Menu availability
 
 Branch availability is server-authoritative. Historically, absence of an explicit availability override means the catalog defaults to available, so a new branch can unintentionally expose products it does not stock.
