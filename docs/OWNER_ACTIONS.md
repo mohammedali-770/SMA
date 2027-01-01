@@ -8581,8 +8581,9 @@ Lazywait's own app. Rules: `LAZYWAIT.md`, *Create Order payload*.
    deliveries would leave the "LazyWait app" class in Delivery drivers.
 2. ☐ **Merge the pull request** that adds this section. It changes nothing live.
 3. ☐ **Deploy `lazywait-sync`,** on your word, while the branches are closed. No app version is needed.
-4. ☐ **Place one pickup and one delivery test order** before opening. Each must reach the till, print,
-   and show `Spicy Meal App` as its source in Lazywait. The delivery must show in the drivers' app.
+4. ☐ **One pickup and one delivery test order** go straight to Lazywait's test branch `###` after the
+   deploy, and must show `Spicy Meal App` as their source. They do not prove that a till prints the
+   order or that the drivers' app shows it, so watch the first real orders of the day.
 5. **If anything is wrong,** `lazywait-sync` goes back to the version before it.
 
 Orders sent before the change keep `LWAPI`. A report that spans the change shows both names.
