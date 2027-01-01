@@ -199,7 +199,7 @@ describe('wiring', () => {
   it('the app’s Supabase client is built with the read timeout as its fetch', () => {
     const src = code('lib/supabase.ts');
     expect(src).toContain("import { readTimeoutFetch } from './readTimeoutFetch';");
-    expect(src).toMatch(/global:\s*\{\s*fetch:\s*readTimeoutFetch\s*\}/);
+    expect(src).toMatch(/global:\s*\{\s*fetch:\s*guardSessionRefresh\(readTimeoutFetch\)\s*\}/);
   });
 
   it('a catalogue failure still reaches the error state CatalogProvider shows with Retry', () => {

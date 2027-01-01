@@ -28,9 +28,18 @@
  * larger than that once the JWT and the user object are in it — a name in
  * Arabic pushes it further, because the limit is on BYTES and those characters
  * cost two. So the value is split across numbered entries with a manifest, and
- * the manifest is written LAST: until it lands, the old session is still the
- * one that reads back, so an interrupted write cannot leave a half-session
- * that parses.
+ * the manifest is written LAST. Entries go to the slot the current manifest does
+ * NOT point at, so until it lands the old session is still whole: an app killed
+ * in the middle of a write reads back the previous session.
+ *
+ * NOTHING HERE MAY SIGN A CUSTOMER OUT BY ACCIDENT (2027-01-01). Three ways did:
+ *  - a read while a refresh was writing saw half of each session, or an entry the
+ *    writer had just swept, and the cleanup below then deleted the new session.
+ *    Operations now run one at a time;
+ *  - entries were overwritten in place, so a kill in the middle of a write left a
+ *    mix of two sessions. Hence the two slots;
+ *  - an entry the keystore FAILED to read was treated as missing and the session
+ *    was deleted. A failed read is now retried and never deletes anything.
  *
  * FAILURE IS LOUD, DELIBERATELY. If the keystore refuses a write this adapter
  * rejects rather than quietly writing to AsyncStorage instead. A silent
@@ -64,10 +73,13 @@ export interface ChunkedSecureStorageOptions {
    * credential fragments across entries this adapter would then have to track.
    */
   maxChunks?: number;
+  /** Waits before reading again when the keystore throws. Default 50 and 200 ms. */
+  readRetryDelaysMs?: readonly number[];
 }
 
 const DEFAULT_CHUNK_BYTES = 1800;
 const DEFAULT_MAX_CHUNKS = 16;
+const DEFAULT_READ_RETRY_DELAYS_MS = [50, 200] as const;
 
 /** UTF-8 cost of one code point — the unit SecureStore's limit is measured in. */
 function utf8Cost(codePoint: number): number {
@@ -104,8 +116,16 @@ export function splitByUtf8Bytes(value: string, limit: number): string[] {
   return chunks;
 }
 
-function chunkKey(key: string, index: number): string {
-  return `${key}.${index}`;
+/** Slot 0 keeps the entry names every earlier build wrote, so it reads them. */
+type Slot = 0 | 1;
+
+interface Manifest {
+  n: number;
+  slot: Slot;
+}
+
+function chunkKey(key: string, slot: Slot, index: number): string {
+  return slot === 0 ? `${key}.${index}` : `${key}.b.${index}`;
 }
 
 /** Swallow a failure that is housekeeping rather than data. */
@@ -122,21 +142,29 @@ export function createChunkedSecureStorage(opts: ChunkedSecureStorageOptions): K
   const legacy = opts.legacy;
   const chunkBytes = opts.chunkBytes ?? DEFAULT_CHUNK_BYTES;
   const maxChunks = opts.maxChunks ?? DEFAULT_MAX_CHUNKS;
+  const retryDelays = opts.readRetryDelaysMs ?? DEFAULT_READ_RETRY_DELAYS_MS;
 
-  /** Chunk count for a key, or null when nothing readable is stored. */
-  async function readManifest(key: string): Promise<number | null> {
-    let raw: string | null = null;
-    try {
-      raw = await secure.getItem(key);
-    } catch {
-      return null;
+  /** One entry, read again a few times when the keystore throws. */
+  async function read(key: string): Promise<{ failed: boolean; value: string | null }> {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return { failed: false, value: await secure.getItem(key) };
+      } catch {
+        if (attempt >= retryDelays.length) return { failed: true, value: null };
+        await new Promise<void>((done) => { setTimeout(done, retryDelays[attempt]); });
+      }
     }
+  }
+
+  /** What a key's manifest says, or null when nothing readable is stored. */
+  async function readManifest(key: string): Promise<Manifest | null> {
+    const { value: raw } = await read(key);
     if (raw === null) return null;
     try {
-      const parsed = JSON.parse(raw) as { n?: unknown };
+      const parsed = JSON.parse(raw) as { n?: unknown; s?: unknown };
       const n = parsed && typeof parsed.n === 'number' ? parsed.n : null;
       if (n === null || !Number.isInteger(n) || n < 0 || n > maxChunks) return null;
-      return n;
+      return { n, slot: parsed.s === 1 ? 1 : 0 };
     } catch {
       // Not a manifest. Most likely an entry written by an older build that
       // stored the session whole; treat it as unreadable rather than guessing,
@@ -145,9 +173,9 @@ export function createChunkedSecureStorage(opts: ChunkedSecureStorageOptions): K
     }
   }
 
-  async function sweep(key: string, from: number, upto: number): Promise<void> {
-    for (let i = from; i < upto; i += 1) {
-      await ignore(secure.removeItem(chunkKey(key, i)));
+  async function sweep(key: string, slot: Slot, upto: number): Promise<void> {
+    for (let i = 0; i < upto; i += 1) {
+      await ignore(secure.removeItem(chunkKey(key, slot, i)));
     }
   }
 
@@ -157,22 +185,23 @@ export function createChunkedSecureStorage(opts: ChunkedSecureStorageOptions): K
     if (chunks.length > maxChunks) {
       throw new Error(`secure storage: "${key}" needs ${chunks.length} entries, over the ${maxChunks} limit`);
     }
+    const slot: Slot = previous?.slot === 0 ? 1 : 0;
     for (let i = 0; i < chunks.length; i += 1) {
-      await secure.setItem(chunkKey(key, i), chunks[i]);
+      await secure.setItem(chunkKey(key, slot, i), chunks[i]);
     }
     // THE COMMIT POINT. Everything above is invisible until this lands, which
     // is what makes a half-finished write read back as the previous session
     // rather than as a truncated one.
-    await secure.setItem(key, JSON.stringify({ v: 1, n: chunks.length }));
-    // Entries left over from a longer previous value hold fragments of the
-    // token that was just replaced, so they are cleared rather than left.
-    await sweep(key, chunks.length, previous ?? maxChunks);
+    await secure.setItem(key, JSON.stringify({ v: 1, n: chunks.length, s: slot }));
+    // The previous session's entries hold the token that was just replaced, so
+    // they are cleared rather than left.
+    await sweep(key, slot === 0 ? 1 : 0, previous?.n ?? maxChunks);
   }
 
   async function removeItem(key: string): Promise<void> {
-    const n = await readManifest(key);
     await ignore(secure.removeItem(key));
-    await sweep(key, 0, n ?? maxChunks);
+    await sweep(key, 0, maxChunks);
+    await sweep(key, 1, maxChunks);
     // Sign-out must also drop any legacy copy, or the next launch would adopt
     // it straight back and the customer would still be signed in.
     if (legacy) await ignore(legacy.removeItem(key));
@@ -200,28 +229,39 @@ export function createChunkedSecureStorage(opts: ChunkedSecureStorageOptions): K
   }
 
   async function getItem(key: string): Promise<string | null> {
-    const n = await readManifest(key);
-    if (n === null) return adopt(key);
-    if (n === 0) return null;
+    const manifest = await readManifest(key);
+    if (manifest === null) return adopt(key);
+    if (manifest.n === 0) return null;
     const parts: string[] = [];
-    for (let i = 0; i < n; i += 1) {
-      let part: string | null = null;
-      try {
-        part = await secure.getItem(chunkKey(key, i));
-      } catch {
-        part = null;
-      }
-      if (part === null) {
+    for (let i = 0; i < manifest.n; i += 1) {
+      const part = await read(chunkKey(key, manifest.slot, i));
+      // The keystore would not answer. The session may be perfectly good, so it
+      // is left alone for the next read.
+      if (part.failed) return null;
+      if (part.value === null) {
         // The manifest promises an entry that is not there. Returning the rest
         // would hand supabase-js a truncated JSON blob; clearing it turns a
         // corrupt session into an ordinary signed-out one.
         await removeItem(key);
         return null;
       }
-      parts.push(part);
+      parts.push(part.value);
     }
     return parts.join('');
   }
 
-  return { getItem, setItem, removeItem };
+  // One operation at a time: supabase-js reads the session for every request,
+  // also while a refresh is writing the next one.
+  let last: Promise<unknown> = Promise.resolve();
+  function inTurn<T>(work: () => Promise<T>): Promise<T> {
+    const mine = last.then(work, work);
+    last = mine;
+    return mine;
+  }
+
+  return {
+    getItem: (key) => inTurn(() => getItem(key)),
+    setItem: (key, value) => inTurn(() => setItem(key, value)),
+    removeItem: (key) => inTurn(() => removeItem(key)),
+  };
 }

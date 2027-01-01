@@ -60,6 +60,9 @@ The run refuses to publish when:
 
 ## Roll back
 
+Rolling back past the 2027-01-01 sign-in storage change signs customers out once
+(`SECURITY_REVIEW.md` S-1, *Amended 2027-01-01*). Say so when asking for the approval.
+
 Run **EAS Update** with `roll-back` and the group ID. Phones return to the update
 before it, or to the store build when there is none. They get it the same way: on
 the next check, then the next cold open.

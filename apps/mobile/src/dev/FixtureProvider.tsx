@@ -219,6 +219,7 @@ function FixtureProviderInner({
         // before, which is not a value the app ever produces.
         status: 'signed_in',
         userId: FIXTURE_PROFILE.id,
+        sessionReady: true,
         profile: options.noProfileName
           ? { ...FIXTURE_PROFILE, fullName: '', email: undefined }
           : FIXTURE_PROFILE,
