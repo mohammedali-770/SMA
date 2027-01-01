@@ -112,8 +112,8 @@ describe('checkout timeline report', () => {
     expect(body).not.toMatch(/sessionId|orderId|amount|total|phone|profile/);
   });
 
-  it('reports at most once per checkout', () => {
-    expect(screen).toContain('if (!tl || !tl.claimReport()) return;');
+  it('reports at most once per checkout, and only one worth looking at', () => {
+    expect(screen).toContain('if (!tl || !worthReporting(outcome, tl.marks()) || !tl.claimReport()) return;');
   });
 });
 

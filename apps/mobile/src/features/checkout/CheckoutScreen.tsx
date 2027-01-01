@@ -67,7 +67,7 @@ import { pendingSessionStoreFor } from './pendingSessionStore';
 import { nextCheckDelayMs } from './paymentTracking';
 import { withPaymentTimeout } from './paymentCallTimeout';
 import { readCheckoutPageReady, startCheckoutHandoff, type CheckoutHandoffResult } from './checkoutHandoff';
-import { createCheckoutTimeline, type CheckoutOutcome, type CheckoutTimeline } from './checkoutTimeline';
+import { createCheckoutTimeline, worthReporting, type CheckoutOutcome, type CheckoutTimeline } from './checkoutTimeline';
 import { loadLastPaymentMethod, saveLastPaymentMethod } from './lastPaymentMethodStore';
 import { CheckoutFooter } from './view/CheckoutFooter';
 import { CheckoutLines } from './view/CheckoutLines';
@@ -1033,7 +1033,7 @@ export function CheckoutScreen() {
         // zero-total online order (fully covered) is settled server-side and comes
         // back with order_id already set → straight to the receipt.
         const session = await checkout.begin(orderInput);
-        timelineRef.current?.mark('session_begun');
+        timelineRef.current?.mark('checkout_begun');
         if (session.order_id) {
           cart.clear();
           router.replace(`/receipt/${session.order_id}`);
@@ -1283,11 +1283,13 @@ export function CheckoutScreen() {
     router.push('/legal');
   };
 
-  // One info-level Sentry message per card checkout, at its first outcome:
-  // durations and the outcome word only (checkoutTimeline.ts).
+  // At most one info-level Sentry message per card checkout, and only when it
+  // went wrong or kept the customer waiting (worthReporting): durations and the
+  // outcome word only (checkoutTimeline.ts). The worth is judged before the
+  // report is claimed, so a quiet first outcome does not hide a later failure.
   const reportTimeline = (outcome: CheckoutOutcome) => {
     const tl = timelineRef.current;
-    if (!tl || !tl.claimReport()) return;
+    if (!tl || !worthReporting(outcome, tl.marks()) || !tl.claimReport()) return;
     captureMessage('card checkout timeline', {
       level: 'info',
       subsystem: 'payment',
