@@ -2258,7 +2258,7 @@ production.
 | 164 | 20261231150000 | gift_order_earns_no_points | `609e75fbfaca` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:51:39 UTC, live `20261231055139` | none | none | **APPLIED on the owner's card choice naming it by version, after #710 merged as `c9913b4`.** Owner request 2026-12-31: the order with the first-order discount stays out of the loyalty points. Edits `place_order` and `compute_order_snapshot` in place. **MONEY PATH MOVES BY INTENT:** `45690539…` → `e0b2a9b8…` and `300c59c2…` → `083cf576…`; no price changes. No deploy. §111. |
 | 165 | 20261231160000 | no_points_with_another_discount | `74443f086603` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 05:58:24 UTC, live `20261231055824` | none | none | **APPLIED on the owner's card choice naming it by version, after #711 merged as `a5811c6`.** Owner rule 2026-12-31: loyalty points are never used with another discount. Edits `place_order` and `compute_order_snapshot` in place: an order that asks for both is refused. **MONEY PATH MOVES BY INTENT:** `e0b2a9b8…` → `799b8f80…` and `083cf576…` → `6681f976…`; no price changes. No deploy. §112. |
 | 166 | 20270101120000 | live_data_safety_lock | `505e3e260554` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: one wrong command must not delete the live data. Refuses `DROP`, `TRUNCATE` and mass `DELETE` unless the transaction unlocks first. Money path untouched (asserted). No deploy. §113. |
-| 167 | 20270101130000 | safwa_delivery_night_cutoff | `f2de960b4004` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED at merge; approved by the owner on a card, by version, 2026-12-31 20:44 UTC.** Safwa takes its last delivery order at 02:30 every night; pickup goes on until 03:00. One function and one cron job. Money path untouched (asserted). No deploy. §114. |
+| 167 | 20270101130000 | safwa_delivery_night_cutoff | `f2de960b4004` | n/a | n/a | n/a | **B** | ✔ local chain | 2026-12-31 20:57:43 UTC, live `20261231205743` | none | none | **APPLIED on the owner's card choice naming it by version, after #718 merged as `87ff609`.** Safwa takes its last delivery order at 02:30 every night; pickup goes on until 03:00. One function and one cron job. Money path untouched (asserted). No deploy. §114. |
 | 168 | 20270103120000 | short_order_numbers | `cc0718d5439f` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: a new order is numbered `SM-424` instead of `SM-2027-000424`. Existing orders keep their numbers. Money path untouched (asserted). No deploy. §115. |
 | 169 | 20270104120000 | link_lost_pos_orders | `af1031638ef4` | n/a | n/a | n/a | **B** | not applied | local chain | none | none | **NOT APPLIED, awaiting the owner's approval naming it by version.** Owner request 2026-12-31: an order whose POS answer was lost finds its own Lazywait number. Money path untouched (asserted). A `lazywait-payment-sync` deploy follows it. §116. |
 
@@ -13889,6 +13889,12 @@ administrator who turned on console notifications gets one every night.
 
 **Validation:** the whole chain and every suite on a local copy, and
 `supabase/tests/safwa_delivery_night_cutoff_test.sql`. **Rollback:** in the file's header.
+
+**Applied 2026-12-31 20:57:43 UTC** (live `20261231205743`; history 208 → 209), one call. The stored
+statement hashes to the merged file. Cron job 19 is active, the money path is unmoved (`799b8f80…` /
+`6681f976…`), and Safwa's delivery was still open after the apply. **First night, read at 23:31 UTC:**
+the 23:30 and 23:31 runs succeeded, delivery is paused until 11:30 Riyadh time, the branch and pickup
+are open, and no other branch is paused.
 
 ## 115. Shorter order numbers — NOT APPLIED (ledger row 168)
 

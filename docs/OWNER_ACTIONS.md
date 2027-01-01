@@ -8566,8 +8566,8 @@ Your request: the last delivery order at Safwa is at 02:30, and pickup goes on u
 does: `MIGRATIONS.md` §114.
 
 1. ☑ **Merge, and apply `20270101130000_safwa_delivery_night_cutoff`**: approved on your card,
-   2026-12-31 23:44 Riyadh time.
-2. ☐ **The first night is checked** after 02:30 on 2027-01-01: delivery paused, pickup open.
+   2026-12-31 23:44 Riyadh time; merged as `87ff609` (#718) and applied at 23:57.
+2. ☑ **The first night was checked** at 02:31 on 2027-01-01: delivery paused until 11:30, pickup open.
 3. **To take a delivery order later than that on one night**, resume delivery for Safwa in the console
    after 02:35.
 
