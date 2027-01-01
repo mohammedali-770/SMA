@@ -2595,7 +2595,7 @@ Checkout now only ever SELECTS:
 
 | View | What it shows | What it can change |
 | --- | --- | --- |
-| Default | A read-only map preview, the location's label and its landmark | Nothing — one action, "change location" |
+| Default | The location's label and its landmark, in words; a read-only map preview only after "show map" (since 2027-01-01) | Nothing — two actions, "change location" and "show map" |
 | Change | The other **saved** locations as radio rows, plus a row that leaves for location settings | Which saved location the order uses |
 | Location settings (`/profile/addresses`) | The full editor | Creating and editing locations — the only place that does |
 
