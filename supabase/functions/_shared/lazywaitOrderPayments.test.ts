@@ -308,7 +308,10 @@ describe('the name the order is reported under', () => {
     const res = await tick();
     expect(res.body).toMatchObject({ claimed: 1, synced: 1 });
     expect(creates).toHaveLength(2);
-    expect(creates[1]).toEqual({ ...creates[0], source: 'LWAPI' });
+    // Our order number is dropped with the name: the kitchen sees neither.
+    const { metadata, ...ticket } = creates[0];
+    expect(metadata).toEqual({ app_order_number: 'SM-2026-000999' });
+    expect(creates[1]).toEqual({ ...ticket, source: 'LWAPI' });
     expect((recorded()[0].p_response as Row).source).toBe('fallback_after_400');
   });
 
@@ -316,5 +319,29 @@ describe('the name the order is reported under', () => {
     replies.push({ status: 500, body: { message: 'boom' } });
     await tick();
     expect(creates).toHaveLength(1);
+  });
+});
+
+describe('our order number on the ticket', () => {
+  const point = { label: 'Home', latitude: 26.5, longitude: 50.01 };
+  const delivery = () => [order({ order_type: 'delivery', address_snapshot: point })];
+
+  it('rides beside the delivery address in metadata', async () => {
+    db.rpcs.claim_lazywait_sync_batch = delivery;
+    await tick();
+    expect(creates[0].metadata).toEqual({
+      app_order_number: 'SM-2026-000999',
+      address: { line1: 'Home', location: { latitude: 26.5, longitude: 50.01 } },
+    });
+  });
+
+  it('is dropped alone on a 400: the delivery point stays', async () => {
+    db.rpcs.claim_lazywait_sync_batch = delivery;
+    replies.push({ status: 400, body: { message: 'Invalid metadata' } });
+    const res = await tick();
+    expect(res.body).toMatchObject({ synced: 1 });
+    expect(creates).toHaveLength(2);
+    expect(creates[1].metadata).toEqual({ address: { line1: 'Home', location: { latitude: 26.5, longitude: 50.01 } } });
+    expect(creates[1].location).toEqual(creates[0].location);
   });
 });

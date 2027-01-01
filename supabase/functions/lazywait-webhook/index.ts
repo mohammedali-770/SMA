@@ -62,6 +62,8 @@ const SNOOZE_EVENTS = new Set([
   'category.unsnoozed',
 ]);
 const ORDER_CHECK_EVENTS = new Set([
+  // Matters only while an order of ours waits for a lost answer (LAZYWAIT.md).
+  'order.created',
   'order.paid',
   'order.updated',
   'order.completed',

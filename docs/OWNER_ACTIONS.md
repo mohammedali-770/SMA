@@ -8587,3 +8587,21 @@ Lazywait's own app. Rules: `LAZYWAIT.md`, *Create Order payload*.
 5. **If anything is wrong,** `lazywait-sync` goes back to the version before it.
 
 Orders sent before the change keep `LWAPI`. A report that spans the change shows both names.
+
+## 122. Our order number on the Lazywait ticket, and shorter numbers (2026-12-31)
+
+Your requests, 2026-12-31, after SM-2026-000410 reached the branch as #146 but the customer saw no number.
+Rules: `LAZYWAIT.md`, *Create Order payload*, and `MIGRATIONS.md` §115.
+
+1. ☐ **Finish §121 first.** It changes the same function, and this builds on it.
+2. ☐ **Merge the pull request.** This changes nothing live.
+3. ☐ **Deploy `lazywait-sync`,** on your word, while the branches are closed. Each ticket then carries our
+   number. If Lazywait refuses it, the order is sent again without it.
+4. ☐ **Place one pickup and one delivery test order** and read them back: our number must be stored.
+5. ☐ **Apply `20270103120000_short_order_numbers`**, by version. The next order is `SM-` and the next number.
+   Orders already placed keep the long number.
+6. ☐ **Apply `20270104120000_link_lost_pos_orders`**, by version, then **deploy `lazywait-payment-sync`,** on
+   your word. An order whose answer was lost then finds its own number, usually within a minute or two of
+   Lazywait's first event for it. When nothing fits exactly, staff keep today's warning and link it by hand.
+7. ☐ Optional, faster: **deploy `lazywait-webhook`** on your word, then add a new Orders webhook in Lazywait that
+   includes `order.created`.

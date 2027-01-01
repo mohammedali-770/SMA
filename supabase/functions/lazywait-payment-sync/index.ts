@@ -9,6 +9,7 @@ import {
   timingSafeEqual,
   type LazywaitConfig,
 } from '../_shared/lazywait.ts';
+import { linkFacts } from '../_shared/lazywaitLink.ts';
 
 /**
  * lazywait-payment-sync — what the branch and the driver do in Lazywait shows in
@@ -23,6 +24,10 @@ import {
  * changes, and which single message follows, is the database's rule
  * (record_pos_order_state): forward steps only, never a payment on an online order.
  *
+ * It also looks for an order of ours whose Create Order answer was lost: at most
+ * eight references a run, noted from Lazywait's own events, compared and linked by
+ * the database (record_pos_link_check). An order is never sent from here.
+ *
  * The name dates from 2026-12-27, when it read payments only. The cron job and the
  * claim carry it too, so it was kept.
  *
@@ -32,7 +37,9 @@ import {
  */
 const TIMEOUT_MS = 20_000;
 const BATCH = 15;
+const LINK_BATCH = 8;
 
+type Unread = { order_id: string; ref: string; lazywait_branch_id: string };
 type Due = { order_id: string; lazywait_ref: string; lazywait_branch_id: string };
 
 Deno.serve(async (req: Request) => {
@@ -98,9 +105,43 @@ Deno.serve(async (req: Request) => {
     }),
   );
 
-  console.log(`lazywait-payment-sync ${JSON.stringify(summary)}`);
-  return json(summary, 200);
+  const linked = await linkLostOrders(admin, lw);
+
+  console.log(`lazywait-payment-sync ${JSON.stringify({ ...summary, linked })}`);
+  return json({ ...summary, linked }, 200);
 });
+
+/** Best effort: whatever fails here is tried again, and staff keep their warning. */
+async function linkLostOrders(admin: ReturnType<typeof adminClient>, lw: LazywaitConfig): Promise<number> {
+  const { data, error } = await admin.rpc('claim_pos_link_checks', { p_limit: LINK_BATCH });
+  if (error) {
+    console.error(`lazywait-payment-sync: link claim failed ${error.code ?? 'unknown'}`);
+    return 0;
+  }
+  let linked = 0;
+  await Promise.all(
+    ((data ?? []) as Unread[]).map(async (row) => {
+      const answer = await lazywaitFetch<unknown>(lw, {
+        method: 'GET',
+        path: '/pos/order',
+        query: { branch_id: row.lazywait_branch_id, order_ref: row.ref },
+        timeoutMs: TIMEOUT_MS,
+      });
+      // Not found under this branch, most often: it belongs to another one.
+      const facts = answer.ok ? linkFacts(answer.data, row.ref) : null;
+      if (!facts) return;
+      const { data: result, error: recordError } = await admin.rpc('record_pos_link_check', {
+        p_order_id: row.order_id,
+        p_ref: row.ref,
+        p_facts: facts,
+      });
+      if (recordError) {
+        console.error(`lazywait-payment-sync: link check failed ${recordError.code ?? 'unknown'}`);
+      } else if (result === 'linked') linked += 1;
+    }),
+  );
+  return linked;
+}
 
 /** The status word and the payment, or null when this is not the order asked about. */
 function readOrder(data: unknown, ref: string): { status: string | null; paid: boolean } | null {

@@ -23,7 +23,7 @@ on conflict (id) do nothing;
 
 create or replace function pg_temp.has_sm_number(p text)
 returns boolean language sql immutable as $$
-  select p is not null and p ~ 'SM-[0-9]{4}-[0-9]{4,}';
+  select p is not null and p ~ 'SM-([0-9]{4}-)?[0-9]{3,}';
 $$;
 
 -- A profile to own the rows.

@@ -415,6 +415,12 @@ instead of the live config row.) Field-by-field state:
   documented: whether any text is accepted. A 400 means no ticket exists, so the worker sends the
   order once more as `LWAPI` and logs `source: fallback_after_400`; otherwise the log says `sent`.
   The ERP reads the same text, so its change goes live first.
+- **Our own order number goes in `metadata.app_order_number` (built 2026-12-31, not live until
+  `lazywait-sync` is deployed, `OWNER_ACTIONS.md` §122).** It is there so a ticket whose reply never
+  reached us can be found by our number: SM-2026-000410 timed out at 15 s on 2026-12-31, while
+  Lazywait created it as #146 about 30 s after it was sent. Lazywait stores `metadata` as given: the
+  delivery point sent there was read back on SM-2026-000154. The first 400 drops the number together
+  with our `source` name and sends the order again, so a refused number cannot stop an order.
 - `order_details` carries the delivery address line (delivery only) and the
   customer's own kitchen note. **Since 2026-11-24 the customer's note is itself
   labelled** (F-X10-001), so it cannot pass for a system line:
@@ -1453,6 +1459,29 @@ functions carry the change only once redeployed. `paymentPosTiming.test.ts`
 drives the real handlers and finds no POS request on any confirmation, and
 `paymentSyncDisclosure.test.ts` fails if `update-online-payment` reappears in
 `paymentSync.ts`, `moyasarVerify.ts` or `lazywait-sync`.
+
+## Linking an order whose answer was lost
+
+*Built 2026-12-31, not live until `20270104120000` is applied and `lazywait-payment-sync` is deployed
+(`OWNER_ACTIONS.md` §122).* When Create Order times out, the order is never sent again, so it waits at
+`confirmation_required` and the customer sees no number. Now it is found:
+
+1. While an order of ours waits (sent in the last hour, no reference), each signed Lazywait order event whose
+   reference is not ours is noted in `pos_link_checks`. The reference only.
+2. `lazywait-payment-sync`, every 30 seconds, reads up to 8 noted orders with `GET /pos/order` under that
+   branch, each once, or up to three times if the read fails.
+3. The database compares and links. **Our own number in `metadata` decides when the ticket carries one.**
+   Otherwise phone, type, total (within 0.05: the till rounds again), items with quantities and the time (1 minute before to 10 minutes after we
+   sent it) must all agree, and only one order may fit once every noted reference is read.
+   A read still on its way counts as unread for a minute after it started. A ticket another order of ours took
+   meanwhile no longer counts, and two waiting orders of ours that look the same link nothing.
+4. The number, the confirmation message, the status and the payment then follow as for any order.
+
+No order is ever sent from here. No match, or two: nothing is linked and the staff warning stays. It depends
+on Lazywait sending an event for the order after it is created (`order.updated`, `order.paid` or
+`order.completed`); that is not proven for the moment of creation, so the webhook function now also takes
+`order.created`, once it is deployed and the event is added in Lazywait. `/pos/orders/active-orders` answered 400 and `/pos/orders/changes` 500, both
+`APPS_ORDERS_LIST_FAILED`, on 2026-12-31, so no list is used.
 
 ## Webhook receiver (`lazywait-webhook`)
 Verifies `X-LazyWait-Signature` = HMAC-SHA256 **hex** of the body with the
