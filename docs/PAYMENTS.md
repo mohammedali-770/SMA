@@ -785,15 +785,29 @@ localized copy (offline, timeout, or the fallback) and the detail goes to Sentry
 
 **Step timings.**
 
-- **What is sent:** one info-level Sentry message per card checkout, titled
-  "card checkout timeline" (`checkoutTimeline.ts`). It carries the milliseconds
-  from the Place order tap to each step: `session_begun`, `page_requested`,
-  `page_ready` (the payment page's first paint), `page_left` and `verified`.
+- **What is sent:** at most one info-level Sentry message per card checkout,
+  titled "card checkout timeline" (`checkoutTimeline.ts`). It carries the
+  milliseconds from the Place order tap to each step: `checkout_begun`,
+  `page_requested`, `page_ready` (the payment page's first paint), `page_left`
+  and `verified`.
+- **Which checkouts are sent** (changed 2027-01-01, `worthReporting`):
+  - every one that did not end `paid` or `pending`;
+  - a `paid` or `pending` one only when a single wait reached 10 seconds
+    (`SLOW_STEP_MS`): the tap to having a page to open, the page's first paint,
+    or the check after the page closed. Time spent on the page is the
+    customer's own and never counts.
+- **Why not all of them:** Sentry's free plan takes 5,000 events a month. In the
+  7 days to 2027-01-01, 266 of these 282 messages were ordinary (`paid` 194,
+  `pending` 72), most of them on launch day. So a count of these messages is
+  **not** a count of card payments; read that from the database. App versions up
+  to 1.2.0 still send every checkout, until the next EAS build.
 - **Its tag:** `outcome`, one of `paid`, `processing`, `pending`, `failed`, `cancelled`,
   `expired`, `error` or `refused`.
 - **What it never carries:** no id, amount, card detail or name.
-- **When it is sent:** once, at the first outcome. A customer who leaves at the
-  page is counted as `pending`.
+- **When it is sent:** once, at the first outcome that is worth sending. A
+  customer who leaves at the page is counted as `pending`.
+- **Up to 1.2.0 the first step is missing:** it was named `session_begun`, and
+  the Sentry sanitizer redacts any key containing "session".
 - **Why:** until 2026-11-19 every timing in this document was measured by hand.
 
 ### A checkout the customer replaced by changing the cart
