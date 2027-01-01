@@ -55,7 +55,7 @@ export interface AddressBookValue {
 export const AddressBookContext = createContext<AddressBookValue | null>(null);
 
 export function AddressProvider({ children }: { children: React.ReactNode }) {
-  const { status: authStatus, userId } = useAuth();
+  const { status: authStatus, userId, sessionReady } = useAuth();
   const { lang } = useI18n();
   const [state, setState] = useState<AddressBookState>(EMPTY_ADDRESS_BOOK);
   const mounted = useRef(true);
@@ -128,7 +128,8 @@ export function AddressProvider({ children }: { children: React.ReactNode }) {
   }, [clearRetry]);
 
   // Load on sign-in, clear on sign-out, reload on a user switch. Keyed on
-  // `userId` so a token refresh for the same customer does not refetch.
+  // `userId` so a token refresh for the same customer does not refetch,
+  // and on `sessionReady` so a launch without a connection loads once it is back.
   useEffect(() => {
     if (authStatus === 'loading') return;
     if (authStatus === 'signed_out' || !userId) {
@@ -138,7 +139,7 @@ export function AddressProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     void load();
-  }, [authStatus, userId, load, dispatch, clearRetry]);
+  }, [authStatus, userId, sessionReady, load, dispatch, clearRetry]);
 
   /**
    * Run one write, keeping the book and the error state in step.

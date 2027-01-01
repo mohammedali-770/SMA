@@ -13,6 +13,8 @@
  * writes, coupon management, integration_settings, and any service-role /
  * payment / SMS / Lazywait call. Those stay server-side behind Edge Functions.
  */
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
+
 import { readLoginFlag, type WhatsAppLoginAvailability } from '../features/auth/loginAvailability';
 import type { SuggestedLine } from '../features/cart/cartOrderBody';
 import { mapFirstOrderOffer, type FirstOrderOffer } from '../features/checkout/firstOrderGift';
@@ -22,7 +24,8 @@ import {
 } from '../lib/catalogSelect';
 import { mapLoyaltyRedemption, mapPaymentMethodSettings } from '../lib/mappers';
 import { CUSTOMER_ORDER_SELECT } from '../lib/orderSelect';
-import { supabase } from '../lib/supabase';
+import { resolveStartSession } from '../lib/startSession';
+import { readStoredSession, supabase } from '../lib/supabase';
 import { regionalFunction } from '../lib/functionRegion';
 import {
   isEmptyPatch, requireCustomerId, toAddressInsert, toAddressPatch, type AddressInput,
@@ -67,11 +70,26 @@ function okCoded<T>(res: { data: T | null; error: { message: string; code?: stri
 // Auth / session
 // ---------------------------------------------------------------------------
 export const auth = {
-  async getSession() {
-    return (await supabase.auth.getSession()).data.session;
+  /** Who is signed in at launch; still them when the refresh had no connection. */
+  async startSession() {
+    return resolveStartSession({
+      getSession: async () => {
+        const { data, error } = await supabase.auth.getSession();
+        return { userId: data.session?.user?.id ?? null, error };
+      },
+      isRetryable: isAuthRetryableFetchError,
+      readStored: readStoredSession,
+    });
   },
+  /**
+   * An INITIAL_SESSION with no session is not a sign-out: it also arrives when
+   * the launch refresh had no connection. `startSession` settles the launch.
+   */
   onChange(cb: (userId: string | null) => void) {
-    return supabase.auth.onAuthStateChange((_e, session) => cb(session?.user?.id ?? null));
+    return supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION' && !session) return;
+      cb(session?.user?.id ?? null);
+    });
   },
   // --- Customer WhatsApp login: the app's ONLY login path ---------------------
   // There is deliberately no email/password sign-in or sign-up here. Customers
@@ -103,7 +121,9 @@ export const auth = {
     if (error) throw new Error(error.message);
   },
   async myProfile(): Promise<DbProfile | null> {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user }, error } = await supabase.auth.getUser();
+    // No connection is not "no profile": the caller keeps what it has and retries.
+    if (error && isAuthRetryableFetchError(error)) throw new Error(error.message);
     if (!user) return null;
     return ok(await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle());
   },
