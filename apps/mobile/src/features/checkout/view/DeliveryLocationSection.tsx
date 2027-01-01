@@ -14,8 +14,10 @@
  *
  * So this screen now only ever SELECTS:
  *
- * 1. Default view — the chosen location, read-only: a non-interactive map
- *    preview, the location's label, and its landmark. One action, "change".
+ * 1. Default view — the chosen location in words: its label and its landmark.
+ *    Two actions, "change" and "show map". The read-only map preview is
+ *    drawn only when the customer asks for it, because every mounted map is one
+ *    billed Google load (docs/MAPS.md).
  * 2. Change view — the other SAVED locations, as radio rows. Changing means
  *    picking a different saved location; it does not mean editing one.
  * 3. Creating or editing a location happens in location settings
@@ -29,7 +31,7 @@
  * you are not standing at is completely normal — home from work, a relative's
  * house, an office — so this states the distance and gets out of the way.
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { PinIcon } from '../../../components/Icons';
@@ -51,6 +53,8 @@ export const PREVIEW_MAP_HEIGHT = 132;
 export interface DeliveryLocationLabels {
   /** "Change location" — opens the saved-location picker. */
   change: string;
+  /** "Show map" — draws the read-only preview. */
+  showMap: string;
   /** "Confirm location" — commits the picked row and closes the picker. */
   confirm: string;
   cancel: string;
@@ -106,6 +110,12 @@ export function DeliveryLocationSection({
 }) {
   const styles = useStyles();
   const { rtlRow } = useI18n();
+  // The coordinates the customer asked to see on the map. Kept as coordinates
+  // and not a flag, so a different location goes back to words. There is no
+  // "hide" button: showing the map again would be another billed load.
+  const [mapShownFor, setMapShownFor] = useState<string | null>(null);
+  const locationKey = `${lat},${lng}`;
+  const mapShown = mapShownFor === locationKey;
 
   if (changing) {
     return (
@@ -150,15 +160,17 @@ export function DeliveryLocationSection({
           {/* readOnly: a preview, not a picker. Nothing the customer does on
               this map can move the pin, so it carries no affordance saying it
               can — no drag, no zoom cluster, no locate button, no hint line. */}
-          <LocationPickerMap
-            lat={lat}
-            lng={lng}
-            lang={lang}
-            readOnly
-            height={PREVIEW_MAP_HEIGHT}
-            onChange={() => { /* readOnly — never called */ }}
-            labels={mapLabels}
-          />
+          {mapShown ? (
+            <LocationPickerMap
+              lat={lat}
+              lng={lng}
+              lang={lang}
+              readOnly
+              height={PREVIEW_MAP_HEIGHT}
+              onChange={() => { /* readOnly — never called */ }}
+              labels={mapLabels}
+            />
+          ) : null}
           <View style={styles.body}>
             <View style={[styles.identity, rtlRow]}>
               <PinIcon size={20} />
@@ -170,7 +182,24 @@ export function DeliveryLocationSection({
               </View>
             </View>
             <View style={styles.divider} />
-            <Button label={labels.change} onPress={onStartChange} variant="secondary" size="md" />
+            <View style={[styles.actions, rtlRow]}>
+              <Button
+                label={labels.change}
+                onPress={() => { setMapShownFor(null); onStartChange(); }}
+                variant="secondary"
+                size="md"
+                style={styles.action}
+              />
+              {mapShown ? null : (
+                <Button
+                  label={labels.showMap}
+                  onPress={() => setMapShownFor(locationKey)}
+                  variant="ghost"
+                  size="md"
+                  style={styles.action}
+                />
+              )}
+            </View>
           </View>
         </View>
       ) : (
@@ -203,6 +232,8 @@ const useStyles = makeStyles((colors) => ({
   body: { padding: space.s4, gap: space.s3 },
   identity: { flexDirection: 'row', alignItems: 'flex-start', gap: space.s3 },
   identityBody: { flex: 1, gap: 2 },
+  actions: { flexDirection: 'row', gap: space.s2 },
+  action: { flex: 1 },
   divider: { height: 1, backgroundColor: colors.appLine },
   manageRow: {
     flexDirection: 'row', alignItems: 'center', gap: space.s3,

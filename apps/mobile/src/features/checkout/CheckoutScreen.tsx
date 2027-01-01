@@ -1406,6 +1406,7 @@ export function CheckoutScreen() {
                 blockReason={deliveryBlockReason}
                 labels={{
                   change: pick('Change location', 'تغيير الموقع'),
+                  showMap: pick('Show map', 'عرض الخريطة'),
                   confirm: pick('Confirm location', 'تأكيد الموقع'),
                   cancel: t('cancel'),
                   savedTitle: pick('Saved locations', 'المواقع المحفوظة'),
