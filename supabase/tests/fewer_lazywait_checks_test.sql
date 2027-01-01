@@ -7,7 +7,8 @@
 --      when a cash payment is missing or the first changed nothing.
 --   3. An order an event just named goes before one the timer found, even if that
 --      one was named by an older event.
---   4. No more than 40 orders are taken in any minute, and the rest are not lost.
+--   4. No more than 40 reads are made in any minute, a second read of the same
+--      order included, and the orders left are not lost.
 --   5. A whole paid delivery order with no more events is read 3 times in 90 minutes.
 -- ============================================================================
 begin;
@@ -102,9 +103,25 @@ begin
   perform pg_temp.eq('CASE 4d', v_n::text, '0');
   select count(*) into v_n from public.pos_payment_checks_due();
   perform pg_temp.eq('CASE 4e', v_n::text, '10');
-  update public.pos_payment_checks set checked_at = checked_at - interval '61 seconds';
+  update public.pos_payment_checks set checked_at = checked_at - interval '61 seconds',
+    looks = array[checked_at - interval '61 seconds'];
   select count(*) into v_n from public.claim_pos_payment_checks(15);
   perform pg_temp.eq('CASE 4f', v_n::text, '10');
+  perform pg_temp.reset();
+  -- 25 orders, each named again after every read: 40 reads, not 25 a round.
+  for v_n in 1..25 loop perform pg_temp.mk('r' || v_n, 'online', null, null); end loop;
+  for v_m in 1..4 loop
+    select v_looks + count(*) into v_looks from public.claim_pos_payment_checks(20);
+    update public.pos_payment_checks set requested_at = clock_timestamp();
+  end loop;
+  perform pg_temp.eq('CASE 4g', v_looks::text, '40');
+  -- Reads over a minute old are dropped from the row.
+  update public.pos_payment_checks set checked_at = checked_at - interval '61 seconds',
+    looks = array[checked_at - interval '61 seconds'];
+  perform public.claim_pos_payment_checks(20);
+  select max(cardinality(looks)) into v_n from public.pos_payment_checks;
+  perform pg_temp.eq('CASE 4h', v_n::text, '1');
+  v_looks := 0;
   perform pg_temp.reset();
 
   -- ---- CASE 5 --------------------------------------------------------------
@@ -114,7 +131,8 @@ begin
   for v_m in 1..180 loop
     update public.orders set created_at = created_at - interval '30 seconds',
       synced_at = synced_at - interval '30 seconds', updated_at = updated_at - interval '30 seconds';
-    update public.pos_payment_checks set checked_at = checked_at - interval '30 seconds';
+    update public.pos_payment_checks set checked_at = checked_at - interval '30 seconds',
+      looks = array(select look - interval '30 seconds' from unnest(looks) as look);
     select count(*) into v_n from public.claim_pos_payment_checks(15);
     v_looks := v_looks + v_n;
   end loop;

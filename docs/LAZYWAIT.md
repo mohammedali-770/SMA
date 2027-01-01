@@ -1899,7 +1899,7 @@ as many on 1 January, and Lazywait refused 224 of them (429) on 1 January.
 | No look for 30 minutes, in the first 3 hours | The safety check |
 | Cash, unpaid, 3 to 48 hours old | Every 3 hours, as before |
 
-At most 40 orders are read in any minute, those an event just named first. The rest wait for the next tick.
+At most 40 reads are made in any minute, a second read of the same order included, those an event just named first. The rest wait for the next tick.
 
 **Why events can be relied on,** measured on 31 December and 1 January:
 

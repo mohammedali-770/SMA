@@ -89,7 +89,7 @@ The *RLS policies* column counts `create policy` statements across all migration
 | `otp_send_reservations` | `20260831130000_otp_login_rate_limit.sql` | 0 | **none declared** |
 | `payment_records` | `20260707121300_payments_and_sync.sql` | 4 | 1 |
 | `pos_link_checks` | `20270104120000_link_lost_pos_orders.sql` | 0 | **none declared** |
-| `pos_payment_checks` | `20261220120000_pos_payment_status.sql` | 0 | **none declared** |
+| `pos_payment_checks` | `20261220120000_pos_payment_status.sql` | 1 | **none declared** |
 | `product_modifier_groups` | `20260707120200_catalog.sql` | 1 | 1 |
 | `product_variants` | `20260824120000_product_variants.sql` | 0 | 4 |
 | `products` | `20260707120200_catalog.sql` | 5 | 3 |

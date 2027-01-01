@@ -23,8 +23,10 @@
 --        now skipped when the first one changed the order and no cash payment is
 --        missing;
 --      - orders an event just named go first. Before, any order ever named did.
---   2. claim_pos_payment_checks(int): at most 40 orders are read in any minute, so
---      20 of the 60 stay for sending orders and for the snooze check.
+--   2. claim_pos_payment_checks(int): at most 40 reads in any minute, so
+--      20 of the 60 stay for sending orders and for the snooze check. Every read
+--      counts, also a second one of the same order, so each row keeps the times of
+--      its reads in the last minute (new column pos_payment_checks.looks).
 -- The first look, 20 seconds after the POS took an order, is as it was.
 --
 -- THE COST. When an event never comes, the step or payment shows here up to 30
@@ -32,7 +34,8 @@
 --
 -- It changes no order and sends nothing. No deploy: both signatures are the same.
 -- It drops nothing. ROLLBACK: re-run pos_payment_checks_due from 20261225120000 and
--- claim_pos_payment_checks from 20261220120000 with "create or replace".
+-- claim_pos_payment_checks from 20261220120000 with "create or replace". The new
+-- column can stay: nothing else reads it.
 --
 -- Apply by version, never as "the outstanding migrations" (CLAUDE.md section 8).
 
@@ -114,6 +117,11 @@ $$;
 -- ---------------------------------------------------------------------------
 -- 2. Take them, at most 40 in any minute
 -- ---------------------------------------------------------------------------
+alter table public.pos_payment_checks
+  add column looks timestamptz[] not null default '{}';
+comment on column public.pos_payment_checks.looks is
+  'When this order was read in Lazywait, kept for one minute: the 40 a minute limit counts these.';
+
 create or replace function public.claim_pos_payment_checks(p_limit integer default 5)
 returns table (order_id uuid, lazywait_ref text, lazywait_branch_id text)
 language plpgsql
@@ -129,15 +137,20 @@ begin
   -- Lazywait allows 60 requests a minute for everything we do. Orders left here
   -- wait for the next tick, 30 seconds later.
   select 40 - count(*) into v_room
-    from public.pos_payment_checks where checked_at > clock_timestamp() - interval '1 minute';
+    from public.pos_payment_checks c, unnest(c.looks) as look
+   where c.checked_at > clock_timestamp() - interval '1 minute'
+     and look > clock_timestamp() - interval '1 minute';
   return query
   with due as (
     select d.* from public.pos_payment_checks_due() d
      limit greatest(least(greatest(coalesce(p_limit, 5), 1), 20, v_room), 0)
   ), taken as (
-    insert into public.pos_payment_checks as c (order_id, checked_at)
-    select due.order_id, clock_timestamp() from due
-    on conflict (order_id) do update set checked_at = excluded.checked_at
+    insert into public.pos_payment_checks as c (order_id, checked_at, looks)
+    select due.order_id, clock_timestamp(), array[clock_timestamp()] from due
+    on conflict (order_id) do update
+      set checked_at = excluded.checked_at,
+          looks = excluded.looks || array(select look from unnest(c.looks) as look
+                                           where look > clock_timestamp() - interval '1 minute')
     returning c.order_id
   )
   select due.order_id, due.lazywait_ref, due.lazywait_branch_id
