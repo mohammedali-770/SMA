@@ -10,7 +10,7 @@
 
 What is tested, where those tests live, and how to run them. Use it to find whether a behaviour you are about to change already has coverage.
 
-**388 TypeScript test files declaring 5477 test blocks, plus 144 SQL suites.**
+**389 TypeScript test files declaring 5493 test blocks, plus 144 SQL suites.**
 
 > The block count is a **floor, not the executed total**. A parameterised `it.each([...])` is one declared block that runs once per row, so vitest reports more cases than are counted here. `npm test` is the authoritative number; this table is for finding files, not for reporting coverage.
 
@@ -209,7 +209,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 
 ### `apps/mobile/src/`
 
-132 files, 1698 declared test blocks.
+133 files, 1714 declared test blocks.
 
 | File | Blocks | First suite |
 | --- | --- | --- |
@@ -304,7 +304,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/i18n/rtl.test.ts` | 2 | rtlText |
 | `apps/mobile/src/i18n/strings.test.ts` | 11 | STRINGS |
 | `apps/mobile/src/lib/catalogSelect.test.ts` | 5 | catalog select lists |
-| `apps/mobile/src/lib/chunkedSecureStorage.test.ts` | 15 | splitByUtf8Bytes |
+| `apps/mobile/src/lib/chunkedSecureStorage.test.ts` | 20 | splitByUtf8Bytes |
 | `apps/mobile/src/lib/env.test.ts` | 11 | SUPABASE_PUBLIC_KEY |
 | `apps/mobile/src/lib/errors/orderRefusalWiring.test.ts` | 3 | order refusal wiring |
 | `apps/mobile/src/lib/errors/userMessage.test.ts` | 17 | describeFailure |
@@ -325,6 +325,7 @@ Collected from the `include` patterns in `vitest.config.ts`: `src/**/*.test.{ts,
 | `apps/mobile/src/lib/phone.test.ts` | 20 | toSaudiE164 — accepts every Saudi input pattern |
 | `apps/mobile/src/lib/readTimeoutFetch.test.ts` | 17 | isTimedRead — the boundary |
 | `apps/mobile/src/lib/sentryAndroidMapping.test.ts` | 5 | Sentry Android R8 mapping upload |
+| `apps/mobile/src/lib/staySignedIn.test.ts` | 11 | opening the app after the access token ran out |
 | `apps/mobile/src/lib/storageKeys.test.ts` | 4 | storageKeys |
 | `apps/mobile/src/lib/variantAvailabilityMatrix.test.ts` | 10 | buildVariantAvailabilityMatrix |
 | `apps/mobile/src/lib/webExportConfig.test.ts` | 1 | web export bundling |

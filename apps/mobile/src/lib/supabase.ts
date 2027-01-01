@@ -16,6 +16,8 @@
  *    none, so a stalled catalogue read left the first screen on a spinner with
  *    no Retry. Writes, RPCs, Edge Functions and auth calls pass through it
  *    untouched; see that module for why each is excluded.
+ *  - A failed session REFRESH removes the sign-in only when Auth itself refuses
+ *    it (`refreshGuardFetch`), not when a gateway or a rate limit answers.
  *
  * The security model is identical to the web app: the app holds only the anon
  * key and every request is authorized by Postgres RLS. No service-role key and
@@ -27,7 +29,9 @@ import { createClient } from '@supabase/supabase-js';
 
 import { SUPABASE_URL, SUPABASE_PUBLIC_KEY, isSupabaseConfigured } from './env';
 import { readTimeoutFetch } from './readTimeoutFetch';
+import { guardSessionRefresh } from './refreshGuardFetch';
 import { sessionStorage } from './secureSessionStorage';
+import { AUTH_SESSION_STORAGE_KEY } from './storageKeys';
 
 if (!isSupabaseConfigured) {
   // Surfaced once at startup. The app cannot load real data without these; the
@@ -44,13 +48,17 @@ export const supabase = createClient(
   {
     auth: {
       storage: sessionStorage,
+      storageKey: AUTH_SESSION_STORAGE_KEY,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
     },
-    global: { fetch: readTimeoutFetch },
+    global: { fetch: guardSessionRefresh(readTimeoutFetch) },
   },
 );
+
+/** The stored session as text, also when supabase-js could not refresh it. */
+export const readStoredSession = () => sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY);
 
 // Refresh the session only while the app is in the foreground. Supabase's RN
 // guide recommends this so tokens don't refresh in the background needlessly.

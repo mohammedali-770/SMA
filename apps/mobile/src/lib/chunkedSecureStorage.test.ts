@@ -200,4 +200,96 @@ describe('createChunkedSecureStorage', () => {
     secure.failOn.add('get');
     await expect(store.getItem(KEY)).resolves.toBeNull();
   });
+
+  // 2027-01-01, owner request: the app must never sign a customer out by itself.
+  describe('never loses a good session', () => {
+    it('reads a whole session while a refresh is writing the next one', async () => {
+      const secure = fakeStore();
+      const store = createChunkedSecureStorage({ secure, legacy: null });
+      const before = session(5000, 'a');
+      const after = session(3000, 'b');
+      await store.setItem(KEY, before);
+      const write = store.setItem(KEY, after);
+      const reads = await Promise.all([store.getItem(KEY), store.getItem(KEY)]);
+      await write;
+      expect(reads.every((r) => r === before || r === after)).toBe(true);
+      expect(await store.getItem(KEY)).toBe(after);
+    });
+
+    it.each([0, 1, 2, 3])('keeps the previous session when the app is killed after %i writes', async (writes) => {
+      const secure = fakeStore();
+      const first = createChunkedSecureStorage({ secure, legacy: null });
+      const before = session(5000, 'a');
+      // Twice, so the kill lands on each slot in turn.
+      for (const fill of ['x', 'a']) {
+        await first.setItem(KEY, session(5000, fill));
+        const snapshot = new Map(secure.data);
+        let left = writes;
+        const dying: KeyValueBackend = {
+          ...secure,
+          setItem: async (k, v) => {
+            if (left === 0) throw new Error('killed');
+            left -= 1;
+            await secure.setItem(k, v);
+          },
+        };
+        await createChunkedSecureStorage({ secure: dying, legacy: null })
+          .setItem(KEY, session(5000, 'n'))
+          .catch(() => {});
+        const reopened = createChunkedSecureStorage({ secure, legacy: null });
+        expect(await reopened.getItem(KEY)).toBe(session(5000, fill));
+        secure.data.clear();
+        snapshot.forEach((v, k) => secure.data.set(k, v));
+      }
+      expect(await first.getItem(KEY)).toBe(before);
+    });
+
+    it('does not delete a session the keystore failed to read', async () => {
+      const secure = fakeStore();
+      const broken = new Set<string>();
+      const flaky: KeyValueBackend = {
+        ...secure,
+        getItem: async (k) => {
+          if (broken.has(k)) throw new Error('keystore busy');
+          return secure.getItem(k);
+        },
+      };
+      const store = createChunkedSecureStorage({ secure: flaky, legacy: null, readRetryDelaysMs: [0] });
+      await store.setItem(KEY, session(5000));
+      broken.add(`${KEY}.1`);
+      expect(await store.getItem(KEY)).toBeNull();
+      broken.clear();
+      expect(await store.getItem(KEY)).toBe(session(5000));
+    });
+
+    it('reads again when the keystore fails once', async () => {
+      const secure = fakeStore();
+      let failures = 1;
+      const flaky: KeyValueBackend = {
+        ...secure,
+        getItem: async (k) => {
+          if (k === KEY && failures > 0) {
+            failures -= 1;
+            throw new Error('keystore busy');
+          }
+          return secure.getItem(k);
+        },
+      };
+      await createChunkedSecureStorage({ secure, legacy: null }).setItem(KEY, session(10));
+      const store = createChunkedSecureStorage({ secure: flaky, legacy: null, readRetryDelaysMs: [0] });
+      expect(await store.getItem(KEY)).toBe(session(10));
+    });
+
+    it('reads what versions 1.1 and 1.2 stored, so the update signs nobody out', async () => {
+      const secure = fakeStore();
+      const value = session(3000);
+      splitByUtf8Bytes(value, 1800).forEach((c, i) => secure.data.set(`${KEY}.${i}`, c));
+      secure.data.set(KEY, JSON.stringify({ v: 1, n: 2 }));
+      const store = createChunkedSecureStorage({ secure, legacy: null });
+      expect(await store.getItem(KEY)).toBe(value);
+      await store.setItem(KEY, session(3000, 'b'));
+      expect(await store.getItem(KEY)).toBe(session(3000, 'b'));
+      expect(secure.data.has(`${KEY}.0`)).toBe(false);
+    });
+  });
 });
