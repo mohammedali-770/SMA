@@ -60,12 +60,10 @@ export interface DeliveryLocationLabels {
   confirm: string;
   cancel: string;
   /** Title of the saved list in the change view. */
-  savedTitle: string;
   /** Shown for a saved location with no label of its own. */
   savedFallbackLabel: string;
   /** The row that leaves for location settings. */
   manageTitle: string;
-  manageSubtitle: string;
   /** Shown instead of the card when no usable location resolved. */
   missing: string;
 }
@@ -106,7 +104,7 @@ export function DeliveryLocationSection({
   /** Why the picked location was not taken; the order keeps the one it had. */
   changeError: string | null;
   /** Shown after a change that moved the order to another branch. */
-  branchNotice: { title: string; body: string } | null;
+  branchNotice: string | null;
   onManageLocations: () => void;
   addresses: SavedAddress[];
   selectedAddressId: string | null;
@@ -134,7 +132,6 @@ export function DeliveryLocationSection({
           addresses={addresses}
           selectedId={selectedAddressId}
           onSelect={onSelectAddress}
-          title={labels.savedTitle}
           fallbackLabel={labels.savedFallbackLabel}
         />
 
@@ -143,14 +140,12 @@ export function DeliveryLocationSection({
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={labels.manageTitle}
-          accessibilityHint={labels.manageSubtitle}
           onPress={onManageLocations}
           style={({ pressed }) => [styles.manageRow, rtlRow, pressed && styles.pressed]}
         >
           <PinIcon size={20} />
           <View style={styles.manageBody}>
             <Text variant="label">{labels.manageTitle}</Text>
-            <Text variant="caption" tone="tertiary">{labels.manageSubtitle}</Text>
           </View>
           <RowChevron tone="tertiary" />
         </Pressable>
@@ -218,7 +213,7 @@ export function DeliveryLocationSection({
         <Notice title={labels.missing} tone="blocking" />
       )}
 
-      {branchNotice ? <Notice title={branchNotice.title} action={branchNotice.body} tone="info" /> : null}
+      {branchNotice ? <Notice title={branchNotice} tone="info" /> : null}
 
       {/* Warning, never a block: delivering to an address you are not standing
           at is the normal case, not an error. */}

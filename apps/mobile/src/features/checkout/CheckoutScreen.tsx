@@ -448,11 +448,11 @@ export function CheckoutScreen() {
         isModifierAvailable: modifierOk,
         isVariantAvailable: fresh ? availabilityLookup(fresh.variants) : isVariantAvailable,
       });
-      if (change.kind === 'unserved') { setLocationError(t('otDeliveryUnavailable')); return; }
+      if (change.kind === 'unserved') { setLocationError(pick('No delivery to this location', 'لا يوجد توصيل لهذا الموقع')); return; }
       if (change.unavailable.length > 0) {
         const names = change.unavailable.map((it) => {
           const options = closedOptions(it, change.branch.id, modifierOk).map((m) => pick(m.nameEn, m.nameAr));
-          return `• ${cartLineLabel(it, pick)}${options.length > 0 ? ` (${pick('not available:', 'غير متوفر:')} ${options.join(pick(', ', '، '))})` : ''}`;
+          return `• ${cartLineLabel(it, pick)}${options.length > 0 ? ` (${options.join(pick(', ', '، '))})` : ''}`;
         }).join('\n');
         setLocationConflict({ address: next, branch: change.branch, items: change.unavailable, names });
         return;
@@ -1463,10 +1463,9 @@ export function CheckoutScreen() {
                 onConfirmChange={() => void confirmLocationChange()}
                 confirming={checkingLocation}
                 changeError={locationError}
-                branchNotice={movedToBranchId && movedToBranchId === selectedBranch?.id ? {
-                  title: pick(`Your branch is now ${selectedBranch.nameEn}`, `الفرع الآن: ${selectedBranch.nameAr}`),
-                  body: pick('The delivery fee and minimum are this branch’s.', 'رسوم التوصيل والحد الأدنى حسب هذا الفرع.'),
-                } : null}
+                branchNotice={movedToBranchId && movedToBranchId === selectedBranch?.id
+                  ? pick(`Branch: ${selectedBranch.nameEn}`, `الفرع الآن: ${selectedBranch.nameAr}`)
+                  : null}
                 onManageLocations={goToLocationSettings}
                 addresses={addressList}
                 selectedAddressId={changingLocation ? pendingAddressId : addressId}
@@ -1478,10 +1477,8 @@ export function CheckoutScreen() {
                   showMap: pick('Show map', 'عرض الخريطة'),
                   confirm: pick('Confirm location', 'تأكيد الموقع'),
                   cancel: t('cancel'),
-                  savedTitle: pick('Saved locations', 'المواقع المحفوظة'),
                   savedFallbackLabel: t('deliveryAddress'),
-                  manageTitle: pick('Manage saved locations', 'إدارة المواقع المحفوظة'),
-                  manageSubtitle: pick('Add a new location or edit a saved one', 'أضف موقعاً جديداً أو عدّل موقعاً محفوظاً'),
+                  manageTitle: pick('Add or edit a location', 'إضافة أو تعديل موقع'),
                   missing: pick('No delivery location is selected', 'لم يتم تحديد موقع التوصيل'),
                 }}
                 mapLabels={{
@@ -1688,12 +1685,12 @@ export function CheckoutScreen() {
           cart. Cancel keeps the order, its location and its branch as they were. */}
       <ConfirmDialog
         visible={locationConflict !== null}
-        title={t('otCartWarnTitle')}
-        message={locationConflict ? pick(
-          `${locationConflict.branch.nameEn} delivers to this location, and these items are not available there:\n${locationConflict.names}`,
-          `${locationConflict.branch.nameAr} هو الفرع الذي يوصل إلى هذا الموقع، وهذه الأصناف غير متوفرة فيه:\n${locationConflict.names}`,
+        title={locationConflict ? pick(
+          `Not available at ${locationConflict.branch.nameEn}`,
+          `غير متوفر في ${locationConflict.branch.nameAr}`,
         ) : ''}
-        confirmLabel={t('otRemoveContinue')}
+        message={locationConflict?.names ?? ''}
+        confirmLabel={pick('Remove and continue', 'إزالة ومتابعة')}
         cancelLabel={t('cancel')}
         onConfirm={removeUnavailableAndChange}
         onCancel={() => setLocationConflict(null)}

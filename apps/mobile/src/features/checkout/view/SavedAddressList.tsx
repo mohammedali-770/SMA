@@ -16,13 +16,11 @@ export function SavedAddressList({
   addresses,
   selectedId,
   onSelect,
-  title,
   fallbackLabel,
 }: {
   addresses: SavedAddress[];
   selectedId: string | null;
   onSelect: (a: SavedAddress) => void;
-  title: string;
   fallbackLabel: string;
 }) {
   const styles = useStyles();
@@ -31,7 +29,6 @@ export function SavedAddressList({
 
   return (
     <View style={{ gap: space.s2 }}>
-      <Text variant="label" tone="secondary">{title}</Text>
       {addresses.map((a) => {
         const active = selectedId === a.id;
         return (
