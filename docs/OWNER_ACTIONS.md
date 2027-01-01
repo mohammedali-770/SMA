@@ -8625,3 +8625,16 @@ they still cannot be chosen. Rules: `MIGRATIONS.md` §117.
    "###" is not.
 
 **From then on, giving a branch its location makes customers see it**, also while it is closed.
+
+## 124. Fewer order checks in Lazywait (2027-01-01)
+
+Your request, 2027-01-01, after Lazywait's page showed 234 errors and 10,555 of 100,000 requests used. Rules
+and numbers: `LAZYWAIT.md`, *How often an order is read*.
+
+1. ☐ **Merge the pull request.** It changes nothing live.
+2. ☐ **Apply `20270105120000_fewer_lazywait_checks`**, by version, while the branches are closed. No deploy and
+   no app version is needed.
+3. ☐ **The next evening,** compare the requests and errors on Lazywait's API page with the day before.
+4. ☐ **The first time a driver marks an order picked up** in Lazywait's drivers' app, check that "On the way"
+   arrives within a minute. If it does not, Lazywait sends no event for it, and the message can be up to 30
+   minutes late.

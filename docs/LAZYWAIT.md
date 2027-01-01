@@ -1804,7 +1804,7 @@ Lazywait and still "cash payment required" here. **Live since
 5. `push-dispatch` sends `payment_received` once per order, to devices with order updates on.
 
 **If the event does not come**, a timer looks: every 15 minutes for the order's first 3
-hours, then every 3 hours until 48 hours. That is at most 27 requests for an order nobody
+hours (30 once `20270105120000` is applied), then every 3 hours until 48 hours. That is at most 27 requests for an order nobody
 ever pays, and none once it is paid. While the order is open it is also read for its status,
 more often (*Order status from Lazywait*).
 
@@ -1844,7 +1844,8 @@ seen on a real order: `OWNER_ACTIONS.md` §116.
 **How it works.** The payment check above does it, with the same request: `GET /pos/order`
 returns `order_status_id` beside `is_paid`. The job ticks every 30 seconds. An
 open order in its first 3 hours is read 20 seconds after the POS accepted it, then about every
-2 minutes for 90 minutes, then every 10. That is at most about 55 requests for one order.
+2 minutes for 90 minutes, then every 10. That is at most about 55 requests for one order
+(**changed by `20270105120000`, not applied yet: *How often an order is read*, below**).
 Lazywait's `order.updated` and `order.completed` events, if added to the *Orders* webhook,
 and `driver.order.accepted` and `driver.order.delivered` from a *Driver App* webhook, ask for
 the check at once. An event is only a hint: the status is always read back with our
@@ -1883,6 +1884,35 @@ payment one, and the silent completion below.
 `driver-pickup`, `driver-at-door`, `delivered`, `canceled`. They were read through
 Lazywait's own reporting tool, which is assumed to show the same field as
 `order_status_id`. A word not in the table moves an order no further than `preparing`.
+
+### How often an order is read
+
+**From `20270105120000`, written 2027-01-01 and NOT APPLIED** (`OWNER_ACTIONS.md` §124). The plan allows
+100,000 requests a month and 60 a minute. The rule above made about 10,500 requests on 31 December and
+as many on 1 January, and Lazywait refused 224 of them (429) on 1 January.
+
+| When | Look |
+|---|---|
+| A Lazywait event names the order | At once |
+| 20 seconds or more after that event | Once more, unless the first look changed the order and no cash payment is missing |
+| No event, 20 seconds after the POS took it | The first look, as before |
+| No look for 30 minutes, in the first 3 hours | The safety check |
+| Cash, unpaid, 3 to 48 hours old | Every 3 hours, as before |
+
+At most 40 orders are read in any minute, those an event just named first. The rest wait for the next tick.
+
+**Why events can be relied on,** measured on 31 December and 1 January:
+
+- `order.updated` **is** sent when the cashier marks an order ready. Of the 26 "ready" steps that could be
+  tested (no later event had overwritten the time), all 26 followed an event, 23 of them within 8 seconds.
+- Of 180 payments at the till that could be tested the same way, 3 had no event and were found by the
+  timer, or 1 in 60.
+- Cancelled and delivered were announced as well (1 and 9 orders).
+- `driver-pickup` was not marked on any of the 2 days' orders, so its event is **not proven**. Without
+  one, "On the way" can come up to 30 minutes late.
+
+**Expected use,** an estimate from those two days at about 320 orders a day: about 1,600 order looks, 860
+for snoozes (about 430 checks of two requests) and 320 to send the orders, or 2,800 a day and 85,000 a month.
 
 ## Completing a paid order
 
@@ -1945,9 +1975,8 @@ timer stays for the orders nobody marks.
 - Webhooks are added per module in Lazywait (*Modules & Webhooks*). The snooze module's
   events were read on 2026-12-27 (*Snoozed items*); the *Orders* module's were read the same day:
   `order.created`, `order.updated`, `order.paid`, `order.completed`, `order.cancelled` and
-  `order.refunded`. `order.paid` is in use. `order.updated` and `order.completed` are
-  understood and not subscribed yet; whether `order.updated` is sent when only the status
-  changes is not known, so the timer does not depend on it. The *Driver App* module has two events, `driver.order.accepted` and
+  `order.refunded`. `order.paid`, `order.updated` and `order.completed` are in use since
+  2026-12-28, and `order.updated` is sent when only the status changes (*How often an order is read*). The *Driver App* module has two events, `driver.order.accepted` and
   `driver.order.delivered` (owner's screenshot, 2026-12-28; an earlier line here said it had
   none). It has **no event for the driver picking the food up**, and accepting can come
   before that, so "On the way" still waits for `driver-pickup` on the order. Their payload is
