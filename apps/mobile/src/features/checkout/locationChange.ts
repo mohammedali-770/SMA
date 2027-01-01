@@ -42,7 +42,11 @@ export function decideLocationChange(input: {
   const branchChanged = branch.id !== input.currentBranchId;
   const unavailable = branchChanged
     ? validateCartForBranch(
-        input.items, branch.id, input.isAvailable, input.isModifierAvailable, input.isVariantAvailable,
+        input.items,
+        branch.id,
+        input.isAvailable,
+        input.isModifierAvailable,
+        input.isVariantAvailable,
       ).invalid
     : [];
   return { kind: 'served', branch, branchChanged, unavailable };
@@ -50,5 +54,7 @@ export function decideLocationChange(input: {
 
 /** The options of a line that the branch has closed, so the message can name them. */
 export function closedOptions(item: CartItem, branchId: string, isModifierAvailable: Lookup) {
-  return Object.values(item.selectedModifiers).flat().filter((m) => !isModifierAvailable(m.id, branchId));
+  return Object.values(item.selectedModifiers)
+    .flat()
+    .filter((m) => !isModifierAvailable(m.id, branchId));
 }
