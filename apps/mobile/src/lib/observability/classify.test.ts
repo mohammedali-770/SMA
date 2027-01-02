@@ -22,6 +22,9 @@ describe('expected (breadcrumb-only) failures', () => {
     'Auth session missing!',
     'Rate limit exceeded, try again later',
     'Too many requests',
+    // The server's own sentences, as Sentry received them on 2027-01-01.
+    'Too many verification codes requested. Please wait and try again.',
+    'For security purposes, you can only request this after 42 seconds.',
     'Invalid coupon',
     'Coupon usage limit reached',
     'Branch is closed',
@@ -29,6 +32,8 @@ describe('expected (breadcrumb-only) failures', () => {
     'Product out of stock',
     'Address is outside the delivery zone',
     'Minimum order amount not met',
+    'Order subtotal is below the branch delivery minimum of 25.00',
+    'Order total after discount is below the branch delivery minimum of 25.00',
     'Payment cancelled by customer',
     'Payment declined by the bank',
   ];
