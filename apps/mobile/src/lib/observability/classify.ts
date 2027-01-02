@@ -36,12 +36,15 @@ const EXPECTED_PATTERNS: ReadonlyArray<RegExp> = [
   /auth session missing/i,
   // Rate limiting / retry guidance (includes OTP resend limits)
   /rate limit|too many requests|try again (in|later)/i,
+  /too many verification codes requested/i,
+  /you can only request this after \d+ seconds?/i,
   // Business rules surfaced to the customer by design
   /coupon.*(invalid|expired|not found|usage|limit)|invalid coupon/i,
   /branch.*closed|closed branch|outside (of )?working hours/i,
   /(item|product).*(unavailable|not available|out of stock)/i,
   /outside (the )?delivery (zone|area)/i,
   /minimum order/i,
+  /below the branch delivery minimum/i,
   /payment.*(cancell?ed|declined by (the )?(bank|issuer))/i,
 ];
 

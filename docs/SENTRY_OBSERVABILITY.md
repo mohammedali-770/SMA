@@ -248,8 +248,11 @@ Expected customer/network/business outcomes generally should not become crash is
 - invalid/expired coupon;
 - closed/unavailable branch/item;
 - OTP retry/cooldown/rate limit;
+- an order below the branch delivery minimum;
 - user-cancelled or bank-declined payment states where the product handles them;
 - expired session requiring re-authentication.
+
+The list matches message text, so it must hold the server's own sentence. On 2027-01-01 two sentences it missed (the delivery minimum and the login-code wait) made about 390 of 670 events in a day, against a plan limit of 5,000 a month; both are on the list since 2027-01-02 and reach phones with the next store build.
 
 Unexpected technical/integrity failures should be captured through the safe wrapper.
 
