@@ -34,6 +34,11 @@ while silently discarding every interaction — worse than no map. Nothing the
 customer does in preview mode can move the coordinate, so nothing in preview
 mode suggests it can.
 
+**Checkout draws the preview only when asked** (owner decision 2027-01-01). Every
+mounted map is one billed Google load, so Checkout shows the saved location in words,
+and the map appears when the customer presses "Show map". It reaches phones with the
+next store build.
+
 ## Provider
 
 Google Maps. `EXPO_PUBLIC_MAP_PROVIDER=google` selects it; Mapbox remains

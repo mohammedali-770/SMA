@@ -2595,9 +2595,25 @@ Checkout now only ever SELECTS:
 
 | View | What it shows | What it can change |
 | --- | --- | --- |
-| Default | A read-only map preview, the location's label and its landmark | Nothing — one action, "change location" |
-| Change | The other **saved** locations as radio rows, plus a row that leaves for location settings | Which saved location the order uses |
+| Default | The location's label and its landmark, in words; a read-only map preview only after "show map" (since 2027-01-01) | Nothing — two actions, "change location" and "show map" |
+| Change | The other **saved** locations as radio rows, plus a row that leaves for location settings | Which saved location the order uses, and with it the branch (below) |
 | Location settings (`/profile/addresses`) | The full editor | Creating and editing locations — the only place that does |
+
+**The branch follows the location (owner decision 2027-01-01).** Until then a
+change kept the old branch, so an address another branch serves was refused as
+"Outside delivery area". `features/checkout/locationChange.ts` now picks the
+branch by the order-type gate's own rule (`resolveDeliveryBranch`), after
+re-reading availability:
+
+- no open branch delivers there: the picker says so, and the order keeps its location;
+- the branch changes: fee, minimum and branch name follow it, a notice names it,
+  and the shared order context moves too;
+- the new branch has closed an item, option or size in the cart: a dialog names
+  each one. "Remove and continue" removes those lines and then moves; Cancel
+  changes nothing.
+
+Place Order waits while this runs, and the server still checks everything. It is
+app code only, so it reaches phones with the next store version.
 
 Consequences worth stating:
 

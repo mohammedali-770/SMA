@@ -58,8 +58,9 @@ import { captureMessage } from '../../lib/observability';
 import { pointInPolygon } from '../../lib/geo';
 import { useAddressBook, useAuth, useCart, useCatalog, useOrderContext } from '../../store';
 import { availabilityLookup, validateCartForBranch } from '../order/cartValidation';
-import type { CartItem, LoyaltyRedemptionSettings, OrderType, SavedAddress } from '../../types/models';
+import type { Branch, CartItem, LoyaltyRedemptionSettings, OrderType, SavedAddress } from '../../types/models';
 import { cartLineLabel } from '../../utils/format';
+import { closedOptions, decideLocationChange } from './locationChange';
 import {
   cartChangedSince, checkoutChangedSince, describeVerifyResult, recoverPendingSession, refusalDropsSession,
 } from './pendingSession';
@@ -119,7 +120,10 @@ export function CheckoutScreen() {
   // branch on any other rate showed customers a FALSE tax rate. This
   // interpolates the configured rate into the label and changes nothing about
   // the calculation, the inclusivity or the totals.
-  const { selectedBranch, loyalty, payment, deliveryZones, branchIsOpen, brand, refreshAvailability, refreshPayment } = useCatalog();
+  const {
+    selectedBranch, loyalty, payment, deliveryZones, branchIsOpen, brand, refreshAvailability, refreshPayment,
+    branches, isAvailable, isModifierAvailable, isVariantAvailable,
+  } = useCatalog();
   const cart = useCart();
 
   // Order type + branch are PRESELECTED from the order context (chosen in the
@@ -167,6 +171,16 @@ export function CheckoutScreen() {
   // customer only browsed past.
   const [changingLocation, setChangingLocation] = useState(false);
   const [pendingAddressId, setPendingAddressId] = useState<string | null>(null);
+  // Checking which branch serves the picked location. Place Order waits for it.
+  const [checkingLocation, setCheckingLocation] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  // The new branch cannot make some lines: nothing changes until the customer
+  // agrees to remove them.
+  const [locationConflict, setLocationConflict] = useState<
+    { address: SavedAddress; branch: Branch; items: CartItem[]; names: string } | null
+  >(null);
+  // The branch a location change moved the order to, so the customer is told.
+  const [movedToBranchId, setMovedToBranchId] = useState<string | null>(null);
   // Best-effort device position, for the distance WARNING only. Never blocks,
   // never prompts — see the effect below.
   const [deviceFix, setDeviceFix] = useState<DeviceFix | null>(null);
@@ -397,19 +411,68 @@ export function CheckoutScreen() {
    * having Checkout write it too is what let one address carry two different
    * descriptions depending on which screen last saved it.
    */
-  const startLocationChange = () => { setPendingAddressId(addressId); setChangingLocation(true); };
-  const cancelLocationChange = () => { setPendingAddressId(null); setChangingLocation(false); };
-  const confirmLocationChange = () => {
-    const next = addressList.find((a) => a.id === pendingAddressId);
-    if (!next) return;
+  const closeLocationChange = () => {
+    setPendingAddressId(null); setChangingLocation(false); setLocationError(null); setLocationConflict(null);
+  };
+  const startLocationChange = () => { setPendingAddressId(addressId); setLocationError(null); setChangingLocation(true); };
+  const cancelLocationChange = () => { if (!checkingLocation) closeLocationChange(); };
+  /** Point the order at `next` and at the branch that serves it. The fee, the
+   *  minimum and the branch name all read `selectedBranch`, so they follow. */
+  const applyLocation = (next: SavedAddress, branch: Branch) => {
     setAddressId(next.id);
     setPickedLat(next.lat);
     setPickedLng(next.lng);
-    setChangingLocation(false);
-    setPendingAddressId(null);
+    setMovedToBranchId(branch.id === selectedBranch?.id ? null : branch.id);
+    // The shared context too, so leaving checkout and coming back keeps it.
+    orderCtx.setDelivery({ branch, addressId: next.id, lat: next.lat, lng: next.lng, description: next.description });
+    setError(null);
+    closeLocationChange();
   };
-  const selectPendingAddress = (a: SavedAddress) => setPendingAddressId(a.id);
-  const goToLocationSettings = () => { setChangingLocation(false); setPendingAddressId(null); router.push('/profile/addresses'); };
+  const confirmLocationChange = async () => {
+    const next = addressList.find((a) => a.id === pendingAddressId);
+    if (!next || checkingLocation || placing) return;
+    setLocationError(null);
+    setCheckingLocation(true);
+    try {
+      // The newest stock when it can be read, and what the app holds otherwise;
+      // Place Order and the server check again either way.
+      const fresh = await refreshAvailability();
+      const modifierOk = fresh ? availabilityLookup(fresh.modifiers) : isModifierAvailable;
+      const change = decideLocationChange({
+        point: { lat: next.lat, lng: next.lng },
+        branches,
+        zones: deliveryZones,
+        currentBranchId: selectedBranch?.id ?? null,
+        items: cart.items,
+        isAvailable: fresh ? availabilityLookup(fresh.products) : isAvailable,
+        isModifierAvailable: modifierOk,
+        isVariantAvailable: fresh ? availabilityLookup(fresh.variants) : isVariantAvailable,
+      });
+      if (change.kind === 'unserved') { setLocationError(pick('No delivery to this location', 'لا يوجد توصيل لهذا الموقع')); return; }
+      if (change.unavailable.length > 0) {
+        const names = change.unavailable.map((it) => {
+          const options = closedOptions(it, change.branch.id, modifierOk).map((m) => pick(m.nameEn, m.nameAr));
+          return `• ${cartLineLabel(it, pick)}${options.length > 0 ? ` (${options.join(pick(', ', '، '))})` : ''}`;
+        }).join('\n');
+        setLocationConflict({ address: next, branch: change.branch, items: change.unavailable, names });
+        return;
+      }
+      applyLocation(next, change.branch);
+    } finally {
+      setCheckingLocation(false);
+    }
+  };
+  const removeUnavailableAndChange = () => {
+    if (!locationConflict) return;
+    locationConflict.items.forEach((it) => cart.removeLine(it.cartItemId));
+    applyLocation(locationConflict.address, locationConflict.branch);
+  };
+  const selectPendingAddress = (a: SavedAddress) => {
+    if (checkingLocation) return;
+    setLocationError(null);
+    setPendingAddressId(a.id);
+  };
+  const goToLocationSettings = () => { closeLocationChange(); router.push('/profile/addresses'); };
 
   const applyCoupon = async () => {
     const code = couponCode.trim();
@@ -726,7 +789,7 @@ export function CheckoutScreen() {
 
   const canPlace = canSubmitOrder({
     totals,
-    blocked: Boolean(block) || recovering,
+    blocked: Boolean(block) || recovering || checkingLocation,
     placing,
     pendingRecalc: recalcLine !== null,
     descriptionValid: descCheck.valid,
@@ -1397,7 +1460,12 @@ export function CheckoutScreen() {
                 changing={changingLocation}
                 onStartChange={startLocationChange}
                 onCancelChange={cancelLocationChange}
-                onConfirmChange={confirmLocationChange}
+                onConfirmChange={() => void confirmLocationChange()}
+                confirming={checkingLocation}
+                changeError={locationError}
+                branchNotice={movedToBranchId && movedToBranchId === selectedBranch?.id
+                  ? pick(`Branch: ${selectedBranch.nameEn}`, `الفرع الآن: ${selectedBranch.nameAr}`)
+                  : null}
                 onManageLocations={goToLocationSettings}
                 addresses={addressList}
                 selectedAddressId={changingLocation ? pendingAddressId : addressId}
@@ -1406,12 +1474,11 @@ export function CheckoutScreen() {
                 blockReason={deliveryBlockReason}
                 labels={{
                   change: pick('Change location', 'تغيير الموقع'),
+                  showMap: pick('Show map', 'عرض الخريطة'),
                   confirm: pick('Confirm location', 'تأكيد الموقع'),
                   cancel: t('cancel'),
-                  savedTitle: pick('Saved locations', 'المواقع المحفوظة'),
                   savedFallbackLabel: t('deliveryAddress'),
-                  manageTitle: pick('Manage saved locations', 'إدارة المواقع المحفوظة'),
-                  manageSubtitle: pick('Add a new location or edit a saved one', 'أضف موقعاً جديداً أو عدّل موقعاً محفوظاً'),
+                  manageTitle: pick('Add or edit a location', 'إضافة أو تعديل موقع'),
                   missing: pick('No delivery location is selected', 'لم يتم تحديد موقع التوصيل'),
                 }}
                 mapLabels={{
@@ -1612,6 +1679,21 @@ export function CheckoutScreen() {
         cancelLabel={t('cancel')}
         onConfirm={() => { setShowTypeChange(false); router.push('/select'); }}
         onCancel={() => setShowTypeChange(false)}
+      />
+
+      {/* The branch that serves the new location cannot make everything in the
+          cart. Cancel keeps the order, its location and its branch as they were. */}
+      <ConfirmDialog
+        visible={locationConflict !== null}
+        title={locationConflict ? pick(
+          `Not available at ${locationConflict.branch.nameEn}`,
+          `غير متوفر في ${locationConflict.branch.nameAr}`,
+        ) : ''}
+        message={locationConflict?.names ?? ''}
+        confirmLabel={pick('Remove and continue', 'إزالة ومتابعة')}
+        cancelLabel={t('cancel')}
+        onConfirm={removeUnavailableAndChange}
+        onCancel={() => setLocationConflict(null)}
       />
     </View>
   );
